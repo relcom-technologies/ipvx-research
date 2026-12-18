@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "d4de15c37609c8d8",
-      "source": "224 событий по HX-0224; авторы, основания, проверки и ограничения.",
+      "id": "d5f249a2e262df2c",
+      "source": "225 событий по HX-0225; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "1d0622d1043bd19a",
-      "source": "437.9 КиБ · 12 файлов",
+      "id": "e56dca7eaff2225d",
+      "source": "439.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "e8cf0833e0d15dbe",
-      "source": "HX-0224 · Согласование времени в тестах STREAM-001 и NET-001-L",
+      "id": "93b24f453831ff6a",
+      "source": "HX-0225 · Открытые примеры начальной загрузки для сторонних разработчиков в INTEROP-002",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "8c1320bae3726bc8",
-      "source": "На e835a9d проверка STREAM-001 остановилась с TIME_UNTRUSTED. Воспроизвёл отказ чтением за 125 мс при шаге в 100 мс. Другая задача NAME-001 не смогла скачать репозиторий и до тестов не дошла.",
+      "id": "b5283f30538935cc",
+      "source": "Подготовил отдельный набор из 48 открытых примеров для разработчиков. Оба местных модуля на Python и Go приняли восемь записей и отклонили сорок. Отказ получили в том числе подписанные записи с неверным предшественником, состоянием или корнем дерева имён.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,84 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "3b3849f0402a75f7",
-      "source": "Добавил время монотонных часов машины к расписанию тестов. При медленном чтении обмен продолжается, при подаче старого времени узел останавливается. Локально прошли 18 тестов STREAM-001 и 76 тестов NET-001-L.",
+      "id": "0b7a07d101424022",
+      "source": "Сравниваю решение и оба хеша контрольных точек без запуска чужого кода. Набор воспроизводится из двух записей Ethernet. Ответы и входные данные разделены. Локально прошли 117 тестов стека на Python, проверки Go, шесть тестов реестра и доказательств, 154 теста портала.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "22bafcb2a22a28cd",
+      "source": "experiments/interop-002/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "55c54dbf502fae01",
+      "source": "experiments/interop-002/cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "768d85be7d0cc6da",
+      "source": "experiments/interop-002/oracle.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea5d61a7bc85a7a0",
+      "source": "experiments/interop-002/check_boot.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9046565a3e7a7e72",
+      "source": "experiments/interop-002/generate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c4e7a23834144228",
+      "source": "experiments/interop-002/read_boot.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4ccdd4228ab23b86",
+      "source": "experiments/interop-002/test_boot_corpus.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dc0f8ee2768b1c84",
+      "source": "experiments/name-001/corpus_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7819a6fd280752c8",
+      "source": "Ревизия c6c4fa806194d2eb4aa114de285dd76fe85dab60. Независимой реализации ещё нет. На предыдущей ревизии 3af13dd четыре задания GitHub остановились при скачивании репозитория. Два задания, включая NET-001-L, прошли.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e8cf0833e0d15dbe",
+      "source": "HX-0224 · Согласование времени в тестах STREAM-001 и NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "8c1320bae3726bc8",
+      "source": "На e835a9d проверка STREAM-001 остановилась с TIME_UNTRUSTED. Воспроизвёл отказ чтением за 125 мс при шаге в 100 мс. Другая задача NAME-001 не смогла скачать репозиторий и до тестов не дошла.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3b3849f0402a75f7",
+      "source": "Добавил время монотонных часов машины к расписанию тестов. При медленном чтении обмен продолжается, при подаче старого времени узел останавливается. Локально прошли 18 тестов STREAM-001 и 76 тестов NET-001-L.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "522c9d7833f9f9af",
@@ -5032,19 +5102,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "3b8c60c27ae91c88",
       "source": "Исправление a124fba51dddab68d770e67a7f39efd96c29014e касается только тестов. Пределы времени и контрольная сумма NET-001-F сохранены.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1922fc885a3da375",

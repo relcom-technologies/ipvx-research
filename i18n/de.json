@@ -3534,5 +3534,19 @@
   "e8cf0833e0d15dbe": "HX-0224 · Zeitabgleich in den Tests für STREAM-001 und NET-001-L",
   "8c1320bae3726bc8": "Bei e835a9d brach die Prüfung von STREAM-001 mit TIME_UNTRUSTED ab. Ich reproduzierte den Fehler mit 125 ms Lesezeit und einem Zeitschritt von 100 ms. Der separate Auftrag für NAME-001 konnte das Repository nicht abrufen und erreichte die Tests nicht.",
   "3b3849f0402a75f7": "Ich ergänzte den Testzeitplan um die monotone Uhr des Rechners. Nach langsamem Lesen geht es weiter, eine frühere Zeit stoppt den Knoten weiterhin. Lokal bestanden 18 Tests für STREAM-001 und 76 für NET-001-L.",
-  "3b8c60c27ae91c88": "Korrektur a124fba51dddab68d770e67a7f39efd96c29014e betrifft nur Tests. Fristen und Prüfsumme von NET-001-F bleiben unverändert."
+  "3b8c60c27ae91c88": "Korrektur a124fba51dddab68d770e67a7f39efd96c29014e betrifft nur Tests. Fristen und Prüfsumme von NET-001-F bleiben unverändert.",
+  "d5f249a2e262df2c": "225 Einträge bis HX-0225 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "e56dca7eaff2225d": "439.3 KiB · 12 Dateien",
+  "93b24f453831ff6a": "HX-0225 · Öffentliche Kaltstartbeispiele für externe Entwickler in INTEROP-002",
+  "b5283f30538935cc": "Ich erstellte 48 separate öffentliche Beispiele für Entwickler. Die lokalen Prüfprogramme in Python und Go akzeptierten jeweils acht Aufzeichnungen und lehnten vierzig ab. Darunter waren signierte Einträge mit falschem Vorgänger, Zustand oder Wurzelwert des Namensbaums.",
+  "0b7a07d101424022": "Ich vergleiche die Entscheidung und beide Prüfpunkt-Hashes, ohne fremden Code auszuführen. Zwei Ethernet-Mitschnitte reproduzieren den Testsatz. Eingaben und Antworten sind getrennt. Lokal bestanden 117 Python-Tests des Protokollstapels, die Go-Prüfungen, sechs Register- und Nachweistests sowie 154 Portaltests.",
+  "22bafcb2a22a28cd": "experiments/interop-002/README.md",
+  "55c54dbf502fae01": "experiments/interop-002/cases.json",
+  "768d85be7d0cc6da": "experiments/interop-002/oracle.json",
+  "ea5d61a7bc85a7a0": "experiments/interop-002/check_boot.py",
+  "9046565a3e7a7e72": "experiments/interop-002/generate.py",
+  "c4e7a23834144228": "experiments/interop-002/read_boot.py",
+  "4ccdd4228ab23b86": "experiments/interop-002/test_boot_corpus.py",
+  "dc0f8ee2768b1c84": "experiments/name-001/corpus_test.go",
+  "7819a6fd280752c8": "Revision c6c4fa806194d2eb4aa114de285dd76fe85dab60. Eine unabhängige Implementierung steht noch aus. Bei der vorherigen Revision 3af13dd scheiterten vier GitHub-Aufträge beim Abruf des Repositorys. Zwei Aufträge einschließlich NET-001-L bestanden."
 }

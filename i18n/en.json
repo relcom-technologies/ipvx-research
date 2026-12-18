@@ -3534,5 +3534,19 @@
   "e8cf0833e0d15dbe": "HX-0224 · Clock alignment in STREAM-001 and NET-001-L tests",
   "8c1320bae3726bc8": "At e835a9d the STREAM-001 check stopped with TIME_UNTRUSTED. I reproduced the failure with a 125 ms read and a 100 ms tick. A separate NAME-001 job could not fetch the repository and never reached its tests.",
   "3b3849f0402a75f7": "I added the host monotonic clock to the test schedule. A slow read now permits progress while an older time still stops the node. Locally 18 STREAM-001 and 76 NET-001-L tests passed.",
-  "3b8c60c27ae91c88": "Fix a124fba51dddab68d770e67a7f39efd96c29014e affects tests only. Deadlines and the NET-001-F checksum are unchanged."
+  "3b8c60c27ae91c88": "Fix a124fba51dddab68d770e67a7f39efd96c29014e affects tests only. Deadlines and the NET-001-F checksum are unchanged.",
+  "d5f249a2e262df2c": "225 events through HX-0225 with authors, rationale, checks and limitations.",
+  "e56dca7eaff2225d": "439.3 KiB · 12 files",
+  "93b24f453831ff6a": "HX-0225 · Public cold-start cases for external developers in INTEROP-002",
+  "b5283f30538935cc": "I prepared 48 separate public cases for developers. The local Python and Go readers each accepted eight transcripts and rejected forty. Rejections included signed records with the wrong predecessor, state or name tree root.",
+  "0b7a07d101424022": "I compare the decision and both checkpoint hashes without executing participant code. Two Ethernet captures reproduce the corpus. Inputs and answers are separate. Local checks passed for 117 Python stack tests, Go, six registry and proof tests and 154 portal tests.",
+  "22bafcb2a22a28cd": "experiments/interop-002/README.md",
+  "55c54dbf502fae01": "experiments/interop-002/cases.json",
+  "768d85be7d0cc6da": "experiments/interop-002/oracle.json",
+  "ea5d61a7bc85a7a0": "experiments/interop-002/check_boot.py",
+  "9046565a3e7a7e72": "experiments/interop-002/generate.py",
+  "c4e7a23834144228": "experiments/interop-002/read_boot.py",
+  "4ccdd4228ab23b86": "experiments/interop-002/test_boot_corpus.py",
+  "dc0f8ee2768b1c84": "experiments/name-001/corpus_test.go",
+  "7819a6fd280752c8": "Revision c6c4fa806194d2eb4aa114de285dd76fe85dab60. An independent implementation remains open. On the prior revision 3af13dd four GitHub jobs stopped while fetching the repository. Two jobs including NET-001-L passed."
 }
