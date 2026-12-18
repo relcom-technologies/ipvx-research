@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "dbadf2f4cbd755e8",
-      "source": "233 событий по HX-0233; авторы, основания, проверки и ограничения.",
+      "id": "83d49f0852ac74ef",
+      "source": "234 событий по HX-0234; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "3e5da77c4b1137ca",
-      "source": "452.4 КиБ · 12 файлов",
+      "id": "d0f68cab9c589757",
+      "source": "454.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "b455d96b0efe9a52",
-      "source": "HX-0233 · Восемь неподтверждённых запросов при отказе маршрутизатора",
+      "id": "df31eb383e56214d",
+      "source": "HX-0234 · Компактные кадры на Ethernet и восстановление контекста",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "dcf407d7d6d87601",
-      "source": "В STACK-007 оставил восемь запросов в пути. Основной маршрутизатор пропустил четыре пакета данных, потерял ответы на них и остановился после потери ещё четырёх пакетов. В 16 коротких и 4 длинных опытах получатель распознал четыре повтора и принял четыре недостающие части. При передаче миллиона байт все восемь подтверждений пришли через запасной путь за 0,978–1,045 с после последнего решения основного узла.",
+      "id": "8bb971884f1ff5d5",
+      "source": "В COMPACT-002 провёл 28 локальных обменов Go и Python. В четырёх сравнениях на миллион байт объём на линиях сократился с 35 291 658 до 16 554 258 байт. Медиана времени выросла с 17,239 до 19,781 с. В 12 опытах после потери контекста данных или подтверждений полный повтор восстановил обмен за 1,003–1,026 с.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,129 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "ef7ca5b67f7784ba",
-      "source": "В STACK-006 при отказе ждали только один ответ. Теперь Go и Python проверили 129 556 кадров обмена и 336 кадров состояния. Оба варианта COMPACT-001 восстановили 128 480 записей байт в байт. При передаче миллиона байт по двум участкам пути учтено 35 291 658 байт. Расчёт с компактным представлением дал 16 538 058 байт. Компактные записи по сети не передавались.",
+      "id": "28ee96119c23e7a9",
+      "source": "Сверил расчёт COMPACT-001 с записями линий и счётчиками Linux. Все восемь повторов после отказа маршрутизатора шли полными кадрами. Обе программы проверили 381 532 кадра обмена и 504 кадра состояния. Для самостоятельной реализации добавил 96 примеров INTEROP-003. Ответы двух местных программ совпали.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "af236c257de3b2e4",
+      "source": "experiments/compact-002/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "21feba99bc9f60e1",
+      "source": "experiments/compact-002/link.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aa67721e38e319ff",
+      "source": "experiments/compact-002/port.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d09571829dafb1d6",
+      "source": "experiments/compact-002/expand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9bfde2b37772cb69",
+      "source": "experiments/compact-002/verify_link.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "94e1f90528527427",
+      "source": "experiments/compact-002/test_link.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "038a2918bf45bf77",
+      "source": "experiments/interop-001/goreceiver/lab_port.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c769b9f72886abfe",
+      "source": "experiments/interop-001/goreceiver/lab_port_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bb08764b96cadb8",
+      "source": "experiments/interop-001/goreceiver/lab_vectors_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3b8d95e9bbf24849",
+      "source": "experiments/interop-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e89da58ab25afb38",
+      "source": "experiments/interop-003/cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "92cea1fbdd377780",
+      "source": "experiments/interop-003/oracle.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "85a97ae99accfa4d",
+      "source": "experiments/interop-003/read_link.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "da5bc3500ba8574f",
+      "source": "experiments/interop-003/check_link.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8d617caf45713e4a",
+      "source": "experiments/compact-002/evidence/b-s-silent-compact-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0c960004599692f9",
+      "source": "experiments/compact-002/evidence/a-s-silent-receipt-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9be1191d1c49049c",
+      "source": "Измерения по 589590887ef49ef03188e63946c7318687734268, проверка по 6eb253a686741c5b210106fdbfadaa45235cba72. Первые попытки остановлены из-за импорта и учёта широковещательных кадров. Один автор и оператор, режим задан заранее. Причина разброса до 38,196 с неизвестна. Большие записи хранятся отдельно. Согласование формата между разными устройствами остаётся открытым.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b455d96b0efe9a52",
+      "source": "HX-0233 · Восемь неподтверждённых запросов при отказе маршрутизатора",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "dcf407d7d6d87601",
+      "source": "В STACK-007 оставил восемь запросов в пути. Основной маршрутизатор пропустил четыре пакета данных, потерял ответы на них и остановился после потери ещё четырёх пакетов. В 16 коротких и 4 длинных опытах получатель распознал четыре повтора и принял четыре недостающие части. При передаче миллиона байт все восемь подтверждений пришли через запасной путь за 0,978–1,045 с после последнего решения основного узла.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ef7ca5b67f7784ba",
+      "source": "В STACK-006 при отказе ждали только один ответ. Теперь Go и Python проверили 129 556 кадров обмена и 336 кадров состояния. Оба варианта COMPACT-001 восстановили 128 480 записей байт в байт. При передаче миллиона байт по двум участкам пути учтено 35 291 658 байт. Расчёт с компактным представлением дал 16 538 058 байт. Компактные записи по сети не передавались.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ae9c7c8a47d4e515",
@@ -5097,19 +5212,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "e837f4852ad690aa",
       "source": "Опыты по 8ae855d6f22f759a4c483b3e86339ad360c25715, проверка по c38b8130dc521b1aae1fbfe84b34a26bbefbbaf5, расчёт по ca06fa8f36fa59452d4ee577d4b01665c7a5a2dd. Один оператор и автор. Потери заданы сценарием. Большие записи хранятся отдельно. Песочница заблокировала 11 тестов с локальными сокетами. С доступом к ним прошли все 154 теста портала. Скорость компактной передачи и восстановление контекста требуют проверки на линии.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "022be478e26ada36",
@@ -5354,11 +5459,6 @@
     {
       "id": "ee903151b3a32bde",
       "source": "experiments/interop-001/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
       "context": "history.html:text:ul/li/a"
     },
     {
