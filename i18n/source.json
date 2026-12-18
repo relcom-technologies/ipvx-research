@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "c667e5c79e2ae3ba",
-      "source": "239 событий по HX-0239; авторы, основания, проверки и ограничения.",
+      "id": "49ee2edb63ba85cb",
+      "source": "240 событий по HX-0240; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "2c95f13cceb475e8",
-      "source": "462.8 КиБ · 12 файлов",
+      "id": "d06c729918216968",
+      "source": "464.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d0619d6e7d99fe17",
-      "source": "HX-0239 · Владелец устройства выбирает сеть и ключи доверия",
+      "id": "44022e2bb22b4a56",
+      "source": "HX-0240 · Проверка выбора сети при передаче через два маршрутизатора",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "fa33011e94c2de81",
-      "source": "В BOOTSTRAP-003 я вынес параметры сети, реестра имён и начальные ключи в локальный файл из 312 байт. Python и Go приняли шесть тестовых историй и отклонили все 12 подстановок чужого файла. В четвёртой сети с новыми ключами совпали результаты для обоих направлений отзыва связи. Все 48 прежних проверок запуска сохранили ответы.",
+      "id": "db1e967b06addeeb",
+      "source": "В STACK-010 я проверил на изолированных линиях Ethernet, что узлы используют выбранные владельцем ключи от регистрации до отзыва связи. При разных ключах свидетелей все восемь подписанных приветствий остались без ответа. При одинаковых настройках завершились шесть передач, включая по 1 МБ в каждом направлении. После остановки первого маршрутизатора подтверждение восьми запросов через запасной заняло от 1,019 до 1,035 секунды.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "b961907cdbcffc07",
-      "source": "Производителю нужно выбирать сеть без правок кода и обращения к Relcom. Две сети получили одинаковые номера и адреса реестра. Разные исходные ключи позволили различить их даже при совпадении имён устройств. Обе программы отклонили чужие доказательства имён, подмену отзыва и потерю доверия к часам.",
+      "id": "0275704cd8ba5591",
+      "source": "При одинаковых устройствах, именах и номере сети границу доверия задавали только ключи свидетелей. Python и Go проверили подписи в обеих группах, 64 162 кадра шести передач и по 30 подстановок чужих настроек. Отдельный комплект позволяет производителю проверить открытые поля без кода лаборатории. Для подтверждения доставки нужны и подписанные сообщения конечных узлов.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,151 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9a53e72b3e17f550",
+      "source": "experiments/stack-010/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1bd8150218418d8b",
+      "source": "experiments/stack-010/capture.sh",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c65d0218a412c83",
+      "source": "experiments/stack-010/local_lab.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6b0d06c874b514e3",
+      "source": "experiments/stack-010/local_peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "98437dc88017feb9",
+      "source": "experiments/stack-010/verify_local.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6cd320b215128359",
+      "source": "experiments/stack-010/verify_split.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5840b2e2de37f717",
+      "source": "experiments/stack-010/test_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "81927222c82fdb9e",
+      "source": "experiments/stack-010/test_split.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a871288abf51628b",
+      "source": "experiments/stack-010/split/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5ebedcea21082a3b",
+      "source": "experiments/stack-010/evidence/a-r-carrier-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "85cd788e7b84f7ab",
+      "source": "experiments/stack-010/evidence/b-s-silent-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b668e1e1d3717457",
+      "source": "experiments/stack-010/evidence/a-s-silent-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2d59bd86736610cd",
+      "source": "experiments/stack-010/evidence/b-r-carrier-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a0c0b03a01dc41fe",
+      "source": "experiments/stack-010/evidence/a-r-carrier-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c54780f6084cd18d",
+      "source": "experiments/stack-010/evidence/b-s-silent-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "126a00eb5c605973",
+      "source": "experiments/interop-001/goreceiver/lab_state.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df95b8e872661704",
+      "source": "experiments/interop-001/goreceiver/lab_roots_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df761d3ba4a45607",
+      "source": "experiments/interop-001/goreceiver/lab_local_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "388ddd6d2d2ee21c",
+      "source": "experiments/interop-001/goreceiver/lab_split_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b7cde142504fa150",
+      "source": "experiments/bootstrap-003/local_pins.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "4dadb022af0fd96b",
+      "source": "План и код 7e98d8b8010a337e033b3986c22f886f647585c5, измерения и проверка 583eafba3f560aed49b223139deeb9b273b6bbe0. Первый запуск теста Go включал ещё не созданные записи. С полным набором он прошёл. Две длинные записи данных хранятся отдельно, их хеши есть в отчётах. В работе помогали агенты Codex. Все ключи и узлы контролировал один оператор. Смена ключей свидетелей, внешняя сеть и независимая реализация остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d0619d6e7d99fe17",
+      "source": "HX-0239 · Владелец устройства выбирает сеть и ключи доверия",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "fa33011e94c2de81",
+      "source": "В BOOTSTRAP-003 я вынес параметры сети, реестра имён и начальные ключи в локальный файл из 312 байт. Python и Go приняли шесть тестовых историй и отклонили все 12 подстановок чужого файла. В четвёртой сети с новыми ключами совпали результаты для обоих направлений отзыва связи. Все 48 прежних проверок запуска сохранили ответы.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b961907cdbcffc07",
+      "source": "Производителю нужно выбирать сеть без правок кода и обращения к Relcom. Две сети получили одинаковые номера и адреса реестра. Разные исходные ключи позволили различить их даже при совпадении имён устройств. Обе программы отклонили чужие доказательства имён, подмену отзыва и потерю доверия к часам.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d041e6735b79bc8c",
@@ -5082,34 +5227,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9e6d3498ab16fcc9",
-      "source": ".github/workflows/route-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "1560a8154f6b46c0",
       "source": "Код и проверка 5dbb48c79ae93d6c662e95dbcc55ec20879b1399. Все ключи и записи созданы в одной лаборатории. Передача с такими настройками, смена ключей доверия и независимое управление сетями ещё не проверены.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ab7677f7b3382e0e",
