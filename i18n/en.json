@@ -3776,5 +3776,20 @@
   "892163751a5a7ec8": "experiments/interop-001/goreceiver/lab_timed_test.go",
   "43ae284b230ede68": "experiments/interop-001/goreceiver/lab_timed_capture_test.go",
   "b3f185cea963a36f": "experiments/interop-001/goreceiver/lab_timer_examples_test.go",
-  "5d4eaf0ffd34ddaf": "Plan and code ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Verification db22811c3b42121e053c224dafb37cdd538e97b7. One author and operator, virtual links, test registry. Long captures are supplied separately. A missing renewal response can stop the transfer."
+  "5d4eaf0ffd34ddaf": "Plan and code ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Verification db22811c3b42121e053c224dafb37cdd538e97b7. One author and operator, virtual links, test registry. Long captures are supplied separately. A missing renewal response can stop the transfer.",
+  "c667e5c79e2ae3ba": "239 events through HX-0239 with authors, rationale, checks and limitations.",
+  "2c95f13cceb475e8": "462.8 KiB · 12 files",
+  "d0619d6e7d99fe17": "HX-0239 · The device owner chooses the network and trust keys",
+  "fa33011e94c2de81": "In BOOTSTRAP-003 I moved the network and naming registry settings and initial keys into a 312-byte local file. Python and Go accepted six test histories and rejected all 12 substitutions of another network's file. In a fourth network with fresh keys, both readers agreed on both withdrawal directions. All 48 earlier startup checks retained their results.",
+  "b961907cdbcffc07": "A manufacturer needs to choose a network without editing code or contacting Relcom. Two networks used identical numbers and registry addresses. Distinct founding keys distinguished them even when the device names matched. Both programs rejected foreign name proofs, substituted withdrawals and untrusted clocks.",
+  "d041e6735b79bc8c": "experiments/bootstrap-003/README.md",
+  "4b97e96e90b8ce10": "experiments/bootstrap-003/examples.json",
+  "e8b0790bc2c19336": "experiments/bootstrap-003/provision.py",
+  "721e568f1cac718f": "experiments/bootstrap-003/make_lab.py",
+  "b901cecf65690629": "experiments/bootstrap-003/test_provision.py",
+  "8254c5fa32224233": "experiments/name-001/local.go",
+  "a09ca778f49e16a1": "experiments/name-001/local_test.go",
+  "cf068dc95704b60f": "experiments/name-001/cmd/provision/main.go",
+  "34ee16e54d0a5dee": "experiments/name-001/vectors.py",
+  "1560a8154f6b46c0": "Code and checks 5dbb48c79ae93d6c662e95dbcc55ec20879b1399. One lab generated all keys and records. Data transfer under these settings, trust key rotation and independent network administration remain untested."
 }

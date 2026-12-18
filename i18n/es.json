@@ -3776,5 +3776,20 @@
   "892163751a5a7ec8": "experiments/interop-001/goreceiver/lab_timed_test.go",
   "43ae284b230ede68": "experiments/interop-001/goreceiver/lab_timed_capture_test.go",
   "b3f185cea963a36f": "experiments/interop-001/goreceiver/lab_timer_examples_test.go",
-  "5d4eaf0ffd34ddaf": "Plan y código ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Verificación db22811c3b42121e053c224dafb37cdd538e97b7. Un autor y operador, enlaces virtuales y registro de prueba. Las capturas largas se entregan por separado. La pérdida de una respuesta de renovación puede detener la transferencia."
+  "5d4eaf0ffd34ddaf": "Plan y código ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Verificación db22811c3b42121e053c224dafb37cdd538e97b7. Un autor y operador, enlaces virtuales y registro de prueba. Las capturas largas se entregan por separado. La pérdida de una respuesta de renovación puede detener la transferencia.",
+  "c667e5c79e2ae3ba": "239 entradas hasta HX-0239 con autores, motivos, comprobaciones y límites.",
+  "2c95f13cceb475e8": "462.8 KiB · 12 archivos",
+  "d0619d6e7d99fe17": "HX-0239 · El propietario del dispositivo elige la red y las claves de confianza",
+  "fa33011e94c2de81": "En BOOTSTRAP-003 trasladé los parámetros de red y del registro de nombres y las claves iniciales a un archivo local de 312 bytes. Python y Go aceptaron seis historiales de prueba y rechazaron las 12 sustituciones por archivos de otras redes. En una cuarta red con claves nuevas, los resultados coincidieron para ambos sentidos de revocación. Las 48 pruebas de arranque anteriores mantuvieron sus resultados.",
+  "b961907cdbcffc07": "Un fabricante necesita elegir una red sin modificar el código ni contactar con Relcom. Dos redes usaron el mismo número y la misma dirección de registro. Sus claves iniciales distintas permitieron diferenciarlas incluso con nombres de dispositivo idénticos. Ambos programas rechazaron pruebas de nombres de otras redes, revocaciones sustituidas y relojes sin confianza.",
+  "d041e6735b79bc8c": "experiments/bootstrap-003/README.md",
+  "4b97e96e90b8ce10": "experiments/bootstrap-003/examples.json",
+  "e8b0790bc2c19336": "experiments/bootstrap-003/provision.py",
+  "721e568f1cac718f": "experiments/bootstrap-003/make_lab.py",
+  "b901cecf65690629": "experiments/bootstrap-003/test_provision.py",
+  "8254c5fa32224233": "experiments/name-001/local.go",
+  "a09ca778f49e16a1": "experiments/name-001/local_test.go",
+  "cf068dc95704b60f": "experiments/name-001/cmd/provision/main.go",
+  "34ee16e54d0a5dee": "experiments/name-001/vectors.py",
+  "1560a8154f6b46c0": "Código y pruebas 5dbb48c79ae93d6c662e95dbcc55ec20879b1399. Un solo laboratorio generó todas las claves y registros. Quedan por probar la transferencia de datos con estos ajustes, la rotación de claves de confianza y la administración independiente de las redes."
 }

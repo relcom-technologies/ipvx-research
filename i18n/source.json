@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "2b42d595a3374ee1",
-      "source": "238 событий по HX-0238; авторы, основания, проверки и ограничения.",
+      "id": "c667e5c79e2ae3ba",
+      "source": "239 событий по HX-0239; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "6f8a83902f47315e",
-      "source": "461.1 КиБ · 12 файлов",
+      "id": "2c95f13cceb475e8",
+      "source": "462.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "ab7677f7b3382e0e",
-      "source": "HX-0238 · Обновление подписанных маршрутов во время пауз в передаче",
+      "id": "d0619d6e7d99fe17",
+      "source": "HX-0239 · Владелец устройства выбирает сеть и ключи доверия",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "4210eef1874e04a4",
-      "source": "В STACK-009 я проверил четыре короткие передачи и две по 1 МБ. Во всех 12 паузах дольше пяти секунд узлы обновили маршруты минимум трижды. Восемь запросов после отказа основного пути получили ответы через запасной за 1,004–1,044 с. Сверил 64 170 кадров обмена и 108 кадров издателя. Python и Go совпали на 49 шагах в 12 примерах для разработчиков.",
+      "id": "fa33011e94c2de81",
+      "source": "В BOOTSTRAP-003 я вынес параметры сети, реестра имён и начальные ключи в локальный файл из 312 байт. Python и Go приняли шесть тестовых историй и отклонили все 12 подстановок чужого файла. В четвёртой сети с новыми ключами совпали результаты для обоих направлений отзыва связи. Все 48 прежних проверок запуска сохранили ответы.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "8dc56a907f64eef5",
-      "source": "После остановки в STACK-008 я заменил счётчик частей таймером на 1 500 мс. Первая проверка ожидала восемь свободных мест вместо четырёх. В примерах Go три узла оставались в режиме подготовки и остановились по лимиту времени. Исправил условия тестов, сохранил лимиты. После перерыва повторно проверил первые две записи и продолжил с третьего опыта.",
+      "id": "b961907cdbcffc07",
+      "source": "Производителю нужно выбирать сеть без правок кода и обращения к Relcom. Две сети получили одинаковые номера и адреса реестра. Разные исходные ключи позволили различить их даже при совпадении имён устройств. Обе программы отклонили чужие доказательства имён, подмену отзыва и потерю доверия к часам.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,111 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d041e6735b79bc8c",
+      "source": "experiments/bootstrap-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4b97e96e90b8ce10",
+      "source": "experiments/bootstrap-003/examples.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e8b0790bc2c19336",
+      "source": "experiments/bootstrap-003/provision.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "721e568f1cac718f",
+      "source": "experiments/bootstrap-003/make_lab.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b901cecf65690629",
+      "source": "experiments/bootstrap-003/test_provision.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8254c5fa32224233",
+      "source": "experiments/name-001/local.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a09ca778f49e16a1",
+      "source": "experiments/name-001/local_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf068dc95704b60f",
+      "source": "experiments/name-001/cmd/provision/main.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "34ee16e54d0a5dee",
+      "source": "experiments/name-001/vectors.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b5b0eed8a92de52b",
+      "source": "experiments/stack-001/network.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9d0cdf2af22b4e58",
+      "source": "experiments/bootstrap-002/link_record.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c4e7a23834144228",
+      "source": "experiments/interop-002/read_boot.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1560a8154f6b46c0",
+      "source": "Код и проверка 5dbb48c79ae93d6c662e95dbcc55ec20879b1399. Все ключи и записи созданы в одной лаборатории. Передача с такими настройками, смена ключей доверия и независимое управление сетями ещё не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ab7677f7b3382e0e",
+      "source": "HX-0238 · Обновление подписанных маршрутов во время пауз в передаче",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4210eef1874e04a4",
+      "source": "В STACK-009 я проверил четыре короткие передачи и две по 1 МБ. Во всех 12 паузах дольше пяти секунд узлы обновили маршруты минимум трижды. Восемь запросов после отказа основного пути получили ответы через запасной за 1,004–1,044 с. Сверил 64 170 кадров обмена и 108 кадров издателя. Python и Go совпали на 49 шагах в 12 примерах для разработчиков.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "8dc56a907f64eef5",
+      "source": "После остановки в STACK-008 я заменил счётчик частей таймером на 1 500 мс. Первая проверка ожидала восемь свободных мест вместо четырёх. В примерах Go три узла оставались в режиме подготовки и остановились по лимиту времени. Исправил условия тестов, сохранил лимиты. После перерыва повторно проверил первые две записи и продолжил с третьего опыта.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6c405a1b7d4c56a8",
@@ -5097,34 +5202,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9e6d3498ab16fcc9",
-      "source": ".github/workflows/route-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "5d4eaf0ffd34ddaf",
       "source": "План и код ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Проверка db22811c3b42121e053c224dafb37cdd538e97b7. Один автор и оператор, виртуальные линии, тестовый реестр. Длинные записи передаются отдельно. Потеря ответа при обновлении может остановить передачу.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "785385f84a52e06c",
@@ -6092,11 +6172,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "c4e7a23834144228",
-      "source": "experiments/interop-002/read_boot.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "4ccdd4228ab23b86",
       "source": "experiments/interop-002/test_boot_corpus.py",
       "context": "history.html:text:ul/li/a"
@@ -6169,11 +6244,6 @@
     {
       "id": "cdb593148c1047b3",
       "source": "experiments/bootstrap-002/boot_links.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9d0cdf2af22b4e58",
-      "source": "experiments/bootstrap-002/link_record.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6629,11 +6699,6 @@
     {
       "id": "7f7b0bb42fb71c3d",
       "source": "experiments/stack-001/test_exercise.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "b5b0eed8a92de52b",
-      "source": "experiments/stack-001/network.py",
       "context": "history.html:text:ul/li/a"
     },
     {
