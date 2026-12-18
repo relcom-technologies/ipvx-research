@@ -23,12 +23,21 @@ On 2026-12-18 a [read-only preflight](../experiments/bcp02-net-001-l/preflight/r
 verified the three run 6 contract runtimes and immutable links in three
 windows. The fourth required read stopped with `STATE_UNAVAILABLE`. The
 refresh rule remains open. NET-001-L has no live delivery result.
+The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
+tested Linux filtering and recovery with a synthetic registry. A cached
+reply despite the block is an inconclusive outcome.
 
 [STACK-001](../experiments/stack-001/README.md) connects the offline
 experiments in four local processes. Two 1,000,000-byte transfers with
 fresh handshakes, encrypted requests and receipts survived a relay exit.
 These results use simulated links, test witnesses and one operator. They
 do not meet the external acceptance exercise below.
+
+[STACK-002](../experiments/stack-002/README.md) repeated both directions
+over four isolated Linux veth pairs. The recorded 1 MB transfers each
+used 31,275 full frames. An offline verifier checks witness statements,
+name proofs, signatures, retry identity and per-interface accounting.
+All four actors shared one host and one administrator.
 
 ## Architecture to test
 

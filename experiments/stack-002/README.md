@@ -71,6 +71,62 @@ size and digest. They are test evidence outside the BCP wire format.
 Never use private application data in this fixture. A verifier may
 reconstruct the public chunk hashes but has no decryption keys.
 
+## Results on 2026-12-18
+
+The [initial check](a-small.json), [reverse check](evidence/b-small.json),
+[forward](evidence/a-full.json) and [reverse](evidence/b-full.json)
+transfers at `8f14e38e5f4272ff19955a1cf61ce8ef9e615d21` completed.
+The table reports the subsequent public evidence extension at
+`e4417bd145706bd94f1dc3f7bfc102cee1fa3f62`. Both series ran on ARM64
+Linux with Python 3.12.16 and the same local image
+`sha256:a1715f08fbbde9b9a5a5ea27ac0ea4d1b035432ae896cd327cfcdfd40b345132`.
+Docker rejected the initial streamed build context. Staging those same
+five files in a temporary directory fixed the build.
+
+| Sender | Stream bytes | Ethernet frames | Ethernet bytes | Local transfer ms |
+|---|---:|---:|---:|---:|
+| [B](evidence/signed-small.json) | 8193 | 283 | 304124 | 374 |
+| [A](evidence/signed-a.json) | 1000000 | 31275 | 35232234 | 37718 |
+| [B](evidence/signed-b.json) | 1000000 | 31275 | 35232234 | 27669 |
+
+Both million-byte payloads had SHA-256
+`2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7`.
+Each run switched from R to S after one deliberately withheld receipt.
+The endpoints checked carrier loss. The C parser, controller and kernel
+counts agreed. Each link row lists transmitted packets, transmitted
+bytes, received packets, received bytes, transmit drops and receive drops.
+The clock includes local scheduling and tap recording. These timings do
+not isolate link throughput.
+
+## Replay without Docker
+
+The [short capture](evidence/signed-small.pcap) accompanies its report.
+The two large captures were checked locally with [replay.py](replay.py)
+and are retained in a separate review package. Each report includes
+the corresponding capture digest. Use Python 3.13 with dependencies from
+[the core lock](../../bcp/requirements.lock) and run from the root.
+
+```sh
+python3 -I -B experiments/stack-002/replay.py experiments/stack-002/evidence/signed-small.json experiments/stack-002/evidence/signed-small.pcap
+python3 -B -m unittest discover -s experiments/stack-002 -v
+```
+
+The verifier checks both checkpoint commitments against the supplied
+test witnesses, both name proofs, endpoint statements and public chunk
+hashes. It verifies all control, hop, source and route signatures,
+session sequences and unchanged forwarded fields. It expects exactly
+one retry over S, followed by the remaining traffic over S and a final
+withdrawal probe with no forwarded copy. It compares the contents against
+the C and interface counts. CI replays all 283 frames and exercises
+negative tests. For the two large reports CI checks only the public
+states, endpoint statements and counters.
+
+The keys are included as test inputs. Self-consistency does not establish
+external authority. The verifier cannot decrypt traffic, prove the
+absence of unrecorded traffic or establish the local rejection codes
+from the capture. Those codes are observations by the harness. The
+signed statements attest the endpoints' reported digests.
+
 ## Reproduce locally
 
 Use a disposable local Linux Docker engine with veth support. Run from

@@ -15,6 +15,9 @@ It exports 91 packet and name cases without requiring a network or vendor
 account. The [C99 decoder](experiments/wire-001/README.md) reads BCP frames
 and capture files. [STACK-001](experiments/stack-001/README.md) joins the
 prototypes in a four-process transfer with a relay exit and revocation.
+[STACK-002](experiments/stack-002/README.md) runs the full framing over
+isolated Linux virtual Ethernet. Its small public capture can be verified
+offline with the included test keys and signed statements.
 The [read-only Sepolia series](experiments/bcp02-net-001-l/README.md#9-проверка-окон-18-декабря-2026-года)
 stopped at the fourth mandatory read. The live NET-001-L delivery experiment
 is still pending.
