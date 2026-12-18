@@ -1,0 +1,67 @@
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile, ZIP_STORED
+
+from export_inputs import BOOT, DIGEST, BOOT_DIGEST, package, write_new
+from kit import ROOT, encode, materials
+
+
+class PublicInputs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.raw = encode(materials()[0])
+        cls.sha = "a"*40
+
+    @staticmethod
+    def read(name):
+        return (ROOT/name).read_bytes()
+
+    def test_exact_inputs_and_empty_forms(self):
+        blob = package(self.sha, self.read, self.raw)
+        self.assertEqual(blob, package(self.sha, self.read, self.raw))
+        with ZipFile(BytesIO(blob)) as z:
+            self.assertIsNone(z.testzip())
+            self.assertEqual(len(set(z.namelist())), 29)
+            self.assertEqual(z.namelist(), sorted(set(z.namelist())))
+            self.assertTrue(all(i.compress_type == ZIP_STORED for i in z.infolist()))
+            for path in z.namelist():
+                self.assertNotIn("..", Path(path).parts)
+                self.assertFalse(Path(path).is_absolute())
+                self.assertNotIn("oracle", path)
+                self.assertTrue(path.endswith((".md", ".json")) or path == "SHA256SUMS.txt")
+            manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
+                               for p in z.namelist() if p != "SHA256SUMS.txt")
+            self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)
+            self.assertIn(self.sha, z.read("START.md").decode())
+            for path, template, digest, count in (
+                ("request.json", "answer-template.json", DIGEST, 91),
+                (BOOT, "boot-answer-template.json", BOOT_DIGEST, 48),
+            ):
+                self.assertEqual(sha256(z.read(path)).hexdigest(), digest)
+                report = json.loads(z.read(template))
+                self.assertEqual(report["request_sha256"], digest)
+                self.assertEqual(len(report["answers"]), count)
+                for i, row in enumerate(report["answers"], 1):
+                    fields = {"initial", "final"} if count == 48 else {"action" if i <= 51 else "record"}
+                    self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
+
+    def test_changed_input_or_revision(self):
+        def changed(path):
+            return self.read(path) + (b" " if path == BOOT else b"")
+        for rev, fetch, data in ((self.sha, self.read, self.raw[:-1]),
+                                 (self.sha, changed, self.raw), ("HEAD", self.read, self.raw)):
+            with self.assertRaises(ValueError):
+                package(rev, fetch, data)
+
+    def test_existing_file_survives(self):
+        with tempfile.TemporaryDirectory() as work, patch("builtins.print"):
+            p = Path(work)/"test.zip"
+            write_new(p, b"first")
+            with self.assertRaises(FileExistsError):
+                write_new(p, b"changed")
+            self.assertEqual(p.read_bytes(), b"first")

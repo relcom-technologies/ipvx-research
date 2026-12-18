@@ -46,6 +46,9 @@ jobs:
           set -eC
           export GOTOOLCHAIN=local GOPROXY=off
           out=$(mktemp -d)
+          python3 -I -S -B ../export_inputs.py "$out/inputs.zip"
+          python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
+          cmp "$out/inputs.zip" "$out/rebuilt.zip"
           export IPVX_REQUEST="$out/request.json"
           python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
           test -z "$(gofmt -l *.go)"

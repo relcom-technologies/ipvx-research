@@ -1,0 +1,55 @@
+# IPvX independent implementation exercise
+
+[Русский](start-ru.md) · [Evidence form](evidence.md) · [Acceptance plan](docs/ipvx-roadmap.md)
+
+These are open-book engineering exercises for operating system, router
+and device implementers. The source revision is
+[{{REVISION}}](https://github.com/relcom-technologies/ipvx-research/tree/{{REVISION}}).
+The profiles are experimental. See the [project rights statement](https://github.com/relcom-technologies/ipvx-research/blob/{{REVISION}}/README.md#content-and-dependency-rights).
+Implementation and redistribution terms remain open. No licence, network
+admission, release approval or certification follows from this exercise.
+
+## Before implementing
+
+Use an empty directory on your own equipment. Verify the unsigned inventory
+with `sha256sum -c SHA256SUMS.txt` or `shasum -a 256 -c SHA256SUMS.txt`.
+The original input files include the final newline. The public fixture
+keys must stay in the lab. No blockchain, wallet, live account, DNS or
+Relcom service is required. Do not send traffic to a public network.
+
+This extract deliberately omits executable implementations, comparators
+and completed answer files. Some notes discuss expected outcomes and the
+N29 correction. Source links outside the extract and reviewer commands
+are included for provenance. The two inputs below are ready to use.
+
+## Two separate comparisons
+
+1. Read the Inputs and Outputs sections of [INTEROP-001](experiments/interop-001/README.md).
+   Process [request.json](request.json) in case order, restoring initial
+   state for every case. IDs 1–51 use the [BCP profile](docs/proposals/bcp-0.2/README.md),
+   [wire layout](docs/proposals/bcp-0.2/wire-format.json) and
+   [implementation notes](docs/proposals/bcp-0.2-implementation-notes.md).
+   IDs 52–91 use [NAME-001](experiments/name-001/README.md).
+   Fill a copy of [answer-template.json](answer-template.json) as `answer.json`.
+2. Read [INTEROP-002](experiments/interop-002/README.md), the
+   [bootstrap format](experiments/bootstrap-001/README.md) and
+   [link sequence](experiments/bootstrap-002/README.md). Process the
+   [48 captures](experiments/interop-002/cases.json) from a cold start
+   each time. Fill a copy of [boot-answer-template.json](boot-answer-template.json)
+   as `boot-answer.json`. Both hash fields must be empty on rejection.
+
+Keep the input digest, field set and order of each response. Record both
+initial answer digests and complete [evidence.md](evidence.md) before
+comparison. Preserve the first failure and record later fixes separately.
+Never combine the two scores or infer independent authorship from them.
+
+## Further experiments
+
+Other notes cover [routing](experiments/route-001/README.md),
+[expiry and queued frames](experiments/route-002/README.md),
+[compact records](experiments/compact-001/README.md),
+[streams](experiments/stream-001/README.md),
+[recovery](experiments/stack-003/README.md) and
+[failover](experiments/stack-004/README.md). These are separate exercises.
+Record the topology, resource limits, clocks, roles, application byte
+counts and rejection conditions for any additional work.

@@ -9,6 +9,31 @@ needed to export inputs or compare results. The comparator uses only Python
 
 ## Produce inputs
 
+### Pack both exercises for another team
+
+From a clean Git checkout at the intended commit, run this from the
+repository root. The exporter uses Git and Python 3.13's standard library.
+Choose a new output file. No dependencies or network access are required.
+
+```sh
+python3 -I -S -B experiments/interop-001/export_inputs.py ipvx-inputs.zip
+```
+
+The command prints the archive SHA-256. Its output includes English
+and Russian starting instructions, an evidence form, specifications,
+the 91-case request, [48 cold-start cases](../interop-002/README.md),
+two empty answer templates and an unsigned checksum inventory. Files
+are selected explicitly from the Git commit. The generated BCP and NAME
+request and the committed boot inputs must match their pinned digests.
+Stored ZIP entries have fixed order, metadata and timestamps.
+
+Keep the reference source, comparison tools and answers with the reviewer.
+The exercises are open book. Some historical explanations mention
+specific expected results. Independent authorship must be documented
+separately. This package grants no additional licence.
+
+### Export only the 91 cases
+
 From this directory use new local file names. The tools refuse to overwrite
 existing output files.
 

@@ -1,0 +1,114 @@
+"""Export just the two public exercises and implementation notes from HEAD."""
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from zipfile import ZipFile, ZipInfo, ZIP_STORED
+
+# Isolated invocation (-I) does not implicitly load the script directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kit import ROOT, encode, materials, unique
+
+DIGEST = "7351416cbe3f51c0f36666bce226d1966cad84b8807c7918658d0c7744d3d997"
+BOOT_DIGEST = "ab5d844588ace94b31902d4d550946d81510842d92e71ba5de25e27ebc7ad29c"
+BOOT = "experiments/interop-002/cases.json"
+NOTES = (
+    "docs/ipvx-roadmap.md",
+    "docs/proposals/bcp-minimal-0.1.md",
+    "docs/proposals/bcp-0.2-implementation-notes.md",
+    *("docs/proposals/bcp-0.2/"+name for name in (
+        "README.md", "profile.json", "contract-views.json", "wire-format.json",
+        "fixture-context.json", "rfc9180-reference.json", "sources.json")),
+    *("experiments/"+name+"/README.md" for name in (
+        "interop-001", "interop-002", "name-001", "bootstrap-001", "bootstrap-002",
+        "route-001", "route-002", "compact-001", "stream-001", "stack-003", "stack-004")),
+)
+TEMPLATES = ("START.md", "start-ru.md", "evidence.md")
+
+
+def blank(raw, digest, count):
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("input revision changed")
+    cases = json.loads(raw, object_pairs_hook=unique)["cases"]
+    if len(cases) != count:
+        raise ValueError("case count")
+    rows = []
+    for i, case in enumerate(cases, 1):
+        if type(case["id"]) is not int or case["id"] != i:
+            raise ValueError("case order")
+        if count == 48:
+            fields = ("initial", "final")
+        elif case["kind"] == "BCP":
+            fields = ("action",)
+        elif case["kind"] == "NAME":
+            fields = ("record",)
+        else:
+            raise ValueError("case kind")
+        rows.append(dict(id=i, code="", **dict.fromkeys(fields, "")))
+    return (json.dumps(dict(request_sha256=digest, answers=rows), indent=2)+"\n").encode()
+
+
+def package(revision, read, request):
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("invalid revision")
+    # Explicit file list. Never walk the working directory or include an
+    # implementation, comparator, captured answers or untracked file.
+    files = {path: read(path) for path in NOTES}
+    for path in TEMPLATES:
+        raw = read("experiments/interop-001/pack/"+path+".in")
+        files[path] = raw.replace(b"{{REVISION}}", revision.encode())
+    files["request.json"] = request
+    files[BOOT] = read(BOOT)
+    files["answer-template.json"] = blank(request, DIGEST, 91)
+    files["boot-answer-template.json"] = blank(files[BOOT], BOOT_DIGEST, 48)
+    files["SHA256SUMS.txt"] = "".join(
+        f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
+    ).encode()
+    # Fixed timestamps, attributes, entry order and stored bytes. Rebuilding
+    # this distribution does not depend on zlib versions or host timezone.
+    result = BytesIO()
+    with ZipFile(result, "w") as archive:
+        for path, raw in sorted(files.items()):
+            info = ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, raw, compress_type=ZIP_STORED)
+    return result.getvalue()
+
+
+def git(*args):
+    return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT)
+
+
+def build():
+    sha = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+
+    def committed(path):
+        return git("cat-file", "blob", sha+":"+path)
+
+    # Refuse local modifications to the two programs used to generate
+    # the request. The emitted request is additionally pinned as a whole.
+    for name in ("export_inputs.py", "kit.py"):
+        path = "experiments/interop-001/"+name
+        if committed(path) != (ROOT/path).read_bytes():
+            raise ValueError("use the exporter and kit from the selected commit")
+    request, _ = materials()
+    return package(sha, committed, encode(request))
+
+
+def write_new(path, data):
+    with path.open("xb") as f:
+        f.write(data)
+    print(sha256(data).hexdigest())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("usage: export_inputs.py NEW_OUTPUT.zip")
+    try:
+        write_new(Path(sys.argv[1]), build())
+    except (OSError, ValueError, subprocess.CalledProcessError) as err:
+        sys.exit("input export failed: "+str(err))
