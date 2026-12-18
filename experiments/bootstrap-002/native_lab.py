@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from struct import pack
 import sys
-import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from link_record import HERE, PEERS, PROFILE, Invitation, encode
@@ -39,7 +38,7 @@ class NativeLab(EthernetLab):
             check(self.control[n].send(raw) == len(raw), "short bootstrap write")
         seen = receive(self.taps_boot[n,reply], n, reply)
         check(seen == raw, "bootstrap tap")
-        stamp = divmod(time.time_ns()//1000, 1_000_000)
+        stamp = self.capture_time()
         self.boot.write(pack("<IIII", *stamp, len(raw), len(raw))+seen)
         self.frames_boot[n,reply] += 1
         self.bytes_boot[n,reply] += len(raw)

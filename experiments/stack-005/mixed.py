@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/"bootstrap-002"))
@@ -19,6 +20,15 @@ class Mixed(NativeLab):
         super().__init__(data, boot, stack)
         self.roles = {str(n):"go" if n in (A, go_relay) else "python" for n in (A, B, R, S)}
         self.confirmed = {}
+        self.wall = time.time_ns()
+        self.origin = time.monotonic_ns()
+
+    def capture_time(self):
+        # One wall-clock anchor for both PCAP streams. Never reorder or
+        # clamp records. A reversed timestamp still fails offline replay.
+        elapsed = time.monotonic_ns()-self.origin
+        check(elapsed >= 0, "capture clock")
+        return divmod((self.wall+elapsed)//1000, 1_000_000)
 
     def command(self, n):
         if self.roles[str(n)] == "go":
@@ -41,7 +51,8 @@ def run(src, go_relay, size):
         report = lab.exercise(src, size, False)
         report.update(lab.verify(data))
         report["bootstrap"] = lab.check_boot(boot)
-        report.update(actors=lab.roles, installed=lab.confirmed, go_binary_sha256=sha256(GO.read_bytes()).hexdigest())
+        report.update(actors=lab.roles, installed=lab.confirmed, go_binary_sha256=sha256(GO.read_bytes()).hexdigest(),
+                      pcap_clock="wall anchor plus monotonic elapsed", anchor_ns=lab.wall)
     report.update(scope="isolated Ethernet, one supervisor, synthetic time and witnesses",
                   profile=PROFILE.hex(), links_removed=True, independent_operators=False, live_finality=False)
     return report

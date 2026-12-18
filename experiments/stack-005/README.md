@@ -94,3 +94,20 @@ docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
 Use a new archive for each trial. Check the pipeline status and inspect
 the three output names before extracting into a new directory. No privileged
 runtime is required for replay or the automated PR checks.
+
+## Initial outcome and repeat plan
+
+The four short trials at `88a3394ec23977d35262c1643d865d270f702052`
+passed both capture checks. The first large pair produced matching
+endpoint digests and complete BCP frame sequences. Full replay passed
+for B as sender and **failed** for A with Go at S. The latter data capture
+(`52afc5914b08e40cc4508d27e282ae660c01091243a6efdb8ef83a9af5a43bc9`)
+has all 31,275 frames but record 9,672 is 3,404 µs earlier than 9,671.
+The host wall clock supplied each timestamp. Its cause of reversal was
+not established. The first pair is retained separately.
+
+Before repeating both million-byte transfers, change only how this
+controller obtains the PCAP times. Anchor both captures to one initial
+wall clock reading plus elapsed monotonic time. Keep all raw timestamps,
+the original strict ordering test, stream limits and the Go binary.
+The protocol's synthetic clock remains separate.

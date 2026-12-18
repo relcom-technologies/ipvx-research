@@ -32,13 +32,14 @@ def records(data, count):
     return frames, stamps
 
 
-def check_both(report, boot, data):
+def check_both(report, boot, data, *, expected_bytes=8193):
+    require(expected_bytes in (8193, 1000000) and report["bytes"] == expected_bytes, "stream size")
     summary = report["bootstrap"]
     require(sha256(boot).hexdigest() == summary["sha256"] and
             sha256(data).hexdigest() == report["pcap_sha256"], "digest")
     frames, clock = records(boot, 15)
     require(summary["frames"] == len(frames) and summary["octets"] == sum(map(len, frames)), "totals")
-    _, transfer = records(data, 283)
+    _, transfer = records(data, 4*((expected_bytes+127)//128)+23)
     require(clock[11] <= transfer[0] and transfer[-2] <= clock[12] <= clock[-1] <= transfer[-1],
             "ordering of boot and withdrawal")
     trust = report["test_trust"]

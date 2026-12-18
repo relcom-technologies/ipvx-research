@@ -47,6 +47,9 @@ class EthernetLab(Lab):
     def command(self, n):
         return [sys.executable, "-I", "-B", str(self.program), str(n)]
 
+    def capture_time(self):
+        return divmod(time.time_ns() // 1000, 1_000_000)
+
     def __init__(self, path, stack):
         super().__init__()
         self.taps = {pair: stack.enter_context(channel(*pair)) for pair in PAIRS}
@@ -104,7 +107,7 @@ class EthernetLab(Lab):
         length = self.ask(source, "send", ticket=wire["ticket"])
         raw = incoming(self.taps[expected, source], expected, source)
         check(14 < length == wire["length"] == len(raw) and raw[20] == wire["kind"], "tap mismatch")
-        sec, micros = divmod(time.time_ns() // 1000, 1_000_000)
+        sec, micros = self.capture_time()
         self.sink.write(pack("<IIII", sec, micros, length, length) + raw)
         self.frames[pair] += 1
         self.octets[pair] += length
