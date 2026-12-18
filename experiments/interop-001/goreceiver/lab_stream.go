@@ -77,7 +77,19 @@ func (a *actor) emitPart(pos int, attempts int) meta {
 	if a.live != nil && a.live.loss != nil && pos >= a.live.cut && pos < a.live.recovered() {
 		a.live.recordAttempt(pos, attempts)
 	}
-	return a.packet(5, plain, msg, hash)
+	m := a.packet(5, plain, msg, hash)
+	if a.live != nil && a.live.codec != nil {
+		demand(attempts == 1 || attempts == 2, "EXPIRED")
+		m["retry"] = attempts == 2
+		if pos == a.live.guardOffset() {
+			if attempts == 1 {
+				a.live.events["guard_send_ms"] = a.ms
+			} else {
+				a.live.events["guard_retry_ms"] = a.ms
+			}
+		}
+	}
+	return m
 }
 
 func (a *actor) poll() meta {

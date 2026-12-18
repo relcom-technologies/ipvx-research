@@ -24,6 +24,7 @@ class Fixture(NativeLab):
     recovery_chunks = 1
     before_retry = 23
     retries = duplicates = 1
+    repair_duplicates = 0
 
     def activation(self):
         return dict(op="go", ms=0, origin=self.origin)
@@ -127,9 +128,10 @@ class Fixture(NativeLab):
         a, b = actors[src], actors[dst]
         count = self.recovery_chunks if early else (self.object_size+127)//128
         check(a["prefix"] == b["prefix"] == (128*self.recovery_chunks if early else self.object_size) and
-              a["counts"] == {"RECEIPT": count} and b["counts"] == {"NEW": count, "DUPLICATE": self.duplicates}
+              a["counts"] == {"RECEIPT": count} and
+              b["counts"] == {"NEW": count, "DUPLICATE": self.duplicates+self.repair_duplicates}
               and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks-self.retries+self.duplicates}
-              and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+self.retries)},
+              and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+self.retries)+self.repair_duplicates},
               "stream accounting")
         check(a["refusal"] == "NO_AUTHORIZED_ROUTE" and actors[S]["refusal"] == "POLICY_DENIED", "refusal")
         for n, expected in ((src, "receipt timeout"), (dst, "alternate duplicate")):

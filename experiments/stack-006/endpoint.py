@@ -18,6 +18,9 @@ class Endpoint(Live):
     def limit(self):
         return self.cut
 
+    def send_limit(self):
+        return self.end
+
     def run(self, op, ms, **kwargs):
         if op == "go":
             size = kwargs.pop("size")
@@ -53,7 +56,7 @@ class Endpoint(Live):
         if s.base == self.cut and self.cut in s.flight and self.ms >= s.flight[self.cut][1]:
             self.exclude(R, "receipt timeout")
             self.events["retry_us"] = self.elapsed()
-        for plain in s.poll(self.ms, before=self.end):
+        for plain in s.poll(self.ms, before=self.send_limit()):
             if s.base == self.cut:
                 if self.first is None:
                     self.first = message_id(plain)

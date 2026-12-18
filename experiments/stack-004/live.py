@@ -211,9 +211,17 @@ class Live(Native):
     def acknowledged(self):
         pass
 
+    def incoming(self, peer):
+        return incoming(self.ports[peer], self.n, peer)
+
+    def admitted(self, peer, frame):
+        pass
+
     def handle(self, peer):
         self.current()
-        raw = incoming(self.ports[peer], self.n, peer)
+        raw = self.incoming(peer)
+        if raw is None:
+            return False
         frame = decode(raw[14:], PROFILE)
         if frame.kind <= 4:
             check(self.control_allowed(frame), "unscheduled control")
@@ -229,6 +237,7 @@ class Live(Native):
         self.ingress = peer
         status = Peer.receive(self, peer, dict(to=self.n, destination=raw[:6].hex(),
                                                 mode="full", body=raw[14:].hex()))
+        self.admitted(peer, frame)
         f = frame.fields
         order = (f["source"], f["destination"])
         direction = order if frame.kind == 5 else order[::-1]

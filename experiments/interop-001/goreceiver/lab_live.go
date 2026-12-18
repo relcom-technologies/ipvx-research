@@ -24,6 +24,7 @@ type liveLoop struct {
 	events                 meta
 	counts                 map[string]int
 	loss                   *windowLoss
+	codec                  *compactPort
 }
 
 func activate(a *actor, size int, elapsed func() int64, send func(queued), signal func(meta)) *liveLoop {
@@ -44,12 +45,22 @@ func activate(a *actor, size int, elapsed func() int64, send func(queued), signa
 func (l *liveLoop) transmit(m meta) {
 	q := l.take(m["ticket"].(uint64))
 	demand(!l.stopped && l.head.Withdrawn == 0, denied)
+	if l.codec != nil && l.codec.enabled && q.raw[20] >= 5 {
+		force := l.codec.full
+		if l.n == l.source {
+			force = m["retry"] == true
+		}
+		q.raw = l.codec.encode(q.peer, q.raw, l.view.profile, force)
+	}
 	l.send(q)
 }
 
 func (l *liveLoop) exclude(why string) {
 	if l.links[3] != nil {
 		l.drop(3)
+		if l.codec != nil {
+			l.codec.forget(3)
+		}
 		l.events["failure"] = meta{"reason": why, "peer": 3, "at_us": l.elapsed()}
 	}
 }
@@ -57,6 +68,10 @@ func (l *liveLoop) exclude(why string) {
 func (l *liveLoop) duplicate(peer, pos int) {
 	// Only called after checking the source, HPKE, manifest and exact bytes.
 	n := l.counts["DUPLICATE"]
+	if l.codec != nil && l.head.Height == 2 {
+		demand(n == 4 && peer == 4 && pos == l.guardOffset() && len(l.stream.data) == pos+chunk, invalid)
+		return
+	}
 	limit := 1
 	if l.loss != nil {
 		limit = 4
@@ -82,6 +97,9 @@ func (l *liveLoop) promote() {
 		l.links[peer] = &sessionLink{}
 	}
 	l.routes = map[int]routeEntry{}
+	if l.codec != nil {
+		l.codec.reset()
+	}
 	l.rebinding = true
 	l.end = min(l.size, l.recovered()+stride)
 }
@@ -116,7 +134,11 @@ func (l *liveLoop) tick() {
 		l.exclude("receipt timeout")
 		l.events["retry_us"] = l.elapsed()
 	}
-	for _, m := range l.pollUntil(l.end)["frames"].([]meta) {
+	end := l.end
+	if l.codec != nil && l.head.Height == 2 && s.base <= l.guardOffset() {
+		end = min(end, l.guardOffset()+chunk)
+	}
+	for _, m := range l.pollUntil(end)["frames"].([]meta) {
 		if l.loss == nil && s.base == l.cut && s.sent[l.cut].attempts == 1 {
 			l.events["first_us"] = l.elapsed()
 		}
@@ -188,6 +210,12 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 var probe = []byte("revocation check")
 
 func (l *liveLoop) traffic(peer int, raw []byte) bool {
+	if l.codec != nil {
+		raw = l.expand(peer, raw)
+		if raw == nil {
+			return false
+		}
+	}
 	f, code := decode(raw, l.view.profile)
 	success(code)
 	if f.kind <= 4 {
@@ -203,6 +231,9 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 		return false
 	}
 	m := l.receive(peer, raw)
+	if l.codec != nil && l.codec.enabled {
+		l.admitted(peer, f)
+	}
 	src := int(f.path[0][31])
 	if f.kind == 6 {
 		src = 3 - src
@@ -232,6 +263,9 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 	}
 	if l.n == l.source {
 		s := l.stream
+		if l.codec != nil && s.base == l.guardOffset()+chunk {
+			l.events["guard_ack_us"] = l.elapsed()
+		}
 		if l.loss != nil && s.base == l.cut+chunk {
 			l.events["first_ack_us"] = l.elapsed()
 		}

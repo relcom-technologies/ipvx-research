@@ -125,6 +125,9 @@ class EthernetLab(Lab):
         self.sink.flush()
         kinds, size = inspect_capture(path)
         check(kinds == self.kinds and size == sum(self.octets.values()), "capture mismatch")
+        return self.verified_counters(path, kinds, size)
+
+    def verified_counters(self, path, kinds, size):
         differences = {}
         for (src, dst), values in stats().items():
             delta = [v - old for v, old in zip(values, self.before[src, dst])]

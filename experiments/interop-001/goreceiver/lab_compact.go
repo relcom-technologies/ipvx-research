@@ -1,6 +1,6 @@
 //go:build stacklab
 
-// Offline COMPACT-001 codec. Callers must authenticate the full frame
+// Experimental COMPACT-001 codec. Callers must authenticate the full frame
 // before retaining its context. Expansion alone never authorizes traffic.
 package main
 

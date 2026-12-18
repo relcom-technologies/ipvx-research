@@ -17,7 +17,14 @@ func monotonicNS() int64 {
 	return ts.Nano()
 }
 
+func cpuMicros() int64 {
+	var usage syscall.Rusage
+	demand(syscall.Getrusage(syscall.RUSAGE_SELF, &usage) == nil, "process CPU")
+	return (usage.Utime.Nano() + usage.Stime.Nano()) / 1000
+}
+
 func livePorts(a *actor, p ports, c command, out *json.Encoder) {
+	started := cpuMicros()
 	origin := c.Origin
 	elapsed := func() int64 {
 		now := monotonicNS()
@@ -28,6 +35,9 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder) {
 	l := activate(a, c.Size, elapsed, func(q queued) { p.send(q.peer, q.raw) }, emit)
 	if c.WindowLoss {
 		l.enableWindowLoss()
+	}
+	if c.Codec != "" {
+		l.enableCodec(c.Codec)
 	}
 	for {
 		var set syscall.FdSet
@@ -70,6 +80,10 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder) {
 				done = l.traffic(peer, p.recv(peer))
 			}
 			if done {
+				if l.codec != nil {
+					l.events["cpu_us"] = cpuMicros() - started
+					l.events["encoded_tx"], l.events["encoded_rx"] = l.codec.sent, l.codec.got
+				}
 				emit(meta{"result": l.events})
 				return
 			}
