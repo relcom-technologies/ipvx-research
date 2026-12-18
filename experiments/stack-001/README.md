@@ -135,3 +135,31 @@ the filesystem. Output on failure must not include a new request or receipt.
 No power-loss, application resume, atomic commit across file and journal,
 or hardware persistence claim follows. Test cleanup deletes disposable
 directories. Deployed systems need durable storage and retention controls.
+
+### Disk results on 2026-12-18
+
+The [two measurements](disk-result.json) used revision
+`20b557659a1162a009dee489d85030813f6f509e` and SQLite 3.45.3 on
+arm64 macOS. Each file contained 1,000,000 bytes. After the relay exit
+at chunk 3,908 the alternate path delivered one duplicate. The two
+destination digests and the in-memory reference agreed. Each receiving
+database showed 7,813 deliveries. Each sending database showed 7,814
+requests and 7,813 completed receipts. The last request was the refused
+post-withdrawal probe.
+
+| Observation | A to B, full | B to A, compact |
+|---|---:|---:|
+| Sender journal bytes | 5,107,712 | 5,115,904 |
+| Receiver journal bytes | 1,523,712 | 1,527,808 |
+| Local transfer time (ms) | 50,660 | 38,096 |
+
+The databases above exclude application files, bootstrap and transient
+rollback files. These measurements do not predict the size of indexes
+or write rates at one billion bytes. Both directions use local pipes.
+
+In the separate capacity test SQLite automatically rolled back on the
+first page allocation over the limit. The subsequent explicit rollback
+raised a generic error over the original SQLITE_FULL. The disk actor
+now checks both errors, emits a local diagnostic without paths and exits.
+The pinned BCP core is unchanged. The test confirmed the committed prefix
+survived and the refused request and its receipt were absent.

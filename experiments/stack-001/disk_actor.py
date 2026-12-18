@@ -1,5 +1,6 @@
 """Local disk-backed STACK-001 actor. No session or identity recovery."""
 from contextlib import ExitStack, closing
+import errno
 from hashlib import file_digest
 from pathlib import Path
 import secrets
@@ -11,6 +12,16 @@ from peer import Journal, Peer, deny_sockets, main
 from bcp.wire import require
 from file_exercise import generate
 from file_transfer import FileReceiver, FileSender
+
+
+def storage_failure(exc):
+    # A failed rollback may obscure an earlier SQLITE_FULL. Only return
+    # a local diagnosis. Never put host paths or DB errors on the wire.
+    for cause in (exc, exc.__context__):
+        if (getattr(cause, "sqlite_errorcode", None) == sqlite3.SQLITE_FULL or
+                getattr(cause, "errno", None) in (errno.ENOSPC, errno.EDQUOT)):
+            return "disk actor stopped: storage capacity exhausted"
+    return "disk actor stopped: local I/O error"
 
 
 class DiskPeer(Peer):
@@ -70,4 +81,7 @@ class DiskPeer(Peer):
 
 if __name__ == "__main__":
     sys.addaudithook(deny_sockets)
-    main(DiskPeer)
+    try:
+        main(DiskPeer)
+    except (sqlite3.Error, OSError) as exc:
+        raise SystemExit(storage_failure(exc)) from None
