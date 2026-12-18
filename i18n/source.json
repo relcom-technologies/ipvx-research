@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "12d524017a30ebfc",
-      "source": "231 событий по HX-0231; авторы, основания, проверки и ограничения.",
+      "id": "84f71afb77531229",
+      "source": "232 событий по HX-0232; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "12f4329ffe233857",
-      "source": "448.9 КиБ · 12 файлов",
+      "id": "050c4ef8a43a5b04",
+      "source": "450.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,6 +4987,116 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "022be478e26ada36",
+      "source": "HX-0232 · Автономная смена маршрута между Go и Python в STACK-006",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c17bc454a9367fbb",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c9bc7d5e2b3d1947",
+      "source": "После запуска закрыл каналы команд. В 16 коротких и 4 длинных обменах узлы сами обнаружили обрыв линии или потерю подтверждения. В каждой передаче 1 000 000 байт основной узел остановился на части 3 907. Подтверждение через запасной путь пришло через 0,999–1,013 с до следующей записи реестра. После смены сеансов передача завершилась, а отзыв права остановил трафик.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "54af497941dfed82",
+      "source": "В STACK-005 время задавал контроллер. Здесь узлы используют монотонные часы Linux. В каждом длинном опыте проверил 14 повторных обменов маршрутами при сроке хранения 5 с. Go и Python проверили 129 072 кадра обмена и 336 кадров регистрации и состояния. Пройдены 147 тестов стека на Python и 154 теста портала.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "120ac384987cc989",
+      "source": "experiments/stack-006/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f56b435f760c2268",
+      "source": "experiments/stack-006/duplex.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0354a8962ab820f3",
+      "source": "experiments/stack-006/endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e164022e69fbe78",
+      "source": "experiments/stack-006/verify_duplex.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ab038e51722e54ed",
+      "source": "experiments/stack-006/test_duplex.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0f0cbc8a757ada8c",
+      "source": "experiments/name-001/link.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "230cf41f7460d23e",
+      "source": "experiments/interop-001/goreceiver/lab_live.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "36d6e7d4db1f8b7b",
+      "source": "experiments/interop-001/goreceiver/lab_loop_linux.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fa4498d0cee235e8",
+      "source": "experiments/interop-001/goreceiver/lab_duplex_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3f61a33c88051bfb",
+      "source": "experiments/stack-006/evidence/a-s-silent-refresh-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "117c159e93db208b",
+      "source": "experiments/stack-006/evidence/b-r-carrier-refresh-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "49778c1fd66451b6",
+      "source": "experiments/stack-006/evidence/a-r-carrier-refresh-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fbcff602554b1745",
+      "source": "experiments/stack-006/evidence/b-s-silent-refresh-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3c2464e0fc23702c",
+      "source": "Опыты по fca69ff01efcf0f24464774ab1034064df7cc6be, проверка по a62f2179965d64dfb6e226cd7f29705250beb9f1. Первая сборка без сети остановилась при установке компилятора. Зависимости получены отдельно. Опыты изолированы. Один автор, оператор и источник состояния. Перед отказом очередь освобождена. Полные длинные записи хранятся отдельно. Независимые сети и передача 1 ГБ остаются открытыми задачами.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "ce6b5fb95de3f07f",
       "source": "HX-0231 · Сверка всего журнала NET-001-L по четырём этапам реестра",
       "context": "history.html:text:section/details/summary"
@@ -4997,29 +5107,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "c17bc454a9367fbb",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "cbc3295f2355bd95",
       "source": "Связал 53 строки с условиями допуска, 24 хешами вызовов и четырьмя проверяемыми точками. Проверил в памяти пути к транзакциям и квитанциям, события контрактов, порядок, пределы затрат и точность суммы свыше 2⁵³. Прошли 81 тест Python и 6 тестов Node.js.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "233f655681585132",
       "source": "Одной квитанции N07a недостаточно для проверки всего опыта. Время включения каждого вызова и время наблюдения итоговой точки этапа проверяются отдельно. Первая копия учётной записи в модели EVM дала пустой код. Перенёс код и данные конструкторов отдельно и сверил все три хеша до вызовов.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "51d2bd2a11dc2e2b",
@@ -5057,19 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "c29fe3bc4832e589",
       "source": "Ревизия 53859aa185c5bd98c50d267289c55c78eea93c2f. Для положительного теста отдельный процесс подставляет отправителей из EVM. Обычная проверка отвергает искусственные подписи. Заголовки и время тестовые. Кошельки и сеть не использовались. Проверка подлинных квитанций и запуск L остаются открытыми задачами.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "fcd1f115eedb9526",
@@ -5104,11 +5189,6 @@
     {
       "id": "63ae4ae68986869d",
       "source": "experiments/stack-005/test_mixed.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "0f0cbc8a757ada8c",
-      "source": "experiments/name-001/link.go",
       "context": "history.html:text:ul/li/a"
     },
     {
