@@ -42,3 +42,31 @@ preserve available capture data before another attempt.
 One operator, one host and synthetic trust. A matching outcome tests
 one specific ordering. It cannot determine the cause of the earlier
 uncaptured failure or demonstrate behavior on independent hardware.
+
+## Initial series and revised hypothesis
+
+On 2026-12-18 at `cee758af0558ba9ef893e47fdfdd15b8a6d5b708` both
+short transfers completed. The 1 MB attempt stopped on NO_AUTHORIZED_ROUTE
+in the Go sender. A later actor hit its clock deadline and the controller
+did not receive R's result. The preserved [incomplete taps](interrupted)
+contain 12 issuer frames and 1,924 data-link frames. There is no final
+report or signed completion. Keep this failure separate from the
+uncaptured COMPACT-004 error.
+
+There were 477 DATA packets from A (476 distinct messages) and 475
+receipt packets from B. Each crossed two links. The first retry was
+visible 1,001,729 microseconds after the first DATA. The last tap
+record came 5,011,580 microseconds after the first DATA. Only the eight
+initial route advertisements appear. The first renewal at 512 chunks
+was never reached. This is consistent with the five-second local route
+lease expiring under load. The tap cannot identify the precise guard
+inside route selection or explain the processing rate.
+
+Repeat **only** the silent 1 MB assignment. Renew after each 256
+confirmed chunks in each phase. Expect 15 rounds before failure and
+15 after the session change, 31,483 full frames, 18 issuer records.
+Keep the five-second route lifetime, initial one-second timeout, loss
+schedule, hardware limits, two-second recovery bound and 60-second
+actor deadline. Preserve the captures on any failure. A successful
+repeat would leave open the need for time-based renewal under variable
+load.
