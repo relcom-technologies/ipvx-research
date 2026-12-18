@@ -43,8 +43,8 @@ The sender cannot advance the window past an unacknowledged gap.
 
 Suspend by retaining endpoint state and the original source. During a
 pause no attempt is emitted. Resuming the same transfer retains deadlines
-and retry counters. Recovery after process loss needs an authenticated
-durable journal and remains open. The in-memory model keeps objects in RAM
+and retry counters. [STACK-003](../stack-003/README.md) exercises process
+recovery with an authenticated journal. The in-memory model keeps objects in RAM
 and allocates receiver output only as contiguous bytes arrive. Large
 transfers require external storage and application admission limits.
 
@@ -68,6 +68,13 @@ harness. It used synthetic finality and no sockets. The larger transfer
 did not exercise encryption or packet forwarding. Neither test represents
 a live network transfer.
 
+An initial CI run stopped with `TIME_UNTRUSTED` during the handshake.
+The host measured a real read duration while the fixture advanced by
+100 ms per operation. A local 125 ms read reproduced the failure. The
+stream and NET-001-L test harnesses now add scheduled ticks to host
+monotonic time. The regression test also submits an older clock reading
+and requires rejection. The runtime and its deadlines are unchanged.
+
 ## Disk endpoints and one-billion-byte exercise
 
 On Linux and macOS, admit a trusted read-only regular file and an output in
@@ -87,7 +94,7 @@ No final acknowledgement is returned on any error. If directory sync
 fails after linking, a verified file may already be visible. Inspect that
 outcome before any new transfer. Normal context exit removes the staging
 name, including on interruption. Process death can leave a private stage.
-Recovery across restarts remains open.
+Use the separate STACK-003 procedure for a restart test.
 
 Run the full application exercise with at least 3.1 GB free in a local
 temporary filesystem. It generates exactly 1,000,000,000 bytes by repeating

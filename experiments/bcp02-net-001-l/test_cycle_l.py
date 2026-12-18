@@ -12,6 +12,7 @@ import select
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -90,6 +91,13 @@ class Cycle(Harness):
     def advance(self, seconds):
         self.mono += seconds
         self.now += seconds
+
+    def clock(self):
+        # AdapterCore includes actual read duration. Keep the synthetic
+        # schedule as an offset, including explicit finality waits.
+        tick = super().clock()
+        tick["monotonic"] += time.monotonic()
+        return tick
 
     def data(self, label):
         session = self.session(A, R)

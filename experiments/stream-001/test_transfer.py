@@ -2,16 +2,27 @@ from hashlib import sha256
 from pathlib import Path
 import socket
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.rpc import PinnedHTTPS
 from bcp import build
+from bcp.wire import Reject
 from file_transfer import FileReceiver, FileSender
 from integration.bcp02.tests.cycle_fixture import Harness, encryption, h, signing
 from transfer import ACK, CHUNK, Receiver, Sender, WINDOW, datagram, message_id, parse
 
 ID = b"public stream 01"
+
+
+class StreamHarness(Harness):
+    def clock(self):
+        # AdapterCore charges actual read time. Add the simulated schedule
+        # to that same host clock so a slow read cannot outrun the next tick.
+        tick = super().clock()
+        tick["monotonic"] += time.monotonic()
+        return tick
 
 
 class TransferTests(unittest.TestCase):
@@ -102,11 +113,32 @@ class TransferTests(unittest.TestCase):
     def test_encrypted_file_and_completed_receipts(self):
         self.encrypted_transfer(disk=True)
 
-    def encrypted_transfer(self, *, disk):
-        x = Harness(self.enterContext(tempfile.TemporaryDirectory()))
+    def offline_nodes(self):
+        x = StreamHarness(self.enterContext(tempfile.TemporaryDirectory()))
         self.addCleanup(x.close)
         self.enterContext(patch.object(socket.socket, "connect", side_effect=AssertionError("network")))
         self.enterContext(patch.object(PinnedHTTPS, "_exchange", lambda t, *a: x.chain.exchange(t, *a)))
+        return x
+
+    def test_slow_read_and_actual_clock_rollback(self):
+        x = self.offline_nodes()
+        adapter = x.nodes[1].adapter
+        read = adapter.read
+
+        def delayed(*args, **kwargs):
+            time.sleep(0.125)  # longer than a 100 ms fixture tick
+            return read(*args, **kwargs)
+
+        prior = x.clock()
+        with patch.object(adapter, "read", delayed):
+            first = x.state(1)
+        self.assertEqual(x.state(1).latest.checkpoint, first.latest.checkpoint)
+        with self.assertRaises(Reject) as caught:
+            x.nodes[1].state(**prior)
+        self.assertEqual(caught.exception.code, "TIME_UNTRUSTED")
+
+    def encrypted_transfer(self, *, disk):
+        x = self.offline_nodes()
         x.connect()
         x.advertise()
         data = bytes(range(256))*2 + b"!"
