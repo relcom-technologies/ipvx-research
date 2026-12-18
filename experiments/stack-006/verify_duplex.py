@@ -91,7 +91,7 @@ def check(r, boot, data=None, *, window=False):
                        binary=WINDOW_BINARY if window else BINARY)
 
 
-def review_full(r, boot, data, *, window, mode, schedule, binary):
+def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None):
     """Verify full frames, including a previously expanded COMPACT-002 trace."""
     src, size, early = r["source_nft"], r["bytes"], r["early"]
     need(type(src) is int and src in (A,B) and type(size) is int and size in (8193,1000000)
@@ -112,8 +112,13 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
     delayed = int(mode == "delayed")
     confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates, repeat, delayed)
     interval = 256 if delayed and size == 1000000 else 512
-    boundary = 20+4*k+8*((k-1)//interval)+retries*5+duplicates*2+4*delayed
-    count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//interval)
+    if timed is None:
+        before, after = (k-1)//interval, (total-loss-1)//interval
+    else:
+        need(schedule == "STACK-009" and window and not early and mode is None, "timer scope")
+        before, after = map(len, timed)
+    boundary = 20+4*k+8*before+retries*5+duplicates*2+4*delayed
+    count = boundary if early else boundary+11+4*(total-loss)+4*after
     count += 3*repeat+int(mode=="data")
     need(r["full_frames"] == count and len(bytes.fromhex(r["pcap_sha256"])) == 32, "frame total")
     plan = [("initial", PEERS, None)]
@@ -197,7 +202,13 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
     def transfer(begin, end, via, relays):
         rounds = 0
         for i in range(begin,end):
-            if i>begin and (i-begin)%interval==0:
+            if timed is not None:
+                # Multiple timed rounds may bind to the same prefix at idle.
+                positions = timed[0 if via == R else 1]
+                while rounds < len(positions) and positions[rounds] == i:
+                    log.advertise(relays,seen)
+                    rounds += 1
+            elif i>begin and (i-begin)%interval==0:
                 log.advertise(relays,seen)
                 rounds += 1
             msg, req = part(i)
@@ -228,7 +239,7 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
         rounds += transfer(loss,total,S,(S,))
         probe = b"revocation check"
         log.packet(5, src, S, dst, message_id(probe), digest(probe), probe=True)
-    need(rounds == ((30 if delayed else 14) if size==1000000 else 0), "round count")
+    need(rounds == before+after, "round count")
     return dict(result, verified_data_frames=log.done(r), data_verified=True, reannouncements=rounds)
 
 

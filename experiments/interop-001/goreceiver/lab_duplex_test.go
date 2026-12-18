@@ -28,12 +28,16 @@ type liveReport struct {
 	Early      bool
 	Activation uint64 `json:"activation_ns"`
 	Actors     map[string]struct {
-		Heads     []string
-		Readiness map[string]linkDecision
-		Counts    map[string]int
-		Held      uint64 `json:"held_us"`
-		Retry     uint64 `json:"duplicate_us"`
-		Released  uint64 `json:"released_us"`
+		Heads       []string
+		Readiness   map[string]linkDecision
+		Counts      map[string]int
+		Held        uint64  `json:"held_us"`
+		Retry       uint64  `json:"duplicate_us"`
+		Released    uint64  `json:"released_us"`
+		Rounds      [][]int `json:"timed_rounds"`
+		Idle        [][]int `json:"idle"`
+		TimerOrigin int     `json:"timed_origin"`
+		ReadyUS     int     `json:"ready_us"`
 	}
 	Support, Injection string
 	ReadyFrames        int    `json:"ready_frames"`
@@ -235,6 +239,13 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			for _, via := range relays {
 				origin := next(a, via, 4)
 				suffix := next(via, 3-a, 4)
+				if r.Schedule == "STACK-009" {
+					nonce := id(origin.b[120:])
+					if nonce == (id{}) || unique[nonce] || !bytes.Equal(origin.b[120:168], suffix.b[120:168]) {
+						t.Fatal("stale or changed route announcement")
+					}
+					unique[nonce] = true
+				}
 				if len(origin.path) != 1 || len(suffix.path) != 2 || !bytes.Equal(origin.b[212:276], suffix.b[356:420]) {
 					t.Fatal("route extension")
 				}
@@ -285,7 +296,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	total := (r.Size + 127) / 128
 	k := total / 2
 	retries, duplicates := 1, 1
-	if r.Schedule == "STACK-007" || r.Schedule == "STACK-008" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
+	if r.Schedule == "STACK-007" || r.Schedule == "STACK-008" || r.Schedule == "STACK-009" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
 		retries, duplicates = 8, 4
 	}
 	loss := k + retries
@@ -303,7 +314,16 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 		interval = 256
 	}
 	for index := begin; index < end; index++ {
-		if index > begin && (index-begin)%interval == 0 {
+		if r.Schedule == "STACK-009" {
+			// Discover each round from the captured FIFO. Peer reports
+			// are cross-checked separately, never used to order packets.
+			for q := lanes[lane{src, via}]; len(q) > 0 && q[0].raw[20] == 4; q = lanes[lane{src, via}] {
+				if phase == 0 && index >= k {
+					t.Fatal("renewal inside loss window")
+				}
+				advertise()
+			}
+		} else if index > begin && (index-begin)%interval == 0 {
 			advertise()
 		}
 		if phase == 0 && index >= k {
@@ -373,6 +393,8 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 		expected = 40
 	} else if schedule == "STACK-008" {
 		expected = 3
+	} else if schedule == "STACK-009" {
+		expected = 6
 	}
 	if err != nil || len(dirs) != expected {
 		t.Fatal("evidence matrix", err)
@@ -422,7 +444,13 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 					count, split = 31483, 15816
 				}
 			}
+			if schedule == "STACK-009" {
+				count, split = timedCounts(t, r)
+			}
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
+			if schedule == "STACK-009" {
+				verifyTimers(t, r, data, split)
+			}
 			if schedule == "COMPACT-002" {
 				expandCapture(t, r, p.Profile[:], data, split)
 			} else if schedule == "COMPACT-004" {

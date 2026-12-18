@@ -1,4 +1,6 @@
 """Check the timer against the real Python stream window without live links."""
+import json
+from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
@@ -23,6 +25,55 @@ def fixture():
 
 
 class Timer(unittest.TestCase):
+    def test_published_timer_examples(self):
+        examples = json.loads(Path(__file__).with_name("timer-cases.json").read_bytes())
+        self.assertEqual(len({case["name"] for case in examples}), 12)
+        for case in examples:
+            with self.subTest(case=case["name"]):
+                p = fixture()
+                p.rebinding, p.n, p.target, p.ms = False, 1, 2, 0
+                p.clock = lambda: {}
+                # Inject the decision of a verified, fresh advertisement.
+                p.core.receive = lambda via: SimpleNamespace(action="CACHE_ROUTE",
+                    frame=SimpleNamespace(kind=4, fields={"path": (via, 2)}))
+                if case["start"] == "idle":
+                    p.sender.base, p.sender.window = 1024, 4
+                    p.poll()
+                else:
+                    self.assertEqual(case["start"], "empty")
+                for i, step in enumerate(case["steps"]):
+                    self.assertGreaterEqual(step["ms"], p.ms)
+                    p.ms, event = step["ms"], step["event"]
+                    p.writes.clear()
+                    pending = bool(p.sender.flight)
+                    try:
+                        if event == "poll":
+                            p.poll()
+                        else:
+                            peer = {"R": 3, "S": 4}[event]
+                            p.handle_control(peer, peer)
+                    except ValueError as exc:
+                        self.assertIn(str(exc), ("renewal timeout", "missed deadline",
+                            "unexpected return", "renewal suffix", "incomplete window"))
+                        self.assertEqual(i, len(case["steps"])-1)
+                        self.assertFalse(p.writes)
+                        result = "STOP"
+                    else:
+                        if p.writes:
+                            if p.writes == [("announce", 3), ("announce", 4)]:
+                                result = "ROUTES"
+                            else:
+                                self.assertTrue(all(kind == "packet" for kind, _ in p.writes))
+                                self.assertIn(len(p.writes), (1, 4))
+                                result = "RESUME" if len(p.writes) == 4 else "RETRY" if pending else "DATA"
+                        elif p.waiting:
+                            result = "PENDING"
+                        elif event == "poll":
+                            result = "WAIT"
+                        else:
+                            result = "PARTIAL" if p.seen else "RESET"
+                    self.assertEqual((result, p.due), (step["result"], step["due"]), step)
+
     def test_idle_deadlines_and_no_extra_credit(self):
         p = fixture()
         p.sender.base = 1024

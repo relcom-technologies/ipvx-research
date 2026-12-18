@@ -154,9 +154,18 @@ completed. A 1 MB attempt stopped before its first planned route
 renewal, after 476 distinct messages. The repeat renewed every 256
 chunks and finished with 30 renewal rounds. The sender counted one
 duplicate receipt separately and recovered eight outstanding requests
-through S in 0.959336 s. The interrupted capture is preserved. A
-time-based renewal strategy under variable load, reversed roles,
-physical deployment and independent interoperability remain open.
+through S in 0.959336 s. The interrupted capture is preserved.
+
+[STACK-009](../experiments/stack-009/README.md) replaced the chunk
+threshold with a 1,500 ms timer in both senders. Four short and two
+1 MB transfers completed. All twelve pauses between outgoing data
+frames exceeded the five-second local route lifetime. Each contained
+at least three verified route exchanges. Eight outstanding requests
+recovered over S in 1.004–1.044 s. Both local implementations matched
+[12 timer examples](../experiments/stack-009/timer-cases.json) with
+49 controlled steps. A missing renewal response can
+still stop this experiment. Loss during renewal, physical deployment
+and interoperability across independent implementations remain open.
 
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each

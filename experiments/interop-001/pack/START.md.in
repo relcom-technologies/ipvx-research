@@ -58,6 +58,11 @@ For the mixed-version Ethernet procedure and results see
 [COMPACT-004](experiments/compact-004/README.md). Its test EtherTypes
 are confined to a disconnected lab.
 
+Use the [timed renewal procedure](experiments/stack-009/README.md)
+to exercise idle links, a dropped relay and signed withdrawal.
+Try the [twelve timer examples](experiments/stack-009/timer-cases.json)
+first. Record both the local clock and the actual sequence on each link.
+
 Other notes cover [routing](experiments/route-001/README.md),
 [expiry and queued frames](experiments/route-002/README.md),
 [compact records](experiments/compact-001/README.md),
