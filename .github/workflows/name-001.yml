@@ -1,0 +1,24 @@
+name: NAME-001 offline readers
+on:
+  pull_request:
+    paths:
+      - 'experiments/name-001/**'
+      - '.github/workflows/name-001.yml'
+permissions: {contents: read}
+jobs:
+  name-001-vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/name-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.24.x', cache: false}
+      - run: python3 -B -m unittest -v
+      - run: test -z "$(gofmt -l reader.go reader_test.go)"
+      - run: GOPROXY=off go vet reader.go reader_test.go
+      - run: GOPROXY=off go test -v reader.go reader_test.go
