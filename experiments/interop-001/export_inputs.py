@@ -27,7 +27,7 @@ NOTES = (
     *("experiments/"+name+"/README.md" for name in (
         "interop-001", "interop-002", "name-001", "bootstrap-001", "bootstrap-002",
         "route-001", "route-002", "compact-001", "stream-001", "stack-003", "stack-004",
-        "stack-006", "stack-007", "compact-002", "interop-003", "compact-003")),
+        "stack-006", "stack-007", "compact-002", "interop-003", "compact-003", "compact-004")),
     "experiments/compact-003/examples.json",
 )
 TEMPLATES = ("START.md", "start-ru.md", "evidence.md")

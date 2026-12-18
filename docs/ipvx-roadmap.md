@@ -135,6 +135,17 @@ unframed control records the aggregate saving was 0.33% for this
 385-byte workload. The extension still needs an isolated transport,
 external implementations and measurements over real links.
 
+[COMPACT-004](../experiments/compact-004/README.md) isolated signed
+readiness from the original BCP socket on the same virtual Ethernet
+link. All 32 combinations of actor support and direction completed.
+Four trials with ignored or altered responses stayed full. The
+first large attempt stopped on an unmatched receipt. Four subsequent
+1 MB transfers completed, including failover in both directions
+between baseline and upgraded relays. Link bytes fell about 53% with
+all nodes upgraded and about 26.5% with one baseline relay. Both
+program versions came from this lab. The unmatched receipt, physical
+deployment and external interoperability remain open.
+
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
 direction, reannouncing the routes delivered 8,193 bytes. Local cache

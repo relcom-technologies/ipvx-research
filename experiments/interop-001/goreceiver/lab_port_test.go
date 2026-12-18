@@ -26,6 +26,11 @@ func extraTraffic(t *testing.T, r liveReport) int {
 // let the reviewer authenticate even the attempted, unforwarded input.
 // The caller authenticates all expanded frames with livePhase.
 func expandCapture(t *testing.T, r liveReport, profile []byte, data []observation, split int) {
+	restoreCapture(t, r, profile, data, split, nil)
+}
+
+func restoreCapture(t *testing.T, r liveReport, profile []byte, data []observation, split int,
+	observe func(int, lane, id, []byte, bool)) {
 	t.Helper()
 	type key struct {
 		addr [12]byte
@@ -35,7 +40,13 @@ func expandCapture(t *testing.T, r liveReport, profile []byte, data []observatio
 	index := map[lane]int{}
 	src, dst := int(r.Source), 3-int(r.Source)
 	legs := []lane{{src, 4}, {4, dst}, {dst, 4}, {4, src}}
-	extra := extraTraffic(t, r)
+	if observe == nil && r.ReadyOctets != 0 {
+		t.Fatal("unexpected control traffic")
+	}
+	extra := 0
+	if observe == nil {
+		extra = extraTraffic(t, r)
+	}
 	digest := sha256.New()
 	digest.Write(unhex("d4c3b2a1020004000000000000000000ffff000001000000"))
 	encoded, octets := 0, 0
@@ -77,10 +88,13 @@ func expandCapture(t *testing.T, r liveReport, profile []byte, data []observatio
 				}
 				full = full || index[link] == replacement
 			}
-			if short == full {
+			if observe == nil && short == full {
 				t.Fatal("encoding schedule", i)
 			}
 			c := contextFor(f)
+			if observe != nil {
+				observe(i, link, c.key, raw, short)
+			}
 			if short && !bytes.Equal(c.pack(f), o.raw[14:]) {
 				t.Fatal("not lossless")
 			}
@@ -98,7 +112,7 @@ func expandCapture(t *testing.T, r liveReport, profile []byte, data []observatio
 		digest.Write(raw)
 		data[i].raw = raw
 	}
-	if hx(digest.Sum(nil)) != r.Expanded || encoded != r.Encoded || octets != r.Octets {
+	if hx(digest.Sum(nil)) != r.Expanded || encoded != r.Encoded || octets+r.ReadyOctets != r.Octets {
 		t.Fatal("capture accounting")
 	}
 }

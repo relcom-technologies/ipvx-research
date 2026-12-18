@@ -27,7 +27,14 @@ type liveReport struct {
 	Encoded    int
 	Early      bool
 	Activation uint64 `json:"activation_ns"`
-	Actors     map[string]struct{ Heads []string }
+	Actors     map[string]struct {
+		Heads     []string
+		Readiness map[string]linkDecision
+	}
+	Support, Injection string
+	ReadyFrames        int    `json:"ready_frames"`
+	ReadyOctets        int    `json:"ready_octets"`
+	ReadyHash          string `json:"ready_sha256"`
 }
 
 type observation struct {
@@ -274,7 +281,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	total := (r.Size + 127) / 128
 	k := total / 2
 	retries, duplicates := 1, 1
-	if r.Schedule == "STACK-007" || r.Schedule == "COMPACT-002" {
+	if r.Schedule == "STACK-007" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
 		retries, duplicates = 8, 4
 	}
 	loss := k + retries
@@ -344,6 +351,8 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 	expected := 20
 	if schedule == "COMPACT-002" {
 		expected = 28
+	} else if schedule == "COMPACT-004" {
+		expected = 40
 	}
 	if err != nil || len(dirs) != expected {
 		t.Fatal("evidence matrix", err)
@@ -356,7 +365,7 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 				t.Fatal("wrong schedule")
 			}
 			count, split := 294, 155
-			if schedule == "STACK-007" || schedule == "COMPACT-002" {
+			if schedule == "STACK-007" || schedule == "COMPACT-002" || schedule == "COMPACT-004" {
 				count, split = 307, 196
 			}
 			if r.Early {
@@ -373,7 +382,7 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 				}
 				dir = filepath.Join(base, item.Name())
 				count, split = 31370, 15707
-				if schedule == "STACK-007" || schedule == "COMPACT-002" {
+				if schedule == "STACK-007" || schedule == "COMPACT-002" || schedule == "COMPACT-004" {
 					count, split = 31383, 15748
 				}
 			}
@@ -383,6 +392,9 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
 			if schedule == "COMPACT-002" {
 				expandCapture(t, r, p.Profile[:], data, split)
+			} else if schedule == "COMPACT-004" {
+				control := readObservations(t, filepath.Join(dir, "ready.pcap"), r.ReadyHash, r.ReadyFrames)
+				checkNegotiation(t, r, p.Profile[:], heads[0].Keys, data, control, split)
 			}
 			if data[0].us < boot[11].us || data[split-1].us > boot[12].us || (!r.Early && (data[split].us < boot[14].us || data[count-1].us > boot[15].us)) {
 				t.Fatal("phase order")

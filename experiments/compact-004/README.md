@@ -100,3 +100,128 @@ Repeat the four large assignments with unchanged actor binaries, timing,
 resource limits and assertions. On failure also preserve any available
 tap files before stopping the container. Never count an incomplete tap
 as a passing run. Do not promote UNKNOWN to a successful receipt.
+
+## Measured on 2026-12-18
+
+The separate [timer test](../interop-001/goreceiver/lab_late_test.go)
+reproduced UNKNOWN on a **second** fresh receipt at a fixed 1,000 ms
+timeout. The same receipt replayed again failed the sequence check.
+The stream advanced once. This demonstrates a possible sequence. The
+first large attempt remains unexplained. The hypothesis and repeat
+procedure were recorded at `09d02c6d3c17649893dd726335da319e80ba4857`.
+The four large transfers completed on repeat.
+
+In the 32 short transfers without injection, 12 used compact records.
+The rest kept full frames. The baseline-only exchanges each consumed
+324,068 bytes. Upgrading all actors brought this to 186,020 bytes from
+A and 184,220 from B. Each of the four injected cases used 325,820
+bytes including twelve READY frames. None sent a compact record.
+Baseline participants never received a compact frame. READY frames
+could reach their interfaces but had no matching actor socket.
+
+The following link totals include the data and receipt paths, routing,
+handshakes, retries, the held probe and all READY frames. The full
+comparison is computed by expanding precisely the same trace and
+removing READY. It is 35,291,658 bytes for each large trial.
+Each also used 18 issuer frames on separate links. Time uses
+the sender's clock from activation to completion.
+
+| Source | Support | READY frames | IXC1 frames | Link bytes | Reduction | Elapsed s | Recovery s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 1111 | 12 | 31,225 | 16,558,410 | 53.08% | 23.876 | 1.027 |
+| B | 1111 | 12 | 31,228 | 16,556,610 | 53.09% | 26.553 | 1.011 |
+| A | 1110 | 8 | 15,636 | 25,911,226 | 26.58% | 27.119 | 0.973 |
+| B | 1101 | 10 | 15,589 | 25,939,718 | 26.50% | 22.876 | 1.021 |
+
+With 1110 the sender switched to a full-only relay. With 1101 the
+sender started on a full-only relay and gained compression after
+failover and session renewal. The number of initial full frames varies
+with delivery of READY. Each encoding decision used the sender's own
+reported activation position. Public replay checks its consistency
+with the captured packets. Scheduling inside an actor is not
+independently observable.
+
+Across 40 completed exchanges Python and Go replayed 136,584 BCP or
+IXC1 frames, 282 READY frames (41,172 bytes) and 720 issuer frames.
+The 94,870 compact records each restored 600 bytes. Twelve deliberately
+altered signatures failed verification and six valid responses were
+ignored by the test sender. The recovery interval from R's final
+decision to all eight receipts ranged from 0.955005 to 1.040201 s.
+The original timer starts before R stops. The C decoder and Linux
+counter checks passed. Both endpoint signatures bind the same digest.
+This review cannot decrypt the stream or independently confirm storage.
+
+## Offline verification
+
+Use Python 3.13 with [locked packages](../../bcp/requirements.lock)
+and Go 1.26. The [Python reviewer](verify_ready.py) rechecks full
+admission, application commitments, interface counters, control
+signatures, the activation log and withdrawal. The [Go tests](../interop-001/goreceiver/lab_negotiated_test.go)
+check expansion, signed records, directions, current paths and the
+issuer transcript. Both readers share authorship.
+
+All 36 short captures are in Git. For each large trial Git contains
+the report, READY capture and issuer history. By default Python checks
+the large reports, control digest, issuer and endpoint signatures.
+Go checks their issuer history. Full data replay and READY binding to
+the seeds require the separate large capture archive. Extract it to an
+empty directory. Export `IPVX_READY_CAPTURES` as the absolute path of
+its `evidence` folder before running these commands.
+
+```sh
+python3 -B -m unittest discover -s experiments/compact-004 -v
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run '^TestEthernet(Negotiated|LateCompletion)$' -count=1 -v ./...)
+if test -n "${IPVX_READY_CAPTURES:-}"; then
+  for trial in "$IPVX_READY_CAPTURES"/*-1000000; do
+    python3 -I -B experiments/compact-004/verify_ready.py "$trial" || exit 1
+  done
+fi
+```
+
+## Repeating a trial
+
+Use the [STACK-006 isolated test](../stack-006/README.md#repeat-the-isolated-test)
+build and restrictions with the following changes. Extract actor and
+supervisor sources from `7e5715bd7617ad8f01b77c5377def41182b4495f`.
+In the same disposable image, include a second binary named
+`/usr/local/bin/legacy` with the same permissions, built from the
+baseline revision above with the identical Go 1.26.4 build command.
+Use Linux ARM64. Check both SHA-256 values before running.
+
+| Installed binary | SHA-256 |
+| --- | --- |
+| stacklab | `36daac86fd0a3b55a9fe4c74f4150265e4c4fe45d45223e18f37e4ce10a7f36a` |
+| legacy | `07fd978f7ad0eddfc0bde92b1dac92cfe54030738e6a08df8ff94526cc26e0a4` |
+
+The report lists both installed binaries. The support mask and
+language assignments determine the program started per slot. In
+particular, the 0000 trial runs only baseline programs. Add the
+following files to the STACK-006 input tar.
+
+```text
+experiments/stack-007/window_peer.py
+experiments/stack-007/window.py
+experiments/compact-002/expand.py
+experiments/compact-003/negotiate.py
+experiments/compact-004/participant.py
+experiments/compact-004/legacy.py
+experiments/compact-004/observe_ready.py
+experiments/compact-004/lab.py
+```
+
+Use the following command inside that container for the A, R, 1110
+example. The six arguments are source, Go relay, R fault, support,
+additional fault and byte count. Preserve all four files on success,
+including the 24-byte empty READY capture on the all-baseline path.
+Keep any available tap files on failure and stop before another run.
+
+```sh
+timeout 90 /opt/lab/bin/python -I -B experiments/compact-004/lab.py A R carrier 1110 none 1000000 > report.json
+tar cf - report.json transfer.pcap boot.pcap ready.pcap
+```
+
+A successful replay does not establish a general upgrade path.
+Both baseline and upgraded actors belong to this laboratory.
+Real devices, adverse timing, arbitrary loss, isolation on a shared
+physical segment and discovery of unrelated experimental protocols
+remain untested.

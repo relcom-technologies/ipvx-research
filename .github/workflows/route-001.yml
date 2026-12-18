@@ -7,6 +7,7 @@ on:
       - 'experiments/compact-001/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
+      - 'experiments/compact-004/**'
       - 'experiments/interop-003/**'
       - 'experiments/stream-001/**'
       - 'experiments/bootstrap-001/**'
@@ -50,6 +51,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/interop-002 -v
       - run: python3 -B -m unittest discover -s experiments/compact-002 -v
       - run: python3 -B -m unittest discover -s experiments/compact-003 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-004 -v
       - run: python3 -B -m unittest discover -s experiments/interop-003 -v
       - run: python3 -B -m unittest discover -s experiments/stack-001 -v
       - run: python3 -B -m unittest discover -s experiments/stack-002 -v
