@@ -75,6 +75,15 @@ The [Linux builds](../experiments/interop-001/goreceiver/README.md#linux-portabi
 returned identical 91-case answers on arm64 and on emulated amd64 and
 riscv64. Physical device tests remain open.
 
+[STACK-005](../experiments/stack-005/README.md) replaced the prepared
+sessions with fresh enrollment, name checks and authenticated sessions
+over eight virtual Ethernet links. Go and Python each originated a
+1,000,000-byte transfer with relay loss, one duplicate and a withdrawal.
+Both programs replayed the recorded exchanges. One initial large capture
+failed timestamp ordering. Both large transfers passed on repeat with
+a shared monotonic capture clock. The controller still coordinates
+failover and simulates protocol time. The 1 GB acceptance exercise is open.
+
 [STACK-004](../experiments/stack-004/README.md) closed the command pipes
 after activation. In eight isolated Ethernet trials the endpoints used
 local carrier or the receipt timeout to recover via S in 1.006–1.019 s,

@@ -173,3 +173,13 @@ The race-enabled mixed tests also passed on the development host.
 These results concern the one-frame reader. They provide no measurement
 of real routers, instruction timing, embedded memory use or mixed
 traffic between physical architectures.
+
+## Separate Ethernet experiment
+
+[STACK-005](../../stack-005/README.md) uses the explicit `stacklab`
+build tag on Linux. That laboratory executable accepts only inherited
+test ports in a restricted container. It generates fresh in-memory
+device keys and verifies local issuer updates and name proofs. It
+shares the binary decoder, authentication and policy checks with this
+reader. The default executable continues to accept only the fixed
+INTEROP-001 input. Neither executable is a production service.

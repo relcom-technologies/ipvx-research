@@ -9,6 +9,7 @@ on:
       - 'docs/proposals/bcp-0.2/**'
       - 'experiments/bootstrap-002/**'
       - 'experiments/interop-002/**'
+      - 'experiments/stack-005/**'
       - '.github/workflows/name-001.yml'
 permissions: {contents: read}
 jobs:
@@ -25,9 +26,9 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.24.x', cache: false}
       - run: python3 -B -m unittest -v
-      - run: test -z "$(gofmt -l reader.go reader_test.go boot.go boot_test.go corpus_test.go)"
-      - run: GOPROXY=off go vet reader.go reader_test.go boot.go boot_test.go corpus_test.go
-      - run: GOPROXY=off go test -v reader.go reader_test.go boot.go boot_test.go corpus_test.go
+      - run: test -z "$(gofmt -l *.go)"
+      - run: GOPROXY=off go vet ./...
+      - run: GOPROXY=off go test -v ./...
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -53,6 +54,9 @@ jobs:
           python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
           test -z "$(gofmt -l *.go)"
           go vet -tags exchange ./...
+          go vet -tags stacklab ./...
+          go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript' ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
           go build -trimpath -o "$out/read" .
           "$out/read" < "$IPVX_REQUEST" > "$out/answer.json"
           python3 -I -S -B ../kit.py check "$out/answer.json"

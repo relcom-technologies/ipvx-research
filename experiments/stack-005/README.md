@@ -111,3 +111,75 @@ controller obtains the PCAP times. Anchor both captures to one initial
 wall clock reading plus elapsed monotonic time. Keep all raw timestamps,
 the original strict ordering test, stream limits and the Go binary.
 The protocol's synthetic clock remains separate.
+
+## Results
+
+The repeat used `27dee0b15290ecd38d142d54db8351b056de0950`. Both
+series used Go 1.26.4 for Linux arm64 with executable SHA-256
+`08a279e9dee1c284d28b578386060f85f35a73fc96a7406c0792b8c6f2530a95`
+and local image ID
+`sha256:2b3a5fb1c157b2dda6d9b496132a06cb5e5467f3040f8ef48b242738a892d841`.
+
+| Report | Sender → receiver | Primary → alternate | Unique chunks | Data-link frames | Local transfer (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| [A, R, 8,193](evidence/a-r-8193/report.json) | Go → Python | Go → Python | 65 | 283 | 207 |
+| [A, S, 8,193](evidence/a-s-8193/report.json) | Go → Python | Python → Go | 65 | 283 | 190 |
+| [B, R, 8,193](evidence/b-r-8193/report.json) | Python → Go | Go → Python | 65 | 283 | 180 |
+| [B, S, 8,193](evidence/b-s-8193/report.json) | Python → Go | Python → Go | 65 | 283 | 260 |
+| [A, S, 1,000,000](evidence/a-s-1000000/report.json) | Go → Python | Python → Go | 7,813 | 31,275 | 14,357 |
+| [B, R, 1,000,000](evidence/b-r-1000000/report.json) | Python → Go | Go → Python | 7,813 | 31,275 | 14,956 |
+
+Each row had 15 additional control frames. Both large runs above delivered
+the entire file with SHA-256
+`2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7`.
+Each captured 35,232,234 Ethernet bytes on the four data links.
+All six runs had one duplicate, no interface drops and no forwarded probe
+after withdrawal. The two initial large reports remain separate, including
+[A's failed timing check](first/a-s-1000000/report.json) and
+[B's successful check](first/b-r-1000000/report.json).
+
+Local elapsed time covers the supervisor's transfer loop, IPC, forced
+failure and retries. It excludes enrollment and the final probe. A one-second
+protocol timeout advances immediately on the simulated clock. The Go
+endpoint reopens a validated payload for the application after the reader
+checks it. These costs and the synthetic clock preclude link-speed,
+latency and comparative performance claims.
+
+## Evidence checks
+
+The [Go actor](../interop-001/goreceiver/lab_state.go) creates keys after
+the launcher drops capabilities. It validates issuer and local key bindings,
+checks both directed consents, tracks authenticated sequence floors, uses
+the two authorized advertised paths in cost order and limits the stream
+to eight outstanding chunks. Its state is volatile and specific to this
+four-slot profile. The [Python actor](../bootstrap-002/boot_actor.py)
+uses the original BCP core. All four live in a single network namespace.
+Language attribution, withdrawal decisions and timings are harness
+observations. The signatures alone do not prove these observations.
+
+The repository includes both PCAP files for each short transfer. The
+large reports include the SHA-256 of their full capture. All issuer
+captures are included. The separate large capture archive retains both
+the initial and repeated pairs. With local dependencies installed, run
+from the repository root.
+
+```sh
+python3 -B -m unittest discover -s experiments/stack-005 -v
+python3 -I -B experiments/stack-005/verify_mixed.py experiments/stack-005/evidence/a-s-8193
+(cd experiments/name-001 && GOPROXY=off GOTOOLCHAIN=local go test ./...)
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run 'TestEthernet|TestPublicEthernetTranscript' -v ./...)
+```
+
+By default the Python checks replay all short transfers and verify the
+large signed endpoint reports. Go rechecks enrollment for the main six
+reports and public link, sequence and authorization decisions on short
+transfers. Neither reader has private keys to decrypt the stored traffic.
+For the full review set `IPVX_LARGE_CAPTURES` to the absolute path of
+the extracted archive's `evidence` directory and rerun the Go command
+with `-count=1`. Run the following for the corresponding Python review.
+
+```sh
+for trial in a-s-1000000 b-r-1000000; do
+  python3 -I -B experiments/stack-005/verify_mixed.py "$IPVX_LARGE_CAPTURES/$trial"
+done
+```
