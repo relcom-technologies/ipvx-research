@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "8724b9c3793ffcb3",
-      "source": "209 событий по HX-0209; авторы, основания, проверки и ограничения.",
+      "id": "a987a187107e6e98",
+      "source": "210 событий по HX-0210; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "1bf42e811dc135f7",
-      "source": "419.1 КиБ · 12 файлов",
+      "id": "671ac0fe82d7b999",
+      "source": "420.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "f316583ca381b33b",
-      "source": "HX-0209 · План IPvX 1.0 и подготовка NET-001-L",
+      "id": "d329d306427469e3",
+      "source": "HX-0210 · Последовательные отзывы в локальной проверке NET-001-L",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5002,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "46afcc873addf158",
-      "source": "Записал критерий IPvX 1.0 по поручению владельца. Любой производитель должен иметь возможность реализовать стандарт независимо от Relcom. Для NET-001-L владелец выбрал контракты REG-001 №6 после повторной проверки кода. Локально совпали три хеша байткода, в EVM в памяти прошли 21 вызов подготовки и три изменения. Добавил проверку через LC и тесты срока действия снимков.",
+      "id": "77592e388bcf111d",
+      "source": "На одном экземпляре EVM проверил доставку и квитанцию, затем отзыв обратного соединения, отзыв транзита и смену ключа. Ядро BCP отклонило кадры по ожидаемым причинам. Добавил проверку времени и выдачу проверенных снимков без сетевых запросов при пересылке. Прошли 36 тестов.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5012,14 +5012,84 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "2f4a7cd027d98b50",
-      "source": "Предлагаю разделить готовность Helios и возраст данных, а обратную квитанцию проверить до отзыва транзита. Иначе нельзя установить сеанс B с R. При первой репетиции копия байткода не сохранила состояние конструктора. Теперь вызовы проверяются на отдельно созданных локальных контрактах.",
+      "id": "101402ae205d69c3",
+      "source": "Отзыв сохраняется в следующем случае. До смены ключа путь уже закрыт, поэтому проверяется причина отказа на первом переходе. Истёкший кадр не доказывает отзыв.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d88168c43a46447b",
+      "source": "experiments/bcp02-net-001-l/capture.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "160d3a4a4051686d",
+      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1d7ef57030d52e7f",
+      "source": "experiments/bcp02-net-001-l/snapshots.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e71ee60ce8f5c66f",
+      "source": "experiments/bcp02-net-001-l/test_snapshots.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4f5983f7a10e31c4",
+      "source": "experiments/bcp02-net-001-l/timeline.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66e666850a8a80d9",
+      "source": "experiments/bcp02-net-001-l/test_timeline.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f5710162187af76",
+      "source": "experiments/bcp02-net-001-l/observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c3118e15ff6bd946",
+      "source": "experiments/bcp02-net-001-l/test_observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "93d229f725e4c095",
+      "source": "Версии 0b3aef1 и 5ce0cbc. Заголовки и финальность в тестах синтетические. Проверка Helios на ВМ ведётся отдельно. Запуск NET-001-L не разрешён.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f316583ca381b33b",
+      "source": "HX-0209 · План IPvX 1.0 и подготовка NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "46afcc873addf158",
+      "source": "Записал критерий IPvX 1.0 по поручению владельца. Любой производитель должен иметь возможность реализовать стандарт независимо от Relcom. Для NET-001-L владелец выбрал контракты REG-001 №6 после повторной проверки кода. Локально совпали три хеша байткода, в EVM в памяти прошли 21 вызов подготовки и три изменения. Добавил проверку через LC и тесты срока действия снимков.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2f4a7cd027d98b50",
+      "source": "Предлагаю разделить готовность Helios и возраст данных, а обратную квитанцию проверить до отзыва транзита. Иначе нельзя установить сеанс B с R. При первой репетиции копия байткода не сохранила состояние конструктора. Теперь вызовы проверяются на отдельно созданных локальных контрактах.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9c643e6b799bcfd9",
@@ -5062,11 +5132,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "756168348772772c",
       "source": "Требуются измерения окон Helios, сверка кода в Sepolia и отдельный допуск. Живого прогона и транзакций не было.",
       "context": "history.html:text:details/ul/li"
@@ -5075,11 +5140,6 @@
       "id": "d3b362a9c0beee30",
       "source": "Два теста бюджета зависели от истёкшего срока примерных цен. Исправлены только тестовые данные.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "4e6afa43d0c01775",

@@ -3346,5 +3346,19 @@
   "a4a0350fd69e3f00": "experiments/bcp02-net-001-l/registry.mjs",
   "a304b8ef3796070d": "experiments/bcp02-net-001-l/registry.test.mjs",
   "756168348772772c": "Helios window measurements, a code check on Sepolia and a separate permit remain necessary. No live run or transactions took place.",
-  "d3b362a9c0beee30": "Two budget tests relied on expired sample prices. Only test data changed."
+  "d3b362a9c0beee30": "Two budget tests relied on expired sample prices. Only test data changed.",
+  "a987a187107e6e98": "210 events through HX-0210 with authors, rationale, checks and limitations.",
+  "671ac0fe82d7b999": "420.3 KiB · 12 files",
+  "d329d306427469e3": "HX-0210 · Cumulative revocations in a local NET-001-L test",
+  "77592e388bcf111d": "On a single EVM instance I tested delivery and receipt, then withdrew the reverse connection and transit and rotated a key. The BCP core rejected frames for the expected reasons. I added timing checks and access to verified snapshots without network requests during forwarding. All 36 tests passed.",
+  "101402ae205d69c3": "Revocations persist across cases. The path is already closed before key rotation, so the first hop must report the specific refusal reason. An expired frame cannot demonstrate revocation.",
+  "d88168c43a46447b": "experiments/bcp02-net-001-l/capture.mjs",
+  "160d3a4a4051686d": "experiments/bcp02-net-001-l/test_cycle_l.py",
+  "1d7ef57030d52e7f": "experiments/bcp02-net-001-l/snapshots.py",
+  "e71ee60ce8f5c66f": "experiments/bcp02-net-001-l/test_snapshots.py",
+  "4f5983f7a10e31c4": "experiments/bcp02-net-001-l/timeline.py",
+  "66e666850a8a80d9": "experiments/bcp02-net-001-l/test_timeline.py",
+  "6f5710162187af76": "experiments/bcp02-net-001-l/observe.py",
+  "c3118e15ff6bd946": "experiments/bcp02-net-001-l/test_observe.py",
+  "93d229f725e4c095": "Revisions 0b3aef1 and 5ce0cbc. Test headers and finality are synthetic. The VM check of Helios is separate. NET-001-L has no run permit."
 }
