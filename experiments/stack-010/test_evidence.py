@@ -65,6 +65,16 @@ class LocalEvidence(unittest.TestCase):
                 if other != name:
                     with self.subTest(trial=name, pins=other), self.assertRaisesRegex(ValueError, "local digest"):
                         verify(ROOT/name, reports_only=True, local_path=ROOT/other/"local.bin")
+                    # Check all thirty substitutions even if the report
+                    # has been rewritten to agree with the foreign file.
+                    alternate = (ROOT/other/"local.bin").read_bytes()
+                    pins = parse(alternate)
+                    report = json.loads((ROOT/name/"report.json").read_bytes())
+                    report.update(local_sha256=sha256(alternate).hexdigest(), profile=pins.profile.hex())
+                    report["test_trust"]["witnesses"] = [k.hex() for k in pins.witnesses]
+                    report["bootstrap"]["pins"] = {str(n): k.hex() for n,k in enumerate(pins.devices, 1)}
+                    with self.subTest(trial=name, pins=other), self.assertRaisesRegex(ValueError, "challenge"):
+                        review(report, (ROOT/name/"boot.pcap").read_bytes(), None, alternate)
         trial = ROOT/CASES[0]
         with tempfile.TemporaryDirectory() as work:
             external = Path(work)/"selected.bin"

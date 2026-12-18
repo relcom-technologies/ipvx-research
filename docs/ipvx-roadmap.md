@@ -62,8 +62,15 @@ registry selection to a local 312-byte file. Two offline readers accepted
 the six corresponding synthetic histories and rejected all twelve
 cross-network substitutions. Both also verified a fresh fourth deployment
 without changing code. The same lab generated all keys. Provisioning real
-devices, migrating roots, independently controlled witnesses and testing
-native forwarding under those roots remain open.
+devices, migrating roots and independently controlled witnesses remain open.
+
+[STACK-010](../experiments/stack-010/README.md) used locally provisioned
+roots through enrollment, name verification, routing and withdrawal.
+With the same four device keys but different founding witnesses, eight
+signed HELLOs produced eight profile refusals and no response frames.
+With matching local settings six isolated Ethernet transfers completed,
+including 1 MB in both directions. The original controller still selected
+all trust groups. Cross-operator policy and root rotation remain untested.
 
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can

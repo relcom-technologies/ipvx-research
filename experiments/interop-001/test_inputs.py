@@ -26,7 +26,18 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 43)
+            self.assertEqual(len(set(z.namelist())), 54)
+            captures = {"experiments/stack-010/"+case+"/"+name
+                        for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
+                        for name in ("local.bin", "boot.pcap", "transfer.pcap")}
+            captures.add("experiments/stack-010/split/relays.bin")
+            self.assertEqual({name for name in z.namelist() if name.endswith((".bin",".pcap"))}, captures)
+            for name in captures:
+                self.assertEqual(z.read(name), self.read(name))
+                if name.endswith(".bin"):
+                    self.assertEqual(len(z.read(name)), 312)
+                    self.assertTrue(z.read(name).startswith(b"IXP3"))
+            self.assertFalse(any(name.endswith("/report.json") for name in z.namelist()))
             self.assertEqual(sha256(z.read("experiments/bootstrap-003/examples.json")).hexdigest(),
                              "4620ff868f7aae62b508bca94cc6505aae81012e554fe7bcd326b7934bac681b")
             self.assertEqual(sha256(z.read("experiments/stack-009/timer-cases.json")).hexdigest(),
@@ -39,7 +50,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertNotIn("..", Path(path).parts)
                 self.assertFalse(Path(path).is_absolute())
                 self.assertNotIn("oracle", path)
-                self.assertTrue(path.endswith((".md", ".json")) or path == "SHA256SUMS.txt")
+                self.assertTrue(path.endswith((".md", ".json")) or path == "SHA256SUMS.txt" or path in captures)
             manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)

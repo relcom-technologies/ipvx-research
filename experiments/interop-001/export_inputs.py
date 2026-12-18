@@ -32,6 +32,11 @@ NOTES = (
     "experiments/stack-009/timer-cases.json",
     "experiments/bootstrap-003/README.md",
     "experiments/bootstrap-003/examples.json",
+    "experiments/stack-010/README.md",
+    *("experiments/stack-010/"+case+"/"+name
+      for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
+      for name in ("local.bin", "boot.pcap", "transfer.pcap")),
+    "experiments/stack-010/split/relays.bin",
 )
 TEMPLATES = ("START.md", "start-ru.md", "evidence.md")
 
