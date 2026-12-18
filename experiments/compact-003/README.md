@@ -112,3 +112,45 @@ provided keys, frame hashes, per-direction sequences, session pairing,
 paths, request bindings, relay preservation and actual encoding choices.
 It uses no decryption keys. Public replay alone cannot authenticate
 membership, recover plaintext, prove storage or confirm the loss mask.
+
+## Local results, 2026-12-18
+
+At revision `c0be13f3abdd64359f3cd06f2cb74f5467a87863`, Go completed
+512 of 512 in-memory exchanges. Each receiver checked the exact
+385 bytes. All requests were acknowledged. Python replayed 8,192
+frames and 1,024 signed READY records. Of 256 directions enabled by
+valid signatures, only 92 actually used IXC1. A full input forces
+full output on all remaining hops for that request and response.
+Loss masks that target an absent READY are redundant. Counts describe
+this finite matrix, with no assumed frequency in a deployed network.
+
+| Directions using IXC1 per case | Cases | IXC1 frames |
+| --- | ---: | ---: |
+| 0 | 448 | 0 |
+| 1 | 48 | 144 |
+| 2 | 8 | 48 |
+| 3 | 4 | 36 |
+| 4 | 4 | 48 |
+
+Reconstructed full frames cost 9,102,336 bytes, including Ethernet
+headers and both receipt hops. The encoded frames cost 8,936,736
+bytes. The READY bodies cost another 135,168 bytes before any
+framing. This leaves 30,432 bytes (0.33%) in this short matrix.
+A separate control transport could erase the saving. Even when
+comparing equal frame counts, the result depends on transfer size,
+support and loss. This does not measure throughput or Ethernet cost.
+
+The complete trace is separate. Its SHA-256 is
+`d229d76f31208d293120cd314b191363615ce317fb0d6097523334f612aca052`.
+[Case 113](sample.json) has all three nodes enabled and no lost
+READY. Its 16 frames cost 10,578 bytes plus 528 bytes of READY, versus
+17,778 bytes in full form. Mutating the recorded loss or support masks,
+replaying a packet and altering the first or last byte of every key,
+frame and response all caused rejection. The Go reader also rejected
+924 single-byte mutations across the seven example records.
+
+Both programs share authorship. Local tests of expiry, withdrawal and
+reordering are separate from the 512 exchanges. The live COMPACT-002
+observations used preconfigured support. Transport isolation, real
+scheduling, simultaneous losses and unmodified external devices remain
+open for COMPACT-003.

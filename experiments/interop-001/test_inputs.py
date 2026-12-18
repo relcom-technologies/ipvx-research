@@ -26,7 +26,9 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 35)
+            self.assertEqual(len(set(z.namelist())), 37)
+            self.assertEqual(sha256(z.read("experiments/compact-003/examples.json")).hexdigest(),
+                             "d025db8789ac5445ded3a4b409f61f425473d97ee700514eba1e1ba1fb576b50")
             self.assertEqual(z.namelist(), sorted(set(z.namelist())))
             self.assertTrue(all(i.compress_type == ZIP_STORED for i in z.infolist()))
             for path in z.namelist():

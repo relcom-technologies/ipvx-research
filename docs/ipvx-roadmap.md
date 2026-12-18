@@ -125,7 +125,15 @@ context was restored by a full retry in 1.003–1.026 s. Support was
 preconfigured and the sender bounded the loss to one request.
 [INTEROP-003](../experiments/interop-003/README.md) publishes 96
 additional offline link cases with independent scoring. Automated
-negotiation and testing by external implementers remain open.
+negotiation on a live link and testing by external implementers remain open.
+
+[COMPACT-003](../experiments/compact-003/README.md) tried a signed
+readiness record per context. All 512 in-memory cases completed,
+including partial support and lost responses. A full input kept later
+hops full. In 448 cases no compact frame was sent. After counting the
+unframed control records the aggregate saving was 0.33% for this
+385-byte workload. The extension still needs an isolated transport,
+external implementations and measurements over real links.
 
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
