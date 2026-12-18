@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "120ec3f60118fe71",
-      "source": "228 событий по HX-0228; авторы, основания, проверки и ограничения.",
+      "id": "686a3564f3b29df7",
+      "source": "229 событий по HX-0229; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "42ebae90ab0dc2fb",
-      "source": "444.2 КиБ · 12 файлов",
+      "id": "fd14d1c634e19c49",
+      "source": "445.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,9 +4987,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "0a6ed2b13dbb88c6",
-      "source": "HX-0228 · Обмен пакетами между Go и Python и проверка трёх сборок Linux в INTEROP-001",
+      "id": "10b0370b84024ce4",
+      "source": "HX-0229 · Воспроизводимый комплект заданий для самостоятельной реализации IPvX",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "c17bc454a9367fbb",
@@ -4997,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "6d65d370aac208b7",
-      "source": "Реализовал обработку кадров на Go. Все 91 решение совпали с образцом на macOS и в трёх сборках Linux. В 12 опытах Go и Python менялись ролями отправителя, маршрутизатора и получателя. В каждом опыте отправитель получил хеш исходных данных в зашифрованной квитанции. Обе реализации проверили все 48 кадров.",
+      "id": "4bdc1dbdb6e7804b",
+      "source": "Добавил сборку архива из выбранной ревизии Git. Внутри описания, 91 пример обработки кадров и имён, отдельно 48 примеров начальной загрузки, две пустые формы ответа и лист условий опыта. Реализации и готовые наборы ответов исключены.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5012,79 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "f8963cd7074e2e6e",
-      "source": "При усечении примера 5 удалился лишний байт и восстановился пример 43. Выделил это в отдельный тест. Проверки отклонили 11 924 усечения правильных кадров и 11 924 изменения одного байта. Прямой запуск двух сборок вернул ошибку формата. Для x86-64 и RISC-V применил QEMU, для ARM64 — виртуальную машину Linux на ARM.",
+      "id": "3b7e878466c0a985",
+      "source": "Фиксированный список файлов, порядок и метаданные ZIP позволяют сравнивать сборки побайтно. Два запуска дали одинаковый архив. Три теста проверяют состав, отказ при изменении входных данных и сохранность существующего файла.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ee903151b3a32bde",
+      "source": "experiments/interop-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ff377cdbef0b1fd1",
+      "source": "experiments/interop-001/test_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4f526f0e8b230a0c",
+      "source": "experiments/interop-001/pack/START.md.in",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4ee77b7b43b4e593",
+      "source": "experiments/interop-001/pack/start-ru.md.in",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b9c2f6cd74c9b797",
+      "source": "experiments/interop-001/pack/evidence.md.in",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "14fa7b6af0375ad0",
+      "source": "Ревизия 5d0b414ced325da6c12d7241cfc034ce83426cf1. Примеры открыты, некоторые результаты описаны в документации. Контрольные суммы не подписаны. Отдельно нужны подтверждение независимости авторов и решение об условиях использования.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0a6ed2b13dbb88c6",
+      "source": "HX-0228 · Обмен пакетами между Go и Python и проверка трёх сборок Linux в INTEROP-001",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "6d65d370aac208b7",
+      "source": "Реализовал обработку кадров на Go. Все 91 решение совпали с образцом на macOS и в трёх сборках Linux. В 12 опытах Go и Python менялись ролями отправителя, маршрутизатора и получателя. В каждом опыте отправитель получил хеш исходных данных в зашифрованной квитанции. Обе реализации проверили все 48 кадров.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f8963cd7074e2e6e",
+      "source": "При усечении примера 5 удалился лишний байт и восстановился пример 43. Выделил это в отдельный тест. Проверки отклонили 11 924 усечения правильных кадров и 11 924 изменения одного байта. Прямой запуск двух сборок вернул ошибку формата. Для x86-64 и RISC-V применил QEMU, для ARM64 — виртуальную машину Linux на ARM.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "0552c746612a81d7",
@@ -5082,24 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "3fc9208468d43dec",
       "source": "Обмен по ревизии 242a5e1cbc0e1d6e9a15de215422b72b6d68fa56. Проверки по 82886b1f4ed70b5ed92859415fa912e4878c16ab. Общий автор, один оператор, учебные ключи, готовые сеансы и каналы между процессами. Испытания на физических маршрутизаторах и независимая разработка ещё нужны.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d61db9d05f42df35",
@@ -5572,11 +5627,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "cea0bb247d81b0b8",
       "source": "Проверяю заголовки до контрольной точки, два пути с одним номером позиции, отправителя, вызов и события. Вычисляю расход и цену газа. Сверил вызов N07a с журналом Python на синтетических данных.",
       "context": "history.html:text:section/details/p"
@@ -5939,11 +5989,6 @@
     {
       "id": "bed6e12c4ba45285",
       "source": "experiments/bootstrap-001/test_bootstrap.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ee903151b3a32bde",
-      "source": "experiments/interop-001/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
