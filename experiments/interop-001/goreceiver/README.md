@@ -183,3 +183,13 @@ device keys and verifies local issuer updates and name proofs. It
 shares the binary decoder, authentication and policy checks with this
 reader. The default executable continues to accept only the fixed
 INTEROP-001 input. Neither executable is a production service.
+
+In the Go `stacklab` stream sender, a completed request leaves the
+eight-slot send window. Its original binding and result digest remain
+in memory for this stream, at most 7,813 entries for 1,000,000 bytes.
+The [late completion test](lab_late_test.go) checks the active policy
+and replay window even for an already completed request. A fresh
+authenticated duplicate is counted separately and cannot advance the
+stream. The fixed peer and request history live only in this process.
+See [COMPACT-004](../../compact-004/README.md#follow-up-correction-for-late-completions)
+for the pre-change observations and the separate follow-up test.

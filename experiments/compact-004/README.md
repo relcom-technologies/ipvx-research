@@ -103,7 +103,7 @@ as a passing run. Do not promote UNKNOWN to a successful receipt.
 
 ## Measured on 2026-12-18
 
-The separate [timer test](../interop-001/goreceiver/lab_late_test.go)
+The separate [original timer test](https://github.com/relcom-technologies/ipvx-research/blob/09d02c6d3c17649893dd726335da319e80ba4857/experiments/interop-001/goreceiver/lab_late_test.go)
 reproduced UNKNOWN on a **second** fresh receipt at a fixed 1,000 ms
 timeout. The same receipt replayed again failed the sequence check.
 The stream advanced once. This demonstrates a possible sequence. The
@@ -150,6 +150,26 @@ decision to all eight receipts ranged from 0.955005 to 1.040201 s.
 The original timer starts before R stops. The C decoder and Linux
 counter checks passed. Both endpoint signatures bind the same digest.
 This review cannot decrypt the stream or independently confirm storage.
+
+## Follow-up correction for late completions
+
+All 40 successful captures above predate this change. The Go lab sender
+now retains the request binding and final result digest after releasing
+the send slot, as required for duplicate completions in the
+[BCP proposal](../../docs/proposals/bcp-0.2/README.md). A message ID
+can select a candidate only. Current peer, session, signature, request
+hash, decryption, authorization and replay checks still apply. A fresh
+matching completion consumes its hop sequence and adds no send credit.
+A different final result gives MESSAGE_CONFLICT. An absent request
+still gives UNKNOWN.
+
+The [regression test](../interop-001/goreceiver/lab_late_test.go)
+repeats the two deliveries, keeps another request pending, finishes
+385 bytes and checks that a later completion cannot trigger another
+probe. It also checks a conflicting result, wrong request hash,
+unknown request, replay and withdrawn policy. This uses a controlled
+clock and local actors. A delayed response over a live link remains
+to be tested. The earlier failed transfer remains unexplained.
 
 ## Offline verification
 

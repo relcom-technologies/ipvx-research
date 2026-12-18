@@ -143,8 +143,11 @@ first large attempt stopped on an unmatched receipt. Four subsequent
 1 MB transfers completed, including failover in both directions
 between baseline and upgraded relays. Link bytes fell about 53% with
 all nodes upgraded and about 26.5% with one baseline relay. Both
-program versions came from this lab. The unmatched receipt, physical
-deployment and external interoperability remain open.
+program versions came from this lab. A subsequent controlled test
+reproduced one way a late completion can become unmatched. The Go
+lab sender now checks completed requests without crediting them twice.
+The cause of the original failure, a live delay test of the correction,
+physical deployment and external interoperability remain open.
 
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each

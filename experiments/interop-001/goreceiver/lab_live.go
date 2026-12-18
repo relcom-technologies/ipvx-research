@@ -243,6 +243,10 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 		return false
 	}
 	m := l.receive(peer, raw)
+	if m["disposition"] == "DUPLICATE_RECEIPT" {
+		l.counts["DUPLICATE_RECEIPT"]++
+		return false
+	}
 	if l.codec != nil && l.codec.enabled {
 		l.admitted(peer, f)
 	} else if l.ready != nil && l.ready.full {

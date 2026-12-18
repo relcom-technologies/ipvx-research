@@ -63,6 +63,19 @@ func (a *actor) receive(peer int, raw []byte) meta {
 		demand(f.session == l.id && l.id != (id{}), auth)
 	}
 	s.hello, s.challenge = l.hello, l.challenge
+	var completed completedRequest
+	var late bool
+	if f.kind == 6 && a.stream != nil && a.stream.sender {
+		// The message ID only selects a local candidate. Authenticate and
+		// decrypt against that original request with the current view.
+		// The replay-floor map stays shared, the live outbox is untouched.
+		completed, late = a.stream.completed[id(f.b[240:])]
+		if late {
+			verification := *s
+			verification.outbox = []sent{completed.request}
+			s = &verification
+		}
+	}
 	action, code := s.receive(raw)
 	success(code)
 	info := meta{"action": action, "kind": f.kind, "disposition": nil, "out": nil}
@@ -88,6 +101,12 @@ func (a *actor) receive(peer int, raw []byte) meta {
 				info["disposition"], info["out"] = a.accept(plain, msg, hash, peer)
 			} else {
 				demand(f.kind == 6, invalid)
+				if late {
+					demand(len(plain) >= 138 && plain[96] == 2, invalid)
+					demand(sha256.Sum256(plain[138:]) == completed.result, "MESSAGE_CONFLICT")
+					info["disposition"] = "DUPLICATE_RECEIPT"
+					return info
+				}
 				a.acknowledge(msg, plain)
 				info["disposition"] = "RECEIPT"
 			}

@@ -16,6 +16,15 @@ type flight struct {
 	attempts int
 	due      uint64
 }
+
+// Keep the original request binding after it leaves the active send window.
+// The keys are immutable inside this one-stream, one-peer lab. State lives
+// for the transfer, including a cutover to an identical signed registry.
+type completedRequest struct {
+	request sent
+	result  id
+}
+
 type stream struct {
 	sender               bool
 	token                [16]byte
@@ -24,6 +33,7 @@ type stream struct {
 	data                 []byte
 	base, window, credit int
 	sent                 map[int]flight
+	completed            map[id]completedRequest
 	acked                map[int]bool
 	buffered             map[int][]byte
 }
@@ -43,6 +53,7 @@ func (a *actor) start(size int) meta {
 	demand(a.n <= 2 && a.stream == nil && size > 0 && size <= maxObject, denied)
 	s := &stream{sender: true, total: size, data: make([]byte, size), window: 1, sent: map[int]flight{}, acked: map[int]bool{}}
 	rand.Read(s.token[:])
+	s.completed = make(map[id]completedRequest)
 	demand(!zero(s.token[:]), invalid)
 	for i := range s.data {
 		s.data[i] = byte(i % 251)
@@ -69,6 +80,8 @@ func (a *actor) emitPart(pos int, attempts int) meta {
 	hash := sha256.Sum256(plain)
 	msg := messageID(plain)
 	if attempts == 1 {
+		_, done := s.completed[msg]
+		demand(!done, invalid)
 		demand(len(a.view.outbox) < 8, denied)
 		a.view.outbox = append(a.view.outbox, sent{Source: uint64(a.n), Destination: uint64(3 - a.n),
 			Message: hx(msg[:]), Hash: hx(hash[:])})
@@ -134,17 +147,23 @@ func (a *actor) acknowledge(msg id, plain []byte) {
 	demand(messageID(s.part(pos)) == msg, invalid)
 	_, pending := s.sent[pos]
 	demand(pending, invalid)
+	_, done := s.completed[msg]
+	demand(!done && len(s.completed) < (s.total+chunk-1)/chunk, invalid)
+	idx := -1
+	for i, request := range a.view.outbox {
+		if request.Message == hx(msg[:]) {
+			idx = i
+			break
+		}
+	}
+	demand(idx >= 0, "UNKNOWN")
+	s.completed[msg] = completedRequest{a.view.outbox[idx], sha256.Sum256(plain[138:])}
+	a.view.outbox = append(a.view.outbox[:idx], a.view.outbox[idx+1:]...)
 	delete(s.sent, pos)
 	s.acked[pos] = true
 	for s.acked[s.base] {
 		delete(s.acked, s.base)
 		s.base = min(s.total, s.base+chunk)
-	}
-	for i, r := range a.view.outbox {
-		if r.Message == hx(msg[:]) {
-			a.view.outbox = append(a.view.outbox[:i], a.view.outbox[i+1:]...)
-			break
-		}
 	}
 	s.credit++
 	if s.credit >= s.window {
