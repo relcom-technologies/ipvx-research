@@ -3741,5 +3741,21 @@
   "e1cef2dd94b4ea34": "experiments/interop-001/goreceiver/lab_late_test.go",
   "cef1e09581415b71": "experiments/interop-001/goreceiver/lab_data.go",
   "19c9a2859c2869f8": "experiments/interop-001/goreceiver/lab_stream.go",
-  "157eaf4bc57d4c98": "Ensayo 7e5715bd7617ad8f01b77c5377def41182b4495f. El primer intento grande se detuvo sin captura. Se desconoce la causa de UNKNOWN. Verificación e0f516cf6634d6cd25cd9d9901bc5de3d2ff26dc. Probé la corrección 29aea2f22891fee01b23a16d3cd92faa58a8000b por separado con un reloj controlado. Un autor y un operador, enlaces virtuales."
+  "157eaf4bc57d4c98": "Ensayo 7e5715bd7617ad8f01b77c5377def41182b4495f. El primer intento grande se detuvo sin captura. Se desconoce la causa de UNKNOWN. Verificación e0f516cf6634d6cd25cd9d9901bc5de3d2ff26dc. Probé la corrección 29aea2f22891fee01b23a16d3cd92faa58a8000b por separado con un reloj controlado. Un autor y un operador, enlaces virtuales.",
+  "2905356e459fafae": "237 entradas hasta HX-0237 con autores, motivos, comprobaciones y límites.",
+  "6049aa1e00474d49": "459.5 KiB · 12 archivos",
+  "785385f84a52e06c": "HX-0237 · Confirmación retrasada y renovación de rutas bajo carga",
+  "8430dd921557d63d": "En STACK-008 retuve la primera confirmación en una red Ethernet aislada hasta el reintento. El emisor Go contó el resultado una vez. En dos transferencias de 8.193 bytes y en la repetición completada de 1 MB, las ocho respuestas tras el fallo llegaron por la ruta alternativa en 0,959–1,009 s. Verifiqué 32.105 tramas y 54 tramas del emisor del registro en Python y Go.",
+  "42d21751a9645048": "El primer intento de 1 MB se detuvo con NO_AUTHORIZED_ROUTE. Las 1.924 tramas registradas muestran 476 solicitudes distintas antes de la primera renovación prevista a los 512 bloques. Repetí el ensayo renovando cada 256 bloques con la misma vigencia de cinco segundos. La transferencia terminó en 21,192 s tras 30 renovaciones. La carga varió y no se pudo aislar el efecto del intervalo.",
+  "a4b8b59c7a87bd5e": "experiments/stack-008/README.md",
+  "69a3f31a6b322f98": "experiments/stack-008/delay.py",
+  "2eeb506db2c0e8ec": "experiments/stack-008/delayed.py",
+  "f85773f0c649c660": "experiments/stack-008/verify_delay.py",
+  "b1704d96c442a2e7": "experiments/stack-008/test_delay.py",
+  "d63c4fc1a7e8f5ff": "experiments/stack-008/evidence/carrier-8193/report.json",
+  "4d0d7cd80e0ec236": "experiments/stack-008/evidence/silent-8193/report.json",
+  "0329898ca8d68c85": "experiments/stack-008/interrupted/transfer.pcap",
+  "72b1d68bc8dc4e8e": "experiments/stack-008/interrupted/boot.pcap",
+  "025b657af5ad6138": "experiments/stack-008/evidence/silent-1000000/report.json",
+  "fd0d7e0bdbab5ab0": "Serie inicial cee758af0558ba9ef893e47fdfdd15b8a6d5b708, registro del fallo 7aecc88a8e3847705da75e7b978921f9d9a53565, repetición 853342d55a34a4ebbfa59f2f4dd81b217c5ace04. Verificación beb8b1f76de8a05fbebf073f979bf5496d2dad59. Un autor y un operador, tramas completas. La causa de UNKNOWN en COMPACT-004 sigue abierta. Falta probar la renovación por tiempo con carga variable."
 }

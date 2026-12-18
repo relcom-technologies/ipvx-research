@@ -3741,5 +3741,21 @@
   "e1cef2dd94b4ea34": "experiments/interop-001/goreceiver/lab_late_test.go",
   "cef1e09581415b71": "experiments/interop-001/goreceiver/lab_data.go",
   "19c9a2859c2869f8": "experiments/interop-001/goreceiver/lab_stream.go",
-  "157eaf4bc57d4c98": "Versuch 7e5715bd7617ad8f01b77c5377def41182b4495f. Der erste große Versuch brach ohne Mitschnitt ab. Die Ursache von UNKNOWN ist ungeklärt. Prüfung e0f516cf6634d6cd25cd9d9901bc5de3d2ff26dc. Korrektur 29aea2f22891fee01b23a16d3cd92faa58a8000b separat mit kontrollierter Uhr geprüft. Ein Autor und Betreiber, virtuelle Verbindungen."
+  "157eaf4bc57d4c98": "Versuch 7e5715bd7617ad8f01b77c5377def41182b4495f. Der erste große Versuch brach ohne Mitschnitt ab. Die Ursache von UNKNOWN ist ungeklärt. Prüfung e0f516cf6634d6cd25cd9d9901bc5de3d2ff26dc. Korrektur 29aea2f22891fee01b23a16d3cd92faa58a8000b separat mit kontrollierter Uhr geprüft. Ein Autor und Betreiber, virtuelle Verbindungen.",
+  "2905356e459fafae": "237 Einträge bis HX-0237 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "6049aa1e00474d49": "459.5 KiB · 12 Dateien",
+  "785385f84a52e06c": "HX-0237 · Verzögerte Bestätigung und Routenerneuerung unter Last",
+  "8430dd921557d63d": "In STACK-008 hielt ich die erste Bestätigung im isolierten Ethernet bis zur Wiederholung zurück. Der Go-Sender zählte das Ergebnis einmal. Bei zwei Übertragungen von je 8.193 Byte und dem abgeschlossenen zweiten Versuch mit 1 MB trafen alle acht Bestätigungen nach dem Ausfall über die Ersatzroute innerhalb von 0,959–1,009 s ein. Ich prüfte 32.105 Rahmen und 54 Rahmen des Ausstellers mit Python und Go.",
+  "42d21751a9645048": "Der erste Versuch mit 1 MB endete mit NO_AUTHORIZED_ROUTE. Die 1.924 aufgezeichneten Rahmen zeigen 476 verschiedene Anfragen vor der ersten geplanten Erneuerung nach 512 Blöcken. Ich wiederholte den Versuch mit Erneuerung nach je 256 Blöcken bei unveränderter Gültigkeit von fünf Sekunden. Die Übertragung endete nach 30 Erneuerungen in 21,192 s. Wegen unterschiedlicher Last bleibt die Wirkung des Intervalls allein unklar.",
+  "a4b8b59c7a87bd5e": "experiments/stack-008/README.md",
+  "69a3f31a6b322f98": "experiments/stack-008/delay.py",
+  "2eeb506db2c0e8ec": "experiments/stack-008/delayed.py",
+  "f85773f0c649c660": "experiments/stack-008/verify_delay.py",
+  "b1704d96c442a2e7": "experiments/stack-008/test_delay.py",
+  "d63c4fc1a7e8f5ff": "experiments/stack-008/evidence/carrier-8193/report.json",
+  "4d0d7cd80e0ec236": "experiments/stack-008/evidence/silent-8193/report.json",
+  "0329898ca8d68c85": "experiments/stack-008/interrupted/transfer.pcap",
+  "72b1d68bc8dc4e8e": "experiments/stack-008/interrupted/boot.pcap",
+  "025b657af5ad6138": "experiments/stack-008/evidence/silent-1000000/report.json",
+  "fd0d7e0bdbab5ab0": "Erste Serie cee758af0558ba9ef893e47fdfdd15b8a6d5b708, Fehlerprotokoll 7aecc88a8e3847705da75e7b978921f9d9a53565, Wiederholung 853342d55a34a4ebbfa59f2f4dd81b217c5ace04. Prüfung beb8b1f76de8a05fbebf073f979bf5496d2dad59. Ein Autor und Betreiber, vollständige Rahmen. Die Ursache von UNKNOWN in COMPACT-004 bleibt offen. Zeitgesteuerte Erneuerungen müssen bei wechselnder Last geprüft werden."
 }

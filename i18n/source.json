@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "ac1bd0b8b226fd4f",
-      "source": "236 событий по HX-0236; авторы, основания, проверки и ограничения.",
+      "id": "2905356e459fafae",
+      "source": "237 событий по HX-0237; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "3ef36293ca7ff6f4",
-      "source": "457.6 КиБ · 12 файлов",
+      "id": "6049aa1e00474d49",
+      "source": "459.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "72b0960c3668df79",
-      "source": "HX-0236 · Поэтапное обновление узлов Ethernet и повтор подтверждения",
+      "id": "785385f84a52e06c",
+      "source": "HX-0237 · Задержанное подтверждение и обновление маршрутов под нагрузкой",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "65738e7ed85ddcbe",
-      "source": "В COMPACT-004 завершились 36 коротких передач и четыре передачи по 1 МБ после остановки первой большой попытки. В изолированной сети проверил 16 сочетаний версий в обоих направлениях. При обновлении всех узлов объём трафика на 1 МБ уменьшился примерно на 53% относительно полных кадров, с одним старым ретранслятором примерно на 26,5%.",
+      "id": "8430dd921557d63d",
+      "source": "В STACK-008 на изолированных линиях Ethernet удерживал первое подтверждение до повторного запроса. Узел на Go учёл результат один раз. В двух передачах по 8 193 байта и в завершённом повторе на 1 МБ все восемь ответов после отказа маршрута пришли через запасной путь за 0,959–1,009 с. Сверил 32 105 кадров и 54 кадра издателя на Python и Go.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "5a972814872adac4",
-      "source": "Для постепенного внедрения проверил работу исходных программ с обновлёнными на одном канале. Python и Go повторно проверили 136 584 кадра данных и управления, 282 ответа READY и 720 кадров издателя. При игнорировании или искажении ответов все кадры оставались полными. После ошибки UNKNOWN воспроизвёл один возможный сценарий и научил отправитель Go учитывать совпадающее подтверждение только один раз.",
+      "id": "42d21751a9645048",
+      "source": "Первая передача 1 МБ остановилась с NO_AUTHORIZED_ROUTE. В 1 924 сохранённых кадрах видны 476 разных запросов до первого планового обновления после 512 частей. В повторе обновлял маршруты после 256 частей при том же сроке действия в пять секунд. Передача завершилась за 21,192 с после 30 обновлений. Нагрузка различалась, поэтому влияние интервала отдельно не установлено.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,131 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a4b8b59c7a87bd5e",
+      "source": "experiments/stack-008/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "69a3f31a6b322f98",
+      "source": "experiments/stack-008/delay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2eeb506db2c0e8ec",
+      "source": "experiments/stack-008/delayed.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f85773f0c649c660",
+      "source": "experiments/stack-008/verify_delay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b1704d96c442a2e7",
+      "source": "experiments/stack-008/test_delay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d63c4fc1a7e8f5ff",
+      "source": "experiments/stack-008/evidence/carrier-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4d0d7cd80e0ec236",
+      "source": "experiments/stack-008/evidence/silent-8193/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0329898ca8d68c85",
+      "source": "experiments/stack-008/interrupted/transfer.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "72b1d68bc8dc4e8e",
+      "source": "experiments/stack-008/interrupted/boot.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "025b657af5ad6138",
+      "source": "experiments/stack-008/evidence/silent-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e63ece437d7f4353",
+      "source": "experiments/stack-004/autonomous.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0354a8962ab820f3",
+      "source": "experiments/stack-006/endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e164022e69fbe78",
+      "source": "experiments/stack-006/verify_duplex.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5177c24105a6e74a",
+      "source": "experiments/interop-001/goreceiver/lab_window.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e1cef2dd94b4ea34",
+      "source": "experiments/interop-001/goreceiver/lab_late_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fa4498d0cee235e8",
+      "source": "experiments/interop-001/goreceiver/lab_duplex_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "fd0d7e0bdbab5ab0",
+      "source": "Исходная серия cee758af0558ba9ef893e47fdfdd15b8a6d5b708, запись сбоя 7aecc88a8e3847705da75e7b978921f9d9a53565, повтор 853342d55a34a4ebbfa59f2f4dd81b217c5ace04. Проверка beb8b1f76de8a05fbebf073f979bf5496d2dad59. Один автор и оператор, полные кадры. Причина UNKNOWN в COMPACT-004 остаётся открытой. Нужна проверка обновления по времени при разной нагрузке.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "72b0960c3668df79",
+      "source": "HX-0236 · Поэтапное обновление узлов Ethernet и повтор подтверждения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "65738e7ed85ddcbe",
+      "source": "В COMPACT-004 завершились 36 коротких передач и четыре передачи по 1 МБ после остановки первой большой попытки. В изолированной сети проверил 16 сочетаний версий в обоих направлениях. При обновлении всех узлов объём трафика на 1 МБ уменьшился примерно на 53% относительно полных кадров, с одним старым ретранслятором примерно на 26,5%.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "5a972814872adac4",
+      "source": "Для постепенного внедрения проверил работу исходных программ с обновлёнными на одном канале. Python и Go повторно проверили 136 584 кадра данных и управления, 282 ответа READY и 720 кадров издателя. При игнорировании или искажении ответов все кадры оставались полными. После ошибки UNKNOWN воспроизвёл один возможный сценарий и научил отправитель Go учитывать совпадающее подтверждение только один раз.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "514af546c07a868f",
@@ -5077,11 +5202,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "e1cef2dd94b4ea34",
-      "source": "experiments/interop-001/goreceiver/lab_late_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "cef1e09581415b71",
       "source": "experiments/interop-001/goreceiver/lab_data.go",
       "context": "history.html:text:ul/li/a"
@@ -5097,34 +5217,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9e6d3498ab16fcc9",
-      "source": ".github/workflows/route-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "157eaf4bc57d4c98",
       "source": "Опыт 7e5715bd7617ad8f01b77c5377def41182b4495f. Первая большая попытка остановилась без записи кадров. Причина UNKNOWN неизвестна. Проверка e0f516cf6634d6cd25cd9d9901bc5de3d2ff26dc. Исправление 29aea2f22891fee01b23a16d3cd92faa58a8000b проверено отдельно с управляемыми часами. Один автор и оператор, виртуальные каналы.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "71b7b8feba55fe71",
@@ -5327,21 +5422,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9e164022e69fbe78",
-      "source": "experiments/stack-006/verify_duplex.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "5177c24105a6e74a",
-      "source": "experiments/interop-001/goreceiver/lab_window.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "fa4498d0cee235e8",
-      "source": "experiments/interop-001/goreceiver/lab_duplex_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "e400524cf23ef70c",
       "source": "experiments/interop-001/goreceiver/lab_compact.go",
       "context": "history.html:text:ul/li/a"
@@ -5414,11 +5494,6 @@
     {
       "id": "f56b435f760c2268",
       "source": "experiments/stack-006/duplex.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "0354a8962ab820f3",
-      "source": "experiments/stack-006/endpoint.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5829,11 +5904,6 @@
     {
       "id": "c23b330be7cb3f83",
       "source": "experiments/stack-004/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "e63ece437d7f4353",
-      "source": "experiments/stack-004/autonomous.py",
       "context": "history.html:text:ul/li/a"
     },
     {
