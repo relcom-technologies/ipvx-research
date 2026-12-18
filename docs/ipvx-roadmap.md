@@ -70,7 +70,15 @@ With the same four device keys but different founding witnesses, eight
 signed HELLOs produced eight profile refusals and no response frames.
 With matching local settings six isolated Ethernet transfers completed,
 including 1 MB in both directions. The original controller still selected
-all trust groups. Cross-operator policy and root rotation remain untested.
+all trust groups. Cross-operator policy and live rotation remain untested.
+
+[BOOTSTRAP-004](../experiments/bootstrap-004/README.md) exercises one
+planned replacement of all four witness keys while preserving the original
+network identity. The two offline readers matched 50 open examples and
+the four ports of a fresh deployment. A local Python journal stopped use
+of the old head at the scheduled time, even without the new certificate.
+This assumes trusted time, local policy and storage. It does not cover
+emergency recovery, repeated rotation or a live transition between owners.
 
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can

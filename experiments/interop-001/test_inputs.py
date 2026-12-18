@@ -26,7 +26,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 54)
+            self.assertEqual(len(set(z.namelist())), 56)
             captures = {"experiments/stack-010/"+case+"/"+name
                         for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
                         for name in ("local.bin", "boot.pcap", "transfer.pcap")}
@@ -40,6 +40,8 @@ class PublicInputs(unittest.TestCase):
             self.assertFalse(any(name.endswith("/report.json") for name in z.namelist()))
             self.assertEqual(sha256(z.read("experiments/bootstrap-003/examples.json")).hexdigest(),
                              "4620ff868f7aae62b508bca94cc6505aae81012e554fe7bcd326b7934bac681b")
+            self.assertEqual(sha256(z.read("experiments/bootstrap-004/examples.json")).hexdigest(),
+                             "2bf1773713c0a35b6d96f2833994b4de095656370746ac991f36b5b7ffec81eb")
             self.assertEqual(sha256(z.read("experiments/stack-009/timer-cases.json")).hexdigest(),
                              "178f915ed9a57a247802ce4ddfa7beb238773c0811e9d75d5aeb64b670746fc7")
             self.assertEqual(sha256(z.read("experiments/compact-003/examples.json")).hexdigest(),

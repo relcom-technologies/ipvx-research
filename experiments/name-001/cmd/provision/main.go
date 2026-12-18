@@ -1,4 +1,4 @@
-// Command provision checks one artificial BOOTSTRAP-003 transcript offline.
+// Command provision checks BOOTSTRAP-003 or BOOTSTRAP-004 test records offline.
 package main
 
 import (
@@ -21,6 +21,9 @@ func read(path string, limit int64) ([]byte, bool) {
 }
 
 func check(args []string) bool {
+	if len(args) == 9 && args[0] == "rotate" {
+		return rotation(args[1:])
+	}
 	if len(args) != 5 || args[4] != "--trusted-test-clock" {
 		return false
 	}
