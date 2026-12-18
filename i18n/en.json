@@ -3376,5 +3376,16 @@
   "2c1ae93a1d37c801": "experiments/bcp02-net-001-l/inclusion.mjs",
   "d925dcb88b9b6f84": "experiments/bcp02-net-001-l/cadence.py",
   "85fecd9fda6384e2": "experiments/bcp02-net-001-l/test_cadence.py",
-  "4288ebfe12293c23": "Revisions b7629a3 and fd1bd34. The registry root, owner approvals and finality are test inputs. An external implementation and the NET-001-L run are still pending."
+  "4288ebfe12293c23": "Revisions b7629a3 and fd1bd34. The registry root, owner approvals and finality are test inputs. An external implementation and the NET-001-L run are still pending.",
+  "8016cd3f54e1ee4e": "212 events through HX-0212 with authors, rationale, checks and limitations.",
+  "83bde13e7b3ae741": "422.8 KiB · 12 files",
+  "e035b92f130d3ade": "HX-0212 · Two authorized paths and a proposed NET-001-L permit",
+  "1ec18f0021013c04": "In the local ROUTE-001 model I tested signed routes and selection under connection rules. After the primary path failed, the message went through another relay. The receiver recognized the duplicate. Revoking the alternate path stopped delivery. I used only an ephemeral test key for a separate L permit check.",
+  "e635f85bcf06aa5e": "Switching between available authorized routes requires no registry write. L needs a separate permit with explicit spending limits because the F permit forbids transactions.",
+  "45d2af9b3f3aacc5": "experiments/route-001/README.md",
+  "3b11496e9bc94d9f": "experiments/route-001/select_path.py",
+  "ecfae607e3a47752": "experiments/route-001/test_paths.py",
+  "34215d7ab7f8310d": "experiments/bcp02-net-001-l/review.py",
+  "deadd21a54bedc35": "experiments/bcp02-net-001-l/test_review.py",
+  "7a0dff337582ac92": "Revisions c97601a and e131633. Six routing tests and four permit tests passed. Sessions and faults were simulated. Failover time was not measured. The owner has issued no L run permit."
 }

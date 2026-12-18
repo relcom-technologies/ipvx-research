@@ -3376,5 +3376,16 @@
   "2c1ae93a1d37c801": "experiments/bcp02-net-001-l/inclusion.mjs",
   "d925dcb88b9b6f84": "experiments/bcp02-net-001-l/cadence.py",
   "85fecd9fda6384e2": "experiments/bcp02-net-001-l/test_cadence.py",
-  "4288ebfe12293c23": "Revisiones b7629a3 y fd1bd34. La raíz del registro, las aprobaciones de los propietarios y la finalidad son datos de prueba. Quedan pendientes una implementación externa y la ejecución de NET-001-L."
+  "4288ebfe12293c23": "Revisiones b7629a3 y fd1bd34. La raíz del registro, las aprobaciones de los propietarios y la finalidad son datos de prueba. Quedan pendientes una implementación externa y la ejecución de NET-001-L.",
+  "8016cd3f54e1ee4e": "212 eventos hasta HX-0212 con autores, motivos, comprobaciones y limitaciones.",
+  "83bde13e7b3ae741": "422.8 KiB · 12 archivos",
+  "e035b92f130d3ade": "HX-0212 · Dos rutas autorizadas y propuesta de permiso para NET-001-L",
+  "1ec18f0021013c04": "En el modelo local ROUTE-001 comprobé las firmas de las rutas y la selección según los permisos de conexión. Tras fallar la ruta principal, el mensaje pasó por otro repetidor. El receptor reconoció el duplicado. Al revocar la ruta alternativa cesó la entrega. Para verificar por separado el permiso de L usé solo una clave de prueba temporal.",
+  "e635f85bcf06aa5e": "El cambio entre rutas autorizadas no requiere escribir en el registro. L necesita un permiso separado con límites de gasto explícitos porque el permiso de F prohíbe las transacciones.",
+  "45d2af9b3f3aacc5": "experiments/route-001/README.md",
+  "3b11496e9bc94d9f": "experiments/route-001/select_path.py",
+  "ecfae607e3a47752": "experiments/route-001/test_paths.py",
+  "34215d7ab7f8310d": "experiments/bcp02-net-001-l/review.py",
+  "deadd21a54bedc35": "experiments/bcp02-net-001-l/test_review.py",
+  "7a0dff337582ac92": "Revisiones c97601a y e131633. Pasaron seis pruebas de rutas y cuatro de permisos. Se simularon sesiones y fallos. No se midió el tiempo de conmutación. El propietario no ha emitido permiso para ejecutar L."
 }

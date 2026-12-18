@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "f1e9b666e020df54",
-      "source": "211 событий по HX-0211; авторы, основания, проверки и ограничения.",
+      "id": "8016cd3f54e1ee4e",
+      "source": "212 событий по HX-0212; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "7335e9309a7d4c9d",
-      "source": "421.6 КиБ · 12 файлов",
+      "id": "83bde13e7b3ae741",
+      "source": "422.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "a6f40e505670a6b8",
-      "source": "HX-0211 · NAME-001 и проверка событий NET-001-L",
+      "id": "e035b92f130d3ade",
+      "source": "HX-0212 · Два разрешённых пути и проект допуска NET-001-L",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5002,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "880e4b823d8d00db",
-      "source": "Предложил формат доказательства имени IPvX. Две реализации моего авторства на Python и Go совпали на 40 примерах. Проверил в модели передачу имени, удаление и конфликт подтверждённых состояний. Для NET-001-L проверил события 24 вызовов в локальной EVM и добавил анализатор интервалов Helios.",
+      "id": "1ec18f0021013c04",
+      "source": "В локальной модели ROUTE-001 проверил подписи путей и выбор с учётом прав соединения. После потери основного пути сообщение прошло через другой ретранслятор. Получатель распознал повтор. После отзыва запасного пути передача прекратилась. В отдельной проверке допуска L использовал только временный тестовый ключ.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5012,14 +5012,69 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "69466750a3d02b0d",
-      "source": "Только проверенное отсутствие записи означает отсутствие имени. Право пересылать данные проверяется отдельно. При первом тесте квитанций ожидал старую версию правила. Контракт увеличивает версию до события Withdrawn. Исправил проверку и повторил тесты.",
+      "id": "e635f85bcf06aa5e",
+      "source": "Смена доступного маршрута в пределах уже выданных прав не требует записи в реестр. Для L требуется самостоятельный допуск с явными пределами расходов, поскольку допуск F запрещает транзакции.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "45d2af9b3f3aacc5",
+      "source": "experiments/route-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3b11496e9bc94d9f",
+      "source": "experiments/route-001/select_path.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ecfae607e3a47752",
+      "source": "experiments/route-001/test_paths.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "34215d7ab7f8310d",
+      "source": "experiments/bcp02-net-001-l/review.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "deadd21a54bedc35",
+      "source": "experiments/bcp02-net-001-l/test_review.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7a0dff337582ac92",
+      "source": "Версии c97601a и e131633. Прошли шесть проверок маршрутов и четыре проверки проекта допуска. Сеансы и отказы заданы в тесте. Время переключения не измерялось. Допуск владельца на запуск L не выдавался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a6f40e505670a6b8",
+      "source": "HX-0211 · NAME-001 и проверка событий NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "880e4b823d8d00db",
+      "source": "Предложил формат доказательства имени IPvX. Две реализации моего авторства на Python и Go совпали на 40 примерах. Проверил в модели передачу имени, удаление и конфликт подтверждённых состояний. Для NET-001-L проверил события 24 вызовов в локальной EVM и добавил анализатор интервалов Helios.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "69466750a3d02b0d",
+      "source": "Только проверенное отсутствие записи означает отсутствие имени. Право пересылать данные проверяется отдельно. При первом тесте квитанций ожидал старую версию правила. Контракт увеличивает версию до события Withdrawn. Исправил проверку и повторил тесты.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "85b39dafe47a391e",
@@ -5077,19 +5132,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "4288ebfe12293c23",
       "source": "Версии b7629a3 и fd1bd34. Корень реестра, согласия владельцев и финальность в тестах заданы заранее. Внешней реализации и запуска NET-001-L пока нет.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d329d306427469e3",
