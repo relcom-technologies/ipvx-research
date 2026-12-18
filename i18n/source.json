@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "61591f098f013287",
-      "source": "221 событий по HX-0221; авторы, основания, проверки и ограничения.",
+      "id": "40b0db18c04a8ab8",
+      "source": "223 событий по HX-0223; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "f445a89b71d4a69c",
-      "source": "434.4 КиБ · 12 файлов",
+      "id": "f5ac0f8b776ea329",
+      "source": "437.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "4d59ff5f6a8a1836",
-      "source": "HX-0221 · Дисковые журналы и зашифрованные файлы в STACK-001",
+      "id": "1922fc885a3da375",
+      "source": "HX-0223 · Начальная загрузка по отдельным линиям Ethernet в BOOTSTRAP-002",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "261756ab0acc40c4",
-      "source": "Две передачи по 1 000 000 байт завершились через запасной путь. После открытия баз только для чтения в каждом опыте нашёл 7 813 доставок и 7 813 подтверждений. Отклонённая проба осталась без квитанции.",
+      "id": "98ce937b1039f891",
+      "source": "В каждом из двух запусков четыре узла передали открытые ключи, получили подписанное состояние и доказательства имён. Зафиксировал 15 кадров управления и 283 кадра данных. В обоих направлениях дошли 8 193 байта. После отзыва передача прекратилась.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,179 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a307bf3c78296f18",
-      "source": "Сохраняю файлы и журнал BCP на диске для ограничения расхода памяти. При переполнении базы повторный откат скрывал причину отказа. Узел теперь распознаёт её и останавливается. Прошли 13 тестов, включая аварийный выход после записи.",
+      "id": "365c29cb0f78a7db",
+      "source": "Проверил подписи, привязку ключей и смену состояния по записям кадров на Python и Go. Python дополнительно сверил порядок событий на восьми парах интерфейсов и счётчики. Прошли девять тестов Python, тесты Go и отдельная проверка прежнего сценария STACK-002.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "b6ee548139eb3653",
+      "source": "experiments/bootstrap-002/boot_actor.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cdb593148c1047b3",
+      "source": "experiments/bootstrap-002/boot_links.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9d0cdf2af22b4e58",
+      "source": "experiments/bootstrap-002/link_record.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "64dcabce4abb3fd4",
+      "source": "experiments/bootstrap-002/native_lab.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "794e5b9030380277",
+      "source": "experiments/bootstrap-002/verify_boot.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9a24d6ae352dda11",
+      "source": "experiments/bootstrap-002/test_captures.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "522e9feed4e3d73e",
+      "source": "experiments/bootstrap-002/test_link_record.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4e8ac7873ab2f24a",
+      "source": "experiments/bootstrap-002/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "292bc9110f594726",
+      "source": "experiments/bootstrap-002/evidence/a/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9850ad41bba03053",
+      "source": "experiments/bootstrap-002/evidence/a/boot.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "84f42a2f0358c2d2",
+      "source": "experiments/bootstrap-002/evidence/a/transfer.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4a6702d56b70dc08",
+      "source": "experiments/bootstrap-002/evidence/b/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e673f186f60c8c9a",
+      "source": "experiments/bootstrap-002/evidence/b/boot.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e49bbdad8b03c882",
+      "source": "experiments/bootstrap-002/evidence/b/transfer.pcap",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f0fa2fcc7a1fa32",
+      "source": "experiments/name-001/boot.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f321d4e758531d5",
+      "source": "experiments/name-001/boot_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "37b61f76064756bd",
+      "source": "Запуски по ревизии 064be6dc175466aa1e071d2a948b1904ed1d3b90. Проверки по dbf6e004432e3c25e967e9c08aa6452d7e7ab442. Один оператор задавал допуск, время и ключи свидетелей. Оба проверяющих модуля имеют общего автора. Окончательность состояния сети не проверена.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ee119c9a917d6b79",
+      "source": "HX-0222 · Восстановление передачи после аварийного выхода узла в STACK-003",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "d1ba4bddb85e236d",
+      "source": "В 18 коротких опытах прервал отправителя или получателя на девяти этапах в обоих направлениях. В двух опытах по 1 000 000 байт узел восстановил 500 096 байт, отклонил старый сеанс и закончил через запасной путь. В каждом случае получил 7 813 уникальных доставок.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f987b79f14e7ebbe",
+      "source": "Сверяю файл с журналом и защищённой записью о ходе передачи до возобновления. В 15 тестах проверил также потерю журнала, порчу файла, смену ключей и отзыв во время простоя. При изменении контрольной точки узел останавливается.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f4b70884c68a0c98",
+      "source": "experiments/stack-003/actor.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93ff6770ee887969",
+      "source": "experiments/stack-003/durable.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eedc479457f1061c",
+      "source": "experiments/stack-003/exercise_restart.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "347866208cba1493",
+      "source": "experiments/stack-003/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f00fb81fa90ae2c2",
+      "source": "experiments/stack-003/test_restart.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c125d40350d0b35",
+      "source": "experiments/stack-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eb12aac2fb9c8641",
+      "source": "Измерения по ревизии f506be112e425d721169283e8de7228c9da1d0b2. Локальные каналы и модельные часы. Управляющий процесс сохранил ключи. Потеря машины и откат всего диска не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "4d59ff5f6a8a1836",
+      "source": "HX-0221 · Дисковые журналы и зашифрованные файлы в STACK-001",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "261756ab0acc40c4",
+      "source": "Две передачи по 1 000 000 байт завершились через запасной путь. После открытия баз только для чтения в каждом опыте нашёл 7 813 доставок и 7 813 подтверждений. Отклонённая проба осталась без квитанции.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a307bf3c78296f18",
+      "source": "Сохраняю файлы и журнал BCP на диске для ограничения расхода памяти. При переполнении базы повторный откат скрывал причину отказа. Узел теперь распознаёт её и останавливается. Прошли 13 тестов, включая аварийный выход после записи.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ce0446c7d9e8586d",
@@ -5052,19 +5217,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "b53185657b466e32",
       "source": "Измерения по ревизии 20b557659a1162a009dee489d85030813f6f509e. Локальные каналы и модельные часы. Совместное восстановление файла и журнала после аварии узла пока не проверено.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "27c1bf2a4a94f0b7",
@@ -5159,11 +5314,6 @@
     {
       "id": "522c9d7833f9f9af",
       "source": "experiments/stream-001/test_transfer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {
