@@ -6,8 +6,11 @@ test vectors. No Sepolia requests, real Ether, sockets or capture claims.
 from dataclasses import replace
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import select
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -27,6 +30,7 @@ from snapshots import SnapshotPort
 from decision import check_copy
 from review import encode
 from test_decision import claimed
+from state_pipe import PipePort, Publisher, SIZE
 
 HERE = Path(__file__).resolve().parent
 A, R, B = 1, 2, 3
@@ -134,9 +138,9 @@ class CumulativeCases(unittest.TestCase):
         self.cycle = Cycle(self.enterContext(tempfile.TemporaryDirectory()), chain)
         self.addCleanup(self.cycle.close)
 
-    def refusal(self, reason, fn, *args):
+    def refusal(self, reason, fn, *args, **kwargs):
         with self.assertRaises(Reject) as caught:
-            fn(*args)
+            fn(*args, **kwargs)
         self.assertEqual(caught.exception.code, reason)
 
     def test_journal_replays_24_checked_evm_calls(self):
@@ -164,6 +168,195 @@ class CumulativeCases(unittest.TestCase):
         self.assertEqual(events[-2]["spent_wei"], 480)
         with self.assertRaisesRegex(ValueError, "closed"):
             slot.reserve(now, stage="N06", transaction=tx, gas=50, fee_per_gas=2)
+
+    def local_pipe(self):
+        x = self.cycle
+        scope = self.chain.selection
+        source = SnapshotPort(x.nodes[A].adapter, scope, wall=lambda: x.now, monotonic=lambda: x.mono)
+        reader, writer = os.pipe()
+        self.addCleanup(os.close, reader)
+        handle = os.fdopen(writer, "wb", buffering=0)
+        self.addCleanup(handle.close)
+        sender = Publisher(source, [writer])
+        port = PipePort(reader, sender.public, self.chain.binding, scope,
+                        wall=lambda: x.now, monotonic=lambda: x.mono)
+        return sender, port, handle
+
+    def pipe_read(self, port, **kwargs):
+        return port.read(self.chain.selection, clock_trusted=True, now=self.cycle.now, **kwargs)
+
+    def test_pipe_rejects_replay_changed_data_and_missing_record(self):
+        for tag in ("replay", "gap", "tamper", "short", "wrong key", "wrong order"):
+            with self.subTest(tag=tag):
+                sender, port, handle = self.local_pipe()
+                out = handle.fileno()
+                sender.poll(clock_trusted=True)
+                first = os.read(port.fd, SIZE)
+                self.assertEqual(len(first), 1041)
+                self.assertEqual(len(first), SIZE)
+                if tag == "wrong key":
+                    other, _, _ = self.local_pipe()
+                    port = PipePort(port.fd, other.public, self.chain.binding, self.chain.selection,
+                                    wall=lambda: self.cycle.now, monotonic=lambda: self.cycle.mono)
+                if tag == "wrong order":
+                    changed = replace(self.chain.selection, nfts=(3, 2, 1))
+                    port = PipePort(port.fd, sender.public, self.chain.binding, changed,
+                                    wall=lambda: self.cycle.now, monotonic=lambda: self.cycle.mono)
+                if tag == "replay":
+                    os.write(out, first)
+                    self.pipe_read(port)
+                if tag == "gap":
+                    sender.poll(clock_trusted=True)
+                else:
+                    if tag == "tamper":
+                        first = first[:80] + bytes([first[80] ^ 1]) + first[81:]
+                    if tag == "short":
+                        first = first[:-1]
+                    os.write(out, first)
+                reason = "STATE_CONFLICT" if tag in ("gap", "replay") else "STATE_UNAVAILABLE"
+                def read():
+                    return port.read(port.selection, clock_trusted=True, now=self.cycle.now)
+                self.refusal(reason, read)
+                sender.poll(clock_trusted=True)
+                self.refusal(reason, read)
+
+    def test_pipe_does_not_extend_probe_or_assume_restart_ancestry(self):
+        sender, port, _ = self.local_pipe()
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port)
+        first = sender.poll(clock_trusted=True)
+        self.cycle.advance(4)
+        sender.poll(clock_trusted=True)
+        self.assertEqual(self.pipe_read(port).view, sender.port.read(
+            port.selection, now=self.cycle.now, clock_trusted=True).view)
+        self.cycle.advance(3)
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port)
+        self.chain.syncing = {"currentBlock": "0x1"}
+        self.assertEqual(sender.poll(clock_trusted=True), first)
+        self.assertEqual(self.pipe_read(port).view.latest.checkpoint, first)
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port,
+                     confirmed_core_checkpoint=self.chain.points[0])
+        self.refusal("FINALITY_REQUIRED", self.pipe_read, port, packet_checkpoint=self.chain.points[0])
+
+    def test_pipe_loses_writer_and_cannot_use_old_state(self):
+        sender, port, writer = self.local_pipe()
+        sender.poll(clock_trusted=True)
+        self.pipe_read(port)
+        writer.close()
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port)
+
+    def test_pipe_clock_jump_is_terminal(self):
+        sender, port, _ = self.local_pipe()
+        sender.poll(clock_trusted=True)
+        self.pipe_read(port)
+        self.cycle.now += 6
+        self.refusal("TIME_UNTRUSTED", self.pipe_read, port)
+        self.cycle.now -= 6
+        self.refusal("TIME_UNTRUSTED", self.pipe_read, port)
+
+    def test_pipe_outage_code_applies_while_writer_remains_open(self):
+        sender, port, _ = self.local_pipe()
+        sender.poll(clock_trusted=True)
+        self.pipe_read(port)
+        self.chain.syncing = {"currentBlock": "0x1"}
+        self.refusal("STATE_UNAVAILABLE", sender.poll, clock_trusted=True, barrier=True)
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port)
+        self.chain.syncing = False
+        self.refusal("STATE_UNAVAILABLE", sender.poll, clock_trusted=True)
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, port)
+
+    def test_pipe_forwards_latest_change_before_a_frame(self):
+        sender, port, _ = self.local_pipe()
+        first = sender.poll(clock_trusted=True)
+        self.pipe_read(port)
+        self.chain.head = 2
+        self.cycle.advance(384)
+        new = sender.poll(clock_trusted=True)
+        view = self.pipe_read(port, packet_checkpoint=first, confirmed_core_checkpoint=first).view
+        self.assertEqual(view.latest.checkpoint, new)
+        self.assertEqual(view.packet.checkpoint, first)
+        self.assertTrue(view.attestation.latest_extends_saved)
+        self.assertEqual(view, sender.port.read(self.chain.selection, now=self.cycle.now, clock_trusted=True,
+                         packet_checkpoint=first, confirmed_core_checkpoint=first).view)
+
+    def test_reader_process_to_three_cores_and_n08(self):
+        x = self.cycle
+        ends = [os.pipe() for _ in range(3)]
+        for read_fd, _ in ends:
+            self.addCleanup(os.close, read_fd)
+        outputs = [write_fd for _, write_fd in ends]
+        code = "import sys; sys.path.insert(0,sys.argv.pop(1)); import runpy; runpy.run_module('pipe_fixture', run_name='__main__')"
+        try:
+            child = subprocess.Popen([sys.executable, "-B", "-c", code, str(HERE), *map(str, outputs)],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     cwd=HERE.parents[1], pass_fds=outputs)
+        finally:
+            for fd in outputs:
+                os.close(fd)
+
+        def finish():
+            child.stdin.close()
+            child.stdout.close()
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=10)
+        self.addCleanup(finish)
+
+        def drive(message):
+            child.stdin.write(json.dumps(message).encode('ascii') + b"\n")
+            child.stdin.flush()
+            self.assertTrue(select.select([child.stdout], [], [], 10)[0], "reader timeout")
+            return child.stdout.readline(200).decode("ascii").strip()
+
+        key = bytes.fromhex(drive(self.data))
+        for peer, (fd, _) in zip((A, R, B), ends):
+            x.nodes[peer].adapter = PipePort(fd, key, self.chain.binding, self.chain.selection,
+                                             wall=lambda: x.now, monotonic=lambda: elapsed)
+
+        def update(head, syncing=False):
+            reply = drive([x.now, elapsed, head, syncing, False])
+            self.assertEqual(reply, self.chain.points[head].encode().hex())
+            for peer in (A, R, B):
+                self.assertEqual(x.state(peer).latest.checkpoint, self.chain.points[head])
+
+        elapsed = 0
+        with patch.object(LoopbackHTTP, "_exchange", side_effect=AssertionError("RPC in core")):
+            update(1)
+            x.handshake(A, R)
+            x.handshake(R, B)
+            data = x.data("pipe")
+            self.assertEqual(x.transfer(A, B, data).plaintext, b"public test")
+            self.assertEqual(x.transfer(B, A, x.probe(data)).disposition, "RECEIPT")
+            # Move to a fresh session before the snapshot changes. The test
+            # clock advances by 384 s while the cores are idle.
+            for head, stage in [(2, "N07b"), (3, "N07a"), (4, "N06")]:
+                x.advance(380)
+                elapsed += 380
+                update(head-1, syncing=True)
+                x.handshake(A, R)
+                if head < 4:
+                    x.handshake(R, B)
+                if head == 2:
+                    data = x.data("last receipt")
+                    x.transfer(A, B, data)
+                    probe = x.probe(data)
+                elif head == 3:
+                    probe = x.data("last edge")
+                else:
+                    probe = x.probe()
+                x.advance(5)
+                elapsed += 5
+                update(head)
+                self.refusal("KEY_REVOKED" if head == 4 else "POLICY_DENIED",
+                             x.receive, R, B if head == 2 else A, probe, stage)
+            self.assertEqual(drive([x.now, elapsed, 4, True, True]), "STATE_UNAVAILABLE")
+            self.assertEqual(child.wait(timeout=5), 0)
+            for peer in (A, R, B):
+                self.refusal("STATE_UNAVAILABLE", x.state, peer)
+            delta = self.chain.points[4].timestamp + 1801 - x.now
+            x.advance(delta)
+            elapsed += delta
+            for peer in (A, R, B):
+                self.refusal("STATE_STALE", x.state, peer)
 
     def test_delivery_and_cumulative_revocations(self):
         x = self.cycle
