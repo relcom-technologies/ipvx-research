@@ -123,3 +123,70 @@ It checks all interface counters, including the retired ports. Separate
 smoke tests then exercised forward renewal and reverse early withdrawal.
 Explicit drain barriers also precede both signed transitions in the full
 matrix. Retain the failure separately from any later results.
+
+## Recorded runs on 2026-12-18
+
+All eight combinations used revision
+`65cc13943df689aa317458aceeb9e52cafe2f700` and local image
+`sha256:ac3528efb50c33ea0bfe56d0dc81b924161c8b3438503741a323492062df7521`.
+Times below are local actor reports in microseconds. The recovery interval
+starts at R's last decision, immediately before discarding the receipt,
+and ends at the sender's first confirmed prefix through S. Renewal measures
+from the issuer's start of distribution of height 2 until the source accepts
+the replacement advertisement. It excludes time to produce the signed state.
+
+| Source | Failure | Change | Recovery µs | Renewal µs | Confirmed bytes |
+|---|---|---|---:|---:|---:|
+| A | Carrier | [Renew](evidence/a-carrier-refresh/report.json) | 1,015,633 | 18,315 | 8,193 |
+| A | Carrier | [Withdraw](evidence/a-carrier-withdraw/report.json) | 1,019,055 | — | 128 |
+| A | Silent | [Renew](evidence/a-silent-refresh/report.json) | 1,014,474 | 16,062 | 8,193 |
+| A | Silent | [Withdraw](evidence/a-silent-withdraw/report.json) | 1,013,788 | — | 128 |
+| B | Carrier | [Renew](evidence/b-carrier-refresh/report.json) | 1,015,729 | 18,474 | 8,193 |
+| B | Carrier | [Withdraw](evidence/b-carrier-withdraw/report.json) | 1,005,973 | — | 128 |
+| B | Silent | [Renew](evidence/b-silent-refresh/report.json) | 1,013,977 | 18,688 | 8,193 |
+| B | Silent | [Withdraw](evidence/b-silent-withdraw/report.json) | 1,012,079 | — | 128 |
+
+Both endpoints observed carrier loss 939–4,938 µs after the controller
+reaped R, including the link changes. Both failure modes waited for the
+same STREAM-001 retry timer. Silent failure produced suspicion at the
+sender and a corresponding path change at the receiver after a verified
+duplicate. The sender cannot identify which component lost the return
+traffic. These eight trials cannot establish a general availability bound.
+
+Each renewal used 309,284 Ethernet bytes on the data links and 10,566
+on issuer links. Each early withdrawal used 16,012 and 7,749 respectively.
+No new data frame followed the withdrawal. The early case checks the
+relay's policy locally. The late case checks an actual held packet.
+
+### Offline verification
+
+Run from the root with the BCP dependencies installed. No Docker or
+network privileges are needed. The first command checks all eight trials
+and rejection cases. The second audits a single directory.
+
+```sh
+python3 -B -m unittest discover -s experiments/stack-004 -v
+python3 -I -B experiments/stack-004/verify_live.py experiments/stack-004/evidence/a-silent-refresh
+```
+
+The verifier reconstructs each height from the enrollment frames and
+witness signatures. It checks per-port control bytes, state commitments,
+name proofs, checkpoint and session changes, hop and source signatures,
+path bindings, request hashes from the public input pattern, endpoint
+statements, retries, packet IDs, link sequences and byte counts. It
+compares reported clock readings and event order with the declared bounds.
+Only a complete transfer has a signed receiver statement. The public
+capture contains ciphertext. The verifier cannot decrypt it or validate
+reported timing independently of the test host.
+
+### Scope
+
+The standby route was announced before transfer. Link exclusion lasts for
+this experiment. There is no proof of recovery from congestion, ambiguous
+multi-hop loss, simultaneous loss of both paths or reintegration of a
+returning relay. The application pauses at a declared drained boundary.
+The unchanged registry is reaffirmed under a new signed checkpoint. Other
+changes stop this handover. There is no transparent migration of a live
+window or durable recovery across checkpoint changes. The test stops
+before the local five-second route cache deadline. Longer transfers
+require fresh advertisements and further session renewal checks.

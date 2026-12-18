@@ -33,6 +33,11 @@ execution fails this local test. An injected link state is not a failure
 detector. Measuring detection, convergence, packet loss and state growth
 across independently operated routers remains open.
 
+[STACK-004](../stack-004/README.md) exercises the selection rule over
+isolated Linux veth pairs with receiver-confirmed failover after local
+carrier loss or an unresponsive relay. Its two cases share the same
+STREAM-001 retry timer and one administrator.
+
 Run from the repository root with the BCP Python requirements installed.
 
 ```sh

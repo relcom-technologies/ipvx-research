@@ -62,6 +62,14 @@ cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score
 separate from the 91 BCP and naming cases. Both local readers share authorship.
 
+[STACK-004](../experiments/stack-004/README.md) closed the command pipes
+after activation. In eight isolated Ethernet trials the endpoints used
+local carrier or the receipt timeout to recover via S in 1.006–1.019 s,
+before any new registry statement. Four transfers renewed sessions and
+routes on an unchanged registry at a new signed height and completed.
+Four stopped after 128 bytes on withdrawal. The single test issuer, short
+transfer and deliberately drained window limit these observations.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport
