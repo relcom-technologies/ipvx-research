@@ -146,8 +146,17 @@ all nodes upgraded and about 26.5% with one baseline relay. Both
 program versions came from this lab. A subsequent controlled test
 reproduced one way a late completion can become unmatched. The Go
 lab sender now checks completed requests without crediting them twice.
-The cause of the original failure, a live delay test of the correction,
-physical deployment and external interoperability remain open.
+The cause of the original failure remains open.
+
+[STACK-008](../experiments/stack-008/README.md) held a receipt across
+a real timeout on isolated full-frame Ethernet. Two short exchanges
+completed. A 1 MB attempt stopped before its first planned route
+renewal, after 476 distinct messages. The repeat renewed every 256
+chunks and finished with 30 renewal rounds. The sender counted one
+duplicate receipt separately and recovered eight outstanding requests
+through S in 0.959336 s. The interrupted capture is preserved. A
+time-based renewal strategy under variable load, reversed roles,
+physical deployment and independent interoperability remain open.
 
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each

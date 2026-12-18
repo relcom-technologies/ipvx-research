@@ -168,8 +168,9 @@ repeats the two deliveries, keeps another request pending, finishes
 385 bytes and checks that a later completion cannot trigger another
 probe. It also checks a conflicting result, wrong request hash,
 unknown request, replay and withdrawn policy. This uses a controlled
-clock and local actors. A delayed response over a live link remains
-to be tested. The earlier failed transfer remains unexplained.
+clock and local actors. [STACK-008](../stack-008/README.md) later tested
+a delayed response on isolated full-frame Ethernet with a real timer.
+The earlier failed transfer remains unexplained.
 
 ## Offline verification
 

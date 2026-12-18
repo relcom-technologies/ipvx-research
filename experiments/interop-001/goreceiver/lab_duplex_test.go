@@ -30,6 +30,10 @@ type liveReport struct {
 	Actors     map[string]struct {
 		Heads     []string
 		Readiness map[string]linkDecision
+		Counts    map[string]int
+		Held      uint64 `json:"held_us"`
+		Retry     uint64 `json:"duplicate_us"`
+		Released  uint64 `json:"released_us"`
 	}
 	Support, Injection string
 	ReadyFrames        int    `json:"ready_frames"`
@@ -281,7 +285,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	total := (r.Size + 127) / 128
 	k := total / 2
 	retries, duplicates := 1, 1
-	if r.Schedule == "STACK-007" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
+	if r.Schedule == "STACK-007" || r.Schedule == "STACK-008" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
 		retries, duplicates = 8, 4
 	}
 	loss := k + retries
@@ -294,8 +298,12 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			t.Fatal("message binding")
 		}
 	}
+	interval := 512
+	if r.Schedule == "STACK-008" && r.Size == 1000000 {
+		interval = 256
+	}
 	for index := begin; index < end; index++ {
-		if index > begin && (index-begin)%512 == 0 {
+		if index > begin && (index-begin)%interval == 0 {
 			advertise()
 		}
 		if phase == 0 && index >= k {
@@ -318,6 +326,12 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			continue
 		}
 		first := packet(src, via, dst, 5, false, false)
+		if index == 0 && r.Schedule == "STACK-008" {
+			// Two distinct requests and two receipts bound to one
+			// message. packet also checks unique packet IDs and hop order.
+			match(first, packet(src, via, dst, 5, false, false))
+			match(first, packet(dst, via, src, 6, false, false))
+		}
 		match(first, packet(dst, via, src, 6, false, false))
 	}
 	if phase == 1 {
@@ -345,6 +359,10 @@ func TestEthernetWindowReplay(t *testing.T) {
 	reviewMatrix(t, "STACK-007", "IPVX_WINDOW_CAPTURES")
 }
 
+func TestEthernetDelayedReplay(t *testing.T) {
+	reviewMatrix(t, "STACK-008", "IPVX_DELAY_CAPTURES")
+}
+
 func reviewMatrix(t *testing.T, schedule, captures string) {
 	root := filepath.Join("..", "..", strings.ToLower(schedule), "evidence")
 	dirs, err := os.ReadDir(root)
@@ -353,6 +371,8 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 		expected = 28
 	} else if schedule == "COMPACT-004" {
 		expected = 40
+	} else if schedule == "STACK-008" {
+		expected = 3
 	}
 	if err != nil || len(dirs) != expected {
 		t.Fatal("evidence matrix", err)
@@ -388,6 +408,19 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 			}
 			if schedule == "COMPACT-002" {
 				count += extraTraffic(t, r)
+			}
+			if schedule == "STACK-008" {
+				a, b, primary := r.Actors["1"], r.Actors["2"], r.Actors["3"]
+				chunks := (r.Size + 127) / 128
+				if r.Early || r.Source != 1 || a.Counts["DUPLICATE_RECEIPT"] != 1 || a.Counts["RECEIPT"] != chunks ||
+					b.Counts["DUPLICATE"] != 5 || b.Counts["NEW"] != chunks || primary.Held > primary.Retry ||
+					primary.Retry < 999000 || primary.Retry >= 2000000 || primary.Retry > primary.Released {
+					t.Fatal("delayed completion accounting")
+				}
+				count, split = 311, 200
+				if r.Size == 1000000 {
+					count, split = 31483, 15816
+				}
 			}
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
 			if schedule == "COMPACT-002" {

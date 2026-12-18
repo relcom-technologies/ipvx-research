@@ -8,6 +8,7 @@ sys.path.insert(0, str(HERE.parent / "stack-006"))
 from verify_duplex import review_full, unique, need
 
 BINARY = "217fae77c47ccb822687735af0b8a4c730917b8feb46e17a761cb65e53782f3e"
+REPEAT = "b1cae013df7d4894ae0356fc737b2f36876cba45fc65546ab446e0bfb8ff7f99"
 ASSIGNMENTS = (("carrier", 8193), ("silent", 8193), ("silent", 1000000))
 
 
@@ -20,7 +21,7 @@ def review(r, boot, data):
          and 0 <= held <= retry <= released <= a["first_us"]
          and 999000 <= retry < 2000000, "delayed sequence")
     result = review_full(r, boot, data, window=True, mode="delayed",
-                         schedule="STACK-008", binary=BINARY)
+                         schedule="STACK-008", binary=REPEAT if r["bytes"] == 1000000 else BINARY)
     return dict(result, held_us=released-held, duplicate_receipts=1)
 
 

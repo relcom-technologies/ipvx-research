@@ -111,8 +111,9 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
     repeat = int(mode=="receipt")
     delayed = int(mode == "delayed")
     confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates, repeat, delayed)
-    boundary = 20+4*k+8*((k-1)//512)+retries*5+duplicates*2+4*delayed
-    count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//512)
+    interval = 256 if delayed and size == 1000000 else 512
+    boundary = 20+4*k+8*((k-1)//interval)+retries*5+duplicates*2+4*delayed
+    count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//interval)
     count += 3*repeat+int(mode=="data")
     need(r["full_frames"] == count and len(bytes.fromhex(r["pcap_sha256"])) == 32, "frame total")
     plan = [("initial", PEERS, None)]
@@ -196,7 +197,7 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
     def transfer(begin, end, via, relays):
         rounds = 0
         for i in range(begin,end):
-            if i>begin and (i-begin)%512==0:
+            if i>begin and (i-begin)%interval==0:
                 log.advertise(relays,seen)
                 rounds += 1
             msg, req = part(i)
@@ -227,7 +228,7 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
         rounds += transfer(loss,total,S,(S,))
         probe = b"revocation check"
         log.packet(5, src, S, dst, message_id(probe), digest(probe), probe=True)
-    need(rounds == (14 if size==1000000 else 0), "round count")
+    need(rounds == ((30 if delayed else 14) if size==1000000 else 0), "round count")
     return dict(result, verified_data_frames=log.done(r), data_verified=True, reannouncements=rounds)
 
 

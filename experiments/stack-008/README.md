@@ -70,3 +70,80 @@ schedule, hardware limits, two-second recovery bound and 60-second
 actor deadline. Preserve the captures on any failure. A successful
 repeat would leave open the need for time-based renewal under variable
 load.
+
+## Measured on 2026-12-18
+
+The long repeat used `853342d55a34a4ebbfa59f2f4dd81b217c5ace04`.
+The 256-chunk schedule completed on this attempt. All three completed
+transfers produced the same digest at both ends of each exchange.
+The source counted exactly one duplicate receipt and one ordinary
+receipt per unique chunk. The receiver suppressed five duplicate
+deliveries per transfer. All eight interrupted requests recovered
+before the issuer refresh. Withdrawal stopped the probe at both S
+and A. Each completed trial passed C99 parsing and interface checks.
+
+| Completed trial | First retry interval at tap (µs) | Gap between first two R→A receipts at tap (µs) | Eight recovered (µs) | Frames excluding issuer |
+|---|---:|---:|---:|---:|
+| [Carrier, 8193](evidence/carrier-8193/report.json) | 1001703 | 150 | 1008834 | 311 |
+| [Silent, 8193](evidence/silent-8193/report.json) | 1005879 | 219 | 1007341 | 311 |
+| [Silent, 1000000, repeat](evidence/silent-1000000/report.json) | 1004791 | 572 | 959336 | 31483 |
+
+Tap gaps use consecutive observations on the same incoming port.
+They include scheduling and capture delay. Recovery runs from R's
+last decision to the eighth confirmation at A. The long repeat took
+21.192377 s from activation to completion at A, with 35,341,286
+Ethernet bytes on the data links and 30 route announcement rounds.
+The trials differ in processing rate as well as renewal interval.
+The shorter interval alone cannot be credited with the success.
+All trials used full frames. Compact links with this delay, reversed
+roles, physical devices and independent operators remain open.
+
+## Offline replay
+
+Use the [STACK-006 prerequisites](../stack-006/README.md).
+The repository includes both complete short traces, all three reports
+and issuer histories, and the two incomplete first-attempt traces.
+For the completed 1 MB data capture unpack the companion archive and
+export IPVX_DELAY_CAPTURES as the absolute path of its evidence folder.
+Without that file Python checks the long report and signed statements,
+and Go checks its issuer history. Neither claims full replay in that case.
+
+```sh
+python3 -B -m unittest discover -s experiments/stack-008 -v
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run '^TestEthernet(DelayedReplay|LateCompletion|RenewalInterval)$' -count=1 -v ./...)
+if test -n "${IPVX_DELAY_CAPTURES:-}"; then
+  python3 -I -B experiments/stack-008/verify_delay.py "$IPVX_DELAY_CAPTURES/silent-1000000"
+fi
+```
+
+Both replay implementations check the repeated request and receipt
+bindings with distinct signed packet IDs and hop sequences. Ciphertext
+and endpoint commitments do not reveal plaintext or prove storage.
+The test of the interrupted pair checks digests, counts and timing only.
+There is no complete issuer history or endpoint result for that attempt.
+
+## Isolated reproduction
+
+Follow [STACK-006](../stack-006/README.md#repeat-the-isolated-test)
+with the indicated source revision, Linux ARM64 and Go 1.26.4.
+For the initial series use the initial source revision above. For
+the long repeat the stacklab binary SHA-256 must be
+`b1cae013df7d4894ae0356fc737b2f36876cba45fc65546ab446e0bfb8ff7f99`.
+Add the following files to the controller input tar.
+
+```text
+experiments/stack-007/window_peer.py
+experiments/stack-007/window.py
+experiments/stack-008/delay.py
+experiments/stack-008/delayed.py
+```
+
+Inside that disposable container use the selected assignment, for example
+
+```sh
+timeout 90 /opt/lab/bin/python -I -B experiments/stack-008/delayed.py silent 1000000 > report.json
+tar cf - report.json transfer.pcap boot.pcap
+```
+
+On failure retain any available PCAPs separately, stop and document
+the failure. A repeat at a different load may give a different outcome.
