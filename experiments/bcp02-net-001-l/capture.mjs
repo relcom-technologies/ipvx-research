@@ -1,0 +1,67 @@
+// Recompute all four cumulative states in one in-memory EVM. Public test keys
+// only. Stdout is consumed by test_cycle_l.py, with network access disabled.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
+import { MemoryBackend } from '../../contracts/bcp02/reg001/runner.mjs';
+import { registration } from './registry.mjs';
+
+const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
+const { createAddressFromString, bytesToHex } = require('@ethereumjs/util');
+const { keccak256 } = require('ethers');
+const { keys } = JSON.parse(readFileSync(new URL('../../integration/bcp02/tests/contract-reads.json', import.meta.url)));
+const pair = id => ['signing', 'encryption'].map(k => '0x' + keys[id][k].public_key_hex);
+const evm = await MemoryEVM.create();
+const backend = new MemoryBackend(evm, { W1: A, W2: B });
+const names = ['NodeRegistry', 'TransitPolicy', 'ConnectionPolicy'];
+const addresses = [], codes = {};
+for (const name of names) {
+  const { address } = await backend.deploy('W1', name, [...addresses]);
+  addresses.push(address);
+  codes[address] = bytesToHex(await evm.evm.stateManager.getCode(createAddressFromString(address)));
+}
+const [registry, transit, connection] = names.map(name => backend.contracts[name]);
+const stages = {}, edges = {}, connections = {}, ids = [];
+const parties = { 1: 'a', 2: 'r', 3: 'b' };
+
+async function capture() {
+  const e = Object.values(edges), c = Object.values(connections);
+  const views = [
+    [transit, 'registry', []], [connection, 'registry', []], [connection, 'transit', []],
+    ...ids.flatMap(id => [[registry, 'node', [id]], [registry, 'ownerOf', [id]]]),
+    ...e.map(id => [transit, 'edge', [id]]),
+    ...c.map(id => [connection, 'connection', [id]]),
+    ...c.flatMap(id => e.map(edge => [connection, 'allowsEdge', [id, edge]])),
+  ];
+  const reads = {};
+  for (const [contract, name, args] of views) {
+    const result = await evm.attempt(contract, name, args);
+    assert.ok(!result.exceptionError, name);
+    const data = contract.iface.encodeFunctionData(name, args);
+    reads[contract.address + ':' + data] = bytesToHex(result.returnValue);
+  }
+  return reads;
+}
+
+const plan = registration('public-fixture', { A: pair(1), R: pair(2), B: pair(3), rotatedA: pair(101) });
+let step = plan.next(), previous = 'setup';
+while (!step.done) {
+  const { stage, wallet, contract, method, args } = step.value;
+  if (stage !== previous) stages[previous] = await capture();
+  previous = stage;
+  const result = await backend.send(wallet, contract, method, args);
+  assert.equal(result.status, 'success', method);
+  const id = result.returned[0];
+  if (method === 'register') ids.push(id);
+  if (method === 'propose') {
+    const rules = contract === 'TransitPolicy' ? edges : connections;
+    rules[parties[args[0]] + parties[args[1]]] = id;
+  }
+  step = plan.next(id);
+}
+stages[previous] = await capture();
+assert.deepEqual(step.value.nfts, { A: 1n, R: 2n, B: 3n });
+assert.deepEqual(Object.keys(stages), ['setup', 'N07b', 'N07a', 'N06']);
+console.log(JSON.stringify({ addresses, codes, hashes: addresses.map(a => keccak256(codes[a])),
+                             edges, connections, stages }));

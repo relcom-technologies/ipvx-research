@@ -1,0 +1,95 @@
+"""Single-owner, read-only snapshot interface for a NET-001-L node.
+
+Only the trusted scheduler can advance this port. Packet handlers cannot trigger
+network I/O or choose a new scope. This is the in-process boundary, not the
+namespace transport or authorization to deploy it.
+"""
+from dataclasses import replace
+import sqlite3
+import time
+
+from adapters.bcp02.reader import Bundle
+from bcp.state import StateView
+from bcp.wire import Checkpoint, Reject, require
+from lightclient.bcp02.light import LightAdapter, NO_CL_ROOT
+from reader import PROBE_SECONDS, WindowReader
+
+
+class SnapshotPort:
+    """One reader, one store, one selection, a bounded chain of verified heads.
+
+    Every successful LightAdapter read verifies the prior store tip as an
+    ancestor of the new head. Only snapshots from this unbroken chain can
+    serve as packet C. A node restart loses that cache. Re-establish saved
+    journal ancestry via a required LC read before admitting new packets.
+    """
+
+    def __init__(self, adapter, selection, *, wall=time.time, monotonic=time.monotonic):
+        require(type(adapter) is LightAdapter, "STATE_UNAVAILABLE")
+        self.binding, self.limits = adapter.binding, adapter.limits
+        self._reader = WindowReader(adapter, selection, wall=wall, monotonic=monotonic)
+        self._tip = self._resumed = self._failure = self._polled = None
+        self._history = {}
+
+    def _anchor(self):
+        try:
+            point = self._reader.adapter.store.get()
+            require(self._tip is None or point is not None and point.execution == self._tip,
+                    "STATE_CONFLICT")
+        except (Reject, sqlite3.Error) as err:
+            self._failure = getattr(err, "code", "STATE_UNAVAILABLE")
+            raise Reject(self._failure) from None
+
+    def poll(self, *, clock_trusted, resume=None, barrier=False):
+        """Scheduler only. N08 explicitly forces the first post-barrier read."""
+        if self._failure:
+            raise Reject(self._failure)
+        self._anchor()
+        require(resume is None or self._tip is None and type(resume) is Checkpoint, "STATE_UNAVAILABLE")
+        require(not barrier or self._tip is not None, "STATE_UNAVAILABLE")
+        try:
+            view = self._reader.poll(clock_trusted=clock_trusted,
+                                     confirmed_core_checkpoint=self._tip if barrier else resume)
+            self._polled = self._reader._last_probe
+            if view is None:
+                return None
+            if resume is not None:
+                require(view.attestation.latest_extends_saved is True, "STATE_CONFLICT")
+                self._resumed = resume
+            self._tip = cp = view.latest.checkpoint
+            self._anchor()
+            if cp in self._history:
+                require(self._history[cp] == view.latest, "STATE_CONFLICT")
+            self._history[cp] = view.latest
+            while len(self._history) > 8:
+                del self._history[next(iter(self._history))]
+            return cp
+        except Reject as err:
+            self._failure = err.code
+            raise
+
+    def read(self, selection, *, now, clock_trusted, packet_checkpoint=None, confirmed_core_checkpoint=None):
+        """AdapterCore interface. Never fetch, wait or fall back on this path."""
+        require(selection == self._reader.selection, "STATE_UNAVAILABLE")
+        self._anchor()
+        if self._failure and self._failure != "STATE_UNAVAILABLE":
+            raise Reject(self._failure)
+        current = self._reader.current(clock_trusted=clock_trusted)
+        if self._failure:
+            raise Reject(self._failure)
+        wall = int(self._reader.wall())
+        require(type(now) is int and abs(wall-now) <= 5, "TIME_UNTRUSTED")
+        require(self._polled is not None and self._reader.monotonic()-self._polled <= PROBE_SECONDS + 1,
+                "STATE_UNAVAILABLE")
+        require(current.latest.checkpoint == self._tip, "STATE_CONFLICT")
+        cp = self._tip if packet_checkpoint is None else packet_checkpoint
+        require(type(cp) is Checkpoint and cp in self._history, "FINALITY_REQUIRED")
+        saved = confirmed_core_checkpoint
+        if saved is not None:
+            require(type(saved) is Checkpoint and (saved in self._history or saved == self._resumed),
+                    "STATE_UNAVAILABLE")
+        attestation = replace(current.attestation, latest_extends_saved=True if saved is not None else None)
+        view = StateView(self._history[cp], current.latest, attestation)
+        view.check(self.binding.profile, cp, wall)
+        view.check(self.binding.profile, cp, now)
+        return Bundle(view, NO_CL_ROOT, 0, 0, selection)
