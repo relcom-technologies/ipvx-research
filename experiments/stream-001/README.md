@@ -44,7 +44,7 @@ The sender cannot advance the window past an unacknowledged gap.
 Suspend by retaining endpoint state and the original source. During a
 pause no attempt is emitted. Resuming the same transfer retains deadlines
 and retry counters. Recovery after process loss needs an authenticated
-durable journal and remains open. This test model keeps objects in memory
+durable journal and remains open. The in-memory model keeps objects in RAM
 and allocates receiver output only as contiguous bytes arrive. Large
 transfers require external storage and application admission limits.
 
@@ -67,3 +67,39 @@ requests and five completed receipts over the two-hop BCP integration
 harness. It used synthetic finality and no sockets. The larger transfer
 did not exercise encryption or packet forwarding. Neither test represents
 a live network transfer.
+
+## Disk endpoints and one-billion-byte exercise
+
+On Linux and macOS, admit a trusted read-only regular file and an output in
+a locally chosen directory owned by the process user with mode 0700. Reserve
+disk space and enforce local quotas before admission. Keep the directory
+private and its ancestors stable. No remote field supplies a path. Sender
+and receiver use the original records and receipts. The sender indexes
+one SHA-256 per 65,536 bytes, caches one page and checks each newly loaded
+page. Cached data retain their original bytes. A changed page on reload
+terminates the transfer.
+
+The receiver stages the contiguous prefix in a private file and checks
+duplicates against stored bytes. Early receipts cover only this running
+process. On completion, flush, sync, read back and verify the whole file,
+create the destination with an exclusive hard link and sync the directory.
+No final acknowledgement is returned on any error. If directory sync
+fails after linking, a verified file may already be visible. Inspect that
+outcome before any new transfer. Normal context exit removes the staging
+name, including on interruption. Process death can leave a private stage.
+Recovery across restarts remains open.
+
+Run the full application exercise with at least 3.1 GB free in a local
+temporary filesystem. It generates exactly 1,000,000,000 bytes by repeating
+0 through 250, reverses each batch, drops DATA at byte 1152, suppresses the
+receipt at the aligned midpoint and pauses for 1,100 logical milliseconds.
+Require two retries with unchanged message IDs, at most eight outstanding
+positions and seven buffered gaps, exact file size and equal SHA-256 values
+after reopening the output. The timer covers the record loop through final
+receipt, including sealing. Peak RSS covers the whole Python process.
+Neither measures BCP or network performance. The unit suite uses a smaller
+object across page boundaries and tests encrypted records separately.
+
+```sh
+python3 -B experiments/stream-001/file_exercise.py
+```

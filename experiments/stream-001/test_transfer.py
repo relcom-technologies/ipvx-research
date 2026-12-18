@@ -1,4 +1,5 @@
 from hashlib import sha256
+from pathlib import Path
 import socket
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 from adapters.bcp02.rpc import PinnedHTTPS
 from bcp import build
+from file_transfer import FileReceiver, FileSender
 from integration.bcp02.tests.cycle_fixture import Harness, encryption, h, signing
 from transfer import ACK, CHUNK, Receiver, Sender, WINDOW, datagram, message_id, parse
 
@@ -95,6 +97,12 @@ class TransferTests(unittest.TestCase):
             datagram(ID, bytes(137))
 
     def test_encrypted_data_and_completed_receipts(self):
+        self.encrypted_transfer(disk=False)
+
+    def test_encrypted_file_and_completed_receipts(self):
+        self.encrypted_transfer(disk=True)
+
+    def encrypted_transfer(self, *, disk):
         x = Harness(self.enterContext(tempfile.TemporaryDirectory()))
         self.addCleanup(x.close)
         self.enterContext(patch.object(socket.socket, "connect", side_effect=AssertionError("network")))
@@ -102,8 +110,14 @@ class TransferTests(unittest.TestCase):
         x.connect()
         x.advertise()
         data = bytes(range(256))*2 + b"!"
-        sender = Sender(ID, data)
-        receiver = Receiver(*sender.manifest)
+        if disk:
+            root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+            (root/"in").write_bytes(data)
+            sender = FileSender(ID, self.enterContext((root/"in").open("rb")))
+            receiver = self.enterContext(FileReceiver(*sender.manifest, target=root/"out"))
+        else:
+            sender = Sender(ID, data)
+            receiver = Receiver(*sender.manifest)
         attempts = 0
         for now in range(10):
             for raw in sender.poll(now):
@@ -132,4 +146,5 @@ class TransferTests(unittest.TestCase):
                 self.assertEqual(reply.plaintext, result)
                 sender.receipt(msg, reply.plaintext[-ACK.size:])
         self.assertTrue(sender.complete)
-        self.assertEqual((attempts, receiver.result()), (5, data))
+        value = receiver.result().read_bytes() if disk else receiver.result()
+        self.assertEqual((attempts, value), (5, data))

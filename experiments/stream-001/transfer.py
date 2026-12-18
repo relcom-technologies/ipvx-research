@@ -64,10 +64,13 @@ class Receiver:
             while len(self._data) in self.pending:
                 self._data.extend(self.pending.pop(len(self._data)))
             if len(self._data) == total:
-                self.failed = digest(self._data) != checksum
-                need(not self.failed, "digest mismatch")
+                self._finish(checksum)
                 self.complete = True
         return ACK.pack(identity, pos)
+
+    def _finish(self, checksum):
+        self.failed = digest(self._data) != checksum
+        need(not self.failed, "digest mismatch")
 
     def result(self):
         need(self.complete and not self.failed, "incomplete")
@@ -77,8 +80,11 @@ class Receiver:
 class Sender:
     def __init__(self, identity, data):
         need(valid_id(identity) and type(data) is bytes and 0 < len(data) <= MAX, "manifest")
-        self.manifest = identity, len(data), digest(data)
         self.data = data
+        self._start(identity, digest(data))
+
+    def _start(self, identity, checksum):
+        self.manifest = identity, len(self.data), checksum
         self.base = self.credit = self.last = 0
         self.window = 1
         self.flight, self.acked = {}, set()
