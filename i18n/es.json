@@ -3567,5 +3567,22 @@
   "245ebf12d77f3462": "experiments/stack-004/evidence/b-carrier-withdraw/report.json",
   "f2173b2876e86550": "experiments/stack-004/evidence/b-silent-refresh/report.json",
   "3b92a46cc025877d": "experiments/stack-004/evidence/b-silent-withdraw/report.json",
-  "e7ea065116b85cef": "Pruebas con la revisión 65cc13943df689aa317458aceeb9e52cafe2f700. Verificación con bf25807b4f9056b1fbf3c835bc9c6cec53b070cd. Un operador, enlaces virtuales locales y firmas de prueba. La renovación pausa el flujo tras el primer recibo. Quedan pendientes las transferencias largas y las redes independientes."
+  "e7ea065116b85cef": "Pruebas con la revisión 65cc13943df689aa317458aceeb9e52cafe2f700. Verificación con bf25807b4f9056b1fbf3c835bc9c6cec53b070cd. Un operador, enlaces virtuales locales y firmas de prueba. La renovación pausa el flujo tras el primer recibo. Quedan pendientes las transferencias largas y las redes independientes.",
+  "94c374e58e0eb809": "227 entradas hasta HX-0227 con autores, motivos, comprobaciones y límites.",
+  "a82a86c03d01f32b": "442.4 KiB · 12 archivos",
+  "d61db9d05f42df35": "HX-0227 · Renovación y caducidad de rutas con ocho paquetes en cola en ROUTE-002",
+  "50971e0403fe913c": "Probé tres modos en ambos sentidos. Con la renovación de rutas llegaron 8.193 bytes. Sin renovación la transferencia se detuvo en 4.608 bytes con la firma aún vigente. Tras la revocación el receptor confirmó 3.584 bytes. El relé rechazó los ocho paquetes en cola en cada sentido.",
+  "b4d223b6f011c4cf": "Tras una prueba reduje el intervalo de 750 a 650 ms para llenar la cola antes de caducar la ruta. Cinco pruebas verifican 1.360 tramas, las firmas, el orden de los cambios de estado y el rechazo de entradas alteradas. El relé registró entre 16.633 y 24.346 µs desde el llenado de la cola hasta procesar la última trama.",
+  "4c8fecdb3f7468b4": "experiments/route-002/README.md",
+  "01a93abe21dc5430": "experiments/route-002/endpoint.py",
+  "180ccf416fc5e230": "experiments/route-002/lease_lab.py",
+  "ac57f8504b2db170": "experiments/route-002/verify_lease.py",
+  "7695c7a8429d5f22": "experiments/route-002/test_leases.py",
+  "ca33e98fae1d91ce": "experiments/route-002/evidence/a-renew/report.json",
+  "13d9f9a213c42f2e": "experiments/route-002/evidence/a-expire/report.json",
+  "24782d7e6ea2e24b": "experiments/route-002/evidence/a-withdraw/report.json",
+  "7ef4f977af3e43cb": "experiments/route-002/evidence/b-renew/report.json",
+  "c3d6ae31c6c0eaf3": "experiments/route-002/evidence/b-expire/report.json",
+  "96c12105c0b8631f": "experiments/route-002/evidence/b-withdraw/report.json",
+  "ecaefc3ec9194168": "Pruebas con la revisión 94ce9b6fc7b8fa201648c8e71300097446114cfd. Verificación con d3529f09f36f86b5b7b560619309b7b37f4ac0a9. Un operador, enlaces virtuales locales, un reloj común y una cola controlada. Quedan sin medir los tiempos de confirmación del registro y de propagación entre redes independientes."
 }

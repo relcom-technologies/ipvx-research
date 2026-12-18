@@ -3567,5 +3567,22 @@
   "245ebf12d77f3462": "experiments/stack-004/evidence/b-carrier-withdraw/report.json",
   "f2173b2876e86550": "experiments/stack-004/evidence/b-silent-refresh/report.json",
   "3b92a46cc025877d": "experiments/stack-004/evidence/b-silent-withdraw/report.json",
-  "e7ea065116b85cef": "Versuche mit Revision 65cc13943df689aa317458aceeb9e52cafe2f700. Prüfung mit bf25807b4f9056b1fbf3c835bc9c6cec53b070cd. Ein Betreiber, lokale virtuelle Verbindungen und Testsignaturen. Die Erneuerung pausiert den Datenstrom nach der ersten Quittung. Lange Übertragungen und unabhängige Netze bleiben offen."
+  "e7ea065116b85cef": "Versuche mit Revision 65cc13943df689aa317458aceeb9e52cafe2f700. Prüfung mit bf25807b4f9056b1fbf3c835bc9c6cec53b070cd. Ein Betreiber, lokale virtuelle Verbindungen und Testsignaturen. Die Erneuerung pausiert den Datenstrom nach der ersten Quittung. Lange Übertragungen und unabhängige Netze bleiben offen.",
+  "94c374e58e0eb809": "227 Einträge bis HX-0227 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "a82a86c03d01f32b": "442.4 KiB · 12 Dateien",
+  "d61db9d05f42df35": "HX-0227 · Erneuerung und Ablauf einer Route mit acht wartenden Paketen in ROUTE-002",
+  "50971e0403fe913c": "Ich prüfte drei Varianten in beiden Richtungen. Mit erneuerten Routen kamen 8.193 Byte an. Ohne Erneuerung endete die Übertragung bei 4.608 Byte, als die Signatur noch gültig war. Nach dem Widerruf bestätigte der Empfänger 3.584 Byte. Das Relais wies in jeder Richtung alle acht wartenden Pakete ab.",
+  "b4d223b6f011c4cf": "Nach einem Probelauf verkürzte ich das Intervall von 750 auf 650 ms, damit sich die Warteschlange vor Ablauf der Route füllt. Fünf Tests prüfen 1.360 Rahmen, Signaturen, die Reihenfolge der Zustandswechsel und die Ablehnung veränderter Eingaben. Das Relais meldete 16.633–24.346 µs vom Füllen der Warteschlange bis zur Verarbeitung des letzten Rahmens.",
+  "4c8fecdb3f7468b4": "experiments/route-002/README.md",
+  "01a93abe21dc5430": "experiments/route-002/endpoint.py",
+  "180ccf416fc5e230": "experiments/route-002/lease_lab.py",
+  "ac57f8504b2db170": "experiments/route-002/verify_lease.py",
+  "7695c7a8429d5f22": "experiments/route-002/test_leases.py",
+  "ca33e98fae1d91ce": "experiments/route-002/evidence/a-renew/report.json",
+  "13d9f9a213c42f2e": "experiments/route-002/evidence/a-expire/report.json",
+  "24782d7e6ea2e24b": "experiments/route-002/evidence/a-withdraw/report.json",
+  "7ef4f977af3e43cb": "experiments/route-002/evidence/b-renew/report.json",
+  "c3d6ae31c6c0eaf3": "experiments/route-002/evidence/b-expire/report.json",
+  "96c12105c0b8631f": "experiments/route-002/evidence/b-withdraw/report.json",
+  "ecaefc3ec9194168": "Versuche mit Revision 94ce9b6fc7b8fa201648c8e71300097446114cfd. Prüfung mit d3529f09f36f86b5b7b560619309b7b37f4ac0a9. Ein Betreiber, lokale virtuelle Verbindungen, eine gemeinsame Uhr und eine gesteuerte Warteschlange. Die Bestätigungszeit im Register und die Verbreitungszeit zwischen unabhängigen Netzen wurden nicht gemessen."
 }
