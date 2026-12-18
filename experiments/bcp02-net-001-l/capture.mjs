@@ -23,7 +23,7 @@ for (const name of names) {
   codes[address] = bytesToHex(await evm.evm.stateManager.getCode(createAddressFromString(address)));
 }
 const [registry, transit, connection] = names.map(name => backend.contracts[name]);
-const stages = {}, edges = {}, connections = {}, ids = [];
+const stages = {}, edges = {}, connections = {}, ids = [], checked = [];
 const parties = { 1: 'a', 2: 'r', 3: 'b' };
 
 async function capture() {
@@ -61,19 +61,28 @@ while (!step.done) {
   const submittedHash = digest('fixture transaction ' + ++number);
   const block = { blockNumber: number, blockHash: digest('fixture block ' + number) };
   const common = { ...block, hash: submittedHash, from, to: c.address, index: 0 };
-  const tx = { ...common, data: c.iface.encodeFunctionData(method, args), value: 0n, chainId: 11155111n };
+  // Tiny synthetic fee units for the journal tests. No chain cost estimate.
+  const reserved = { gasLimit: 50n, maxFeePerGas: 2n };
+  const tx = { ...common, ...reserved, data: c.iface.encodeFunctionData(method, args), value: 0n, chainId: 11155111n };
   const logs = result.logs.map(([address, topics, data], index) => ({
     ...block, transactionHash: submittedHash, transactionIndex: 0, index, removed: false,
     address: bytesToHex(address), topics: topics.map(bytesToHex), data: bytesToHex(data)
   }));
-  const receipt = { ...common, status: 1, logs };
-  const input = { wallets: backend.wallets, deployment, step: step.value, submittedHash, tx, receipt };
+  const receipt = { ...common, status: 1, gasUsed: 20n, gasPrice: 1n, logs };
+  const input = { wallets: backend.wallets, deployment, step: step.value, submittedHash, reserved, tx, receipt };
   const id = checkInclusion(input);
+  checked.push({ stage, transaction: submittedHash, status: receipt.status,
+    gas: String(tx.gasLimit), fee: String(tx.maxFeePerGas), used: String(receipt.gasUsed),
+    price: String(receipt.gasPrice),
+    receipt: digest(JSON.stringify(receipt, (_, v) => typeof v === 'bigint' ? String(v) : v)) });
   if (method === 'register' || method === 'propose') {
     assert.equal(id, c.iface.decodeFunctionResult(method, result.returnValue)[0]);
   }
   for (const change of [
     v => { v.tx.chainId = 1n; }, v => { v.tx.data += '00'; },
+    v => { v.tx.gasLimit++; }, v => { v.tx.maxFeePerGas++; },
+    v => { v.receipt.gasUsed = 51n; }, v => { v.receipt.gasPrice = 3n; },
+    v => { v.receipt.gasUsed = 20; }, v => { v.receipt.gasPrice = -1n; },
     v => { v.receipt.status = 0; }, v => { v.receipt.logs[0].removed = true; },
     v => { v.receipt.logs[0].transactionHash = digest('other'); },
     v => { v.receipt.logs[0].address = from; }, v => { v.receipt.logs.at(-1).data += '00'; },
@@ -95,4 +104,4 @@ assert.equal(number, 24);
 assert.deepEqual(step.value.nfts, { A: 1n, R: 2n, B: 3n });
 assert.deepEqual(Object.keys(stages), ['setup', 'N07b', 'N07a', 'N06']);
 console.log(JSON.stringify({ addresses, codes, hashes: addresses.map(a => keccak256(codes[a])),
-                             edges, connections, stages }));
+                             edges, connections, stages, checked }));

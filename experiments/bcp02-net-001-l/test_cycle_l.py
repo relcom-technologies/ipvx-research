@@ -4,6 +4,7 @@ The header envelopes and elapsed times are synthetic. Signing keys are public
 test vectors. No Sepolia requests, real Ether, sockets or capture claims.
 """
 from dataclasses import replace
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -23,6 +24,9 @@ from lightclient.bcp02.light import LightAdapter, LoopbackHTTP
 from lightclient.bcp02.tests.test_light import LightChain
 from reader import WindowReader
 from snapshots import SnapshotPort
+from decision import check_copy
+from review import encode
+from test_decision import claimed
 
 HERE = Path(__file__).resolve().parent
 A, R, B = 1, 2, 3
@@ -134,6 +138,32 @@ class CumulativeCases(unittest.TestCase):
         with self.assertRaises(Reject) as caught:
             fn(*args)
         self.assertEqual(caught.exception.code, reason)
+
+    def test_journal_replays_24_checked_evm_calls(self):
+        # Replay the verified fixture digests with synthetic hours and fees.
+        points = self.chain.points
+        start = points[0].timestamp + 780
+        directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        slot = claimed(directory, points[0], start, self.chain.binding.fingerprint)
+        self.addCleanup(slot.close)
+        for i, row in enumerate(self.data["checked"]):
+            stage = row["stage"]
+            n = max(0, i - 20)
+            now = start + (i if i < 21 else 384 * n + 20)
+            tx = hexdata(row["transaction"])
+            slot.reserve(now, stage=stage, transaction=tx, gas=int(row["gas"]), fee_per_gas=int(row["fee"]))
+            slot.included(now, transaction=tx, receipt=hexdata(row["receipt"]),
+                          gas_used=int(row["used"]), gas_price=int(row["price"]), status=row["status"])
+            if i >= 20:
+                slot.observed(start + (n + 1) * 384, stage=stage, point=points[n + 1],
+                              evidence=sha256(encode(self.data["stages"][stage])).digest())
+        events = check_copy((directory / "public-fixture.jsonl").read_bytes(), slot.tip)
+        self.assertEqual(len(events), 53)
+        self.assertEqual([e["stage"] for e in events if e["event"] == "observed"],
+                         ["setup", "N07b", "N07a", "N06"])
+        self.assertEqual(events[-2]["spent_wei"], 480)
+        with self.assertRaisesRegex(ValueError, "closed"):
+            slot.reserve(now, stage="N06", transaction=tx, gas=50, fee_per_gas=2)
 
     def test_delivery_and_cumulative_revocations(self):
         x = self.cycle
