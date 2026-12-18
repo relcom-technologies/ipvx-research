@@ -16,7 +16,7 @@ PRELUDE = """
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fixture } from './experiments/bcp02-net-001-l/proof_fixture.mjs';
-import { checkJournalPair, proveInclusion } from './experiments/bcp02-net-001-l/proof.mjs';
+import { checkJournalPair, checkObservedPair, proveInclusion } from './experiments/bcp02-net-001-l/proof.mjs';
 const { expected, anchor, evidence } = await fixture();
 """
 
@@ -66,6 +66,17 @@ class ProofJournal(unittest.TestCase):
           const pair = JSON.parse(readFileSync(0, 'utf8'));
           const verify = entry => checkJournalPair(expected, anchor, evidence, entry);
           await verify(pair);
+          const delayed = at => checkObservedPair(expected, anchor, evidence, pair, at);
+          await delayed(anchor.timestamp+1800);
+          await assert.rejects(delayed(anchor.timestamp+1801));
+          await assert.rejects(delayed(pair.included.utc-1));
+          const early = structuredClone(pair);
+          early.reserve.utc = anchor.timestamp-10;
+          early.included.utc = anchor.timestamp-5;
+          await checkObservedPair(expected, anchor, evidence, early, pair.included.utc);
+          early.included.utc--;
+          await assert.rejects(checkObservedPair(expected, anchor, evidence, early, pair.included.utc),
+            /receipt predates block/);
           for (const change of [
             p => { p.reserve.stage = 'N07b'; }, p => { p.reserve.call = 22; },
             p => { p.reserve.transaction = '0'.repeat(64); }, p => { p.reserve.upper_wei = '800000'; },

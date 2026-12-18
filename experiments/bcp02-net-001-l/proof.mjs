@@ -135,6 +135,12 @@ export async function proveInclusion(expected, anchor, evidence) {
 // Reconcile one journal entry after the caller validates its chain using
 // check_copy. Monetary integers cross the JSON boundary as decimal strings.
 export async function checkJournalPair(expected, anchor, evidence, pair) {
+  return checkObservedPair(expected, anchor, evidence, pair, pair.included.utc);
+}
+
+// For a closed journal, the LC block may be verified after the first mined
+// receipt. Bind its age to that stage's separately checked observation.
+export async function checkObservedPair(expected, anchor, evidence, pair, observed) {
   const { reserve, included, spentBefore } = structuredClone(pair);
   const { stage } = expected.step;
   assert.equal(reserve.event, 'reserve');
@@ -146,7 +152,8 @@ export async function checkJournalPair(expected, anchor, evidence, pair) {
   assert.equal(reserve.sequence, sequence);
   assert.equal(included.sequence, sequence+1);
   assert.ok(Number.isSafeInteger(reserve.utc) && Number.isSafeInteger(included.utc));
-  assert.ok(reserve.utc <= included.utc && anchor.timestamp <= included.utc+5 && included.utc-anchor.timestamp <= 1800);
+  assert.ok(Number.isSafeInteger(observed) && reserve.utc <= included.utc && included.utc <= observed);
+  assert.ok(anchor.timestamp-observed <= 5 && observed-anchor.timestamp <= 1800);
   assert.ok(typeof spentBefore === 'string' && /^(0|[1-9][0-9]{0,19})$/.test(spentBefore));
   const before = BigInt(spentBefore);
   if (reserve.call === 1) assert.equal(before, 0n);
@@ -156,6 +163,7 @@ export async function checkJournalPair(expected, anchor, evidence, pair) {
   assert.equal(reserve.upper_wei, String(before+gasLimit*maxFeePerGas));
   const checked = await proveInclusion(expected, anchor, evidence);
   assert.ok(checked.blockTimestamp+5n >= BigInt(reserve.utc), 'block predates reservation');
+  assert.ok(checked.blockTimestamp <= BigInt(included.utc)+5n, 'receipt predates block');
   assert.equal(reserve.transaction, checked.transactionHash.slice(2));
   assert.equal(included.transaction, reserve.transaction);
   assert.equal(included.receipt, checked.receiptHash.slice(2));
