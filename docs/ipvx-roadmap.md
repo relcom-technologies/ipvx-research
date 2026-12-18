@@ -66,6 +66,14 @@ The [Go receiver](../experiments/interop-001/goreceiver/README.md)
 also reproduced all 51 BCP and 40 naming decisions from the public input
 with no external modules. It consumes synthetic state one trial at a time.
 The same contributor developed the Python and Go implementations.
+In [12 mixed-language exchanges](../experiments/interop-001/goreceiver/README.md#measured-exchange),
+the endpoints switched languages and each language served as the relay.
+All requests (1, 128 or 568 bytes) returned an encrypted completion receipt
+with the expected digest. Both readers replayed all 48 frames. The test
+used process pipes, public test keys and pre-established sessions.
+The [Linux builds](../experiments/interop-001/goreceiver/README.md#linux-portability)
+returned identical 91-case answers on arm64 and on emulated amd64 and
+riscv64. Physical device tests remain open.
 
 [STACK-004](../experiments/stack-004/README.md) closed the command pipes
 after activation. In eight isolated Ethernet trials the endpoints used

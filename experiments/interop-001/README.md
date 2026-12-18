@@ -91,7 +91,7 @@ must exclude personal data, credentials and private network details.
 | Check | Local evidence | External evidence needed |
 |---|---|---|
 | Parser, state and names | 91 input decisions and [C99 capture checks](../wire-001/README.md) | Independent reader output with revision and test conditions |
-| Node and router roles | [Two paths](../route-001/README.md) and four local processes | Swap implementations on two live links |
+| Node and router roles | [Two paths](../route-001/README.md) and [12 Go/Python exchanges](goreceiver/README.md#measured-exchange) over pipes | Swap independent implementations on two live links |
 | Recovery | [Encrypted transfer](../stack-001/README.md) after one relay exits | Restart, reroute and equal file hashes across three operators |
 | Native startup | [Bootstrap model](../bootstrap-001/README.md) | Verified consensus transport without IP, DNS, NTP or vendor service |
 | Revocation | [EVM and partial LC observations](../bcp02-net-001-l/README.md) | Finalized updates tied to captures and refusal times |

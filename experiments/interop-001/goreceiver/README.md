@@ -63,7 +63,7 @@ store. Its one-frame decisions assume the advertised pending entries are
 fresh and only the documented initial receipt phases exist. Do not bind
 this test reader to a network, or use these public keys outside the lab.
 
-## Planned mixed-language check
+## Mixed-language test plan
 
 Use new DATA followed by a COMPLETED receipt, each over two hops.
 The public fixture supplies link sessions, clocks, addresses, roles, keys
@@ -76,3 +76,100 @@ preserved across their respective hops, unique packet IDs, and a completed
 result equal to the original plaintext's SHA-256. Retain the public test
 transcript and repeat the decisions from it without live network access.
 These trials use process pipes under one administrator.
+
+## Measured exchange
+
+The [recorded run](exchange.json) used revision
+`242a5e1cbc0e1d6e9a15de215422b72b6d68fa56`, Go 1.26.4 and the locked
+[Python requirements](../../../bcp/requirements.lock). The first build
+failed because the fixture type name collided with the standard context
+package. Renaming the type resolved it before the run.
+
+| DATA sender | Relay for both legs | DATA receiver | Completed sizes in bytes |
+| --- | --- | --- | --- |
+| Go | Go | Python | 1, 128, 568 |
+| Go | Python | Python | 1, 128, 568 |
+| Python | Go | Go | 1, 128, 568 |
+| Python | Python | Go | 1, 128, 568 |
+
+All 12 senders received the expected COMPLETED result. The trace contains
+2,788 application bytes in 12 requests and 12 separate encrypted replies.
+Each of these 24 packets has two recorded Ethernet envelopes. The 48 frames
+total 55,064 bytes including Ethernet headers, excluding FCS and process
+framing. The largest measured frame was 1,514 bytes. SHA-256 of the trace
+is `99a8253ff3d7b432e1bc1c39bee441808953f314e47d7e26f223598f04eba358`.
+
+The actors generate fresh random application bytes, message and packet IDs
+and HPKE material for each trial. The local Go controller copies frames
+between roles as hexadecimal lines over process pipes when crossing the
+language boundary. Roles written in the same language may share a process.
+One process may hold several public test secrets. The same fixture sessions
+start from zero in each trial and each direction on a link is used once.
+The application requests no external action beyond returning the digest.
+
+Each row contains the sender and relay language labels, request size, SHA-256
+of the request plaintext and four hexadecimal Ethernet frames in travel
+order. Language labels describe the harness and are not signed attribution.
+Both readers validate the two legs and compare the completed receipt with
+the request. Tests also reject an otherwise valid receipt from another
+trial, a reused transaction, altered hop signatures and a false digest.
+These results leave independent authorship, live links, concurrent replay
+protection, deployment trust and real operators open.
+
+With the earlier shell variables and the locked Python packages installed,
+replay the committed trace and run another 12 trials into fresh output.
+The Go test checks the recorded trace by default. The `exchange` build
+tag adds the Python subprocess and new transactions. Only test binaries
+include the fixture signing helpers.
+
+```sh
+python3 -B -m unittest -v test_exchange
+python3 -I -B exchange.py replay exchange.json
+go vet -tags exchange ./...
+IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
+python3 -I -B exchange.py replay "$out/trace.json"
+```
+
+## Linux portability
+
+The same revision and Go 1.26.4 built three static Linux readers on
+macOS arm64 with the following command.
+
+```sh
+for arch in arm64 amd64 riscv64; do
+  CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o "$out/read-$arch" .
+done
+```
+
+| Target | Binary bytes | Execution on Linux arm64 | Public input |
+| --- | ---: | --- | ---: |
+| arm64 | 3,752,980 | Directly inside Docker Desktop's Linux VM | 91/91 |
+| amd64 | 4,058,299 | qemu-x86_64 10.0.0 | 91/91 |
+| riscv64 | 3,825,253 | qemu-riscv64 10.0.0 | 91/91 |
+
+The first direct amd64 and riscv64 launches returned an executable
+format error. A second isolated image used the same Alpine base as
+[STACK-002](../../stack-002/ethernet.Dockerfile), with the two QEMU
+packages installed in the image. No handler was installed on the host.
+The three readers then ran with a read-only filesystem, unprivileged user,
+no Linux capabilities, no host mounts, no network, one CPU, at most
+32 processes and a 192 MiB memory limit. To repeat on a Linux arm64
+system with both user-mode emulators already installed, use the exported
+input from above.
+
+```sh
+"$out/read-arm64" < "$IPVX_REQUEST" > "$out/arm64.json"
+qemu-x86_64 "$out/read-amd64" < "$IPVX_REQUEST" > "$out/amd64.json"
+qemu-riscv64 "$out/read-riscv64" < "$IPVX_REQUEST" > "$out/riscv64.json"
+for arch in arm64 amd64 riscv64; do
+  python3 -I -S -B ../kit.py check "$out/$arch.json"
+  cmp "$out/answer.json" "$out/$arch.json"
+done
+```
+
+Each answer was byte-identical to the local macOS arm64 output, SHA-256
+`7d9f3512ecc519150b698945161c8ffebb4358d41c6c6dc522ec4e74266a2e00`.
+The race-enabled mixed tests also passed on the development host.
+These results concern the one-frame reader. They provide no measurement
+of real routers, instruction timing, embedded memory use or mixed
+traffic between physical architectures.

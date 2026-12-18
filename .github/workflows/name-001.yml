@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'experiments/name-001/**'
+      - 'experiments/interop-001/**'
+      - 'bcp/**'
+      - 'tests/bcp/**'
+      - 'docs/proposals/bcp-0.2/**'
       - 'experiments/bootstrap-002/**'
       - 'experiments/interop-002/**'
       - '.github/workflows/name-001.yml'
@@ -24,3 +28,31 @@ jobs:
       - run: test -z "$(gofmt -l reader.go reader_test.go boot.go boot_test.go corpus_test.go)"
       - run: GOPROXY=off go vet reader.go reader_test.go boot.go boot_test.go corpus_test.go
       - run: GOPROXY=off go test -v reader.go reader_test.go boot.go boot_test.go corpus_test.go
+  interop-001-go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/interop-001/goreceiver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Compare all 91 cases, replay and exchange fresh packets
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          export IPVX_REQUEST="$out/request.json"
+          python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
+          test -z "$(gofmt -l *.go)"
+          go vet -tags exchange ./...
+          go build -trimpath -o "$out/read" .
+          "$out/read" < "$IPVX_REQUEST" > "$out/answer.json"
+          python3 -I -S -B ../kit.py check "$out/answer.json"
+          python3 -B -m unittest -v test_exchange
+          IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
+          python3 -I -B exchange.py replay "$out/trace.json"
