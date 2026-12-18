@@ -3411,5 +3411,22 @@
   "ee903151b3a32bde": "experiments/interop-001/README.md",
   "3790517af3e4ef09": "experiments/interop-001/kit.py",
   "81a81334e0030d06": "experiments/interop-001/test_kit.py",
-  "5e87c758560e8d94": "Revisions eb56aff, 70859a8, 2e55432 and b14991f. Local tests do not establish external interoperability, native consensus or IPvX 1.0 readiness. Independent implementations, operators, use terms and a project decision are still needed."
+  "5e87c758560e8d94": "Revisions eb56aff, 70859a8, 2e55432 and b14991f. Local tests do not establish external interoperability, native consensus or IPvX 1.0 readiness. Independent implementations, operators, use terms and a project decision are still needed.",
+  "4e5ab43ef2b0fbc3": "215 events through HX-0215 with authors, rationale, checks and limitations.",
+  "5e08457d80aae18c": "427.2 KiB · 12 files",
+  "d4fadc25e830e6c3": "HX-0215 · Encrypted transfer across four processes and a C99 decoder",
+  "008324ba21b9e8b5": "I transferred 1,000,000 bytes twice through four local processes with BCP encryption. After the primary relay stopped, the recipient recognized one duplicate in each run. The hashes matched. Following withdrawal, the alternate relay rejected the packet. The C99 decoder agreed with Python on 51 examples and 429 previously captured frames.",
+  "8832c16da71e81e7": "I tested startup, naming, routing, transfer and revocation together. I fixed an extra edge constructor argument, handling of name failures and three error numbers in C. I used LLVM Clang for RISC-V because Apple Clang lacked this target.",
+  "d4b01b1321e1d0a6": "experiments/stack-001/README.md",
+  "1617950745181491": "experiments/stack-001/result.json",
+  "7f7b0bb42fb71c3d": "experiments/stack-001/test_exercise.py",
+  "b5b0eed8a92de52b": "experiments/stack-001/network.py",
+  "8a700145b2d03166": "experiments/stack-001/peer.py",
+  "ce0446c7d9e8586d": "experiments/stack-001/exercise.py",
+  "85e2ec492e30950f": "experiments/wire-001/README.md",
+  "b2d52f69fa4ad5b5": "experiments/wire-001/ipvx.h",
+  "07e7af71b07b022d": "experiments/wire-001/ipvx.c",
+  "52e47635bc7aed34": "experiments/wire-001/capture.c",
+  "f5f086e6ccd61c0c": "experiments/wire-001/test_wire_c.py",
+  "200db34ceef9aae7": "Revisions 43e6ba6, 886022a, 1f32518 and 9b7ca68. One operator, local pipes, logical time and test state. ARM and RISC-V builds were not executed on devices. The decoder checks frame structure. NET-001-L and the IPvX 1.0 exercise remain open."
 }

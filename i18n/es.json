@@ -3411,5 +3411,22 @@
   "ee903151b3a32bde": "experiments/interop-001/README.md",
   "3790517af3e4ef09": "experiments/interop-001/kit.py",
   "81a81334e0030d06": "experiments/interop-001/test_kit.py",
-  "5e87c758560e8d94": "Revisiones eb56aff, 70859a8, 2e55432 y b14991f. Las pruebas locales no demuestran interoperabilidad externa, consenso nativo ni preparación para IPvX 1.0. Faltan implementaciones y operadores independientes, condiciones de uso y una decisión del proyecto."
+  "5e87c758560e8d94": "Revisiones eb56aff, 70859a8, 2e55432 y b14991f. Las pruebas locales no demuestran interoperabilidad externa, consenso nativo ni preparación para IPvX 1.0. Faltan implementaciones y operadores independientes, condiciones de uso y una decisión del proyecto.",
+  "4e5ab43ef2b0fbc3": "215 eventos hasta HX-0215 con autores, motivos, comprobaciones y limitaciones.",
+  "5e08457d80aae18c": "427.2 KiB · 12 archivos",
+  "d4fadc25e830e6c3": "HX-0215 · Transferencia cifrada entre cuatro procesos y decodificador C99",
+  "008324ba21b9e8b5": "Transferí dos veces 1 000 000 de bytes entre cuatro procesos locales con cifrado BCP. Tras detener el repetidor principal, el receptor detectó un duplicado en cada ejecución. Los hashes coincidieron. Tras la revocación, el repetidor alternativo rechazó el paquete. El decodificador C99 coincidió con Python en 51 ejemplos y 429 tramas capturadas antes.",
+  "8832c16da71e81e7": "Probé juntos el arranque, la resolución de nombres, el enrutamiento, la transferencia y la revocación. Corregí un argumento sobrante del constructor de enlaces, la gestión de errores de nombres y tres códigos de error en C. Usé LLVM Clang para RISC-V porque Apple Clang no admitía ese destino.",
+  "d4b01b1321e1d0a6": "experiments/stack-001/README.md",
+  "1617950745181491": "experiments/stack-001/result.json",
+  "7f7b0bb42fb71c3d": "experiments/stack-001/test_exercise.py",
+  "b5b0eed8a92de52b": "experiments/stack-001/network.py",
+  "8a700145b2d03166": "experiments/stack-001/peer.py",
+  "ce0446c7d9e8586d": "experiments/stack-001/exercise.py",
+  "85e2ec492e30950f": "experiments/wire-001/README.md",
+  "b2d52f69fa4ad5b5": "experiments/wire-001/ipvx.h",
+  "07e7af71b07b022d": "experiments/wire-001/ipvx.c",
+  "52e47635bc7aed34": "experiments/wire-001/capture.c",
+  "f5f086e6ccd61c0c": "experiments/wire-001/test_wire_c.py",
+  "200db34ceef9aae7": "Revisiones 43e6ba6, 886022a, 1f32518 y 9b7ca68. Un operador, canales locales, tiempo lógico y estado de prueba. Las compilaciones para ARM y RISC-V no se ejecutaron en dispositivos. El decodificador comprueba la estructura de las tramas. NET-001-L y la prueba de IPvX 1.0 siguen pendientes."
 }

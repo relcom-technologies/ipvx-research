@@ -3411,5 +3411,22 @@
   "ee903151b3a32bde": "experiments/interop-001/README.md",
   "3790517af3e4ef09": "experiments/interop-001/kit.py",
   "81a81334e0030d06": "experiments/interop-001/test_kit.py",
-  "5e87c758560e8d94": "Revisionen eb56aff, 70859a8, 2e55432 und b14991f. Lokale Tests belegen weder externe Interoperabilität noch nativen Konsens oder die Reife für IPvX 1.0. Unabhängige Implementierungen, Betreiber, Nutzungsbedingungen und eine Projektentscheidung stehen noch aus."
+  "5e87c758560e8d94": "Revisionen eb56aff, 70859a8, 2e55432 und b14991f. Lokale Tests belegen weder externe Interoperabilität noch nativen Konsens oder die Reife für IPvX 1.0. Unabhängige Implementierungen, Betreiber, Nutzungsbedingungen und eine Projektentscheidung stehen noch aus.",
+  "4e5ab43ef2b0fbc3": "215 Ereignisse bis HX-0215 mit Autoren, Begründungen, Prüfungen und Einschränkungen.",
+  "5e08457d80aae18c": "427.2 KiB · 12 Dateien",
+  "d4fadc25e830e6c3": "HX-0215 · Verschlüsselte Übertragung mit vier Prozessen und C99-Decoder",
+  "008324ba21b9e8b5": "Ich übertrug zweimal 1.000.000 Byte mit BCP-Verschlüsselung über vier lokale Prozesse. Nach dem Stopp des primären Routers erkannte der Empfänger in jedem Lauf ein Duplikat. Die Hashwerte stimmten überein. Nach dem Widerruf verwarf der Ersatzrouter das Paket. Der C99-Decoder und Python lieferten bei 51 Beispielen und 429 früher aufgezeichneten Frames dieselben Ergebnisse.",
+  "8832c16da71e81e7": "Ich prüfte Start, Namensauflösung, Routing, Übertragung und Widerruf gemeinsam. Ich korrigierte einen überzähligen Parameter im Kantenkonstruktor, die Behandlung von Namensfehlern und drei Fehlernummern in C. Für RISC-V verwendete ich LLVM Clang, da Apple Clang dieses Ziel nicht unterstützte.",
+  "d4b01b1321e1d0a6": "experiments/stack-001/README.md",
+  "1617950745181491": "experiments/stack-001/result.json",
+  "7f7b0bb42fb71c3d": "experiments/stack-001/test_exercise.py",
+  "b5b0eed8a92de52b": "experiments/stack-001/network.py",
+  "8a700145b2d03166": "experiments/stack-001/peer.py",
+  "ce0446c7d9e8586d": "experiments/stack-001/exercise.py",
+  "85e2ec492e30950f": "experiments/wire-001/README.md",
+  "b2d52f69fa4ad5b5": "experiments/wire-001/ipvx.h",
+  "07e7af71b07b022d": "experiments/wire-001/ipvx.c",
+  "52e47635bc7aed34": "experiments/wire-001/capture.c",
+  "f5f086e6ccd61c0c": "experiments/wire-001/test_wire_c.py",
+  "200db34ceef9aae7": "Revisionen 43e6ba6, 886022a, 1f32518 und 9b7ca68. Ein Betreiber, lokale Pipes, logische Zeit und Testzustand. Die ARM- und RISC-V-Builds liefen nicht auf Geräten. Der Decoder prüft die Frame-Struktur. NET-001-L und der IPvX-1.0-Versuch stehen noch aus."
 }
