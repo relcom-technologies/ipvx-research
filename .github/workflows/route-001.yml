@@ -1,8 +1,9 @@
-name: ROUTE-001 offline failover
+name: Offline routing and compact frames
 on:
   pull_request:
     paths:
       - 'experiments/route-001/**'
+      - 'experiments/compact-001/**'
       - 'bcp/**'
       - 'tests/bcp/**'
       - 'runners/bcp02/routes.py'
@@ -19,3 +20,4 @@ jobs:
         with: {python-version: '3.13'}
       - run: python3 -m pip install -r bcp/requirements.lock
       - run: python3 -B -m unittest discover -s experiments/route-001 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-001 -v
