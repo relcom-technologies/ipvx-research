@@ -18,6 +18,8 @@ from links import check, carrier, incoming, ip, name
 
 class Fixture(NativeLab):
     program = HERE/"live.py"
+    frame_limit = 294
+    deadline_us = 5000000
 
     def elapsed(self):
         return (time.monotonic_ns()-self.origin)//1000
@@ -33,7 +35,7 @@ class Fixture(NativeLab):
             self.kinds[raw[20]] += 1
             self.counts["full"] += 1
             self.sizes["full"] += len(raw)-14
-            check(self.counts["full"] <= 294, "unexpected frame")
+            check(self.counts["full"] <= self.frame_limit, "unexpected frame")
 
     def boundary(self, count):
         deadline = self.elapsed()+250000
@@ -45,7 +47,7 @@ class Fixture(NativeLab):
     def wait(self, n, stage):
         pipe = self.processes[n].stdout
         while True:
-            check(self.elapsed() < 5_000_000, "controller deadline")
+            check(self.elapsed() < self.deadline_us, "controller deadline")
             ready = select.select([pipe, *self.reverse], [], [], 0.1)[0]
             self.drain([k for k in ready if k != pipe])
             if pipe in ready:

@@ -73,6 +73,8 @@ def verify_endpoints(report, state, source, target, total):
 
 
 class Transcript:
+    last_issued_delta = 4
+
     def __init__(self, stream, state):
         self.input, self.state = stream, state
         self.keys = {n: Ed25519PublicKey.from_public_bytes(row.signing_key) for n, row in state.nodes.items()}
@@ -101,7 +103,8 @@ class Transcript:
         if k >= 4:
             self.sequences[a, b] += 1
             need(f["session"] == self.sessions[a, b] and f["sequence"] == self.sequences[a, b], "session replay or gap")
-            need(EPOCH <= f["issued"] <= EPOCH+4 and f["expires"]-f["issued"] == (30 if k == 4 else 60),
+            need(EPOCH <= f["issued"] <= EPOCH+self.last_issued_delta and
+                 f["expires"]-f["issued"] == (30 if k == 4 else 60),
                  "packet lifetime")
         if k == 4:
             for n, sig, message in zip(f["path"], f["node_signatures"], signed["route_nodes"], strict=True):
