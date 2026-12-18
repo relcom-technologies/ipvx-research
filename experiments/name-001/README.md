@@ -112,3 +112,5 @@ The Go verifier checks the two recorded admission sequences, witness
 signatures, device keys, registry digests and name proofs. It requires the
 public test pins and trusted clock separately from the received frames.
 For NAME-001 alone omit both `boot*.go` files.
+Add `corpus_test.go` to both Go commands for the separate 48-case
+[INTEROP-002](../interop-002/README.md) transcript comparison.

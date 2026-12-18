@@ -57,6 +57,11 @@ state and name proofs before sending data. Python and Go verified both
 over the four data links. Device authorization, time and the test witness
 set still came from one supervisor. Independent boot and finality remain open.
 
+[INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
+cases including correctly signed inconsistent state. A manufacturer can
+submit answers using only the published formats and inputs. Keep the score
+separate from the 91 BCP and naming cases. Both local readers share authorship.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport
