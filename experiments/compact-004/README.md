@@ -78,3 +78,25 @@ order of tap wakeups. The C decoder sees only expanded BCP frames.
 
 One operator and one machine. Real-time Linux observations do not test
 public networks, physical hardware, external code or live finality.
+
+### First large attempt and repeat procedure
+
+On 2026-12-18 at revision `7e5715bd7617ad8f01b77c5377def41182b4495f`,
+all 36 short exchanges completed. In the first large attempt (A,
+R in Go, carrier, 1111), the Go sender reported `UNKNOWN` on a
+receipt from R. R was still active and later hit the fixture deadline.
+The controller stopped with a missing R result. No new trial started.
+The original success-only archive was empty, so the exact cause cannot
+be identified. This attempt is excluded from successful measurements.
+
+Hypothesis for the repeat. A retry sent before the first receipt is
+processed can cause a second valid completion for an already retired
+request. Reproduce that sequence under an explicit test clock. Require
+the first completion exactly once, rejection of the second, replay
+rejection on resubmission and no further application progress.
+A reproduced error code alone does not establish historical causality.
+
+Repeat the four large assignments with unchanged actor binaries, timing,
+resource limits and assertions. On failure also preserve any available
+tap files before stopping the container. Never count an incomplete tap
+as a passing run. Do not promote UNKNOWN to a successful receipt.
