@@ -3706,5 +3706,20 @@
   "da5bc3500ba8574f": "experiments/interop-003/check_link.py",
   "8d617caf45713e4a": "experiments/compact-002/evidence/b-s-silent-compact-1000000/report.json",
   "0c960004599692f9": "experiments/compact-002/evidence/a-s-silent-receipt-1000000/report.json",
-  "9be1191d1c49049c": "Measurements at 589590887ef49ef03188e63946c7318687734268, review at 6eb253a686741c5b210106fdbfadaa45235cba72. Initial attempts stopped on an import error and broadcast accounting. One author and operator, mode provisioned in advance. The cause of the variation up to 38.196 s is unknown. Large captures are separate. Format negotiation between devices remains open."
+  "9be1191d1c49049c": "Measurements at 589590887ef49ef03188e63946c7318687734268, review at 6eb253a686741c5b210106fdbfadaa45235cba72. Initial attempts stopped on an import error and broadcast accounting. One author and operator, mode provisioned in advance. The cause of the variation up to 38.196 s is unknown. Large captures are separate. Format negotiation between devices remains open.",
+  "23e5415e547e5a2d": "235 events through HX-0235 with authors, rationale, checks and limitations.",
+  "1e7c233965a5c47c": "455.6 KiB · 12 files",
+  "71b7b8feba55fe71": "HX-0235 · Negotiating compact frames with simulated legacy peers",
+  "5d325819e24bc1c0": "In COMPACT-003 I tested sending compact frames after a signed reply to the first full frame. All 512 in-memory exchanges of 385 bytes completed. In 448 cases all frames stayed full. Forwarding full frames unchanged in format preserves the ability to retry after context loss.",
+  "b2da92f161ecf27c": "COMPACT-002 used a preset format. For a gradual rollout the sender must keep working without a reply. Python checked 8,192 frames and 1,024 replies from Go. Accounting for 135,168 reply bytes left a saving of 30,432 bytes before control framing. I prepared seven signed examples for implementers.",
+  "29cf34791b6b8c2c": "experiments/compact-003/README.md",
+  "395089ec0fb3d314": "experiments/compact-003/negotiate.py",
+  "dabcdb00f99d1213": "experiments/compact-003/examples.json",
+  "54c9afb1f41070af": "experiments/compact-003/replay_ready.py",
+  "788b76a1444d00df": "experiments/compact-003/sample.json",
+  "713ac40cfa937caf": "experiments/compact-003/test_ready.py",
+  "64b65233134aee06": "experiments/compact-003/test_replay.py",
+  "af658b914f4ee459": "experiments/interop-001/goreceiver/lab_ready_test.go",
+  "9e6d3498ab16fcc9": ".github/workflows/route-001.yml",
+  "866de81b80db1aea": "Experiment c0be13f3abdd64359f3cd06f2cb74f5467a87863, review eb4e780f7b261869c8642237592f215d858c1d1c. One author and operator. The checks rejected modified replies and a replayed packet. Replies used a separate in-memory queue. Compatibility with real devices and Ethernet overhead remain unknown."
 }

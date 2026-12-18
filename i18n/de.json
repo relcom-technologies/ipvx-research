@@ -3706,5 +3706,20 @@
   "da5bc3500ba8574f": "experiments/interop-003/check_link.py",
   "8d617caf45713e4a": "experiments/compact-002/evidence/b-s-silent-compact-1000000/report.json",
   "0c960004599692f9": "experiments/compact-002/evidence/a-s-silent-receipt-1000000/report.json",
-  "9be1191d1c49049c": "Messungen mit 589590887ef49ef03188e63946c7318687734268, Prüfung mit 6eb253a686741c5b210106fdbfadaa45235cba72. Die ersten Versuche stoppten wegen eines Importfehlers und der Erfassung von Broadcast-Rahmen. Ein Autor und Betreiber, vorab festgelegter Modus. Die Ursache der Schwankungen bis 38,196 s ist unbekannt. Große Mitschnitte liegen separat vor. Die Formataushandlung zwischen Geräten steht noch aus."
+  "9be1191d1c49049c": "Messungen mit 589590887ef49ef03188e63946c7318687734268, Prüfung mit 6eb253a686741c5b210106fdbfadaa45235cba72. Die ersten Versuche stoppten wegen eines Importfehlers und der Erfassung von Broadcast-Rahmen. Ein Autor und Betreiber, vorab festgelegter Modus. Die Ursache der Schwankungen bis 38,196 s ist unbekannt. Große Mitschnitte liegen separat vor. Die Formataushandlung zwischen Geräten steht noch aus.",
+  "23e5415e547e5a2d": "235 Einträge bis HX-0235 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "1e7c233965a5c47c": "455.6 KiB · 12 Dateien",
+  "71b7b8feba55fe71": "HX-0235 · Aushandlung kompakter Rahmen mit simulierten älteren Geräten",
+  "5d325819e24bc1c0": "In COMPACT-003 testete ich den Versand kompakter Rahmen nach einer signierten Antwort auf den ersten vollständigen Rahmen. Alle 512 Übertragungen von je 385 Byte im Speicher wurden abgeschlossen. In 448 Fällen blieben alle Rahmen vollständig. Die Weiterleitung im vollständigen Format ermöglicht auch nach Kontextverlust eine erneute Übertragung.",
+  "b2da92f161ecf27c": "Bei COMPACT-002 war das Format voreingestellt. Für eine schrittweise Einführung muss der Sender auch ohne Antwort weiterarbeiten. Python prüfte 8.192 Rahmen und 1.024 Antworten von Go. Nach Abzug von 135.168 Byte für Antworten blieben vor der zusätzlichen Rahmung noch 30.432 Byte Ersparnis. Ich erstellte sieben signierte Beispiele für Entwickler.",
+  "29cf34791b6b8c2c": "experiments/compact-003/README.md",
+  "395089ec0fb3d314": "experiments/compact-003/negotiate.py",
+  "dabcdb00f99d1213": "experiments/compact-003/examples.json",
+  "54c9afb1f41070af": "experiments/compact-003/replay_ready.py",
+  "788b76a1444d00df": "experiments/compact-003/sample.json",
+  "713ac40cfa937caf": "experiments/compact-003/test_ready.py",
+  "64b65233134aee06": "experiments/compact-003/test_replay.py",
+  "af658b914f4ee459": "experiments/interop-001/goreceiver/lab_ready_test.go",
+  "9e6d3498ab16fcc9": ".github/workflows/route-001.yml",
+  "866de81b80db1aea": "Versuch c0be13f3abdd64359f3cd06f2cb74f5467a87863, Prüfung eb4e780f7b261869c8642237592f215d858c1d1c. Ein Autor und Betreiber. Die Prüfungen wiesen veränderte Antworten und ein wiederholtes Paket zurück. Antworten liefen über eine eigene Warteschlange im Speicher. Die Kompatibilität mit echten Geräten und der zusätzliche Aufwand über Ethernet sind noch unbekannt."
 }

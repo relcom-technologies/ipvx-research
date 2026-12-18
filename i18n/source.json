@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "83d49f0852ac74ef",
-      "source": "234 событий по HX-0234; авторы, основания, проверки и ограничения.",
+      "id": "23e5415e547e5a2d",
+      "source": "235 событий по HX-0235; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "d0f68cab9c589757",
-      "source": "454.1 КиБ · 12 файлов",
+      "id": "1e7c233965a5c47c",
+      "source": "455.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "df31eb383e56214d",
-      "source": "HX-0234 · Компактные кадры на Ethernet и восстановление контекста",
+      "id": "71b7b8feba55fe71",
+      "source": "HX-0235 · Согласование коротких кадров и работа со старыми узлами в модели",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "8bb971884f1ff5d5",
-      "source": "В COMPACT-002 провёл 28 локальных обменов Go и Python. В четырёх сравнениях на миллион байт объём на линиях сократился с 35 291 658 до 16 554 258 байт. Медиана времени выросла с 17,239 до 19,781 с. В 12 опытах после потери контекста данных или подтверждений полный повтор восстановил обмен за 1,003–1,026 с.",
+      "id": "5d325819e24bc1c0",
+      "source": "В COMPACT-003 проверил отправку коротких кадров после подписанного ответа соседа на первый полный кадр. Все 512 обменов по 385 байт в памяти завершились. В 448 случаях использовались только полные кадры. Передача полного кадра дальше в полном виде сохраняет возможность повтора при потере контекста.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,109 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "28ee96119c23e7a9",
-      "source": "Сверил расчёт COMPACT-001 с записями линий и счётчиками Linux. Все восемь повторов после отказа маршрутизатора шли полными кадрами. Обе программы проверили 381 532 кадра обмена и 504 кадра состояния. Для самостоятельной реализации добавил 96 примеров INTEROP-003. Ответы двух местных программ совпали.",
+      "id": "b2da92f161ecf27c",
+      "source": "В COMPACT-002 формат задавали заранее. Для поэтапного внедрения отправитель должен продолжать обмен и без ответа. Python проверил 8 192 кадра и 1 024 ответа Go. После учёта 135 168 байт ответов осталось 30 432 байта экономии до добавления служебных заголовков. Подготовил семь подписанных примеров для разработчиков.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "29cf34791b6b8c2c",
+      "source": "experiments/compact-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "395089ec0fb3d314",
+      "source": "experiments/compact-003/negotiate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dabcdb00f99d1213",
+      "source": "experiments/compact-003/examples.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "54c9afb1f41070af",
+      "source": "experiments/compact-003/replay_ready.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "788b76a1444d00df",
+      "source": "experiments/compact-003/sample.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "713ac40cfa937caf",
+      "source": "experiments/compact-003/test_ready.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "64b65233134aee06",
+      "source": "experiments/compact-003/test_replay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "af658b914f4ee459",
+      "source": "experiments/interop-001/goreceiver/lab_ready_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ff377cdbef0b1fd1",
+      "source": "experiments/interop-001/test_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "866de81b80db1aea",
+      "source": "Опыт c0be13f3abdd64359f3cd06f2cb74f5467a87863, проверка eb4e780f7b261869c8642237592f215d858c1d1c. Один автор и оператор. Проверка отклонила изменённые ответы и повтор пакета. Для ответов использована отдельная очередь в памяти. Совместимость с реальными устройствами и стоимость передачи по Ethernet пока неизвестны.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "df31eb383e56214d",
+      "source": "HX-0234 · Компактные кадры на Ethernet и восстановление контекста",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "8bb971884f1ff5d5",
+      "source": "В COMPACT-002 провёл 28 локальных обменов Go и Python. В четырёх сравнениях на миллион байт объём на линиях сократился с 35 291 658 до 16 554 258 байт. Медиана времени выросла с 17,239 до 19,781 с. В 12 опытах после потери контекста данных или подтверждений полный повтор восстановил обмен за 1,003–1,026 с.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "28ee96119c23e7a9",
+      "source": "Сверил расчёт COMPACT-001 с записями линий и счётчиками Linux. Все восемь повторов после отказа маршрутизатора шли полными кадрами. Обе программы проверили 381 532 кадра обмена и 504 кадра состояния. Для самостоятельной реализации добавил 96 примеров INTEROP-003. Ответы двух местных программ совпали.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "af236c257de3b2e4",
@@ -5087,11 +5182,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "8d617caf45713e4a",
       "source": "experiments/compact-002/evidence/b-s-silent-compact-1000000/report.json",
       "context": "history.html:text:ul/li/a"
@@ -5102,19 +5192,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "9be1191d1c49049c",
       "source": "Измерения по 589590887ef49ef03188e63946c7318687734268, проверка по 6eb253a686741c5b210106fdbfadaa45235cba72. Первые попытки остановлены из-за импорта и учёта широковещательных кадров. Один автор и оператор, режим задан заранее. Причина разброса до 38,196 с неизвестна. Большие записи хранятся отдельно. Согласование формата между разными устройствами остаётся открытым.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b455d96b0efe9a52",
@@ -5462,11 +5542,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ff377cdbef0b1fd1",
-      "source": "experiments/interop-001/test_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "4f526f0e8b230a0c",
       "source": "experiments/interop-001/pack/START.md.in",
       "context": "history.html:text:ul/li/a"
@@ -5479,11 +5554,6 @@
     {
       "id": "b9c2f6cd74c9b797",
       "source": "experiments/interop-001/pack/evidence.md.in",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5924,11 +5994,6 @@
     {
       "id": "6f321d4e758531d5",
       "source": "experiments/name-001/boot_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {

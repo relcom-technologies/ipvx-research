@@ -3706,5 +3706,20 @@
   "da5bc3500ba8574f": "experiments/interop-003/check_link.py",
   "8d617caf45713e4a": "experiments/compact-002/evidence/b-s-silent-compact-1000000/report.json",
   "0c960004599692f9": "experiments/compact-002/evidence/a-s-silent-receipt-1000000/report.json",
-  "9be1191d1c49049c": "Mediciones con 589590887ef49ef03188e63946c7318687734268 y revisión con 6eb253a686741c5b210106fdbfadaa45235cba72. Los primeros intentos se detuvieron por un error de importación y el recuento de tramas de difusión. Un autor y un operador, con el modo preconfigurado. Se desconoce la causa de la variación hasta 38,196 s. Las capturas grandes se guardan aparte. La negociación del formato entre dispositivos queda pendiente."
+  "9be1191d1c49049c": "Mediciones con 589590887ef49ef03188e63946c7318687734268 y revisión con 6eb253a686741c5b210106fdbfadaa45235cba72. Los primeros intentos se detuvieron por un error de importación y el recuento de tramas de difusión. Un autor y un operador, con el modo preconfigurado. Se desconoce la causa de la variación hasta 38,196 s. Las capturas grandes se guardan aparte. La negociación del formato entre dispositivos queda pendiente.",
+  "23e5415e547e5a2d": "235 entradas hasta HX-0235 con autores, motivos, comprobaciones y límites.",
+  "1e7c233965a5c47c": "455.6 KiB · 12 archivos",
+  "71b7b8feba55fe71": "HX-0235 · Negociación de tramas compactas con nodos antiguos simulados",
+  "5d325819e24bc1c0": "En COMPACT-003 probé el envío de tramas compactas tras una respuesta firmada a la primera trama completa. Terminaron los 512 intercambios en memoria de 385 bytes cada uno. En 448 casos solo se usaron tramas completas. Reenviar las tramas completas en el mismo formato permite repetir la transmisión tras perder el contexto.",
+  "b2da92f161ecf27c": "En COMPACT-002 el formato estaba preconfigurado. Para el despliegue gradual el emisor debe seguir funcionando sin respuesta. Python verificó 8.192 tramas y 1.024 respuestas de Go. Tras contar los 135.168 bytes de las respuestas quedó un ahorro de 30.432 bytes antes de añadir las cabeceras de control. Preparé siete ejemplos firmados para desarrolladores.",
+  "29cf34791b6b8c2c": "experiments/compact-003/README.md",
+  "395089ec0fb3d314": "experiments/compact-003/negotiate.py",
+  "dabcdb00f99d1213": "experiments/compact-003/examples.json",
+  "54c9afb1f41070af": "experiments/compact-003/replay_ready.py",
+  "788b76a1444d00df": "experiments/compact-003/sample.json",
+  "713ac40cfa937caf": "experiments/compact-003/test_ready.py",
+  "64b65233134aee06": "experiments/compact-003/test_replay.py",
+  "af658b914f4ee459": "experiments/interop-001/goreceiver/lab_ready_test.go",
+  "9e6d3498ab16fcc9": ".github/workflows/route-001.yml",
+  "866de81b80db1aea": "Ensayo c0be13f3abdd64359f3cd06f2cb74f5467a87863, verificación eb4e780f7b261869c8642237592f215d858c1d1c. Un autor y un operador. Las pruebas rechazaron respuestas alteradas y un paquete repetido. Las respuestas usaron una cola separada en memoria. Siguen sin conocerse la compatibilidad con dispositivos reales y el coste de transmisión por Ethernet."
 }
