@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "7960e805229aa766",
-      "source": "218 событий по HX-0218; авторы, основания, проверки и ограничения.",
+      "id": "6b93621d6c8aa1b5",
+      "source": "219 событий по HX-0219; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "35c8a7fae3959cd4",
-      "source": "431.2 КиБ · 12 файлов",
+      "id": "54fea9fbc2fc6c68",
+      "source": "432.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "ee453004fad880dc",
-      "source": "HX-0218 · Доставка IPvX по четырём виртуальным линиям Ethernet",
+      "id": "62dcc9dff2b2b0fa",
+      "source": "HX-0219 · Проверка STREAM-001 на файле в один миллиард байт",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "7c3e9c344251b539",
-      "source": "В STACK-002 четыре процесса обменивались кадрами 0x88B5 без IP на тестовых линиях. Две передачи по 1 000 000 байт завершились через запасной путь. В каждой из них ядро Linux и декодер C99 насчитали 31 275 кадров. Проверил подписи, цепочку состояний, имена и хеши частей по трём записям из 62 833 кадров.",
+      "id": "038a0201f836c754",
+      "source": "Дисковый приёмник собрал 7 812 500 частей. Потеря данных и потеря подтверждения потребовали двух повторов. Хеш после повторного открытия совпал с исходным и с расчётом OpenSSL. Пик памяти процесса составил 23 429 120 байт.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,79 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "b64ee2500b454903",
-      "source": "В первой серии не сохранялись открытые ключи участников. Добавил открытые ключи, подписанные состояния и подтверждения конечных узлов. Исправил сборку Docker через временный каталог. Прошли шесть тестов повторной проверки.",
+      "id": "159f37bd81ed34ca",
+      "source": "Сохраняю части во временном файле и сверяю весь файл перед публикацией без перезаписи. Прошли 17 тестов, включая повреждение данных, сбои записи и отдельный обмен 513 байт с шифрованием BCP.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1f57755169e04f13",
+      "source": "experiments/stream-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1874e7446c71fbd9",
+      "source": "experiments/stream-001/file_transfer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "be2d645e4f9a6ff2",
+      "source": "experiments/stream-001/file_exercise.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9ba2b8cf67354642",
+      "source": "experiments/stream-001/file-result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "638f23ad4bae4abd",
+      "source": "experiments/stream-001/test_file_transfer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "522c9d7833f9f9af",
+      "source": "experiments/stream-001/test_transfer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "060e031aa1dd4db3",
+      "source": "Ревизия 9f1779d7c313dd1a3963d3f0c0470a41a5aa4a5c. В опыте на 1 ГБ работал один локальный процесс без сети и шифрования. Перезапуск и внешняя передача через запасной маршрут остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ee453004fad880dc",
+      "source": "HX-0218 · Доставка IPvX по четырём виртуальным линиям Ethernet",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "7c3e9c344251b539",
+      "source": "В STACK-002 четыре процесса обменивались кадрами 0x88B5 без IP на тестовых линиях. Две передачи по 1 000 000 байт завершились через запасной путь. В каждой из них ядро Linux и декодер C99 насчитали 31 275 кадров. Проверил подписи, цепочку состояний, имена и хеши частей по трём записям из 62 833 кадров.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b64ee2500b454903",
+      "source": "В первой серии не сохранялись открытые ключи участников. Добавил открытые ключи, подписанные состояния и подтверждения конечных узлов. Исправил сборку Docker через временный каталог. Прошли шесть тестов повторной проверки.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "96a5b040837ae839",
@@ -5072,19 +5137,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "0253a382174a22a0",
       "source": "Передачи по ревизии e4417bd145706bd94f1dc3f7bfc102cee1fa3f62. Один оператор, один контейнер на опыт, синтетическое состояние. Крупные захваты сохранены локально. Независимой реализации и опыта на 1 ГБ пока нет.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "61f6c3d6894bfae4",
@@ -5319,11 +5374,6 @@
     {
       "id": "bfb6f62302732b5e",
       "source": "experiments/compact-001/test_compact.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "522c9d7833f9f9af",
-      "source": "experiments/stream-001/test_transfer.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5565,11 +5615,6 @@
       "id": "2f4a7cd027d98b50",
       "source": "Предлагаю разделить готовность Helios и возраст данных, а обратную квитанцию проверить до отзыва транзита. Иначе нельзя установить сеанс B с R. При первой репетиции копия байткода не сохранила состояние конструктора. Теперь вызовы проверяются на отдельно созданных локальных контрактах.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "cb62ac653b3d7f34",

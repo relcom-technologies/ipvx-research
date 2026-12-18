@@ -3465,5 +3465,16 @@
   "96760c45a9020ba5": "experiments/bcp02-net-001-l/n08/result.json",
   "f5a7201021e932d1": "experiments/bcp02-net-001-l/n08_lab.py",
   "b65a79a94a4e81da": "experiments/bcp02-net-001-l/test_n08.py",
-  "8e4d19f0d2342b85": "Revision 6b2d2f6971983d18beb58375a51ba312a08b6818. Registry data and header age were simulated. Helios behaviour and BCP VM recovery remain untested."
+  "8e4d19f0d2342b85": "Revision 6b2d2f6971983d18beb58375a51ba312a08b6818. Registry data and header age were simulated. Helios behaviour and BCP VM recovery remain untested.",
+  "6b93621d6c8aa1b5": "219 events through HX-0219 with authors, rationale, checks and limitations.",
+  "54fea9fbc2fc6c68": "432.3 KiB · 12 files",
+  "62dcc9dff2b2b0fa": "HX-0219 · Testing STREAM-001 with a billion-byte file",
+  "038a0201f836c754": "The disk receiver assembled 7,812,500 chunks. One lost data record and one lost acknowledgement required two retries. The digest after reopening matched the source and an OpenSSL calculation. The process peaked at 23,429,120 bytes of resident memory.",
+  "159f37bd81ed34ca": "I stage chunks in a temporary file and verify the whole file before publishing without overwriting existing files. All 17 tests passed, including corruption, write failures and a separate 513-byte exchange with BCP encryption.",
+  "1f57755169e04f13": "experiments/stream-001/README.md",
+  "1874e7446c71fbd9": "experiments/stream-001/file_transfer.py",
+  "be2d645e4f9a6ff2": "experiments/stream-001/file_exercise.py",
+  "9ba2b8cf67354642": "experiments/stream-001/file-result.json",
+  "638f23ad4bae4abd": "experiments/stream-001/test_file_transfer.py",
+  "060e031aa1dd4db3": "Revision 9f1779d7c313dd1a3963d3f0c0470a41a5aa4a5c. The 1 GB exercise used a single local process without a network or encryption. Restart and external transfer over a backup route remain open."
 }
