@@ -10,6 +10,12 @@ another manufacturer can implement IPvX from the published specification,
 interoperate with other implementations and operate without Relcom services.
 The milestones are proposed targets. The current wire version is BCP 0.2.
 
+Implementers can start with the [offline comparison kit](experiments/interop-001/README.md).
+It exports 91 packet and name cases without requiring a network or vendor
+account. The [read-only Sepolia series](experiments/bcp02-net-001-l/README.md#9-проверка-окон-18-декабря-2026-года)
+stopped at the fourth mandatory read. The live NET-001-L delivery experiment
+is still pending.
+
 ## Run
 
 Python 3: `python3 -m http.server 8091 --bind 127.0.0.1`, then open http://127.0.0.1:8091/ . The static preview needs no npm, server secrets or private database. Authentication requires the separate server-side service; it is not simulated as a successful sign-in by this preview. Rebuild owned page sources with `python3 scripts/build_portal.py`.

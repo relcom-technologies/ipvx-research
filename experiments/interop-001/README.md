@@ -1,0 +1,93 @@
+# INTEROP-001, offline comparison kit
+
+This is a proposed engineering check for [independent implementations](../../docs/ipvx-roadmap.md).
+It does not certify a product or confer rights. The repository's
+[implementation and redistribution terms](../../README.md#content-and-dependency-rights)
+remain an open issue. No network, vendor account or private credentials are
+needed to export inputs or compare results. The comparator uses only Python
+3.13's standard library. The test corpus is public and is not a blind test.
+
+## Produce inputs
+
+From this directory use new local file names. The tools refuse to overwrite
+existing output files.
+
+```sh
+python3 -B kit.py export request.json
+python3 -B kit.py check answer.json
+```
+
+The first command prints the SHA-256 of the exact request file including
+its final newline. The current 91-case digest is
+`7351416cbe3f51c0f36666bce226d1966cad84b8807c7918658d0c7744d3d997`.
+Process the cases with your own implementation and write the response before
+running the second command. Never use public fixture keys in a real network.
+No implementation code runs inside the comparator.
+
+## Inputs
+
+- The request is an ASCII JSON object, schema 1. Binary fields are lowercase
+  hexadecimal without a prefix. IDs are decimal integers in file order.
+  Each case is isolated. Restore initial state before each case.
+- Cases 1–51 are [BCP 0.2](../../docs/proposals/bcp-0.2/README.md).
+  The full Ethernet frame is `ethernet`. Use the supplied receiver NFT,
+  public keys, link addresses, pending handshake state and checkpoint
+  assumptions. See [byte layouts](../../docs/proposals/bcp-0.2/wire-format.json)
+  and [implementation notes](../../docs/proposals/bcp-0.2-implementation-notes.md).
+  Use the original N29 and the repaired hop envelope as distinct cases.
+  The former fails link authentication before payload validation.
+- For BCP initialize both directions of the supplied sessions, sequence
+  floors from `last_link_sequence` or zero, monotonic time 100 s and session
+  lifetime at most 300 s. Remember `pending_hello` at this instant. NFT 3
+  has also sent `pending_challenge`. Seed the requester outbox. Apply
+  `previous_receipt_phase` when present. Seed the destination's prior
+  request hash for `stored_request_hash_hex`. Each case's assumptions
+  override the fixture clock and finality flags. Apply node, edge and
+  connection overrides to latest state L only. The optional
+  `checkpoint_override` selects C. L defaults to C unless explicitly set.
+  These synthetic attestations test behavior after state verification.
+- Cases 52–91 use the [NAME-001 rules](../name-001/README.md).
+  `profile`, `registry`, `root`, `header`, `trusted`, `now` and `node`
+  are local inputs. `name` and `proof` are untrusted bytes.
+
+## Outputs
+
+Write a JSON object with exactly two fields. `request_sha256` contains the
+digest of the original request file. `answers` contains one object per
+case in order. Never omit failures. Additional fields fail comparison.
+
+| Kind | Exact answer fields | Contents |
+|---|---|---|
+| BCP | id, code, action | ACCEPT and the appropriate action, or rejection code and LOCAL_REJECT_NO_APPLICATION_EXECUTION |
+| NAME | id, code, record | FOUND with the 84-byte record in hex, or failure code with the empty string |
+
+The successful BCP action labels are PENDING_CHALLENGE, CONFIRM_SESSION,
+ADMIT_SESSION, CACHE_ROUTE, FORWARD and DELIVER. Use the role of the
+receiver to distinguish forwarding and delivery. The comparator reports
+mismatched IDs and exits nonzero for any missing, malformed or different
+answer. A complete match says nothing about code independence or real links.
+
+## Reference self-check
+
+With [the core dependencies](../../bcp/requirements.lock) installed, use
+
+```sh
+python3 -B reference.py local-answer.json
+python3 -B kit.py check local-answer.json
+```
+
+The reference self-check uses repository fixtures. The 91 local answers
+matched on 2026-12-18. For an external exercise record the implementation
+repository and revision, authorship, platform, input digest, output file,
+discrepancies and which operators administered each device. Public evidence
+must exclude personal data, credentials and private network details.
+
+## What still needs independent evidence
+
+| Check | Local evidence | External evidence needed |
+|---|---|---|
+| Parser, state and names | 91 input decisions | Independent reader output with revision and test conditions |
+| Node and router roles | [Two paths](../route-001/README.md) in one harness | Swap implementations on two live links |
+| Recovery | [Bounded transfer](../stream-001/README.md) with simulated loss | Restart, reroute and equal file hashes across three operators |
+| Native startup | [Bootstrap model](../bootstrap-001/README.md) | Verified consensus transport without IP, DNS, NTP or vendor service |
+| Revocation | [EVM and partial LC observations](../bcp02-net-001-l/README.md) | Finalized updates tied to captures and refusal times |
