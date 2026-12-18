@@ -38,6 +38,9 @@ isolated Linux veth pairs with receiver-confirmed failover after local
 carrier loss or an unresponsive relay. Its two cases share the same
 STREAM-001 retry timer and one administrator.
 
+[ROUTE-002](../route-002/README.md) keeps both relays up. It separates
+local cache expiry from withdrawal with eight requests already in flight.
+
 Run from the repository root with the BCP Python requirements installed.
 
 ```sh

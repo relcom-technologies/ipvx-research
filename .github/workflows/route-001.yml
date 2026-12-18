@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'experiments/route-001/**'
+      - 'experiments/route-002/**'
       - 'experiments/compact-001/**'
       - 'experiments/stream-001/**'
       - 'experiments/bootstrap-001/**'
@@ -34,6 +35,7 @@ jobs:
         with: {python-version: '3.13'}
       - run: python3 -m pip install -r adapters/bcp02/requirements.lock
       - run: python3 -B -m unittest discover -s experiments/route-001 -v
+      - run: python3 -B -m unittest discover -s experiments/route-002 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v

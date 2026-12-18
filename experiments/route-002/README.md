@@ -97,3 +97,42 @@ for renew, expire and withdraw respectively. An initial renewal smoke run
 used 750 ms batches. I moved the eighth batch to 4,550 ms so the queue
 forms before expiry even when there are no new advertisements. The next
 batch falls after expiry in all final trials.
+
+## Results
+
+The six trials used revision `94ce9b6fc7b8fa201648c8e71300097446114cfd`
+and local image `sha256:ac3528efb50c33ea0bfe56d0dc81b924161c8b3438503741a323492062df7521`.
+Each linked directory also contains both packet captures. Each row has
+16 issuer frames in addition to the data-link frames shown.
+
+| Report | Data-link frames | Queue to decision on all eight (µs) | Delivered chunks | Signed prefix (bytes) |
+| --- | ---: | ---: | ---: | ---: |
+| [A renew](evidence/a-renew/report.json) | 312 | 16,633 | 65 | 8,193 |
+| [B renew](evidence/b-renew/report.json) | 312 | 19,518 | 65 | 8,193 |
+| [A expire](evidence/a-expire/report.json) | 164 | 24,346 | 36 | 4,608 |
+| [B expire](evidence/b-expire/report.json) | 164 | 22,013 | 36 | 4,608 |
+| [A withdraw](evidence/a-withdraw/report.json) | 156 | 21,078 | 28 | 3,584 |
+| [B withdraw](evidence/b-withdraw/report.json) | 156 | 19,437 | 28 | 3,584 |
+
+R measured from filling the queue through processing the last held frame
+under the updated state. This includes the test issuer and four staged
+installations. Both expiry runs stopped locally after 5.2 s, during the
+signature lifetime. In both withdrawal runs the sender refused a fresh
+route and R refused all eight held frames. The captures contain their first
+hops only. Renewing a route conferred no right to override withdrawal.
+
+Recheck the 1,264 data-link and 96 issuer frames without Docker or network
+access from the repository root with the BCP Python requirements installed.
+
+```sh
+python3 -B -m unittest discover -s experiments/route-002 -v
+python3 -I -B experiments/route-002/verify_lease.py experiments/route-002/evidence/b-withdraw
+```
+
+The verifier checks signed state, captured frame order and signatures,
+the advertised paths and the receiver's signed statement over the
+expected prefix. The public evidence cannot decrypt payloads or independently
+authenticate the actors' clocks or internal counters. The test uses a
+deliberate queue, shared clock, test issuer and single administrator.
+These intervals do not estimate link throughput, independent propagation
+delay or registry finality. Session expiry and longer transfers remain open.

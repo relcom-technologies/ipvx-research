@@ -21,19 +21,15 @@ from transfer import message_id, HEADER
 SIZE = 8193
 
 
-def bootstrap(report, boot, data_times, src, dst, early):
+def issuer_history(report, boot, plan, duration):
+    """Verify issuer Ethernet frames against an experiment's local plan."""
     summary = report["bootstrap"]
-    count = 15 if early else 18
+    count = 8+sum(len(members) for _,members,_ in plan)
     frames, stamps = records(boot, count)
     need(summary["sha256"] == digest(boot).hex() and summary["frames"] == count and
          summary["octets"] == sum(map(len, frames)), "issuer capture")
-    need(stamps[11] <= data_times[0] and data_times[26] <= stamps[12], "retry outside initial state")
-    if not early:
-        need(stamps[14] <= data_times[27] and data_times[-1] <= stamps[15], "refresh order")
     trust = report["test_trust"]
-    expected = {"witnesses", "initial", "withdrawal"}
-    if not early:
-        expected.add("refresh")
+    expected = {"witnesses"} | {label for label,_,_ in plan}
     need(set(trust) == expected and set(summary["pins"]) == set(map(str, PEERS)), "trust set")
     pins = Pins(PROFILE, 0, START, tuple(map(bytes.fromhex, trust["witnesses"])))
     nonces, rows, traffic = set(), [], {}
@@ -44,22 +40,18 @@ def bootstrap(report, boot, data_times, src, dst, early):
         nonces.add(nonce)
         rows.append(registration(n, query, bytes.fromhex(summary["pins"][str(n)]), reply))
         traffic[n] = [1, len(reply), 1, len(query), 0, 0]
-    plan = [("initial", PEERS)]
-    if not early:
-        plan.append(("refresh", (dst, src, S)))
-    plan.append(("withdrawal", (S, dst, src)))
     states, labels = [], []
     with tempfile.TemporaryDirectory() as work, ExitStack() as stack:
         ports = {n: stack.enter_context(closing(Port(Path(work)/str(n), pins, provision=True))) for n in PEERS}
         it = iter(frames[8:])
-        for height, (label, members) in enumerate(plan, 1):
-            required = registry(rows, [src, dst] if label == "withdrawal" else None)
+        for height, (label, members, withdrawal) in enumerate(plan, 1):
+            required = registry(rows, withdrawal)
             for n in members:
                 frame = next(it)
-                bundle = accept(ports[n], n, frame, now=EPOCH+4, trusted=True)
-                head = ports[n].current(now=EPOCH+4, trusted=True)
+                bundle = accept(ports[n], n, frame, now=EPOCH+duration, trusted=True)
+                head = ports[n].current(now=EPOCH+duration, trusted=True)
                 need(bundle == trust[label] and bundle["registry"] == required and head.height == height
-                     and EPOCH <= head.timestamp <= EPOCH+3, "different signed state")
+                     and EPOCH <= head.timestamp < EPOCH+duration, "different signed state")
                 traffic[n][2] += 1
                 traffic[n][3] += len(frame)
             states.append(snapshot(head, required))
@@ -68,8 +60,21 @@ def bootstrap(report, boot, data_times, src, dst, early):
     for n, values in traffic.items():
         counters[f"ibc{n}"] = values
         counters[f"iba{n}"] = values[2:4]+values[:2]+[0, 0]
-        need(report["actors"][str(n)]["heads"] == (labels[:1] if n == R else labels), "actor state")
     need(counters == summary["counters"], "issuer counters")
+    return states, labels, stamps
+
+
+def bootstrap(report, boot, data_times, src, dst, early):
+    plan = [("initial", PEERS, None)]
+    if not early:
+        plan.append(("refresh", (dst, src, S), None))
+    plan.append(("withdrawal", (S, dst, src), [src,dst]))
+    states, labels, stamps = issuer_history(report, boot, plan, 4)
+    need(stamps[11] <= data_times[0] and data_times[26] <= stamps[12], "retry outside initial state")
+    if not early:
+        need(stamps[14] <= data_times[27] and data_times[-1] <= stamps[15], "refresh order")
+    for n in PEERS:
+        need(report["actors"][str(n)]["heads"] == (labels[:1] if n == R else labels), "actor state")
     return states
 
 

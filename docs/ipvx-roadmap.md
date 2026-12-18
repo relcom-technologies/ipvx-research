@@ -70,6 +70,14 @@ routes on an unchanged registry at a new signed height and completed.
 Four stopped after 128 bytes on withdrawal. The single test issuer, short
 transfer and deliberately drained window limit these observations.
 
+[ROUTE-002](../experiments/route-002/README.md) held eight outstanding
+requests across a registry update in six isolated trials. In each
+direction, reannouncing the routes delivered 8,193 bytes. Local cache
+expiry stopped delivery at 4,608 bytes. Connection withdrawal stopped
+it at 3,584 bytes and the relay refused all eight queued packets.
+The issuer controlled when the update arrived. Network-wide revocation
+delay remains unmeasured.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport
