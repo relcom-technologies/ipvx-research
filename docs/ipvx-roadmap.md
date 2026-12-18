@@ -74,7 +74,8 @@ without changing the status of an earlier experiment.
    Define required behaviour independently of the reference code. Include
    positive and negative examples for every mandatory message and profile.
 2. Offline test vectors with public test keys, expected outputs, invalid cases,
-   interoperability fixtures, a capture decoder and a reproducible procedure.
+   interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
+   and a reproducible procedure.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,
