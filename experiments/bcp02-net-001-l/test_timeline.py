@@ -24,14 +24,24 @@ class TimeTests(unittest.TestCase):
         self.run.observed(start+delay, cp)
         return cp
 
-    def outage(self):
+    def outage(self, **overrides):
         for i, (case, (kind, code)) in enumerate(CHANGES.items()):
             t = i*1_030_000
             cp = self.change(i, t)
             m = self.run.rejected(t+1_020_000, node="R", kind=kind, reason=code, checkpoint=cp)
             self.assertEqual((m.l1_ms, m.case), (1_020_000, case))
             self.run.close_case(t+1_030_000, forbidden_frames=0)
-        self.run.barrier(3_090_000, last_checkpoint=cp, utc=7800)
+        params = dict(last_checkpoint=cp, utc=7800, rules_before=b"r"*32, reader_ready=True)
+        self.run.barrier(3_090_000, **(params | overrides))
+
+    def result(self, elapsed, reason, **overrides):
+        params = dict(utc=7800+elapsed, reason=reason, emitted_frames=0, replacement_ids=0,
+                      forced_reads=1, blocked_packets=2)
+        self.run.outage_result(3_090_000+elapsed*1000, **(params | overrides))
+
+    def restore(self, **overrides):
+        params = dict(rules_after=b"r"*32, execution_reachable=True, consensus_reachable=True)
+        self.run.restored(4_092_000, **(params | overrides))
 
     def test_registered_limits_match(self):
         plan = json.loads(Path(__file__).with_name("protocol.json").read_text())
@@ -42,16 +52,54 @@ class TimeTests(unittest.TestCase):
 
     def test_active_excludes_only_waits_and_l1_includes_them(self):
         self.outage()
-        self.run.outage_result(3_091_000, utc=7801, reason="STATE_UNAVAILABLE", emitted_frames=0)
-        self.run.outage_result(4_091_000, utc=8801, reason="STATE_STALE", emitted_frames=0)
-        self.assertEqual(self.run.phase, "finished")
+        self.result(1, "STATE_UNAVAILABLE")
+        self.result(1001, "STATE_STALE")
+        self.assertEqual(self.run.phase, "restore")
         self.assertEqual(self.run.advance(4_091_000), 90_000)
+        self.restore()
+        self.assertEqual(self.run.phase, "finished")
+        self.assertEqual(self.run.advance(4_092_000), 91_000)
 
     def test_exactly_1800_is_not_stale(self):
         self.outage()
-        self.run.outage_result(3_091_000, utc=7801, reason="STATE_UNAVAILABLE", emitted_frames=0)
+        self.result(1, "STATE_UNAVAILABLE")
         with self.assertRaisesRegex(TimelineError, "expire"):
-            self.run.outage_result(4_090_000, utc=8800, reason="STATE_STALE", emitted_frames=0)
+            self.result(1000, "STATE_STALE")
+
+    def test_outage_requires_a_ready_reader_and_baseline(self):
+        for bad in (dict(reader_ready=False), dict(rules_before=bytes(32)),
+                    dict(last_checkpoint=replace(self.cp, number=221, timestamp=6999))):
+            self.run = Timeline(0)
+            with self.subTest(bad=bad), self.assertRaises(TimelineError):
+                self.outage(**bad)
+
+    def test_no_pass_with_ambient_failure_retry_traffic_or_replacement(self):
+        for bad in (dict(forced_reads=2), dict(forced_reads=True), dict(blocked_packets=0),
+                    dict(emitted_frames=1), dict(replacement_ids=1), dict(replacement_ids=False)):
+            self.run = Timeline(0)
+            self.outage()
+            with self.subTest(bad=bad), self.assertRaises(TimelineError):
+                self.result(1, "STATE_UNAVAILABLE", **bad)
+            with self.assertRaises(TimelineError):
+                self.result(2, "STATE_UNAVAILABLE")
+
+    def test_outage_counters_cannot_reset(self):
+        self.outage()
+        self.result(1, "STATE_UNAVAILABLE")
+        with self.assertRaisesRegex(TimelineError, "counter rollback"):
+            self.result(1001, "STATE_STALE", blocked_packets=1)
+
+    def test_expiry_alone_cannot_finish_the_experiment(self):
+        for bad in (dict(rules_after=b"x"*32), dict(consensus_reachable=False),
+                    dict(execution_reachable=False), dict(consensus_reachable=1)):
+            self.run = Timeline(0)
+            self.outage()
+            self.result(1, "STATE_UNAVAILABLE")
+            self.result(1001, "STATE_STALE")
+            with self.subTest(bad=bad), self.assertRaises(TimelineError):
+                self.restore(**bad)
+            with self.assertRaises(TimelineError):
+                self.restore()
 
     def test_timeouts_are_latched_without_an_event(self):
         self.run.submitted(5000, "N07b", b"v"*32)
@@ -79,7 +127,7 @@ class TimeTests(unittest.TestCase):
     def test_outage_without_loss_is_inconclusive(self):
         self.outage()
         with self.assertRaisesRegex(TimelineError, "first outage"):
-            self.run.outage_result(3_095_000, utc=7805, reason="AVAILABLE", emitted_frames=0)
+            self.result(5, "AVAILABLE")
 
     def test_active_budget_wall_budget_and_invalid_clock(self):
         for t, reason in ((1_200_001, "active"), (7_200_001, "wall"), (-1, "clock"), (True, "clock")):

@@ -150,29 +150,59 @@ class Timeline:
         self._case_start = None
         self.phase = "outage" if len(self.measurements) == len(CHANGES) else "next"
 
-    def barrier(self, now, *, last_checkpoint, utc):
+    def barrier(self, now, *, last_checkpoint, utc, rules_before, reader_ready):
+        """Record the baseline before the scoped N08 outage.
+
+        Rule digests cover the same canonical policy projection on both sides
+        of the barrier. Exclude live counters and include rule order and scope.
+        """
         self._expect(now, "outage")
-        self._ensure(type(last_checkpoint) is Checkpoint and type(utc) is int
+        self._ensure(reader_ready is True and type(rules_before) is bytes and
+                     len(rules_before) == 32 and any(rules_before), "unverified outage baseline")
+        self._ensure(type(last_checkpoint) is Checkpoint and type(utc) is int and
+                     type(last_checkpoint.timestamp) is int
                      and -5 <= utc - last_checkpoint.timestamp <= 1800, "invalid outage baseline")
+        try:
+            last_checkpoint.encode()
+        except (ValueError, TypeError):
+            self._ensure(False, "invalid outage checkpoint")
         previous = self.measurements[-1].checkpoint
-        self._ensure(last_checkpoint.number > previous.number or last_checkpoint == previous,
+        self._ensure(last_checkpoint == previous or
+                     (last_checkpoint.number > previous.number and last_checkpoint.timestamp > previous.timestamp
+                      and last_checkpoint.block_hash != previous.block_hash),
                      "outage checkpoint rollback")
+        self._rules_before = rules_before
         self._wait_start = now
         self._header_time = last_checkpoint.timestamp
         self._barrier_utc = utc
         self.phase = "unavailable"
 
-    def outage_result(self, now, *, utc, reason, emitted_frames):
+    def outage_result(self, now, *, utc, reason, emitted_frames, replacement_ids, forced_reads, blocked_packets):
+        """Use cumulative counts since the barrier, excluding any independent probes."""
         self.advance(now)
         self._ensure(self.phase in ("unavailable", "stale"), "unexpected outage result")
         self._ensure(type(utc) is int and abs((utc - self._barrier_utc) * 1000
                                               - (now - self._wait_start)) <= 5000, "outage clock")
-        self._ensure(type(emitted_frames) is int and emitted_frames == 0, "outage traffic")
+        self._ensure(all(type(v) is int and v == 0 for v in (emitted_frames, replacement_ids)),
+                     "outage traffic")
+        self._ensure(type(forced_reads) is int and forced_reads == 1, "required read count")
+        self._ensure(type(blocked_packets) is int and blocked_packets > 0, "no attributed drops")
         age = utc - self._header_time
         if self.phase == "unavailable":
             self._ensure(reason == "STATE_UNAVAILABLE" and -5 <= age <= 1800, "first outage read")
+            self._drops = blocked_packets
             self.phase = "stale"
         else:
             self._ensure(reason == "STATE_STALE" and age > 1800, "state did not expire")
+            self._ensure(blocked_packets >= self._drops, "drop counter rollback")
             self._end_wait(now)
-            self.phase = "finished"
+            self.phase = "restore"
+
+    def restored(self, now, *, rules_after, execution_reachable, consensus_reachable):
+        """Record independent cleanup evidence. This never initiates a read or a retry."""
+        self._expect(now, "restore")
+        self._ensure(type(rules_after) is bytes and rules_after == self._rules_before,
+                     "firewall differs from baseline")
+        self._ensure(execution_reachable is True and consensus_reachable is True,
+                     "incomplete upstream recovery")
+        self.phase = "finished"
