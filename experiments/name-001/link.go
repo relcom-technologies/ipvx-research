@@ -81,3 +81,45 @@ func (p BootTrust) nextLinkHead(frame []byte, slot byte, local [2][32]byte, prio
 	}
 	return LinkHead{Height: prior.Height + 1, Time: stamp, Identity: digest, State: pairs.commitment(selector), Withdrawn: selector, Keys: pairs}, nil
 }
+
+// VerifyRenewal checks STACK-006 issuer frames in their required order.
+// The caller supplies its own time and pins and chooses the expected branch.
+// This four-device test profile never attests to external consensus.
+func (p BootTrust) VerifyRenewal(frames [][]byte, source byte, early bool, now uint64, trusted bool) ([]LinkHead, error) {
+	if !trusted || source < 1 || source > 2 || (early && len(frames) != 15) || (!early && len(frames) != 18) {
+		return nil, errors.New("renewal scope")
+	}
+	pairs, err := p.enroll(frames)
+	if err != nil {
+		return nil, err
+	}
+	steps := [][]byte{{1, 2, 3, 4}}
+	if !early {
+		steps = append(steps, []byte{3 - source, source, 4})
+	}
+	steps = append(steps, []byte{4, 3 - source, source})
+	pos := 8
+	var previous LinkHead
+	var result []LinkHead
+	for i, members := range steps {
+		var selected LinkHead
+		expected := byte(0)
+		if i == len(steps)-1 {
+			expected = source
+		}
+		for _, slot := range members {
+			head, err := p.RenewLinkHead(frames[pos], slot, pairs[slot-1], previous, now)
+			if err != nil {
+				return nil, err
+			}
+			if head.Withdrawn != expected || head.Keys != pairs || (selected.Height != 0 && selected != head) {
+				return nil, errors.New("inconsistent signed state")
+			}
+			selected = head
+			pos++
+		}
+		result = append(result, selected)
+		previous = selected
+	}
+	return result, nil
+}

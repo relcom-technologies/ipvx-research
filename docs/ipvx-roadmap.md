@@ -92,6 +92,15 @@ routes on an unchanged registry at a new signed height and completed.
 Four stopped after 128 bytes on withdrawal. The single test issuer, short
 transfer and deliberately drained window limit these observations.
 
+[STACK-006](../experiments/stack-006/README.md) combined both languages
+with local monotonic clocks and closed command pipes after activation.
+In four 1,000,000-byte transfers, R exited at chunk 3,907. The next
+authenticated receipt arrived through S in 0.999–1.013 s, before a new
+signed checkpoint. Fourteen route renewal rounds per transfer kept the
+paths usable beyond the five-second local lease. All four completed and
+stopped forwarding after withdrawal. The issuer, kernel and administrator
+were shared, with a drained window at the planned interruption.
+
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
 direction, reannouncing the routes delivered 8,193 bytes. Local cache

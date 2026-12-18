@@ -60,3 +60,129 @@ and refresh or withdrawal at 8,193 bytes. At 1,000,000 bytes complete
 both directions with Go as R under carrier loss and Go as S under
 silent loss. Do not infer independence, link speed or a universal
 convergence bound from these observations.
+
+## Results on 2026-12-18
+
+All 20 trials at [fca69ff](https://github.com/relcom-technologies/ipvx-research/commit/fca69ff01efcf0f24464774ab1034064df7cc6be)
+passed the local criteria. The [sixteen short trials](evidence) include
+eight signed completions and eight early stops at a reported 4,224-byte
+prefix. No completion statement was produced for an early stop. The
+reported time from R's last decision to the first receipt via S was
+1.004860–1.016066 s in the short trials. Across all ten carrier trials,
+both endpoints detected the link change 3.002–9.461 ms after the
+controller observed R exit. These intervals include the test's link change.
+
+| Source | Go relay | Failure | Last R decision, s | Recovery, s | Final receipt, s |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Go](evidence/a-r-carrier-refresh-1000000/report.json) | R | carrier | 6.609997 | 1.006815 | 17.796659 |
+| [Go](evidence/a-s-silent-refresh-1000000/report.json) | S | silent | 12.604720 | 0.999278 | 20.813060 |
+| [Python](evidence/b-r-carrier-refresh-1000000/report.json) | R | carrier | 6.610553 | 1.012077 | 17.214524 |
+| [Python](evidence/b-s-silent-refresh-1000000/report.json) | S | silent | 10.798987 | 1.012807 | 17.838825 |
+
+Times in the first and last time columns start at activation. The retry
+timer uses whole milliseconds from the sender's first attempt. R stops
+later, after receiving the response. The measured recovery interval can
+therefore be shorter than one second. Each long transfer recorded 35,276,874
+Ethernet bytes on the data links. Each used 14 rounds of fresh advertisements,
+one new pair of S sessions and a single duplicate. Both endpoints signed
+SHA-256 `2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7`.
+
+Python and Go checked all 129,072 data-link and 336 issuer frames.
+The C decoder and per-interface counters agreed with each live data capture.
+The issuer still controls when new state reaches each device. The
+supervisor still enrolls the peers and schedules initial handshakes.
+The fault point is scripted and the sender drains its window for this
+test. No hardware router, persistent reboot, independent operator or
+blockchain finality was involved. The clock uses a common kernel and a
+synthetic epoch. Timing, languages and refusal reasons are observations
+of the fixture. The public transcript checks signatures and paths and
+does not decrypt endpoint data or independently prove application storage.
+
+## Review without networking
+
+Use Python 3.13 with [the pinned packages](../../bcp/requirements.lock)
+and Go 1.26. Run from the repository root. The [Python verifier](verify_duplex.py)
+also checks endpoint signatures, expected stream commitments, application
+counts, deadlines and interface totals. The [Go tests](../interop-001/goreceiver/lab_duplex_test.go)
+reconstruct the signed states, sessions, sequence floors and two-hop traffic
+by directed link. They validate link and packet signatures, receipt binding
+and withdrawal at S. Neither program needs a vendor service or private key.
+
+```sh
+python3 -B -m unittest discover -s experiments/stack-006 -v
+python3 -I -B experiments/stack-006/verify_duplex.py experiments/stack-006/evidence/b-s-silent-refresh-8193
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run TestEthernet -count=1 -v ./...)
+```
+
+All reports and issuer captures are in Git. Long data captures are separate.
+Without them, the Python tests check long reports, signed statements and
+issuer history only. Go checks their issuer histories. For complete replay,
+set `IPVX_DUPLEX_CAPTURES` to the absolute path of the extracted archive's
+`evidence` folder, export it, repeat the Go command above and run
+
+```sh
+for trial in "$IPVX_DUPLEX_CAPTURES"/*-1000000; do
+  python3 -I -B experiments/stack-006/verify_duplex.py "$trial" || exit 1
+done
+```
+
+## Repeat the isolated test
+
+Use a fresh source extract of the measured revision, a disposable local
+Linux ARM64 Docker engine and Go 1.26.4. The build obtains Alpine and
+Python packages separately. The initial attempt to assemble an image with
+networking disabled stopped at the compiler package installation, before
+any trial. The normal image build succeeded. No study container has a
+network uplink. Keep the actor confined to this fixture.
+
+The following runs one short case in Bash. Select `A` or `B`, `R` or `S`,
+`silent` or `carrier`, `refresh` or `withdraw`, and the size from the plan.
+Keep a fresh output directory per run. Use the current review tools on
+the resulting files. The Go verifier was extended after measurement,
+so build the actor from the stated revision for byte reproduction.
+
+```bash
+set -eC
+set -o pipefail
+out=$(mktemp -d)
+build=$(mktemp -d)
+source_tree=$(mktemp -d)
+git archive fca69ff01efcf0f24464774ab1034064df7cc6be | tar xf - -C "$source_tree"
+cd "$source_tree"
+(
+  cd experiments/interop-001/goreceiver
+  export GOPROXY=off GOTOOLCHAIN=local
+  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$build/stacklab" .
+)
+printf '%s  %s\n' 077f7110c2f10ec30e7de248c4f73ca20b935ff0730378ad244419fbe321043f "$build/stacklab" | shasum -a 256 -c -
+COPYFILE_DISABLE=1 tar -cf - experiments/wire-001/ipvx.c experiments/wire-001/ipvx.h \
+  experiments/wire-001/capture.c bcp/requirements.lock | tar xf - -C "$build"
+cat experiments/stack-002/ethernet.Dockerfile > "$build/Dockerfile"
+printf '\nCOPY --chmod=0555 stacklab /usr/local/bin/stacklab\n' >> "$build/Dockerfile"
+image=$(docker build --platform linux/arm64 --quiet "$build")
+src=A
+relay=R
+fault=silent
+change=refresh
+size=8193
+label="$src-$relay-$fault-$change-$size"
+COPYFILE_DISABLE=1 tar -cf - \
+  bcp/__init__.py bcp/build.py bcp/core.py bcp/journal.py bcp/state.py bcp/wire.py \
+  runners/bcp02/routes.py experiments/bootstrap-001/bootstrap.py \
+  experiments/route-001/select_path.py experiments/stream-001/transfer.py \
+  experiments/compact-001/compact.py experiments/name-001/names.py \
+  experiments/name-001/vectors.py experiments/name-001/model.py \
+  experiments/stack-001/network.py experiments/stack-001/peer.py experiments/stack-001/exercise.py \
+  experiments/stack-002/links.py experiments/stack-002/actor.py \
+  experiments/stack-002/ethernet.py experiments/stack-002/record.py \
+  experiments/bootstrap-002/link_record.py experiments/bootstrap-002/boot_links.py \
+  experiments/bootstrap-002/boot_actor.py experiments/bootstrap-002/native_lab.py \
+  experiments/stack-005/mixed.py experiments/stack-005/launch.py \
+  experiments/stack-004/autonomous.py experiments/stack-004/live.py \
+  experiments/stack-006/duplex.py experiments/stack-006/endpoint.py |
+docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
+  --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \
+  --pids-limit 48 --memory 384m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=96m \
+  -i "$image" /bin/sh -eu -c 'cd /tmp; tar xf -; timeout 90 /opt/lab/bin/python -I -B experiments/stack-006/duplex.py "$1" "$2" "$3" "$4" "$5" > report.json; tar cf - report.json transfer.pcap boot.pcap' lab "$src" "$relay" "$fault" "$change" "$size" > "$out/$label.tar"
+printf 'Capture archive %s\n' "$out/$label.tar"
+```

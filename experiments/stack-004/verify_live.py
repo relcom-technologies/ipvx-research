@@ -81,6 +81,7 @@ def bootstrap(report, boot, data_times, src, dst, early):
 class Directed(Transcript):
     """Use one FIFO per directed link after the synchronous setup."""
     lanes = None
+    latest_renewal = 3
 
     def begin(self, frames):
         need(not self.lanes or not any(self.lanes.values()), "unconsumed previous phase")
@@ -124,7 +125,7 @@ class Directed(Transcript):
                  and hello["roles"] == latest.nodes[S].roles and hello["nonce"] == f["initiator_nonce"]
                  and challenge.body[:-64] == confirm.body[:-64]
                  and f["session"] == digest(domain("session")+PROFILE+challenge.body[:248])
-                 and f["session"] not in prior and EPOCH+200 <= f["expires"] <= EPOCH+203,
+                 and f["session"] not in prior and EPOCH+200 <= f["expires"] <= EPOCH+200+self.latest_renewal,
                  "renewal handshake")
             for role, nft in (("initiator", S), ("responder", n)):
                 need(f[role] == nft and f[role+"_epoch"] == 1 and f[role+"_mac"] == mac(nft)

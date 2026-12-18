@@ -1,0 +1,346 @@
+//go:build stacklab
+
+// Independent code path for reading the public captures. All actors and
+// these checks still have one author. No endpoint private keys are required.
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+
+	names "github.com/relcom-technologies/ipvx-research/experiments/name-001"
+)
+
+type liveReport struct {
+	networkReport
+	Early      bool
+	Activation uint64 `json:"activation_ns"`
+	Actors     map[string]struct{ Heads []string }
+}
+
+type observation struct {
+	raw []byte
+	us  uint64
+}
+
+func readObservations(t *testing.T, path, hash string, count int) []observation {
+	t.Helper()
+	buf, err := os.ReadFile(path)
+	if err != nil || len(buf) < 24 || len(buf) > 24+count*1530 || hx(buf[:24]) != "d4c3b2a1020004000000000000000000ffff000001000000" ||
+		sha256.Sum256(buf) != id(unhex(hash)) {
+		t.Fatal("capture identity or length", err)
+	}
+	buf = buf[24:]
+	le := binary.LittleEndian.Uint32
+	var out []observation
+	var last uint64
+	for len(out) < count {
+		if len(buf) < 16 {
+			t.Fatal("truncated capture")
+		}
+		n := int(le(buf[8:]))
+		us := uint64(le(buf))*1000000 + uint64(le(buf[4:]))
+		if le(buf) == 0 || le(buf[4:]) >= 1000000 || us < last || n < 60 || n > 1514 || n != int(le(buf[12:])) || n+16 > len(buf) {
+			t.Fatal("capture record")
+		}
+		out = append(out, observation{buf[16 : 16+n : 16+n], us})
+		buf, last = buf[16+n:], us
+	}
+	if len(buf) != 0 {
+		t.Fatal("trailing records")
+	}
+	return out
+}
+
+func liveIssuer(t *testing.T, dir string) (liveReport, names.BootTrust, []names.LinkHead, []observation) {
+	t.Helper()
+	buf, err := os.ReadFile(filepath.Join(dir, "report.json"))
+	var r liveReport
+	if err != nil || json.Unmarshal(buf, &r) != nil || len(r.Boot.Pins) != 4 || len(r.Trust.Witnesses) != 4 ||
+		!(r.Size == 8193 || r.Size == 1000000 && !r.Early) {
+		t.Fatal("report")
+	}
+	p := newActor(3).trust
+	for i := range 4 {
+		p.Witnesses[i] = [32]byte(unhex(r.Trust.Witnesses[i]))
+		p.Devices[i] = [32]byte(unhex(r.Boot.Pins[strconv.Itoa(i+1)]))
+	}
+	count := 18
+	if r.Early {
+		count = 15
+	}
+	boot := readObservations(t, filepath.Join(dir, "boot.pcap"), r.Boot.Hash, count)
+	var wires [][]byte
+	for _, o := range boot {
+		wires = append(wires, o.raw)
+	}
+	verify := func(in [][]byte) ([]names.LinkHead, error) {
+		return p.VerifyRenewal(in, r.Source, r.Early, epoch+60, true)
+	}
+	history, err := verify(wires)
+	if err != nil || history[0].Time != epoch {
+		t.Fatal("issuer history", err)
+	}
+	for n := 1; n <= 4; n++ {
+		labels := r.Actors[strconv.Itoa(n)].Heads
+		expected := len(history)
+		if n == 3 {
+			expected = 1
+		}
+		if len(labels) != expected {
+			t.Fatal("actor heads")
+		}
+		for i, key := range labels {
+			if key != hx(history[i].Identity[:]) {
+				t.Fatal("reported identity")
+			}
+		}
+	}
+	if _, err := p.VerifyRenewal(wires, r.Source, r.Early, epoch+60, false); err == nil {
+		t.Fatal("untrusted time")
+	}
+	if _, err := p.VerifyRenewal(wires, 3-r.Source, r.Early, epoch+60, true); err == nil {
+		t.Fatal("wrong withdrawal")
+	}
+	if !r.Early {
+		if _, err := p.NextLinkHead(wires[14], 4, history[0].Keys[3], history[0], epoch+60); err == nil {
+			t.Fatal("legacy profile accepted refresh")
+		}
+		if _, err := p.RenewLinkHead(wires[15], 4, history[0].Keys[3], history[0], epoch+60); err == nil {
+			t.Fatal("skipped refresh")
+		}
+		bad := append([][]byte(nil), wires...)
+		bad[14] = bytes.Clone(bad[14])
+		bad[14][140] ^= 1
+		if _, err := verify(bad); err == nil {
+			t.Fatal("altered signed statement")
+		}
+	}
+	return r, p, history, boot
+}
+
+// Taps on different ports may wake in any order. Recover per-port FIFOs
+// and pair each broadcast HELLO with exactly one matching challenge.
+type lane [2]int
+
+func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.LinkHead, phase int,
+	data []observation, unique map[id]bool) {
+	t.Helper()
+	lanes := map[lane][]observation{}
+	answers := map[id]int{}
+	for _, o := range data {
+		f, code := decode(o.raw, p.Profile[:])
+		if code != "" {
+			t.Fatal("decoding", code)
+		}
+		if f.kind == 2 {
+			challenge := id(f.b[80:])
+			if answers[challenge] != 0 {
+				t.Fatal("ambiguous response")
+			}
+			answers[challenge] = int(o.raw[11])
+		}
+	}
+	for _, o := range data {
+		a, b := int(o.raw[11]), int(o.raw[5])
+		if o.raw[20] == 1 {
+			nonce := id(o.raw[14+44+40:])
+			b = answers[nonce]
+			delete(answers, nonce)
+			if b == 0 {
+				t.Fatal("unanswered hello")
+			}
+		}
+		lanes[lane{a, b}] = append(lanes[lane{a, b}], o)
+	}
+	if len(answers) != 0 {
+		t.Fatal("unbound replies")
+	}
+	cp := func(h names.LinkHead) checkpoint {
+		return checkpoint{Number: h.Height, Timestamp: h.Time, Root: hx(h.State[:]), Block: hx(h.Identity[:])}
+	}
+	views := map[int]*state{}
+	for n := 1; n <= 4; n++ {
+		s := (&actor{n: 3, trust: p}).initial(heads[phase], cp(heads[phase]))
+		s.local = nft(uint64(n))
+		views[n] = s
+	}
+	next := func(a, b int, k byte) *frame {
+		t.Helper()
+		path := lane{a, b}
+		if len(lanes[path]) == 0 {
+			t.Fatal("missing frame", a, b, k)
+		}
+		o := lanes[path][0]
+		lanes[path] = lanes[path][1:]
+		s := views[b]
+		s.test.Now = epoch + (max(o.us, r.Activation/1000)-r.Activation/1000)/1000000
+		f, code := decode(o.raw, s.profile)
+		if code != "" || f.kind != k || !bytes.Equal(f.srcMAC, mac(a)) || k >= 4 && f.seq != s.floors[f.session]+1 {
+			t.Fatal("link order or kind", a, b, k, code)
+		}
+		if k <= 4 {
+			if _, why := s.receive(o.raw); why != "" {
+				t.Fatal("control admission", why)
+			}
+		}
+		return f
+	}
+	pairs := []lane{{1, 3}, {3, 2}, {2, 4}, {4, 1}}
+	relays := []int{3, 4}
+	if phase == 1 {
+		pairs = []lane{{4, 1}, {4, 2}}
+		relays = []int{4}
+	}
+	for _, link := range pairs {
+		a, b := link[0], link[1]
+		hello := next(a, b, 1)
+		views[a].hello, views[b].hello = hello.b, hello.b
+		challenge := next(b, a, 2)
+		views[b].challenge = challenge.b
+		confirm := next(a, b, 3)
+		if !bytes.Equal(challenge.b[:280], confirm.b[:280]) || unique[confirm.session] {
+			t.Fatal("session binding")
+		}
+		unique[confirm.session] = true
+		for _, n := range link {
+			views[n].sessions[confirm.session] = session{ID: hx(confirm.session[:]), Transcript: hx(confirm.b[:248]), Expiry: confirm.expires}
+		}
+	}
+	advertise := func() {
+		for a := 1; a <= 2; a++ {
+			for _, via := range relays {
+				origin := next(a, via, 4)
+				suffix := next(via, 3-a, 4)
+				if len(origin.path) != 1 || len(suffix.path) != 2 || !bytes.Equal(origin.b[212:276], suffix.b[356:420]) {
+					t.Fatal("route extension")
+				}
+			}
+		}
+	}
+	advertise()
+	packet := func(a, via, b int, k byte, stop, revoke bool) *frame {
+		t.Helper()
+		var first *frame
+		for i, link := range []lane{{a, via}, {via, b}} {
+			s := views[link[1]]
+			f := next(link[0], link[1], k)
+			if len(f.path) != 3 || f.hop[40] != byte(i) || f.path[0] != nft(uint64(a)) || f.path[1] != nft(uint64(via)) || f.path[2] != nft(uint64(b)) {
+				t.Fatal("path")
+			}
+			from, to, exp, code := s.envelope(f)
+			if code != "" || s.valid(f, exp) != "" || s.member(f.sender, from, nil, 0) != "" || s.member(s.local, to, nil, 0) != "" ||
+				!s.neighbors(f.sender, s.local) {
+				t.Fatal("link validation", code)
+			}
+			if revoke {
+				if s.path(f) != denied {
+					t.Fatal("probe passed")
+				}
+				return f
+			}
+			if why := s.path(f); why != "" {
+				t.Fatal("transit", why)
+			}
+			if i == 0 {
+				first = f
+				token := id(f.b[272:])
+				if unique[token] {
+					t.Fatal("reused packet")
+				}
+				unique[token] = true
+				if stop {
+					return f
+				}
+			} else if !bytes.Equal(first.immutable, f.immutable) {
+				t.Fatal("relay change")
+			}
+		}
+		return first
+	}
+	src, dst := int(r.Source), 3-int(r.Source)
+	total := (r.Size + 127) / 128
+	loss := total/2 + 1
+	begin, end, via := 0, loss, 3
+	if phase == 1 {
+		begin, end, via = loss, total, 4
+	}
+	match := func(a, b *frame) {
+		if id(a.b[240:]) != id(b.b[240:]) || id(a.b[304:]) != id(b.b[304:]) {
+			t.Fatal("message binding")
+		}
+	}
+	for index := begin; index < end; index++ {
+		if index > begin && (index-begin)%512 == 0 {
+			advertise()
+		}
+		first := packet(src, via, dst, 5, false, false)
+		if index == loss-1 {
+			match(first, packet(dst, 3, src, 6, true, false))
+			via = 4
+			match(first, packet(src, 4, dst, 5, false, false))
+		}
+		match(first, packet(dst, via, src, 6, false, false))
+	}
+	if phase == 1 {
+		view := views[4]
+		last := cp(heads[2])
+		view.test.L = &last
+		key := ruleKey(src, dst)
+		policy := view.policies[key]
+		policy.current.Status, policy.current.Version = 2, 2
+		view.policies[key] = policy
+		packet(src, 4, dst, 5, true, true)
+	}
+	for _, q := range lanes {
+		if len(q) != 0 {
+			t.Fatal("extra frames")
+		}
+	}
+}
+
+func TestEthernetDuplex(t *testing.T) {
+	root := filepath.Join("..", "..", "stack-006", "evidence")
+	dirs, err := os.ReadDir(root)
+	if err != nil || len(dirs) != 20 {
+		t.Fatal("evidence matrix", err)
+	}
+	for _, item := range dirs {
+		t.Run(item.Name(), func(t *testing.T) {
+			dir := filepath.Join(root, item.Name())
+			r, p, heads, boot := liveIssuer(t, dir)
+			count, split := 294, 155
+			if r.Early {
+				count = split
+			}
+			if strings.HasSuffix(item.Name(), "-1000000") {
+				if r.Size != 1000000 {
+					t.Fatal("large report")
+				}
+				base := os.Getenv("IPVX_DUPLEX_CAPTURES")
+				if base == "" {
+					t.Log("issuer only")
+					return
+				}
+				dir = filepath.Join(base, item.Name())
+				count, split = 31370, 15707
+			}
+			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
+			if data[0].us < boot[11].us || data[split-1].us > boot[12].us || (!r.Early && (data[split].us < boot[14].us || data[count-1].us > boot[15].us)) {
+				t.Fatal("phase order")
+			}
+			unique := map[id]bool{}
+			livePhase(t, r, p, heads, 0, data[:split], unique)
+			if !r.Early {
+				livePhase(t, r, p, heads, 1, data[split:], unique)
+			}
+		})
+	}
+}
