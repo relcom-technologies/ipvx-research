@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "4e5ab43ef2b0fbc3",
-      "source": "215 событий по HX-0215; авторы, основания, проверки и ограничения.",
+      "id": "0e490fafdb3c3897",
+      "source": "216 событий по HX-0216; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "5e08457d80aae18c",
-      "source": "427.2 КиБ · 12 файлов",
+      "id": "c3e74d10cb3f571d",
+      "source": "428.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,9 +4987,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d4fadc25e830e6c3",
-      "source": "HX-0215 · Шифрованная передача через четыре процесса и декодер C99",
+      "id": "94214f05b1b45983",
+      "source": "HX-0216 · Разовый журнал и отдельный процесс чтения NET-001-L",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "c17bc454a9367fbb",
@@ -4997,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "008324ba21b9e8b5",
-      "source": "Дважды передал по 1 000 000 байт через четыре локальных процесса с шифрованием BCP. После остановки основного ретранслятора получатель распознал один повтор в каждом прогоне. Хеши совпали. После отзыва запасной ретранслятор отклонил пакет. Декодер C99 совпал с Python на 51 примере и 429 ранее записанных кадрах.",
+      "id": "48a3263084a6d8c8",
+      "source": "В локальном тесте одна из восьми попыток заняла номер прогона. После аварийного выхода повторный запуск отклонён. Журнал сохранил 53 записи для 24 вызовов EVM и четырёх наблюдений. Отдельный процесс передавал подписанные снимки трём ядрам через односторонние каналы. Проверены доставка, отзывы, смена ключа и отказ при недоступности и устаревании данных.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5012,89 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "8832c16da71e81e7",
-      "source": "Проверил совместную работу загрузки, имён, маршрутов, передачи и отзыва. Исправил лишний аргумент при создании ребра, обработку отказа имени и номера трёх ошибок в C. Для сборки под RISC-V использовал LLVM Clang, поскольку в Apple Clang эта цель отсутствовала.",
+      "id": "861f9cd03ee1f8ae",
+      "source": "Резерв до вызова сохраняет верхнюю границу расхода при неизвестном исходе. Узлы применяют состояние без запросов к реестру. Исправил передачу именованных аргументов в тесте перезапуска. Прошли 69 тестов Python и две проверки EVM.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df6813dbabaf4447",
+      "source": "experiments/bcp02-net-001-l/decision.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "49ae5150afed1782",
+      "source": "experiments/bcp02-net-001-l/test_decision.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d88168c43a46447b",
+      "source": "experiments/bcp02-net-001-l/capture.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c1ae93a1d37c801",
+      "source": "experiments/bcp02-net-001-l/inclusion.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f30daa42bb2a2b2",
+      "source": "experiments/bcp02-net-001-l/state_pipe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b7e07db39102837a",
+      "source": "experiments/bcp02-net-001-l/pipe_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "160d3a4a4051686d",
+      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3b764dcefd195420",
+      "source": "Локальные ревизии c877c77dc65c346685086da7619227a96ab0a508 и b4416e0b28d30f0352c68277f111609da51f2987. Время, заголовки и расходы синтетические. На стенде ничего не запускал.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "40c48b921bd8e8d3",
+      "source": "Открыты защита журнала от отката ВМ, проверка подлинности квитанций, изоляция, восстановление после N08, свежее чтение LC и отдельный подписанный допуск.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d4fadc25e830e6c3",
+      "source": "HX-0215 · Шифрованная передача через четыре процесса и декодер C99",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "008324ba21b9e8b5",
+      "source": "Дважды передал по 1 000 000 байт через четыре локальных процесса с шифрованием BCP. После остановки основного ретранслятора получатель распознал один повтор в каждом прогоне. Хеши совпали. После отзыва запасной ретранслятор отклонил пакет. Декодер C99 совпал с Python на 51 примере и 429 ранее записанных кадрах.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "8832c16da71e81e7",
+      "source": "Проверил совместную работу загрузки, имён, маршрутов, передачи и отзыва. Исправил лишний аргумент при создании ребра, обработку отказа имени и номера трёх ошибок в C. Для сборки под RISC-V использовал LLVM Clang, поскольку в Apple Clang эта цель отсутствовала.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d4b01b1321e1d0a6",
@@ -5072,19 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "200db34ceef9aae7",
       "source": "Версии 43e6ba6, 886022a, 1f32518, 9b7ca68. Один оператор, локальные каналы, условное время и тестовое состояние. Сборка для ARM и RISC-V без запуска на устройствах. Декодер проверяет структуру кадров. NET-001-L и испытание IPvX 1.0 остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "704249ccbb02d4c4",
@@ -5307,16 +5377,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "2c1ae93a1d37c801",
-      "source": "experiments/bcp02-net-001-l/inclusion.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d88168c43a46447b",
-      "source": "experiments/bcp02-net-001-l/capture.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "85fecd9fda6384e2",
       "source": "experiments/bcp02-net-001-l/test_cadence.py",
       "context": "history.html:text:ul/li/a"
@@ -5340,11 +5400,6 @@
       "id": "101402ae205d69c3",
       "source": "Отзыв сохраняется в следующем случае. До смены ключа путь уже закрыт, поэтому проверяется причина отказа на первом переходе. Истёкший кадр не доказывает отзыв.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "160d3a4a4051686d",
-      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "1d7ef57030d52e7f",
@@ -5397,11 +5452,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "cb62ac653b3d7f34",
       "source": "experiments/bcp02-net-001-l/protocol.json",
       "context": "history.html:text:ul/li/a"
@@ -5440,11 +5490,6 @@
       "id": "4e6afa43d0c01775",
       "source": "HX-0208 · NET-001-F прошёл: 14 из 14 вариантов на тестовом состоянии реестра",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "10516f203b3bfb1b",

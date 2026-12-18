@@ -3428,5 +3428,16 @@
   "07e7af71b07b022d": "experiments/wire-001/ipvx.c",
   "52e47635bc7aed34": "experiments/wire-001/capture.c",
   "f5f086e6ccd61c0c": "experiments/wire-001/test_wire_c.py",
-  "200db34ceef9aae7": "Revisions 43e6ba6, 886022a, 1f32518 and 9b7ca68. One operator, local pipes, logical time and test state. ARM and RISC-V builds were not executed on devices. The decoder checks frame structure. NET-001-L and the IPvX 1.0 exercise remain open."
+  "200db34ceef9aae7": "Revisions 43e6ba6, 886022a, 1f32518 and 9b7ca68. One operator, local pipes, logical time and test state. ARM and RISC-V builds were not executed on devices. The decoder checks frame structure. NET-001-L and the IPvX 1.0 exercise remain open.",
+  "0e490fafdb3c3897": "216 events through HX-0216 with authors, rationale, checks and limits.",
+  "c3e74d10cb3f571d": "428.8 KiB · 12 files",
+  "94214f05b1b45983": "HX-0216 · Single-use journal and separate NET-001-L reader process",
+  "48a3263084a6d8c8": "In a local test one of eight attempts claimed the run ID. A crash prevented its reuse. The journal stored 53 entries for 24 EVM calls and four observations. A separate process sent signed snapshots to three cores over one-way pipes. I checked delivery, withdrawals, key rotation and refusal on unavailable or stale data.",
+  "861f9cd03ee1f8ae": "Reserving before a call preserves the spending bound if the outcome is unknown. Nodes apply state without querying the registry. I fixed keyword argument handling in the restart test. All 69 Python tests and two EVM checks passed.",
+  "df6813dbabaf4447": "experiments/bcp02-net-001-l/decision.py",
+  "49ae5150afed1782": "experiments/bcp02-net-001-l/test_decision.py",
+  "8f30daa42bb2a2b2": "experiments/bcp02-net-001-l/state_pipe.py",
+  "b7e07db39102837a": "experiments/bcp02-net-001-l/pipe_fixture.py",
+  "3b764dcefd195420": "Local revisions c877c77dc65c346685086da7619227a96ab0a508 and b4416e0b28d30f0352c68277f111609da51f2987. Time, headers and costs were synthetic. I ran nothing on the test stand.",
+  "40c48b921bd8e8d3": "Protecting the journal against VM rollback, authenticating receipts, isolation, recovery after N08, a fresh LC read and a separate signed permit remain open."
 }
