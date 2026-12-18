@@ -46,12 +46,16 @@ type port struct{ fd, index int }
 type ports map[int]port
 
 func openPort(n, peer, fd int) port {
+	return checkedPort(n, peer, fd, 0xb5)
+}
+
+func checkedPort(n, peer, fd int, suffix byte) port {
 	demand(fd >= 3 && n >= 1 && n <= 4 && peer >= 1 && peer <= 5 && (peer == 5 || role(n) != role(peer)), auth)
 	dev := device(n, peer)
 	index := number(readLocal("/sys/class/net/" + dev + "/ifindex"))
 	addr, err := syscall.Getsockname(fd)
 	link, ok := addr.(*syscall.SockaddrLinklayer)
-	demand(err == nil && ok && link.Ifindex == index && link.Protocol == binary.NativeEndian.Uint16([]byte{0x88, 0xb5}), auth)
+	demand(err == nil && ok && link.Ifindex == index && link.Protocol == binary.NativeEndian.Uint16([]byte{0x88, suffix}), auth)
 	kind, err := syscall.GetsockoptInt(fd, syscall.SOL_SOCKET, syscall.SO_TYPE)
 	demand(err == nil && kind == syscall.SOCK_RAW, auth)
 	demand(syscall.SetNonblock(fd, false) == nil, auth)
@@ -145,10 +149,25 @@ func (a *actor) handle(p ports, c command) (reply meta) {
 
 func main() {
 	guardLab()
-	demand(len(os.Args) == 5, malformed)
+	demand(len(os.Args) == 5 || len(os.Args) == 8, malformed)
 	n := number(os.Args[1])
-	p := ports{5: openPort(n, 5, number(os.Args[2]))}
-	for _, pair := range os.Args[3:] {
+	args := os.Args[2:]
+	var side ports
+	var fault string
+	if len(args) == 6 {
+		fault = args[0]
+		side = ports{}
+		first := 1
+		if n <= 2 {
+			first = 3
+		}
+		for i := range 2 {
+			side[first+i] = checkedPort(n, first+i, number(args[i+2]), 0xb6)
+		}
+		args = []string{args[1], args[4], args[5]}
+	}
+	p := ports{5: openPort(n, 5, number(args[0]))}
+	for _, pair := range args[1:] {
 		peer, fd, ok := strings.Cut(pair, "=")
 		demand(ok, malformed)
 		k := number(peer)
@@ -166,7 +185,7 @@ func main() {
 		demand(d.Decode(&c) == nil, malformed)
 		if c.Op == "go" {
 			demand(c.Ms == 0 && !scanner.Scan() && scanner.Err() == nil, "command pipe")
-			livePorts(a, p, c, out)
+			livePorts(a, p, c, out, side, fault)
 			return
 		}
 		demand(out.Encode(a.handle(p, c)) == nil, "output")

@@ -16,7 +16,7 @@ def need(ok, message):
         raise ValueError(message)
 
 
-def canonical(source, output, mode, size, src):
+def canonical(source, output, mode, size, src, *, observe=None):
     """Retain the tap's contexts even when an actor forgets its own."""
     need(mode in MODES and size in (8193,1000000) and src in (1,2), "capture profile")
     split,total = (196,307) if size == 8193 else (15748,31383)
@@ -77,7 +77,10 @@ def canonical(source, output, mode, size, src):
                 route = [(src,S),(S,3-src),(3-src,S),(S,src)]
                 extra = (a,b) in route[:EXTRA[mode]]
                 full |= lane[a,b]==17+int(extra)
-            need(full != packed, "encoding schedule")
+            if observe is None:
+                need(full != packed, "encoding schedule")
+            else:
+                observe(i, a, b, ctx, raw, packed)
         else:
             need(not packed, "compact control")
         if frame.kind != 1:

@@ -86,26 +86,37 @@ class Port:
         seed.ready = True
         return True
 
-    def receive(self, raw, ms, admit):
-        """admit must raise on *any* BCP failure. It owns all delivery decisions."""
+    def expand_candidate(self, raw, ms):
+        """Only reconstruct. The caller must pass the result to BCP admission."""
         self.tick(ms)
-        if raw[14:18] == MAGIC:
-            require(self.enabled and 346 <= len(raw) <= 1514, "MALFORMED_HEADER")
-            entry = self.rx.get(raw[18:50])
-            require(entry is not None, "STATE_UNAVAILABLE")
-            ctx, start = entry
-            require(ms-start < 300000, "EXPIRED")
-            full = raw[:14] + ctx.expand(raw[14:])
-            self.context(full, False)
-            return self.checked(full, admit), None
+        require(self.enabled and 346 <= len(raw) <= 1514, "MALFORMED_HEADER")
+        entry = self.rx.get(raw[18:50])
+        require(entry is not None, "STATE_UNAVAILABLE")
+        ctx, start = entry
+        require(ms-start < 300000, "EXPIRED")
+        full = raw[:14] + ctx.expand(raw[14:])
+        self.context(full, False)
+        return full
+
+    def after_admission(self, raw, ms):
+        """Only for a full frame just admitted by the receiver on this port."""
+        self.tick(ms)
         ctx = self.context(raw, False)
-        result = self.checked(raw, admit)
         tag = ctx.identity
         if not self.enabled or tag in self.rx or len(self.rx) >= LIMIT:
-            return result, None
+            return None
         self.rx[tag] = ctx, ms
         prefix = statement(tag, raw)
-        return result, prefix + self.signer.sign(DOMAIN+prefix)
+        return prefix + self.signer.sign(DOMAIN+prefix)
+
+    def receive(self, raw, ms, admit):
+        """admit must raise on *any* BCP failure. It owns all delivery decisions."""
+        if raw[14:18] == MAGIC:
+            return self.checked(self.expand_candidate(raw, ms), admit), None
+        self.tick(ms)
+        self.context(raw, False)
+        result = self.checked(raw, admit)
+        return result, self.after_admission(raw, ms)
 
     @staticmethod
     def checked(raw, admit):

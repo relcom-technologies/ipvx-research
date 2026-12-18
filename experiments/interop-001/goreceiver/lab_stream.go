@@ -78,6 +78,9 @@ func (a *actor) emitPart(pos int, attempts int) meta {
 		a.live.recordAttempt(pos, attempts)
 	}
 	m := a.packet(5, plain, msg, hash)
+	if a.live != nil && a.live.ready != nil {
+		m["retry"] = attempts > 1
+	}
 	if a.live != nil && a.live.codec != nil {
 		demand(attempts == 1 || attempts == 2, "EXPIRED")
 		m["retry"] = attempts == 2

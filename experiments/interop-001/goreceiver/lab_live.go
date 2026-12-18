@@ -25,6 +25,7 @@ type liveLoop struct {
 	counts                 map[string]int
 	loss                   *windowLoss
 	codec                  *compactPort
+	ready                  *readyWire
 }
 
 func activate(a *actor, size int, elapsed func() int64, send func(queued), signal func(meta)) *liveLoop {
@@ -51,6 +52,8 @@ func (l *liveLoop) transmit(m meta) {
 			force = m["retry"] == true
 		}
 		q.raw = l.codec.encode(q.peer, q.raw, l.view.profile, force)
+	} else if l.ready != nil && q.raw[20] >= 5 {
+		q.raw = l.encodeNegotiated(q, m["retry"] == true)
 	}
 	l.send(q)
 }
@@ -60,6 +63,9 @@ func (l *liveLoop) exclude(why string) {
 		l.drop(3)
 		if l.codec != nil {
 			l.codec.forget(3)
+		}
+		if l.ready != nil {
+			l.ready.discard(3)
 		}
 		l.events["failure"] = meta{"reason": why, "peer": 3, "at_us": l.elapsed()}
 	}
@@ -99,6 +105,9 @@ func (l *liveLoop) promote() {
 	l.routes = map[int]routeEntry{}
 	if l.codec != nil {
 		l.codec.reset()
+	}
+	if l.ready != nil {
+		l.ready.clear()
 	}
 	l.rebinding = true
 	l.end = min(l.size, l.recovered()+stride)
@@ -210,6 +219,9 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 var probe = []byte("revocation check")
 
 func (l *liveLoop) traffic(peer int, raw []byte) bool {
+	if l.ready != nil {
+		raw = l.decodeNegotiated(peer, raw)
+	}
 	if l.codec != nil {
 		raw = l.expand(peer, raw)
 		if raw == nil {
@@ -233,6 +245,8 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 	m := l.receive(peer, raw)
 	if l.codec != nil && l.codec.enabled {
 		l.admitted(peer, f)
+	} else if l.ready != nil && l.ready.full {
+		l.confirmFull(peer, raw, f)
 	}
 	src := int(f.path[0][31])
 	if f.kind == 6 {

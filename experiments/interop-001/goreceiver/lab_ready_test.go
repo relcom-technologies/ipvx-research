@@ -13,31 +13,6 @@ import (
 	"testing"
 )
 
-func readyBody(tag id, raw []byte) []byte {
-	return addID(addID([]byte("IXA1"), tag), sha256.Sum256(raw))
-}
-
-func readyInput(b []byte) []byte {
-	return append([]byte("IPvX/COMPACT-003/ready\x00"), b...)
-}
-
-type pendingSeed struct {
-	body    []byte
-	started uint64
-	checks  int
-	enabled bool
-}
-
-func (s *pendingSeed) accept(record, key []byte, ms uint64) bool {
-	if s == nil || ms < s.started || ms-s.started >= 1000 || s.enabled ||
-		s.checks >= 3 || len(record) != 132 || !bytes.Equal(record[:68], s.body) {
-		return false
-	}
-	s.checks++
-	s.enabled = ed25519.Verify(key, readyInput(s.body), record[68:])
-	return s.enabled
-}
-
 type cachedSeed struct {
 	ctx     compactContext
 	started uint64

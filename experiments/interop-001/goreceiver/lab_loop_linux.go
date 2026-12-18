@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"syscall"
 	"unsafe"
@@ -23,7 +24,31 @@ func cpuMicros() int64 {
 	return (usage.Utime.Nano() + usage.Stime.Nano()) / 1000
 }
 
-func livePorts(a *actor, p ports, c command, out *json.Encoder) {
+func (p ports) enableSide(l *liveLoop, fault string) {
+	write := func(peer int, body []byte) {
+		wire := append(append(append(mac(peer), mac(l.n)...), 0x88, 0xb6), body...)
+		n, err := syscall.Write(p[peer].fd, wire)
+		demand(err == nil && n == 146, "READY send")
+	}
+	poll := func(peer int) []byte {
+		sock := p[peer]
+		var raw [147]byte
+		n, addr, err := syscall.Recvfrom(sock.fd, raw[:], syscall.MSG_DONTWAIT)
+		if err == syscall.EAGAIN || err == syscall.EINTR {
+			return nil
+		}
+		demand(err == nil, "READY descriptor")
+		link, ok := addr.(*syscall.SockaddrLinklayer)
+		if n != 146 || !ok || link.Ifindex != sock.index || link.Pkttype != 0 ||
+			!bytes.Equal(raw[:6], mac(l.n)) || !bytes.Equal(raw[6:12], mac(peer)) || u16(raw[12:]) != 0x88b6 {
+			return nil
+		}
+		return raw[14:n]
+	}
+	l.enableReady(fault, write, poll)
+}
+
+func livePorts(a *actor, p ports, c command, out *json.Encoder, side ports, fault string) {
 	started := cpuMicros()
 	origin := c.Origin
 	elapsed := func() int64 {
@@ -38,6 +63,9 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder) {
 	}
 	if c.Codec != "" {
 		l.enableCodec(c.Codec)
+	}
+	if side != nil {
+		side.enableSide(l, fault)
 	}
 	for {
 		var set syscall.FdSet
@@ -80,6 +108,10 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder) {
 				done = l.traffic(peer, p.recv(peer))
 			}
 			if done {
+				if l.ready != nil {
+					l.events["cpu_us"] = cpuMicros() - started
+					l.events["encoded_tx"], l.events["encoded_rx"] = l.ready.sent, l.ready.received
+				}
 				if l.codec != nil {
 					l.events["cpu_us"] = cpuMicros() - started
 					l.events["encoded_tx"], l.events["encoded_rx"] = l.codec.sent, l.codec.got
