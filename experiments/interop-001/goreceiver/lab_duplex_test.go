@@ -369,6 +369,9 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 			if !r.Early {
 				livePhase(t, r, p, heads, 1, data[split:], unique)
 			}
+			if schedule == "STACK-007" {
+				checkCompact(t, item.Name(), r, p.Profile[:], data)
+			}
 		})
 	}
 }

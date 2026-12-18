@@ -87,3 +87,53 @@ The smaller representation used 56.4% fewer input bytes and 8.2% more
 process CPU per frame in this sample. Results depend on host and load.
 The byte savings are deterministic. These timings do not establish link
 throughput or justify changing BCP 0.2.
+
+## Accounting on STACK-007 captures
+
+The [20 input recordings](../stack-007/README.md) contain full frames.
+After verifying each recording, [Python](account.py) and
+[Go](../interop-001/goreceiver/lab_compact.go) separately encoded 128,480
+records offline, reconstructed the original bytes and compared results
+against the [per-trial totals and hashes](window.json). Both programs
+retained control traffic, the first admitted packet of each context
+and the final denied probe at full size. The loss of four DATA and four
+receipts is reflected in the actual frames available on each hop.
+
+| Trial | Data-link frames | Contexts | Compact records | Observed bytes | Estimated bytes |
+|---|---:|---:|---:|---:|---:|
+| Early withdrawal at 5,120 bytes | 196 | 8 | 168 | 206,608 | 105,808 |
+| 8,193 bytes complete | 307 | 12 | 264 | 324,068 | 165,668 |
+| 1,000,000 bytes complete | 31,383 | 12 | 31,256 | 35,291,658 | 16,538,058 |
+
+These totals sum both directions on both hops, including the recorded
+14-byte Ethernet headers, without issuer links, PCAP record headers,
+FCS or physical-layer overhead. For each long transfer the estimate
+contains 51,636 control bytes, 13,524 context setup bytes, 8,534,944
+subsequent DATA bytes, 7,936,992 subsequent receipt bytes and 962 bytes
+for the denied probe. The estimated reduction is 53.14%. These totals
+assume both ends know which contexts were installed. No negotiation,
+extra framing, state loss or context recovery traffic was modeled.
+All trials fit within the cache limit and lifetime. No compact record
+crossed a link. The comparison cannot predict CPU cost or throughput.
+
+To reproduce a trace fingerprint, initialize SHA-256 with ASCII
+`IPvX/COMPACT-001/pcap` and one zero byte. In capture order append a
+two-byte big-endian length and the corresponding 14-byte original link
+header followed by the full or compact payload. The length includes the
+14 bytes. Both the length and the domain are for the hash only. Start
+each capture with an empty map keyed by the first 12 Ethernet bytes and
+context ID. Contexts are local to the directed link. Session renewal
+changes the ID and requires another full frame. Skip the final denied
+probe when updating contexts. Never use a digest as an admission check.
+
+Use the [STACK-007 offline prerequisites](../stack-007/README.md#reproduction).
+The short tests need only the repository. With the long recordings
+available, set `IPVX_WINDOW_CAPTURES` as described there and run
+
+```sh
+python3 -B -m unittest discover -s experiments/compact-001 -v
+comparison=$(mktemp)
+python3 -I -B experiments/compact-001/account.py "$IPVX_WINDOW_CAPTURES" > "$comparison"
+cmp experiments/compact-001/window.json "$comparison"
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run 'TestEthernet(WindowReplay|CompactAdmission)' -count=1 -v ./...)
+```

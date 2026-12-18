@@ -110,6 +110,12 @@ matched the original manifests. The short matrix included eight early
 withdrawals at 5,120 bytes. These local runs still used one test issuer,
 one operator and a scripted outage.
 
+[COMPACT-001 accounting](../experiments/compact-001/README.md#accounting-on-stack-007-captures)
+reconstructed 128,480 records from the same full captures in Python and
+Go. For each 1 MB transfer the two-hop estimate fell from 35,291,658 to
+16,538,058 bytes including receipts and context setup. Negotiation,
+recovery of lost contexts and compact link performance remain open.
+
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
 direction, reannouncing the routes delivered 8,193 bytes. Local cache
