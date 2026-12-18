@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "8016cd3f54e1ee4e",
-      "source": "212 событий по HX-0212; авторы, основания, проверки и ограничения.",
+      "id": "d59910413e4ec326",
+      "source": "213 событий по HX-0213; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "83bde13e7b3ae741",
-      "source": "422.8 КиБ · 12 файлов",
+      "id": "aebff5b8cc29b788",
+      "source": "424.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,6 +4987,91 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "6e8d304c5c6fba54",
+      "source": "HX-0213 · Четвёртое чтение Helios завершилось отказом",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "633c2da56c895398",
+      "source": "Неудачная попытка",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "c17bc454a9367fbb",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d0a7fc2b6319c669",
+      "source": "С отдельного разрешения владельца проверил только чтение на выделенной ВМ BCP. Helios 0.12.0 подтвердил код и связи трёх контрактов REG-001 №6 на блоках 12363650, 12363681 и 12363712. В четвёртом окне обязательное чтение вернуло STATE_UNAVAILABLE. Остановил серию без повтора. Проверил остановку службы и освобождение порта. Транзакций не было.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "152f990ad9b6f93e",
+      "source": "Между началами окон прошло около 385 с. Готовность Helios не гарантирует завершение чтения. Сохранил все 234 наблюдения и добавил локальную проверку отказа и диагностику этапов без записи содержимого RPC.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "734bd915eaa8af34",
+      "source": "experiments/bcp02-net-001-l/preflight/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "42aab49de2fdb53f",
+      "source": "experiments/bcp02-net-001-l/preflight/windows.jsonl",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f5710162187af76",
+      "source": "experiments/bcp02-net-001-l/observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d925dcb88b9b6f84",
+      "source": "experiments/bcp02-net-001-l/cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bf5eecfa2ae38ef",
+      "source": "experiments/bcp02-net-001-l/test_preflight.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6ae308f31d8a31d0",
+      "source": "experiments/bcp02-net-001-l/diagnostics.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a9fbfa197ee74902",
+      "source": "experiments/bcp02-net-001-l/test_reader.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f9120e006913f606",
+      "source": "Наблюдатель 0b3aef1, данные 13745b2, диагностика 6f3dac6. Прошли 49 локальных тестов. Причина отказа не установлена. Правило обновления остаётся открытым. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "e035b92f130d3ade",
       "source": "HX-0212 · Два разрешённых пути и проект допуска NET-001-L",
       "context": "history.html:text:section/details/summary"
@@ -4997,29 +5082,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "c17bc454a9367fbb",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "1ec18f0021013c04",
       "source": "В локальной модели ROUTE-001 проверил подписи путей и выбор с учётом прав соединения. После потери основного пути сообщение прошло через другой ретранслятор. Получатель распознал повтор. После отзыва запасного пути передача прекратилась. В отдельной проверке допуска L использовал только временный тестовый ключ.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "e635f85bcf06aa5e",
       "source": "Смена доступного маршрута в пределах уже выданных прав не требует записи в реестр. Для L требуется самостоятельный допуск с явными пределами расходов, поскольку допуск F запрещает транзакции.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "45d2af9b3f3aacc5",
@@ -5047,19 +5117,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "7a0dff337582ac92",
       "source": "Версии c97601a и e131633. Прошли шесть проверок маршрутов и четыре проверки проекта допуска. Сеансы и отказы заданы в тесте. Время переключения не измерялось. Допуск владельца на запуск L не выдавался.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "a6f40e505670a6b8",
@@ -5122,11 +5182,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d925dcb88b9b6f84",
-      "source": "experiments/bcp02-net-001-l/cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "85fecd9fda6384e2",
       "source": "experiments/bcp02-net-001-l/test_cadence.py",
       "context": "history.html:text:ul/li/a"
@@ -5177,11 +5232,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "6f5710162187af76",
-      "source": "experiments/bcp02-net-001-l/observe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "c3118e15ff6bd946",
       "source": "experiments/bcp02-net-001-l/test_observe.py",
       "context": "history.html:text:ul/li/a"
@@ -5224,11 +5274,6 @@
     {
       "id": "cf7c8ef3fe38046c",
       "source": "experiments/bcp02-net-001-l/reader.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "a9fbfa197ee74902",
-      "source": "experiments/bcp02-net-001-l/test_reader.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -8575,11 +8620,6 @@
       "id": "318e868495115b92",
       "source": "HX-0136 · Первый ответ Claude оказался пустым; подготовлена строгая схема API",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "633c2da56c895398",
-      "source": "Неудачная попытка",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "cbf4a9202fd9ba3e",

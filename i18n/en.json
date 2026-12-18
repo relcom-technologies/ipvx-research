@@ -3387,5 +3387,15 @@
   "ecfae607e3a47752": "experiments/route-001/test_paths.py",
   "34215d7ab7f8310d": "experiments/bcp02-net-001-l/review.py",
   "deadd21a54bedc35": "experiments/bcp02-net-001-l/test_review.py",
-  "7a0dff337582ac92": "Revisions c97601a and e131633. Six routing tests and four permit tests passed. Sessions and faults were simulated. Failover time was not measured. The owner has issued no L run permit."
+  "7a0dff337582ac92": "Revisions c97601a and e131633. Six routing tests and four permit tests passed. Sessions and faults were simulated. Failover time was not measured. The owner has issued no L run permit.",
+  "d59910413e4ec326": "213 events through HX-0213 with authors, rationale, checks and limitations.",
+  "aebff5b8cc29b788": "424.2 KiB · 12 files",
+  "6e8d304c5c6fba54": "HX-0213 · Fourth Helios read failed",
+  "d0a7fc2b6319c669": "With separate owner approval I ran a read-only check on the dedicated BCP VM. Helios 0.12.0 confirmed the code and links of the three REG-001 run 6 contracts at blocks 12363650, 12363681 and 12363712. In the fourth window the required read returned STATE_UNAVAILABLE. I stopped without retrying and verified that the service stopped and the port was free. There were no transactions.",
+  "152f990ad9b6f93e": "Windows opened about 385 seconds apart. Helios readiness does not guarantee a completed read. I preserved all 234 observations and added an offline failure check and stage diagnostics that omit RPC contents.",
+  "734bd915eaa8af34": "experiments/bcp02-net-001-l/preflight/result.json",
+  "42aab49de2fdb53f": "experiments/bcp02-net-001-l/preflight/windows.jsonl",
+  "6bf5eecfa2ae38ef": "experiments/bcp02-net-001-l/test_preflight.py",
+  "6ae308f31d8a31d0": "experiments/bcp02-net-001-l/diagnostics.py",
+  "f9120e006913f606": "Observer 0b3aef1, data 13745b2, diagnostics 6f3dac6. All 49 local tests passed. The cause is unknown. The refresh rule remains open. NET-001-L was not run."
 }
