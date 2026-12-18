@@ -84,6 +84,7 @@ func (p ports) send(peer int, raw []byte) int {
 type command struct {
 	Codec      string
 	WindowLoss bool
+	Renew256   bool
 	Op         string
 	Origin     int64
 	Ms         uint64

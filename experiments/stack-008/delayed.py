@@ -5,7 +5,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "stack-007"))
-from window import Window, A, R, S, check, run
+from window import Window, A, B, R, S, check, run
 
 
 class Delayed(Window):
@@ -15,9 +15,18 @@ class Delayed(Window):
         super().__init__(*args)
         self.before_retry += 4
         self.frame_limit += 4
+        if self.object_size == 1000000:
+            # Eight extra rounds per phase, two relays before loss and one after.
+            self.before_retry += 8*8
+            self.frame_limit += 8*8 + 8*4
+
+    def activation(self):
+        if self.object_size == 1000000:
+            return dict(super().activation(), renew256=True)
+        return super().activation()
 
     def command(self, n):
-        if n == R:
+        if n == R or (n == B and self.object_size == 1000000):
             return [sys.executable, "-I", "-B", str(HERE / "delay.py"), str(n)]
         return super().command(n)
 

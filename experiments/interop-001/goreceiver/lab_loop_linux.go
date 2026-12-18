@@ -61,6 +61,10 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder, side ports, faul
 	if c.WindowLoss {
 		l.enableWindowLoss()
 	}
+	if c.Renew256 {
+		demand(c.Codec == "" && side == nil, invalid)
+		l.renewEvery256()
+	}
 	if c.Codec != "" {
 		l.enableCodec(c.Codec)
 	}

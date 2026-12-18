@@ -11,6 +11,7 @@ STRIDE = 512*128
 
 
 class Endpoint(Live):
+    stride = STRIDE
     retries = 1
     deadline_ms = 60000
     update_limit = deadline_ms-1
@@ -28,7 +29,7 @@ class Endpoint(Live):
             self.total = size
             self.cut = ((size+127)//128//2)*128
             self.recovery_chunks = self.cut//128+self.retries
-            self.end = min(self.limit(), STRIDE)
+            self.end = min(self.limit(), self.stride)
             self.seen = set()
             self.rebinding = False
         return super().run(op, ms, **kwargs)
@@ -70,7 +71,7 @@ class Endpoint(Live):
         done = super().refresh()
         if not done:
             self.rebinding = True
-            self.end = min(self.total, self.recovery_chunks*128+STRIDE)
+            self.end = min(self.total, self.recovery_chunks*128+self.stride)
         return done
 
     def control_allowed(self, frame):
@@ -98,12 +99,12 @@ class Endpoint(Live):
         if self.sender:
             check(self.sender.paused and self.sender.base == self.end and not self.sender.flight,
                   "unscheduled announcement")
-            self.end = min(self.limit() if self.end < self.limit() else self.total, self.end+STRIDE)
+            self.end = min(self.limit() if self.end < self.limit() else self.total, self.end+self.stride)
             self.sender.paused = False
         else:
             check(self.receiver is not None and not self.receiver.pending and
                   len(self.receiver._data) == self.end, "renewal prefix")
-            self.end = min(self.limit() if self.end < self.limit() else self.total, self.end+STRIDE)
+            self.end = min(self.limit() if self.end < self.limit() else self.total, self.end+self.stride)
             for relay in sorted(self.links):
                 self.send(self.announce(relay))
 

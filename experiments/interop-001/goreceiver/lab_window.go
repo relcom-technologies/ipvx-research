@@ -12,7 +12,14 @@ type windowLoss struct {
 func (l *liveLoop) enableWindowLoss() {
 	demand(l.loss == nil && l.ms == 0 && l.head.Height == 1, invalid)
 	l.loss = &windowLoss{}
-	l.end = min(l.recovered(), stride)
+	l.end = min(l.recovered(), l.renewal)
+}
+
+// STACK-008 repeat only. Retain all route, timer and admission limits.
+func (l *liveLoop) renewEvery256() {
+	demand(l.loss != nil && l.ms == 0 && l.size == maxObject && l.renewal == stride, invalid)
+	l.renewal = 256 * chunk
+	l.end = min(l.recovered(), l.renewal)
 }
 
 func (l *liveLoop) recovered() int {

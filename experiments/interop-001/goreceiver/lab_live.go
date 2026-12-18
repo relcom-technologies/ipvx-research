@@ -13,6 +13,7 @@ const stride = 512 * chunk
 type liveLoop struct {
 	*actor
 	size, cut, end, source int
+	renewal                int
 	elapsed                func() int64
 	send                   func(queued)
 	signal                 func(meta)
@@ -33,7 +34,7 @@ func activate(a *actor, size int, elapsed func() int64, send func(queued), signa
 		len(a.pending) == 0 && len(a.view.sessions) == 2 && (size == 8193 || size == maxObject), unavailable)
 	cut := ((size + chunk - 1) / chunk / 2) * chunk
 	counts := map[string]int{}
-	l := &liveLoop{actor: a, size: size, cut: cut, end: min(cut, stride), elapsed: elapsed, send: send, signal: signal,
+	l := &liveLoop{actor: a, size: size, cut: cut, renewal: stride, end: min(cut, stride), elapsed: elapsed, send: send, signal: signal,
 		origins: map[int][]byte{}, seen: map[int]bool{}, counts: counts, events: meta{"counts": counts, "heads": []string{hx(a.head.Identity[:])}}}
 	if a.stream != nil {
 		demand(a.stream.sender && a.stream.total == size, invalid)
@@ -110,7 +111,7 @@ func (l *liveLoop) promote() {
 		l.ready.clear()
 	}
 	l.rebinding = true
-	l.end = min(l.size, l.recovered()+stride)
+	l.end = min(l.size, l.recovered()+l.renewal)
 }
 
 func (l *liveLoop) announceAll() {
@@ -213,7 +214,7 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 			limit = l.recovered()
 		}
 	}
-	l.end = min(limit, l.end+stride)
+	l.end = min(limit, l.end+l.renewal)
 }
 
 var probe = []byte("revocation check")

@@ -8,6 +8,26 @@ import (
 	"testing"
 )
 
+func TestEthernetRenewalInterval(t *testing.T) {
+	setup := func(size int) *liveLoop {
+		return activate(ready(t)[1], size, nil, nil, nil)
+	}
+	l := setup(maxObject)
+	rejectLab(t, invalid, l.renewEvery256)
+	l.enableWindowLoss()
+	if l.end != 512*chunk {
+		t.Fatal("baseline interval")
+	}
+	l.renewEvery256()
+	if l.end != 256*chunk || l.renewal != l.end {
+		t.Fatal("repeat interval")
+	}
+	rejectLab(t, invalid, l.renewEvery256)
+	short := setup(8193)
+	short.enableWindowLoss()
+	rejectLab(t, invalid, short.renewEvery256)
+}
+
 // Reproduce one possible source of UNKNOWN without assuming it caused the
 // unrecorded large-run failure. Keep the two authenticated receipts in FIFO
 // order on the same live session. Neither the message nor its bytes change.

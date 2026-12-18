@@ -8,6 +8,12 @@ from window_peer import WindowPeer, check, main, R
 
 
 class DelayPeer(WindowPeer):
+    def run(self, op, ms, **kwargs):
+        if op == "go" and kwargs.pop("renew256", False):
+            check(kwargs["size"] == 1000000, "renewal scope")
+            self.stride = 256*128
+        return super().run(op, ms, **kwargs)
+
     def interrupt(self, kind, status):
         # Called at R only after authentication. The first send window
         # has one slot. No unrelated request can be ahead of the retry.
