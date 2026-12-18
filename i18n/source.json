@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "2905356e459fafae",
-      "source": "237 событий по HX-0237; авторы, основания, проверки и ограничения.",
+      "id": "2b42d595a3374ee1",
+      "source": "238 событий по HX-0238; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "6049aa1e00474d49",
-      "source": "459.5 КиБ · 12 файлов",
+      "id": "6f8a83902f47315e",
+      "source": "461.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "785385f84a52e06c",
-      "source": "HX-0237 · Задержанное подтверждение и обновление маршрутов под нагрузкой",
+      "id": "ab7677f7b3382e0e",
+      "source": "HX-0238 · Обновление подписанных маршрутов во время пауз в передаче",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "8430dd921557d63d",
-      "source": "В STACK-008 на изолированных линиях Ethernet удерживал первое подтверждение до повторного запроса. Узел на Go учёл результат один раз. В двух передачах по 8 193 байта и в завершённом повторе на 1 МБ все восемь ответов после отказа маршрута пришли через запасной путь за 0,959–1,009 с. Сверил 32 105 кадров и 54 кадра издателя на Python и Go.",
+      "id": "4210eef1874e04a4",
+      "source": "В STACK-009 я проверил четыре короткие передачи и две по 1 МБ. Во всех 12 паузах дольше пяти секунд узлы обновили маршруты минимум трижды. Восемь запросов после отказа основного пути получили ответы через запасной за 1,004–1,044 с. Сверил 64 170 кадров обмена и 108 кадров издателя. Python и Go совпали на 49 шагах в 12 примерах для разработчиков.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "42d21751a9645048",
-      "source": "Первая передача 1 МБ остановилась с NO_AUTHORIZED_ROUTE. В 1 924 сохранённых кадрах видны 476 разных запросов до первого планового обновления после 512 частей. В повторе обновлял маршруты после 256 частей при том же сроке действия в пять секунд. Передача завершилась за 21,192 с после 30 обновлений. Нагрузка различалась, поэтому влияние интервала отдельно не установлено.",
+      "id": "8dc56a907f64eef5",
+      "source": "После остановки в STACK-008 я заменил счётчик частей таймером на 1 500 мс. Первая проверка ожидала восемь свободных мест вместо четырёх. В примерах Go три узла оставались в режиме подготовки и остановились по лимиту времени. Исправил условия тестов, сохранил лимиты. После перерыва повторно проверил первые две записи и продолжил с третьего опыта.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,126 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6c405a1b7d4c56a8",
+      "source": "experiments/stack-009/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "419df4b06cfaabe6",
+      "source": "experiments/stack-009/timed.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "04d021322597da77",
+      "source": "experiments/stack-009/timed_peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ae062156540bfd9c",
+      "source": "experiments/stack-009/verify_timed.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3b24969d52b65ae4",
+      "source": "experiments/stack-009/test_timer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2da0c5786c618b8e",
+      "source": "experiments/stack-009/test_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "966dd29aca5ff3e9",
+      "source": "experiments/stack-009/timer-cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1bf6d8746d68a098",
+      "source": "experiments/stack-009/evidence/a-r-carrier-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bf46b73a8bf44397",
+      "source": "experiments/stack-009/evidence/b-s-silent-1000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d272a4d18ea8daff",
+      "source": "experiments/interop-001/goreceiver/lab_timed.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "892163751a5a7ec8",
+      "source": "experiments/interop-001/goreceiver/lab_timed_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fa4498d0cee235e8",
+      "source": "experiments/interop-001/goreceiver/lab_duplex_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "43ae284b230ede68",
+      "source": "experiments/interop-001/goreceiver/lab_timed_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b3f185cea963a36f",
+      "source": "experiments/interop-001/goreceiver/lab_timer_examples_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e164022e69fbe78",
+      "source": "experiments/stack-006/verify_duplex.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "5d4eaf0ffd34ddaf",
+      "source": "План и код ddc63ebd645791cc5a3cbaa1f4c7914f7780223e. Проверка db22811c3b42121e053c224dafb37cdd538e97b7. Один автор и оператор, виртуальные линии, тестовый реестр. Длинные записи передаются отдельно. Потеря ответа при обновлении может остановить передачу.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "785385f84a52e06c",
+      "source": "HX-0237 · Задержанное подтверждение и обновление маршрутов под нагрузкой",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "8430dd921557d63d",
+      "source": "В STACK-008 на изолированных линиях Ethernet удерживал первое подтверждение до повторного запроса. Узел на Go учёл результат один раз. В двух передачах по 8 193 байта и в завершённом повторе на 1 МБ все восемь ответов после отказа маршрута пришли через запасной путь за 0,959–1,009 с. Сверил 32 105 кадров и 54 кадра издателя на Python и Go.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "42d21751a9645048",
+      "source": "Первая передача 1 МБ остановилась с NO_AUTHORIZED_ROUTE. В 1 924 сохранённых кадрах видны 476 разных запросов до первого планового обновления после 512 частей. В повторе обновлял маршруты после 256 частей при том же сроке действия в пять секунд. Передача завершилась за 21,192 с после 30 обновлений. Нагрузка различалась, поэтому влияние интервала отдельно не установлено.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "a4b8b59c7a87bd5e",
@@ -5082,11 +5202,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9e164022e69fbe78",
-      "source": "experiments/stack-006/verify_duplex.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "5177c24105a6e74a",
       "source": "experiments/interop-001/goreceiver/lab_window.go",
       "context": "history.html:text:ul/li/a"
@@ -5097,39 +5212,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "fa4498d0cee235e8",
-      "source": "experiments/interop-001/goreceiver/lab_duplex_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9e6d3498ab16fcc9",
-      "source": ".github/workflows/route-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "fd0d7e0bdbab5ab0",
       "source": "Исходная серия cee758af0558ba9ef893e47fdfdd15b8a6d5b708, запись сбоя 7aecc88a8e3847705da75e7b978921f9d9a53565, повтор 853342d55a34a4ebbfa59f2f4dd81b217c5ace04. Проверка beb8b1f76de8a05fbebf073f979bf5496d2dad59. Один автор и оператор, полные кадры. Причина UNKNOWN в COMPACT-004 остаётся открытой. Нужна проверка обновления по времени при разной нагрузке.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "72b0960c3668df79",
