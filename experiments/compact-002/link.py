@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent/"stack-007"))
+sys.path[:0] = [str(HERE), str(HERE.parent/"stack-007")]
 from window import Window, A, B, R, S, check, run
 from ethernet import check_no_ip, inspect_capture
 from expand import MODES, EXTRA, canonical, check_actors

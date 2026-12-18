@@ -72,3 +72,10 @@ and verify signatures, sessions, frame order and content commitments
 offline in Python and Go. Separate application and issuer traffic.
 No conclusion about independent authorship, production negotiation,
 physical links or public deployment follows from this fixture.
+
+## Run log
+
+The initial launch at d04e096 stopped before fixture creation. Python
+isolated mode omitted the local directory and could not load `expand`.
+Add the known source directory to the lab entry point, retain isolated
+mode and verify the imports before beginning the series again.
