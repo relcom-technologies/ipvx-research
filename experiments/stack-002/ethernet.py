@@ -44,6 +44,9 @@ class EthernetLab(Lab):
     def extra_args(self, n, ports):
         return []
 
+    def command(self, n):
+        return [sys.executable, "-I", "-B", str(self.program), str(n)]
+
     def __init__(self, path, stack):
         super().__init__()
         self.taps = {pair: stack.enter_context(channel(*pair)) for pair in PAIRS}
@@ -73,7 +76,7 @@ class EthernetLab(Lab):
                     descriptors = {b: ports.enter_context(channel(a, b)).fileno() for a, b in PAIRS if a == n}
                     extra = self.extra_args(n, ports)
                     self.processes[n] = subprocess.Popen(
-                        [sys.executable, "-I", "-B", str(self.program), str(n), *map(str, extra),
+                        [*self.command(n), *map(str, extra),
                          *(f"{p}={fd}" for p, fd in descriptors.items())],
                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                         pass_fds=tuple(descriptors.values())+tuple(extra), env={})

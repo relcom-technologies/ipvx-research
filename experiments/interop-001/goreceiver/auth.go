@@ -41,18 +41,18 @@ func (s *state) handshake(f *frame) string {
 		return code
 	}
 	h := s.hello
-	if initiator != id(h) || u64(b[64:]) != u64(h[32:]) || id(b[80:]) != id(h[40:]) ||
+	if len(h) < 160 || initiator != id(h) || u64(b[64:]) != u64(h[32:]) || id(b[80:]) != id(h[40:]) ||
 		!bytes.Equal(h[72:152], f.checkpoint) || h[152] != b[236] || !bytes.Equal(h[154:160], iMAC) {
 		return auth
 	}
-	if f.kind == 3 && (id(s.challenge[32:]) != s.local || !bytes.Equal(b[:248], s.challenge[:248])) {
+	if f.kind == 3 && (len(s.challenge) < 248 || id(s.challenge[32:]) != s.local || !bytes.Equal(b[:248], s.challenge[:248])) {
 		return auth
 	}
 	return ""
 }
 
-// Each fixture has one incoming frame. The floor is read once per trial.
-// A live implementation also needs to commit authenticated sequences.
+// The standalone fixture has one incoming frame. STACK-005 also commits
+// the sequence after link authentication and immutable binding.
 func (s *state) envelope(f *frame) (uint64, uint64, uint64, string) {
 	if f.kind == 4 {
 		for _, n := range f.path {
@@ -80,7 +80,7 @@ func (s *state) envelope(f *frame) (uint64, uint64, uint64, string) {
 		!bytes.Equal(f.dstMAC, to) || !bytes.Equal(to, unhex(s.nodes[s.local].original.MAC)) {
 		return 0, 0, 0, auth
 	}
-	if f.seq <= s.test.Floor {
+	if f.seq <= max(s.test.Floor, s.floors[f.session]) {
 		return 0, 0, 0, "SESSION_REPLAY"
 	}
 	label := "hop"
@@ -90,6 +90,12 @@ func (s *state) envelope(f *frame) (uint64, uint64, uint64, string) {
 	if code := s.signature(a, f.b[len(f.b)-64:], f.linkInput(label)); code != "" {
 		return 0, 0, 0, code
 	}
+	if f.kind >= 5 && !f.bound() {
+		return 0, 0, 0, auth
+	}
+	if s.floors != nil {
+		s.floors[f.session] = f.seq
+	}
 	if f.kind == 4 {
 		sigs := f.b[len(f.b)-64*(len(f.path)+1):]
 		for i, node := range f.path {
@@ -98,9 +104,6 @@ func (s *state) envelope(f *frame) (uint64, uint64, uint64, string) {
 			}
 		}
 	} else {
-		if !f.bound() {
-			return 0, 0, 0, auth
-		}
 		i := len(f.immutable) - 64
 		if code := s.signature(f.path[0], f.immutable[i:], input("packet", f.header, f.immutable[:i])); code != "" {
 			return 0, 0, 0, code

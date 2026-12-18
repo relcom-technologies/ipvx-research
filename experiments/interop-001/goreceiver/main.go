@@ -117,7 +117,7 @@ func evaluate(in io.Reader, out io.Writer) error {
 	return json.NewEncoder(out).Encode(result)
 }
 
-func main() {
+func offlineMain() {
 	if err := evaluate(os.Stdin, os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

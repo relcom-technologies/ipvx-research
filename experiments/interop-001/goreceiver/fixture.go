@@ -136,8 +136,11 @@ type state struct {
 	edges                     map[id]pair[edge]
 	policies                  map[id]pair[connection]
 	sessions                  map[id]session
-	outbox                    []sent
-	test                      conditions
+	// When enabled by STACK-005, one inbound sequence floor per
+	// local session. The standalone reader retains isolated trials.
+	floors map[id]uint64
+	outbox []sent
+	test   conditions
 }
 
 func (r *request) prepare(t trial) (*state, error) {
