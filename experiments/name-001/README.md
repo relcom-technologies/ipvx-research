@@ -103,6 +103,12 @@ hex with no prefix. A null node means unavailable registry data.
 
 ```sh
 python3 -B -m unittest -v
-GOPROXY=off go test -v reader.go reader_test.go
-GOPROXY=off go vet reader.go reader_test.go
+GOPROXY=off go test -v reader.go reader_test.go boot.go boot_test.go
+GOPROXY=off go vet reader.go reader_test.go boot.go boot_test.go
 ```
+
+The last two commands include [BOOTSTRAP-002](../bootstrap-002/README.md).
+The Go verifier checks the two recorded admission sequences, witness
+signatures, device keys, registry digests and name proofs. It requires the
+public test pins and trusted clock separately from the received frames.
+For NAME-001 alone omit both `boot*.go` files.

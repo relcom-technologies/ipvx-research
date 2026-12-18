@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'experiments/name-001/**'
+      - 'experiments/bootstrap-002/**'
       - '.github/workflows/name-001.yml'
 permissions: {contents: read}
 jobs:
@@ -19,6 +20,6 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.24.x', cache: false}
       - run: python3 -B -m unittest -v
-      - run: test -z "$(gofmt -l reader.go reader_test.go)"
-      - run: GOPROXY=off go vet reader.go reader_test.go
-      - run: GOPROXY=off go test -v reader.go reader_test.go
+      - run: test -z "$(gofmt -l reader.go reader_test.go boot.go boot_test.go)"
+      - run: GOPROXY=off go vet reader.go reader_test.go boot.go boot_test.go
+      - run: GOPROXY=off go test -v reader.go reader_test.go boot.go boot_test.go

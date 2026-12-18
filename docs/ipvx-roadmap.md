@@ -50,6 +50,13 @@ used 31,275 full frames. An offline verifier checks witness statements,
 name proofs, signatures, retry identity and per-interface accounting.
 All four actors shared one host and one administrator.
 
+[BOOTSTRAP-002](../experiments/bootstrap-002/README.md) added four dedicated
+Ethernet pairs. The devices exchanged public keys and obtained signed test
+state and name proofs before sending data. Python and Go verified both
+15-frame startup and withdrawal records. Each run also moved 8,193 bytes
+over the four data links. Device authorization, time and the test witness
+set still came from one supervisor. Independent boot and finality remain open.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport

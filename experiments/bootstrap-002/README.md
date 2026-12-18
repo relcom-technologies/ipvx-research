@@ -61,7 +61,7 @@ Sign ASCII `IPvX/BOOTSTRAP-002/enroll`, a zero byte and IXE2 up to but
 excluding the signature. The operator pin is SHA-256 of both public keys
 in wire order. Keys may not be zero or duplicated. Witness signatures
 and checkpoint identity follow BOOTSTRAP-001. The statement occupies 361
-or 425 bytes. Accept exactly the fixed topology of [network.py](../stack-001/network.py).
+or 425 bytes. Accept only the fixed topology below.
 The selector is zero for no withdrawal, one for A to B, two for B to A.
 Serialize the committed registry with sorted ASCII keys, lowercase key hex
 and compact JSON without a final newline. The proofs are for `one.lab`
@@ -69,13 +69,82 @@ and `two.lab` in that order. Each has one nonempty sibling, a two-byte
 version and presence prefix, 32-byte mask and 84-byte NAME-001 record.
 The two-leaf format cannot carry general zones or arbitrary networks.
 
+### Reconstructing the fixture without the reference code
+
+Offsets start at the first byte after the 14-byte Ethernet header. Read
+IXQ2 and IXE2 at offsets 4 (slot), 5 (profile) and 37 (challenge).
+IXE2 adds the two keys at 69 and 101, then the signature at 133. In IXU2
+the slot, selector, length and signed statement start at 4, 5, 6 and 8.
+Read the four public pairs in ascending slot order starting at 8 plus
+the statement length. At that offset plus 256 and 406 read the two
+150-byte [NAME-001](../name-001/README.md) proofs.
+
+Use SHA-256 for H. Hash the exact ASCII between backticks, without a
+terminating byte, except where a separate signature domain requires it.
+
+| Input | Value |
+|---|---|
+| Profile | H(`synthetic BCP deployment`) |
+| Registry address | First 20 bytes of H(`synthetic native namespace`) |
+| Initial predecessor at height 0 | H(`STACK-001 synthetic initial anchor`) |
+| Target ID | Slot 1 for `one.lab`, slot 2 for `two.lab`, each encoded in 32 bytes |
+| Owner | First 20 bytes of H(`STACK-001/test owner` followed by the target ID) |
+| Node state | Active, epoch 1 |
+| Fixture clock | 2000000000 at startup, 2000000004 after withdrawal, seconds UTC |
+
+Use the following ASCII template. Replace ROWS with an array of four
+arrays in slot order. Encode each pair as two quoted lowercase 64-digit
+hex strings in signing then encryption order. Replace W with `null`,
+`[1,2]` or `[2,1]` for selectors 0, 1 or 2. Hash the resulting bytes
+with H and require equality with the state commitment in the signed body.
+
+```text
+{"allowed":[[1,3,2],[1,4,2],[2,3,1],[2,4,1]],"links":[[1,3,1],[3,2,1],[2,4,2],[4,1,2]],"registrations":ROWS,"schema":"STACK-001","withdrawn":W}
+```
+
+In the recorded test, use `test_trust.witnesses` in array order and
+`bootstrap.pins` indexed by slot from the corresponding report. These
+are public reproduction inputs. A live receiver must obtain its trust
+inputs separately. Read one IXQ2 and IXE2 pair for each slot in order
+1 through 4. Require four distinct nonzero challenges. Require the same
+height-1 checkpoint on IXU2 to slots 1 through 4 with selector 0. Require
+height 2 extending that checkpoint on IXU2 to slot 4, the destination,
+then the source, with the source slot as selector. Require nondecreasing
+signed times within 1,800 seconds behind and 5 seconds ahead of trusted
+time. Both name proofs must resolve to the expected active nodes. The
+Go transcript check uses the final clock for both still-valid statements.
+
+## Recorded results
+
+Two disposable containers ran revision
+`064be6dc175466aa1e071d2a948b1904ed1d3b90`. Lengths count Ethernet
+bytes from destination MAC through payload, excluding PCAP headers.
+
+| Source | Issuer frames / bytes | Data frames / bytes | Deliveries / duplicates | Receipts |
+|---|---:|---:|---:|---:|
+| [A](evidence/a/report.json) | 15 / 7,749 | 283 / 304,124 | 65 / 1 | 65 |
+| [B](evidence/b/report.json) | 15 / 7,749 | 283 / 304,124 | 65 / 1 | 65 |
+
+Both transfers matched the source SHA-256. After withdrawal S returned
+`POLICY_DENIED` and the sender returned `NO_AUTHORIZED_ROUTE`. The two
+readers share authorship. The captures cannot establish who controlled
+the devices or verify finality.
+
 ## Reproduction
 
 Run offline unit tests with Python 3.13 and the pinned BCP dependencies.
 
 ```sh
 python3 -B -m unittest discover -s experiments/bootstrap-002 -v
+python3 -I -B experiments/bootstrap-002/verify_boot.py experiments/bootstrap-002/evidence/a
+python3 -I -B experiments/bootstrap-002/verify_boot.py experiments/bootstrap-002/evidence/b
+(cd experiments/name-001 && GOPROXY=off go test -v reader.go reader_test.go boot.go boot_test.go)
 ```
+
+Python checks both captures together, including ordering, signatures and
+counter totals. Go 1.24 with its standard library checks the issuer frames
+and both checkpoint identities without a Python runtime. Neither reader
+decrypts captured application traffic.
 
 For the virtual-link experiment use the disposable Linux Docker image
 from the [STACK-002 build](../stack-002/README.md#reproduce-locally).
