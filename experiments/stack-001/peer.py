@@ -53,6 +53,20 @@ class Peer:
     def public(self):
         return [k.public_key().public_bytes_raw().hex() for k in (self.key, self.decrypt)]
 
+    def open_journal(self):
+        return Journal()
+
+    def new_sender(self, size):
+        content = (bytes(range(251))*(size//251+1))[:size]
+        return Sender(secrets.token_bytes(16), content)
+
+    def new_receiver(self, identity, total, checksum):
+        return Receiver(identity, total, checksum)
+
+    def result(self):
+        raw = self.receiver.result()
+        return dict(size=len(raw), digest=digest(raw).hex())
+
     def install(self, bundle, keys=None, compact=False, name=None):
         if self.port is None:
             pins = Pins(PROFILE, 0, START, tuple(bytes.fromhex(k) for k in keys))
@@ -73,7 +87,7 @@ class Peer:
             require(self.target is None or self.target == target, "NODE_CHANGED")
             self.target = target
         if self.core is None:
-            self.core = Core(PROFILE, self.n, mac(self.n), state, Journal(),
+            self.core = Core(PROFILE, self.n, mac(self.n), state, self.open_journal(),
                              decryption_key=self.decrypt if self.n in LABELS else None)
             self.decoder = Decoder(self.core)
         self.core.state = state
@@ -205,7 +219,7 @@ class Peer:
                     if self.receiver is None:
                         _, identity, _, total, checksum, _ = parse(plain)
                         require(total <= 1_000_000, "POLICY_DENIED")
-                        self.receiver = Receiver(identity, total, checksum)
+                        self.receiver = self.new_receiver(identity, total, checksum)
                     ack = self.receiver.accept(plain)
                     receipt = build.receipt_plaintext(self.target, f["message"], f["request_hash"], 2, ack)
                     out = self.packet(receipt, response=f)
@@ -242,22 +256,20 @@ class Peer:
         if op == "start":
             size = kwargs["size"]
             require(0 < size <= 1_000_000 and self.sender is None, "POLICY_DENIED")
-            content = (bytes(range(251))*(size//251+1))[:size]
-            self.sender = Sender(secrets.token_bytes(16), content)
-            return digest(content).hex()
+            self.sender = self.new_sender(size)
+            return self.sender.manifest[2].hex()
         if op == "poll":
             return dict(done=self.sender.complete, frames=[self.packet(m) for m in self.sender.poll(ms)])
         if op == "result":
-            raw = self.receiver.result()
-            return dict(size=len(raw), digest=digest(raw).hex())
+            return self.result()
         if op == "probe":
             return self.packet(b"revocation check")
         raise ValueError("unknown control")
 
 
-def main():
+def main(actor_type=Peer):
     with tempfile.TemporaryDirectory() as folder:
-        actor = Peer(int(sys.argv[1]), folder)
+        actor = actor_type(int(sys.argv[1]), folder)
         try:
             for line in sys.stdin.buffer:
                 try:

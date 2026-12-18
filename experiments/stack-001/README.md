@@ -106,3 +106,32 @@ During development the first bootstrap attempt failed on an extra edge
 constructor argument. A later negative test exposed a name error incorrectly
 passed to the BCP error-number table. Both were corrected before measurement.
 The original NET-001-L failure remains a separate result.
+
+## Disk-backed variant
+
+The optional [disk exercise](disk_exercise.py) uses the same four actors,
+clock and admission limit. Put the application file and BCP journal on
+disk in each actor's own temporary directory. The controller passes no
+paths or raw file handles. Use the existing BCP journal unchanged with
+SQLite synchronous FULL. Close and reopen the endpoint databases read-only.
+Check database integrity, the final checkpoint and exact row counts.
+Expect one new delivery and one completed receipt for each unique chunk.
+The final rejected probe adds one request without a receipt. A retry
+must not add a delivery or change the completed result.
+
+Run the small tests above, then use these two commands separately. The
+clock for transfer duration includes file sealing, encryption, delivery,
+journal writes and the relay exit. Setup, generation and indexing, final
+inspection and teardown are outside the timed interval.
+
+```sh
+python3 -I -B experiments/stack-001/disk_exercise.py --bytes 1000000
+python3 -I -B experiments/stack-001/disk_exercise.py --bytes 1000000 --reverse --compact
+```
+
+The tests also reopen test journals after immediate process exit following
+a commit. A database page limit simulates a full database without filling
+the filesystem. Output on failure must not include a new request or receipt.
+No power-loss, application resume, atomic commit across file and journal,
+or hardware persistence claim follows. Test cleanup deletes disposable
+directories. Deployed systems need durable storage and retention controls.

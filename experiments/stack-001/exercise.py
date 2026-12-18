@@ -20,6 +20,8 @@ def check(ok, reason):
 
 
 class Lab:
+    program = HERE / "peer.py"
+
     def __init__(self):
         self.processes = {}
         self.ms = 0
@@ -30,7 +32,7 @@ class Lab:
         try:
             for n in PEERS:
                 self.processes[n] = subprocess.Popen(
-                    [sys.executable, "-I", "-B", str(HERE / "peer.py"), str(n)],
+                    [sys.executable, "-I", "-B", str(self.program), str(n)],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={})
             return self
         except BaseException:
