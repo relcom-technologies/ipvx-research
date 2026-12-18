@@ -79,3 +79,12 @@ The initial launch at d04e096 stopped before fixture creation. Python
 isolated mode omitted the local directory and could not load `expand`.
 Add the known source directory to the lab entry point, retain isolated
 mode and verify the imports before beginning the series again.
+
+At 796d492 the first plain trial stopped on the C or link comparison.
+Replaying the earlier full STACK-007 capture reproduced a link accounting
+error. The decoded byte stream, frame totals and byte totals agreed.
+The tap grouped broadcast HELLO bytes under destination 255. Match each
+HELLO nonce to one CHALLENGE to recover the directed port, as in the
+authenticated replay. Check all complete short full captures against
+their kernel counters before repeating. Neither initial trial counts
+toward the measurement set.

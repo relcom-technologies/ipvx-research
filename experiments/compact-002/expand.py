@@ -21,6 +21,7 @@ def canonical(source, output, mode, size, src):
     need(mode in MODES and size in (8193,1000000) and src in (1,2), "capture profile")
     split,total = (196,307) if size == 8193 else (15748,31383)
     cache = {}
+    hellos, answers = {}, {}
     kinds, tx, rx, lane = Counter(), Counter(), Counter(), Counter()
     sizes, links, short = Counter(), Counter(), Counter()
     header = source.read(24)
@@ -53,6 +54,14 @@ def canonical(source, output, mode, size, src):
             short[a,b] += 1
         frame = decode_ethernet(raw,PROFILE)[2]
         kinds[frame.kind] += 1
+        if frame.kind == 1:
+            nonce = frame.fields["nonce"]
+            need(b == 255 and nonce not in hellos, "ambiguous HELLO")
+            hellos[nonce] = a,n
+        elif frame.kind == 2:
+            nonce = frame.fields["initiator_nonce"]
+            need(nonce not in answers, "ambiguous challenge")
+            answers[nonce] = b,a
         if frame.kind >= 5:
             need(frame.kind in (5,6), "unsupported kind")
             ctx = Context.from_frame(frame)
@@ -71,11 +80,17 @@ def canonical(source, output, mode, size, src):
             need(full != packed, "encoding schedule")
         else:
             need(not packed, "compact control")
-        links[a,b] += n
+        if frame.kind != 1:
+            links[a,b] += n
         entry = pack("<IIII",sec,micros,len(raw),len(raw))+raw
         output.write(entry)
         digest.update(entry)
     need(not source.read(1), "trailing record")
+    need(len(hellos) == 6 and hellos.keys() == answers.keys(), "missing handshake")
+    for nonce,(sender,n) in hellos.items():
+        initiator,peer = answers[nonce]
+        need(initiator == sender, "challenge mismatch")
+        links[sender,peer] += n
     return dict(expanded_sha256=digest.hexdigest(), expanded_octets=sum(links.values())+600*sum(tx.values()),
                 encoded=sum(tx.values()), body_bytes=dict(sizes)), kinds, tx, rx, links, short
 
