@@ -8,6 +8,7 @@ on:
       - 'tests/bcp/**'
       - 'docs/proposals/bcp-0.2/**'
       - 'experiments/bootstrap-002/**'
+      - 'experiments/bootstrap-003/**'
       - 'experiments/interop-002/**'
       - 'experiments/interop-003/**'
       - 'experiments/compact-002/**'
@@ -35,7 +36,7 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.24.x', cache: false}
       - run: python3 -B -m unittest -v
-      - run: test -z "$(gofmt -l *.go)"
+      - run: test -z "$(gofmt -l *.go cmd/provision/main.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
   interop-001-go:
@@ -56,6 +57,14 @@ jobs:
           set -eC
           export GOTOOLCHAIN=local GOPROXY=off
           out=$(mktemp -d)
+          python3 -I -B ../../bootstrap-003/make_lab.py "$out/fresh"
+          (cd ../../name-001 && go build -trimpath -o "$out/provision" ./cmd/provision)
+          for n in 1 2; do
+            set -- "$out/fresh/local.bin" "$out/fresh/$n.pcap" "$n" 2000000004 --trusted-test-clock
+            python3 -I -B ../../bootstrap-003/provision.py "$@" > "$out/$n.python"
+            "$out/provision" "$@" > "$out/$n.go"
+            cmp "$out/$n.python" "$out/$n.go"
+          done
           python3 -I -S -B ../export_inputs.py "$out/inputs.zip"
           python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
           cmp "$out/inputs.zip" "$out/rebuilt.zip"

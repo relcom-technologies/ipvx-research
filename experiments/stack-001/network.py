@@ -47,22 +47,23 @@ def commitment(data):
     return digest(json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
 
 
-def issue(keys, data, height, timestamp, predecessor):
+def issue(keys, data, height, timestamp, predecessor, *, profile=PROFILE, namespace=REGISTRY):
     zone = Zone()
     nodes = {uint(n, 32): (owner(n), 1, True) for n in LABELS}
     for n, label in LABELS.items():
         zone.change(label, expected=0, now=EPOCH, expires=EPOCH+300,
                     approved={owner(n)}, target=uint(n, 32), nodes=nodes)
-    root, _ = prove(zone.leaves, LABELS[A])
-    proofs = {label.decode(): prove(zone.leaves, label)[1].hex() for label in LABELS.values()}
-    body = BODY.pack(b"IXB1", PROFILE, height, timestamp, predecessor, commitment(data), REGISTRY, root)
+    root, _ = prove(zone.leaves, LABELS[A], profile=profile, namespace=namespace)
+    proofs = {label.decode(): prove(zone.leaves, label, profile=profile, namespace=namespace)[1].hex()
+              for label in LABELS.values()}
+    body = BODY.pack(b"IXB1", profile, height, timestamp, predecessor, commitment(data), namespace, root)
     signed = DOMAIN + body
     record = body + b"\x07" + b"".join(k.sign(signed) for k in keys[:3])
     return dict(registry=data, record=record.hex(), proofs=proofs), digest(signed)
 
 
-def snapshot(head, data):
-    require(head.state == commitment(data) and head.registry == REGISTRY, "STATE_CONFLICT")
+def snapshot(head, data, *, profile=PROFILE, namespace=REGISTRY):
+    require(head.state == commitment(data) and head.registry == namespace, "STATE_CONFLICT")
     public = data["registrations"]
     revoked = data["withdrawn"]
     require(data == registry(public, revoked) and revoked in (None, [A, B], [B, A]), "STATE_CONFLICT")
@@ -87,7 +88,7 @@ def snapshot(head, data):
         connections[cid] = Connection(cid, a, b, 2 if closed else 1, 1, 1, 7, 2, 1500,
                                       2 if closed else 1, frozenset(permitted))
     point = Checkpoint(head.height, head.identity, head.state, head.timestamp)
-    return Snapshot(PROFILE, point, nodes, edges, connections)
+    return Snapshot(profile, point, nodes, edges, connections)
 
 
 def view(c, latest):
@@ -107,7 +108,7 @@ class NameFailure(ValueError):
 
 def resolve(head, latest, name, proof, now):
     require(head.identity == latest.checkpoint.block_hash, "STATE_CONFLICT")
-    anchor = Anchor(PROFILE, head.registry, head.root, head.timestamp)
+    anchor = Anchor(latest.profile, head.registry, head.root, head.timestamp)
     nodes = {uint(n, 32): (v.owner, v.epoch, v.status == 1) for n, v in latest.nodes.items()}
     code, raw = verify(anchor, name.encode("ascii"), bytes.fromhex(proof), nodes, now=now, trusted=True)
     if code != "FOUND":

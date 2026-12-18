@@ -13,27 +13,28 @@ from kit import encode, load
 from verify_boot import records
 from link_record import PROFILE, PEERS, WITHDRAW, accept, question, registration
 from bootstrap import Pins, Port, require
-from network import START
+from network import START, REGISTRY
 
 
-def verify(case):
+def verify(case, *, profile=PROFILE, start=START, namespace=REGISTRY):
     now, trusted, src = case["now"], case["trusted"], case["source"]
     require(type(src) is int and src in (1, 2) and len(case["devices"]) == 4, "scope")
     frames, _ = records(bytes.fromhex(case["pcap"]), 15)
-    pins = Pins(PROFILE, 0, START, tuple(map(bytes.fromhex, case["witnesses"])))
+    pins = Pins(profile, 0, start, tuple(map(bytes.fromhex, case["witnesses"])))
     nonces, rows = set(), []
     for i, n in enumerate(PEERS):
         query, reply = frames[2*i:2*i+2]
-        nonce = question(n, query)[-32:]
+        nonce = question(n, query, expected_profile=profile)[-32:]
         require(nonce not in nonces, "repeated challenge")
         nonces.add(nonce)
-        rows.append(registration(n, query, bytes.fromhex(case["devices"][i]), reply))
+        rows.append(registration(n, query, bytes.fromhex(case["devices"][i]), reply,
+                                 expected_profile=profile))
     with tempfile.TemporaryDirectory() as work, ExitStack() as stack:
         ports = {n: stack.enter_context(closing(Port(Path(work)/str(n), pins, provision=True))) for n in PEERS}
         heads = {}
         for i, n in enumerate((*PEERS, 4, 3-src, src)):
             height = 1 if i < 4 else 2
-            bundle = accept(ports[n], n, frames[i+8], now=now, trusted=trusted)
+            bundle = accept(ports[n], n, frames[i+8], now=now, trusted=trusted, namespace=namespace)
             state = bundle["registry"]
             require(state["registrations"] == rows and
                     state["withdrawn"] == WITHDRAW[0 if height == 1 else src], "unexpected state")

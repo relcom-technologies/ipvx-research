@@ -57,6 +57,14 @@ state and name proofs before sending data. Python and Go verified both
 over the four data links. Device authorization, time and the test witness
 set still came from one supervisor. Independent boot and finality remain open.
 
+[BOOTSTRAP-003](../experiments/bootstrap-003/README.md) moves network and
+registry selection to a local 312-byte file. Two offline readers accepted
+the six corresponding synthetic histories and rejected all twelve
+cross-network substitutions. Both also verified a fresh fourth deployment
+without changing code. The same lab generated all keys. Provisioning real
+devices, migrating roots, independently controlled witnesses and testing
+native forwarding under those roots remain open.
+
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score

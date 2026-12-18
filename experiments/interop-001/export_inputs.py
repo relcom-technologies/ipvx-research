@@ -30,6 +30,8 @@ NOTES = (
         "stack-006", "stack-007", "stack-008", "stack-009", "compact-002", "interop-003", "compact-003", "compact-004")),
     "experiments/compact-003/examples.json",
     "experiments/stack-009/timer-cases.json",
+    "experiments/bootstrap-003/README.md",
+    "experiments/bootstrap-003/examples.json",
 )
 TEMPLATES = ("START.md", "start-ru.md", "evidence.md")
 

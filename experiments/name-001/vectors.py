@@ -13,9 +13,9 @@ FIRST = RECORD.pack(1, 1500, 5000, TOKEN, OWNER, 1)
 SECOND = RECORD.pack(2, 2000, 6000, NEXT, BUYER, 3)
 
 
-def prove(records, name):
+def prove(records, name, *, profile=PROFILE, namespace=REGISTRY):
     def path(n):
-        return key(PROFILE, REGISTRY, n)
+        return key(profile, namespace, n)
 
     layer = {int.from_bytes(path(n), "big"): digest(b"\x00"+path(n)+r) for n, r in records.items()}
     pos = int.from_bytes(path(name), "big")

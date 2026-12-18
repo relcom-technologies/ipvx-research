@@ -6,7 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent/"stack-001"), str(HERE.parent/"stack-002")]
-from network import (A, B, PEERS, PROFILE, LABELS, digest, registry, snapshot, resolve)
+from network import (A, B, PEERS, PROFILE, REGISTRY, LABELS, digest, registry, snapshot, resolve)
 from bootstrap import BODY, require
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -40,11 +40,11 @@ def challenge(n):
     return wrap(n, QUESTION.pack(b"IXQ2", n, PROFILE, secrets.token_bytes(32)))
 
 
-def question(n, raw):
+def question(n, raw, *, expected_profile=PROFILE):
     data = unwrap(n, raw)
     require(len(data) == QUESTION.size, "challenge length")
     magic, slot, profile, nonce = QUESTION.unpack(data)
-    require((magic, slot, profile) == (b"IXQ2", n, PROFILE) and any(nonce), "challenge")
+    require((magic, slot, profile) == (b"IXQ2", n, expected_profile) and any(nonce), "challenge")
     return data
 
 
@@ -55,15 +55,16 @@ def keys(registration):
     return a+b
 
 
-def respond(n, request, registration, signing_key):
-    data = b"IXE2"+question(n, request)[4:]+keys(registration)
+def respond(n, request, registration, signing_key, *, expected_profile=PROFILE):
+    data = b"IXE2"+question(n, request, expected_profile=expected_profile)[4:]+keys(registration)
     return wrap(n, data+signing_key.sign(DOMAIN+data), reply=True)
 
 
-def registration(n, request, pin, raw):
+def registration(n, request, pin, raw, *, expected_profile=PROFILE):
     body = unwrap(n, raw, reply=True)
     require(len(body) == QUESTION.size+128 and
-            body[:QUESTION.size] == b"IXE2"+question(n, request)[4:], "enrollment challenge")
+            body[:QUESTION.size] == b"IXE2"+question(n, request, expected_profile=expected_profile)[4:],
+            "enrollment challenge")
     public = body[QUESTION.size:-64]
     require(digest(public) == pin, "unapproved device")
     result = [public[:32].hex(), public[32:].hex()]
@@ -96,7 +97,7 @@ def encode(n, bundle):
                 statement+b"".join(map(keys, rows))+b"".join(proofs))
 
 
-def accept(port, n, raw, *, now, trusted):
+def accept(port, n, raw, *, now, trusted, namespace=REGISTRY):
     """Advance the signed head before validating its accompanying state.
 
     A valid newer head with missing or malformed support data must disable
@@ -116,7 +117,7 @@ def accept(port, n, raw, *, now, trusted):
     for row in rows:
         keys(row)
     state = registry(rows, WITHDRAW[revoked])
-    latest = snapshot(head, state)
+    latest = snapshot(head, state, profile=port.pins.profile, namespace=namespace)
     proofs = {}
     for i, (nft, label) in enumerate(LABELS.items()):
         offset = end+256+PROOF*i

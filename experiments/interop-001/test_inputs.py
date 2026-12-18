@@ -26,7 +26,9 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 41)
+            self.assertEqual(len(set(z.namelist())), 43)
+            self.assertEqual(sha256(z.read("experiments/bootstrap-003/examples.json")).hexdigest(),
+                             "4620ff868f7aae62b508bca94cc6505aae81012e554fe7bcd326b7934bac681b")
             self.assertEqual(sha256(z.read("experiments/stack-009/timer-cases.json")).hexdigest(),
                              "178f915ed9a57a247802ce4ddfa7beb238773c0811e9d75d5aeb64b670746fc7")
             self.assertEqual(sha256(z.read("experiments/compact-003/examples.json")).hexdigest(),
