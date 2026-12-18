@@ -1,4 +1,4 @@
-"""Export just the two public exercises and implementation notes from HEAD."""
+"""Export three public exercises and implementation notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -15,6 +15,8 @@ from kit import ROOT, encode, materials, unique
 DIGEST = "7351416cbe3f51c0f36666bce226d1966cad84b8807c7918658d0c7744d3d997"
 BOOT_DIGEST = "ab5d844588ace94b31902d4d550946d81510842d92e71ba5de25e27ebc7ad29c"
 BOOT = "experiments/interop-002/cases.json"
+LINK = "experiments/interop-003/cases.json"
+LINK_DIGEST = "e2a1b0d1e7f9e510f37dd9907d121def9a96201137634cac571c3ddb3a0f70d9"
 NOTES = (
     "docs/ipvx-roadmap.md",
     "docs/proposals/bcp-minimal-0.1.md",
@@ -24,7 +26,8 @@ NOTES = (
         "fixture-context.json", "rfc9180-reference.json", "sources.json")),
     *("experiments/"+name+"/README.md" for name in (
         "interop-001", "interop-002", "name-001", "bootstrap-001", "bootstrap-002",
-        "route-001", "route-002", "compact-001", "stream-001", "stack-003", "stack-004")),
+        "route-001", "route-002", "compact-001", "stream-001", "stack-003", "stack-004",
+        "stack-006", "stack-007", "compact-002", "interop-003")),
 )
 TEMPLATES = ("START.md", "start-ru.md", "evidence.md")
 
@@ -39,7 +42,9 @@ def blank(raw, digest, count):
     for i, case in enumerate(cases, 1):
         if type(case["id"]) is not int or case["id"] != i:
             raise ValueError("case order")
-        if count == 48:
+        if count == 96:
+            fields = ("frame_sha256",)
+        elif count == 48:
             fields = ("initial", "final")
         elif case["kind"] == "BCP":
             fields = ("action",)
@@ -64,6 +69,8 @@ def package(revision, read, request):
     files[BOOT] = read(BOOT)
     files["answer-template.json"] = blank(request, DIGEST, 91)
     files["boot-answer-template.json"] = blank(files[BOOT], BOOT_DIGEST, 48)
+    files[LINK] = read(LINK)
+    files["link-answer-template.json"] = blank(files[LINK], LINK_DIGEST, 96)
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()

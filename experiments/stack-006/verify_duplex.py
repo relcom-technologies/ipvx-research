@@ -45,14 +45,14 @@ def window_timers(a, p, k):
          "first recovery")
 
 
-def results(r, src, dst, size, total, loss, early, retries, duplicates):
+def results(r, src, dst, size, total, loss, early, retries, duplicates, receipt_retry):
     actors, times = r["actors"], r["times"]
     a,b,p,q = (actors[str(n)] for n in (src,dst,R,S))
     count, confirmed = (loss,loss*128) if early else (total,size)
     need(a["prefix"] == b["prefix"] == confirmed and a["counts"] == {"RECEIPT":count}
-         and b["counts"] == {"NEW":count,"DUPLICATE":duplicates}
+         and b["counts"] == {"NEW":count,"DUPLICATE":duplicates+receipt_retry}
          and p["counts"] == {"FORWARD":2*loss-retries+duplicates}
-         and q["counts"] == {"FORWARD":2*(count-loss+retries)}, "delivery accounting")
+         and q["counts"] == {"FORWARD":2*(count-loss+retries)+receipt_retry}, "delivery accounting")
     need(a["refusal"] == "NO_AUTHORIZED_ROUTE" and q["refusal"] == "POLICY_DENIED", "withdrawal")
     stop = p["stopped_us"]
     stamps = [a["first_us"], stop, times["exit_us"], times["checked_us"],
@@ -83,12 +83,19 @@ def results(r, src, dst, size, total, loss, early, retries, duplicates):
 
 def check(r, boot, data=None, *, window=False):
     """Omitting the large data capture checks only the issuer, reports and statements."""
+    return review_full(r, boot, data, window=window, mode=None,
+                       schedule="STACK-007" if window else "STACK-006",
+                       binary=WINDOW_BINARY if window else BINARY)
+
+
+def review_full(r, boot, data, *, window, mode, schedule, binary):
+    """Verify full frames, including a previously expanded COMPACT-002 trace."""
     src, size, early = r["source_nft"], r["bytes"], r["early"]
     need(type(src) is int and src in (A,B) and type(size) is int and size in (8193,1000000)
          and type(early) is bool and r["fault"] in ("carrier","silent") and r["profile"] == PROFILE.hex()
-         and r["schedule"] == ("STACK-007" if window else "STACK-006")
+         and r["schedule"] == schedule
          and r["links_removed"] is True and r["independent_operators"] is False
-         and r["live_finality"] is False and r["go_binary_sha256"] == (WINDOW_BINARY if window else BINARY), "scope")
+         and r["live_finality"] is False and r["go_binary_sha256"] == binary, "scope")
     roles = r["languages"]
     need(set(roles) == set(map(str,PEERS)) and (roles["1"],roles["2"]) == ("go","python")
          and {roles["3"],roles["4"]} == {"go","python"}, "roles")
@@ -98,9 +105,11 @@ def check(r, boot, data=None, *, window=False):
     k = total//2
     loss = k+retries
     need(r["loss_chunk"] == k+1, "fault position")
-    confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates)
+    repeat = int(mode=="receipt")
+    confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates, repeat)
     boundary = 20+4*k+8*((k-1)//512)+retries*5+duplicates*2
     count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//512)
+    count += 3*repeat+int(mode=="data")
     need(r["full_frames"] == count and len(bytes.fromhex(r["pcap_sha256"])) == 32, "frame total")
     plan = [("initial", PEERS, None)]
     if not early:
@@ -134,7 +143,8 @@ def check(r, boot, data=None, *, window=False):
                   independent_operators=False, live_finality=False)
     if window:
         result.update(first_recovery_us=r["actors"][str(src)]["first_ack_us"]-r["actors"][str(R)]["stopped_us"],
-                      retries=retries, duplicate_deliveries_suppressed=duplicates)
+                      retries=retries+int(mode in ("data","receipt")),
+                      duplicate_deliveries_suppressed=duplicates+repeat)
     if data is None:
         need(size == 1000000, "short capture required")
         return result
@@ -177,6 +187,10 @@ def check(r, boot, data=None, *, window=False):
                 log.advertise(relays,seen)
                 rounds += 1
             msg, req = part(i)
+            if i == loss+16 and mode in ("data","receipt"):
+                log.packet(5, src, via, dst, msg, req, probe=mode=="data")
+                if mode=="receipt":
+                    log.packet(6, dst, via, src, msg, req, probe=True)
             log.packet(5, src, via, dst, msg, req)
             log.packet(6, dst, via, src, msg, req)
         return rounds

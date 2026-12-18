@@ -21,6 +21,10 @@ import (
 type liveReport struct {
 	networkReport
 	Schedule   string
+	Codec      string
+	Expanded   string `json:"expanded_sha256"`
+	Octets     int    `json:"ethernet_octets"`
+	Encoded    int
 	Early      bool
 	Activation uint64 `json:"activation_ns"`
 	Actors     map[string]struct{ Heads []string }
@@ -270,7 +274,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	total := (r.Size + 127) / 128
 	k := total / 2
 	retries, duplicates := 1, 1
-	if r.Schedule == "STACK-007" {
+	if r.Schedule == "STACK-007" || r.Schedule == "COMPACT-002" {
 		retries, duplicates = 8, 4
 	}
 	loss := k + retries
@@ -295,6 +299,15 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			}
 			match(first, packet(src, 4, dst, 5, false, false))
 			match(first, packet(dst, 4, src, 6, false, false))
+			continue
+		}
+		if phase == 1 && index == begin+16 && r.Schedule == "COMPACT-002" && (r.Codec == "data" || r.Codec == "receipt") {
+			original := packet(src, via, dst, 5, r.Codec == "data", false)
+			if r.Codec == "receipt" {
+				match(original, packet(dst, via, src, 6, true, false))
+			}
+			match(original, packet(src, via, dst, 5, false, false))
+			match(original, packet(dst, via, src, 6, false, false))
 			continue
 		}
 		first := packet(src, via, dst, 5, false, false)
@@ -328,7 +341,11 @@ func TestEthernetWindowReplay(t *testing.T) {
 func reviewMatrix(t *testing.T, schedule, captures string) {
 	root := filepath.Join("..", "..", strings.ToLower(schedule), "evidence")
 	dirs, err := os.ReadDir(root)
-	if err != nil || len(dirs) != 20 {
+	expected := 20
+	if schedule == "COMPACT-002" {
+		expected = 28
+	}
+	if err != nil || len(dirs) != expected {
 		t.Fatal("evidence matrix", err)
 	}
 	for _, item := range dirs {
@@ -339,7 +356,7 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 				t.Fatal("wrong schedule")
 			}
 			count, split := 294, 155
-			if schedule == "STACK-007" {
+			if schedule == "STACK-007" || schedule == "COMPACT-002" {
 				count, split = 307, 196
 			}
 			if r.Early {
@@ -356,11 +373,17 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 				}
 				dir = filepath.Join(base, item.Name())
 				count, split = 31370, 15707
-				if schedule == "STACK-007" {
+				if schedule == "STACK-007" || schedule == "COMPACT-002" {
 					count, split = 31383, 15748
 				}
 			}
+			if schedule == "COMPACT-002" {
+				count += extraTraffic(t, r)
+			}
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
+			if schedule == "COMPACT-002" {
+				expandCapture(t, r, p.Profile[:], data, split)
+			}
 			if data[0].us < boot[11].us || data[split-1].us > boot[12].us || (!r.Early && (data[split].us < boot[14].us || data[count-1].us > boot[15].us)) {
 				t.Fatal("phase order")
 			}

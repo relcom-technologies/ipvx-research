@@ -88,6 +88,10 @@ process CPU per frame in this sample. Results depend on host and load.
 The byte savings are deterministic. These timings do not establish link
 throughput or justify changing BCP 0.2.
 
+The later [COMPACT-002 experiment](../compact-002/README.md) sent
+compact records over private virtual Ethernet and tested cache loss.
+Its measured link totals are separate from the offline estimates below.
+
 ## Accounting on STACK-007 captures
 
 The [20 input recordings](../stack-007/README.md) contain full frames.

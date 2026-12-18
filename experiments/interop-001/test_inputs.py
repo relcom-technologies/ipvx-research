@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
-from export_inputs import BOOT, DIGEST, BOOT_DIGEST, package, write_new
+from export_inputs import BOOT, DIGEST, BOOT_DIGEST, LINK, LINK_DIGEST, package, write_new
 from kit import ROOT, encode, materials
 
 
@@ -26,7 +26,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 29)
+            self.assertEqual(len(set(z.namelist())), 35)
             self.assertEqual(z.namelist(), sorted(set(z.namelist())))
             self.assertTrue(all(i.compress_type == ZIP_STORED for i in z.infolist()))
             for path in z.namelist():
@@ -41,18 +41,22 @@ class PublicInputs(unittest.TestCase):
             for path, template, digest, count in (
                 ("request.json", "answer-template.json", DIGEST, 91),
                 (BOOT, "boot-answer-template.json", BOOT_DIGEST, 48),
+                (LINK, "link-answer-template.json", LINK_DIGEST, 96),
             ):
                 self.assertEqual(sha256(z.read(path)).hexdigest(), digest)
                 report = json.loads(z.read(template))
                 self.assertEqual(report["request_sha256"], digest)
                 self.assertEqual(len(report["answers"]), count)
                 for i, row in enumerate(report["answers"], 1):
-                    fields = {"initial", "final"} if count == 48 else {"action" if i <= 51 else "record"}
+                    fields = {48: ("initial", "final"), 96: ("frame_sha256",)}.get(
+                        count, ("action" if i <= 51 else "record",))
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
         def changed(path):
             return self.read(path) + (b" " if path == BOOT else b"")
+        with self.assertRaises(ValueError):
+            package(self.sha, lambda p:self.read(p)+(b" " if p==LINK else b""), self.raw)
         for rev, fetch, data in ((self.sha, self.read, self.raw[:-1]),
                                  (self.sha, changed, self.raw), ("HEAD", self.read, self.raw)):
             with self.assertRaises(ValueError):

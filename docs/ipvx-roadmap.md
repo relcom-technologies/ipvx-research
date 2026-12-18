@@ -116,6 +116,17 @@ Go. For each 1 MB transfer the two-hop estimate fell from 35,291,658 to
 16,538,058 bytes including receipts and context setup. Negotiation,
 recovery of lost contexts and compact link performance remain open.
 
+[COMPACT-002](../experiments/compact-002/README.md) then sent 252,652
+compact records over the private Ethernet links. Four matched 1 MB
+comparisons measured 16,554,258 versus 35,291,658 bytes. Median elapsed
+time increased from 17.239 to 19.781 s. The slowest compact run took
+38.196 s. In twelve trials an intentionally missing DATA or receipt
+context was restored by a full retry in 1.003–1.026 s. Support was
+preconfigured and the sender bounded the loss to one request.
+[INTEROP-003](../experiments/interop-003/README.md) publishes 96
+additional offline link cases with independent scoring. Automated
+negotiation and testing by external implementers remain open.
+
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
 direction, reannouncing the routes delivered 8,193 bytes. Local cache
@@ -175,8 +186,8 @@ without changing the status of an earlier experiment.
 2. Offline test vectors with public test keys, expected outputs, invalid cases,
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
-   The [input exporter](../experiments/interop-001/README.md#pack-both-exercises-for-another-team)
-   separates both public exercises from implementation code and completed answers.
+   The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
+   separates three public exercises from implementation code and completed answers.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,

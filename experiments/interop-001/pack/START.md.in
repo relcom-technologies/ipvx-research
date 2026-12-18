@@ -20,9 +20,9 @@ Relcom service is required. Do not send traffic to a public network.
 This extract deliberately omits executable implementations, comparators
 and completed answer files. Some notes discuss expected outcomes and the
 N29 correction. Source links outside the extract and reviewer commands
-are included for provenance. The two inputs below are ready to use.
+are included for provenance. The three inputs below are ready to use.
 
-## Two separate comparisons
+## Three separate comparisons
 
 1. Read the Inputs and Outputs sections of [INTEROP-001](experiments/interop-001/README.md).
    Process [request.json](request.json) in case order, restoring initial
@@ -37,11 +37,16 @@ are included for provenance. The two inputs below are ready to use.
    [48 captures](experiments/interop-002/cases.json) from a cold start
    each time. Fill a copy of [boot-answer-template.json](boot-answer-template.json)
    as `boot-answer.json`. Both hash fields must be empty on rejection.
+3. Use [INTEROP-003](experiments/interop-003/README.md) to reconstruct
+   and verify [96 link records](experiments/interop-003/cases.json).
+   See the [context format](experiments/compact-001/README.md) and
+   [loss recovery](experiments/compact-002/README.md). Fill a copy of
+   [link-answer-template.json](link-answer-template.json) as `link-answer.json`.
 
-Keep the input digest, field set and order of each response. Record both
+Keep the input digest, field set and order of each response. Record all
 initial answer digests and complete [evidence.md](evidence.md) before
 comparison. Preserve the first failure and record later fixes separately.
-Never combine the two scores or infer independent authorship from them.
+Never combine the three scores or infer independent authorship from them.
 
 ## Further experiments
 
