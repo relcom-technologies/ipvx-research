@@ -26,6 +26,9 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder) {
 	}
 	emit := func(m meta) { demand(out.Encode(m) == nil, "output") }
 	l := activate(a, c.Size, elapsed, func(q queued) { p.send(q.peer, q.raw) }, emit)
+	if c.WindowLoss {
+		l.enableWindowLoss()
+	}
 	for {
 		var set syscall.FdSet
 		high := 0

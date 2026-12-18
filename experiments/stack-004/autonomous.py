@@ -23,6 +23,7 @@ class Fixture(NativeLab):
     object_size = 8193
     recovery_chunks = 1
     before_retry = 23
+    retries = duplicates = 1
 
     def activation(self):
         return dict(op="go", ms=0, origin=self.origin)
@@ -101,7 +102,8 @@ class Fixture(NativeLab):
         times["checked_us"] = self.elapsed()
         self.wait(src, "resumed")
         times["ack_us"] = self.elapsed()
-        self.boundary(self.before_retry+4)
+        recovered = self.before_retry+4*self.retries
+        self.boundary(recovered)
         if not early:
             bundle, head = issue(keys, registry(rows), 2, EPOCH+self.elapsed()//1000000, head)
             self.trust["refresh"] = bundle
@@ -121,13 +123,13 @@ class Fixture(NativeLab):
             check(actors[n]["heads"][-1] == last.hex(), "withdrawal identity")
         while ready := select.select(list(self.reverse), [], [], 0)[0]:
             self.drain(ready)
-        check(self.counts["full"] == (self.before_retry+4 if early else self.frame_limit), "frame total")
+        check(self.counts["full"] == (recovered if early else self.frame_limit), "frame total")
         a, b = actors[src], actors[dst]
         count = self.recovery_chunks if early else (self.object_size+127)//128
         check(a["prefix"] == b["prefix"] == (128*self.recovery_chunks if early else self.object_size) and
-              a["counts"] == {"RECEIPT": count} and b["counts"] == {"NEW": count, "DUPLICATE": 1}
-              and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks}
-              and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+1)},
+              a["counts"] == {"RECEIPT": count} and b["counts"] == {"NEW": count, "DUPLICATE": self.duplicates}
+              and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks-self.retries+self.duplicates}
+              and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+self.retries)},
               "stream accounting")
         check(a["refusal"] == "NO_AUTHORIZED_ROUTE" and actors[S]["refusal"] == "POLICY_DENIED", "refusal")
         for n, expected in ((src, "receipt timeout"), (dst, "alternate duplicate")):

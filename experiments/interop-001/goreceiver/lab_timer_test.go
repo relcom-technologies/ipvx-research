@@ -7,6 +7,18 @@ import "testing"
 // Drive the same endpoint loop without sockets. The real measurements use
 // Linux descriptors, two different languages and elapsed monotonic time.
 func TestEthernetMidstreamTimeout(t *testing.T) {
+	testTimeout(t, false)
+}
+
+func TestEthernetWindowTimeout(t *testing.T) {
+	testTimeout(t, true)
+}
+
+func testTimeout(t *testing.T, window bool) {
+	retries, duplicates := 1, 1
+	if window {
+		retries, duplicates = 8, 4
+	}
 	for _, src := range []int{1, 2} {
 		dst := 3 - src
 		actors := ready(t)
@@ -30,6 +42,9 @@ func TestEthernetMidstreamTimeout(t *testing.T) {
 				}
 				resumed++
 			})
+			if window {
+				a.live.enableWindowLoss()
+			}
 		}
 		source := actors[src].live
 		drain := func() {
@@ -42,14 +57,27 @@ func TestEthernetMidstreamTimeout(t *testing.T) {
 					}
 					down = true
 				}
+				if tr.q.peer == src {
+					source.tick()
+				}
 			}
 		}
 		for n := 0; !down && n < 50; n++ {
 			source.tick()
 			drain()
 		}
-		if !down || source.stream.base != 4096 || len(source.stream.sent) != 1 || len(actors[dst].stream.data) != 4224 {
+		if !down || source.stream.base != 4096 || len(source.stream.sent) != retries || len(actors[dst].stream.data) != 4096+duplicates*chunk {
 			t.Fatal("wrong interrupted prefix")
+		}
+		if window {
+			source.requireWindow()
+			f := source.stream.sent[4096]
+			delete(source.stream.sent, 4096)
+			rejectLab(t, invalid, source.requireWindow)
+			source.stream.sent[4096] = f
+			if source.events["prior_base"].(int) >= 4096 || actors[3].live.loss.lostData != 4 || actors[3].live.loss.lostReceipts != 4 {
+				t.Fatal("empty window or wrong loss split")
+			}
 		}
 		for _, ms := range []uint64{999, 1000} {
 			now = int64(ms * 1000)
@@ -66,9 +94,12 @@ func TestEthernetMidstreamTimeout(t *testing.T) {
 			drain()
 		}
 		source.tick()
-		if resumed != 1 || !source.paused || len(writes) != 0 || source.stream.base != 4224 ||
-			actors[dst].live.counts["DUPLICATE"] != 1 || len(actors[dst].stream.data) != 4224 {
+		if resumed != 1 || !source.paused || len(writes) != 0 || source.stream.base != 4096+retries*chunk ||
+			actors[dst].live.counts["DUPLICATE"] != duplicates || len(actors[dst].stream.data) != source.stream.base {
 			t.Fatal("retry or pause")
+		}
+		if window && (len(source.loss.retry) != 8 || len(source.stream.sent) != 0 || len(source.view.outbox) != 0) {
+			t.Fatal("unconfirmed or missing retry")
 		}
 		rejectLab(t, "TIME_UNTRUSTED", func() { source.advance(999) })
 		rejectLab(t, "TIME_UNTRUSTED", func() { source.advance(60000) })

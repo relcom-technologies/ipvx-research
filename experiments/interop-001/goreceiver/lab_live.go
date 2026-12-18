@@ -23,6 +23,7 @@ type liveLoop struct {
 	seen                   map[int]bool
 	events                 meta
 	counts                 map[string]int
+	loss                   *windowLoss
 }
 
 func activate(a *actor, size int, elapsed func() int64, send func(queued), signal func(meta)) *liveLoop {
@@ -55,7 +56,12 @@ func (l *liveLoop) exclude(why string) {
 
 func (l *liveLoop) duplicate(peer, pos int) {
 	// Only called after checking the source, HPKE, manifest and exact bytes.
-	demand(l.head.Height == 1 && peer == 4 && pos == l.cut && len(l.stream.data) == l.cut+chunk && l.counts["DUPLICATE"] == 0, invalid)
+	n := l.counts["DUPLICATE"]
+	limit := 1
+	if l.loss != nil {
+		limit = 4
+	}
+	demand(l.head.Height == 1 && peer == 4 && n < limit && pos == l.cut+n*chunk && len(l.stream.data) == l.cut+limit*chunk, invalid)
 	l.exclude("alternate duplicate")
 }
 
@@ -66,9 +72,9 @@ func (l *liveLoop) promote() {
 		s := l.stream
 		demand(s != nil && s.total == l.size && l.links[3] == nil, denied)
 		if s.sender {
-			demand(l.paused && s.base == l.cut+chunk && len(s.sent) == 0 && len(s.acked) == 0, unavailable)
+			demand(l.paused && s.base == l.recovered() && len(s.sent) == 0 && len(s.acked) == 0, unavailable)
 		} else {
-			demand(len(s.data) == l.cut+chunk && len(s.buffered) == 0, unavailable)
+			demand(len(s.data) == l.recovered() && len(s.buffered) == 0, unavailable)
 		}
 	}
 	// The stream and byte history survive. No old route or link session does.
@@ -77,7 +83,7 @@ func (l *liveLoop) promote() {
 	}
 	l.routes = map[int]routeEntry{}
 	l.rebinding = true
-	l.end = min(l.size, l.cut+chunk+stride)
+	l.end = min(l.size, l.recovered()+stride)
 }
 
 func (l *liveLoop) announceAll() {
@@ -103,13 +109,15 @@ func (l *liveLoop) tick() {
 			return
 		}
 	}
-	if f, ok := s.sent[l.cut]; ok && s.base == l.cut && l.ms >= f.due {
-		demand(f.attempts == 1, "EXPIRED")
+	if f, ok := s.sent[l.cut]; ok && s.base == l.cut && l.ms >= f.due && f.attempts == 1 {
+		if l.loss != nil {
+			l.requireWindow()
+		}
 		l.exclude("receipt timeout")
 		l.events["retry_us"] = l.elapsed()
 	}
 	for _, m := range l.pollUntil(l.end)["frames"].([]meta) {
-		if s.base == l.cut && s.sent[l.cut].attempts == 1 {
+		if l.loss == nil && s.base == l.cut && s.sent[l.cut].attempts == 1 {
 			l.events["first_us"] = l.elapsed()
 		}
 		l.transmit(m)
@@ -168,8 +176,11 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 		l.announceAll()
 	}
 	limit := l.size
-	if l.end < l.cut {
+	if l.head.Height == 1 {
 		limit = l.cut
+		if l.loss != nil {
+			limit = l.recovered()
+		}
 	}
 	l.end = min(limit, l.end+stride)
 }
@@ -208,8 +219,11 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 		name = disp
 	}
 	l.counts[name]++
-	if l.n == 3 && f.kind == 6 && l.counts["FORWARD"] == 2*(l.cut/chunk+1) {
+	if l.n == 3 && l.suppress(f.kind) {
 		l.take(m["out"].(meta)["ticket"].(uint64))
+		if l.loss != nil && (l.loss.lostData != 4 || l.loss.lostReceipts != 4) {
+			return false
+		}
 		l.events["stopped_us"] = l.elapsed()
 		return true
 	}
@@ -218,7 +232,10 @@ func (l *liveLoop) traffic(peer int, raw []byte) bool {
 	}
 	if l.n == l.source {
 		s := l.stream
-		if s.base == l.cut+chunk && l.head.Height == 1 {
+		if l.loss != nil && s.base == l.cut+chunk {
+			l.events["first_ack_us"] = l.elapsed()
+		}
+		if s.base == l.recovered() && l.head.Height == 1 {
 			l.paused = true
 			l.events["resumed_us"] = l.elapsed()
 			l.signal(meta{"stage": "resumed"})

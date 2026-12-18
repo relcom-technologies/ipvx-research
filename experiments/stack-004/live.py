@@ -202,6 +202,15 @@ class Live(Native):
                 self.sender.paused = False
                 self.events["ready_us"] = self.elapsed()
 
+    def interrupt(self, kind, status):
+        if kind == 6 and self.counts["FORWARD"] == 2*self.recovery_chunks:
+            self.queue.pop(status["out"]["ticket"])
+            return True
+        return False
+
+    def acknowledged(self):
+        pass
+
     def handle(self, peer):
         self.current()
         raw = incoming(self.ports[peer], self.n, peer)
@@ -227,14 +236,13 @@ class Live(Native):
             self.direction = direction
         check(self.direction == direction, "wrong stream direction")
         self.counts[status["disposition"] or status["action"]] += 1
-        if self.n == R and frame.kind == 6 and self.counts["FORWARD"] == 2*self.recovery_chunks:
-            # Sole injected process failure. Exit before sending this receipt.
-            self.queue.pop(status["out"]["ticket"])
+        if self.n == R and self.interrupt(frame.kind, status):
             self.events["stopped_us"] = self.elapsed()
             return True
         if status["out"]:
             self.send(status["out"])
         if self.sender:
+            self.acknowledged()
             if self.sender.base == self.recovery_chunks*128 and self.core.state.packet.checkpoint.number == 1:
                 self.sender.paused = True
                 self.events["resumed_us"] = self.elapsed()

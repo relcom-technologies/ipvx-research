@@ -74,6 +74,9 @@ func (a *actor) emitPart(pos int, attempts int) meta {
 			Message: hx(msg[:]), Hash: hx(hash[:])})
 	}
 	s.sent[pos] = flight{attempts, a.ms + (1000 << (attempts - 1))}
+	if a.live != nil && a.live.loss != nil && pos >= a.live.cut && pos < a.live.recovered() {
+		a.live.recordAttempt(pos, attempts)
+	}
 	return a.packet(5, plain, msg, hash)
 }
 

@@ -36,17 +36,17 @@ class Duplex(Mixed, Fixture):
         return dict(super().activation(), size=self.object_size)
 
 
-def run(src, relay, fault, early, size):
+def run(src, relay, fault, early, size, fixture=Duplex, schedule="STACK-006"):
     check(src in (A,B) and relay in (R,S) and size in (8193,1000000)
           and fault in ("carrier","silent") and type(early) is bool, "profile")
     boot, data = Path("/tmp/boot.pcap"), Path("/tmp/transfer.pcap")
-    with isolated_links(), boot_links(), ExitStack() as stack, Duplex(data, boot, stack, relay, size) as lab:
+    with isolated_links(), boot_links(), ExitStack() as stack, fixture(data, boot, stack, relay, size) as lab:
         report = lab.exercise_live(src, fault, early)
         report.update(lab.verify(data))
         report.update(bootstrap=lab.check_boot(boot, expected=15 if early else 18),
                       languages=lab.roles, go_binary_sha256=sha256(GO.read_bytes()).hexdigest(),
                       activation_ns=lab.wall+lab.origin-lab.capture_origin,
-                      loss_chunk=lab.recovery_chunks, schedule="STACK-006")
+                      loss_chunk=lab.recovery_chunks-lab.retries+1, schedule=schedule)
     return dict(report, links_removed=True)
 
 
