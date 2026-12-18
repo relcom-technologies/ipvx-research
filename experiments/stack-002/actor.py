@@ -1,4 +1,4 @@
-"""One local actor. Receives only two pre-bound, fixture-specific descriptors."""
+"""One local actor with two pre-bound BCP links and an optional fixture-specific factory."""
 from contextlib import ExitStack
 import ctypes
 import json
@@ -73,7 +73,7 @@ class EthernetActor(Peer):
         return value
 
 
-def main():
+def main(factory=EthernetActor):
     drop_privileges()
     n = int(sys.argv[1])
     with ExitStack() as stack:
@@ -88,7 +88,7 @@ def main():
         check(set(ports) == {b for a, b in PAIRS if a == n}, "missing links")
         sys.addaudithook(audit)
         directory = stack.enter_context(tempfile.TemporaryDirectory())
-        actor = EthernetActor(n, directory, ports)
+        actor = factory(n, directory, ports)
         stack.callback(actor.close)
         for line in sys.stdin.buffer:
             check(len(line) <= 65536, "control size")
