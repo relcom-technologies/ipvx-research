@@ -1,4 +1,5 @@
 from copy import deepcopy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,6 +13,34 @@ from bcp.wire import Reject
 
 
 class IntegratedTransfer(unittest.TestCase):
+    def test_published_accounting_and_independent_digest(self):
+        record = json.loads(Path(__file__).with_name("result.json").read_bytes())
+        self.assertEqual(len(record["results"]), 2)
+        expected = digest(bytes(i % 251 for i in range(1_000_000))).hex()
+        for r, source in zip(record["results"], (A, B)):
+            self.assertEqual((r["bytes"], r["source_nft"], r["compact"]), (1_000_000, source, source == B))
+            self.assertEqual((r["source_sha256"], r["destination_sha256"]), (expected, expected))
+            lost, retry = r["dropped_receipt"], r["alternate_retry"]
+            self.assertEqual(lost["message"], retry["message"])
+            self.assertNotEqual(lost["packet"], retry["packet"])
+            self.assertEqual(lost["at_chunk"], 3908)
+            count = (r["bytes"]+127)//128
+            self.assertEqual((r["new_deliveries"], r["duplicates"], r["completed_receipts"]), (count, 1, count))
+            # Four handshakes and four two-hop announcements. Each chunk
+            # has two DATA and two RECEIPT hops. Add one two-hop retry and
+            # the single first-hop withdrawal probe. The lost ACK never left B or A.
+            setup = 4*(268+388+388)+4*(384+528)
+            data = 932+72
+            receipt = 932+138+24
+            total = setup + 2*(count*(data+receipt)+r["bytes"]) + 2*(data+128) + 932+16
+            warm = (4*count+3-8) if r["compact"] else 0
+            self.assertEqual(r["compact_records"], warm)
+            self.assertEqual(r["full_frames"]+warm, 4*count+23)
+            self.assertEqual(sum(r["body_bytes"].values()), total-600*warm)
+            self.assertTrue(r["primary_stopped"])
+            self.assertEqual(r["relay_after_withdrawal"], "POLICY_DENIED")
+            self.assertEqual(r["source_after_withdrawal"], "NO_AUTHORIZED_ROUTE")
+
     def test_two_directions_and_encodings(self):
         for source in (A, B):
             for compact in (False, True):

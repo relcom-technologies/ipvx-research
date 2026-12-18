@@ -61,3 +61,48 @@ operator and OS. The harness is not a security sandbox.
 This measures correctness under injected events. Detection latency and
 physical throughput cannot be inferred. No independent implementation,
 native consensus, separate site or 1,000,000,000-byte release run is implied.
+
+## Reproduce from a checkout
+
+Use CPython 3.13 on Linux or macOS with the pinned Python dependencies in
+`adapters/bcp02/requirements.lock` installed. Run from the repository root.
+The tests include smaller transfers in all four direction/encoding pairs
+and check the measured counters and digests. The two longer commands use
+new keys and therefore produce different packet and checkpoint digests.
+
+```sh
+python3 -B -m unittest discover -s experiments/stack-001 -v
+python3 -I -B experiments/stack-001/exercise.py --bytes 1000000
+python3 -I -B experiments/stack-001/exercise.py --bytes 1000000 --reverse --compact
+```
+
+## Results on 2026-12-18
+
+Both [recorded runs](result.json) used revision
+`43e6ba6dbb411ec85c6f572ae0bc238fe312d7c8`. The output matched the
+input in each direction. The deterministic input byte at zero-based offset
+i is i modulo 251. Each round acknowledged 7,813 unique chunks.
+
+| Observation | A to B, full | B to A, compact |
+|---|---:|---:|
+| Plaintext bytes | 1,000,000 | 1,000,000 |
+| Last chunk delivered through R | 3,908 | 3,908 |
+| Duplicate deliveries through S | 1 | 1 |
+| Full frames entering link receivers | 31,275 | 28 |
+| Compact records entering link receivers | 0 | 31,247 |
+| Sum of body bytes over all hops | 34,794,384 | 16,046,184 |
+| Local elapsed transfer time (ms) | 15,209 | 14,486 |
+
+Both retries preserved the original message ID and changed the packet ID.
+After the second signed statement S rejected the in-flight packet with
+`POLICY_DENIED` and the sender reported `NO_AUTHORIZED_ROUTE`. The byte
+totals include control frames, the duplicate and the withdrawal probe,
+excluding pipe metadata, framing addresses and the undelivered receipt.
+Wall time includes process communication and relay shutdown. The protocol
+timers use the injected logical clock. These two runs change both direction
+and encoding, so their times cannot isolate the effect of compression.
+
+During development the first bootstrap attempt failed on an extra edge
+constructor argument. A later negative test exposed a name error incorrectly
+passed to the BCP error-number table. Both were corrected before measurement.
+The original NET-001-L failure remains a separate result.

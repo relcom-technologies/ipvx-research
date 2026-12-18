@@ -24,6 +24,12 @@ verified the three run 6 contract runtimes and immutable links in three
 windows. The fourth required read stopped with `STATE_UNAVAILABLE`. The
 refresh rule remains open. NET-001-L has no live delivery result.
 
+[STACK-001](../experiments/stack-001/README.md) connects the offline
+experiments in four local processes. Two 1,000,000-byte transfers with
+fresh handshakes, encrypted requests and receipts survived a relay exit.
+These results use simulated links, test witnesses and one operator. They
+do not meet the external acceptance exercise below.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly
