@@ -1,4 +1,5 @@
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -13,6 +14,19 @@ ID = b"public stream 01"
 
 
 class FileTests(unittest.TestCase):
+    def test_published_accounting(self):
+        run = json.loads(Path(__file__).with_name("file-result.json").read_bytes())
+        self.assertEqual((run["layer"], run["network"], run["encrypted"]), ("STREAM-001", False, False))
+        self.assertEqual(run["bytes"], MAX)
+        self.assertEqual(run["records"]*CHUNK, MAX)
+        self.assertEqual((run["lost_data"], run["lost_ack"]), (1, 1))
+        self.assertEqual(run["attempts"], run["records"]+2)
+        self.assertEqual(run["page_bytes"], PAGE)
+        self.assertEqual(run["index_bytes"], ((MAX+PAGE-1)//PAGE)*32)
+        self.assertEqual((run["max_flight"], run["max_pending"]), (8, 7))
+        self.assertEqual(run["source_sha256"], run["saved_sha256"])
+        self.assertEqual(run["saved_sha256"], "92e0068bc0fe3b1fbdbc4c146a08ae7395eeb724ae85c1b737c86f3b7cb57f4e")
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.source = self.root/"in"

@@ -39,6 +39,11 @@ used 31,275 full frames. An offline verifier checks witness statements,
 name proofs, signatures, retry identity and per-interface accounting.
 All four actors shared one host and one administrator.
 
+The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
+verified the entire 1,000,000,000-byte application object on disk with two
+retries and peak process RSS below 24 MB. Encryption, failover and transport
+of that volume over a network remain untested.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly

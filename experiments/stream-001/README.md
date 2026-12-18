@@ -103,3 +103,16 @@ object across page boundaries and tests encrypted records separately.
 ```sh
 python3 -B experiments/stream-001/file_exercise.py
 ```
+
+### Observed on 2026-12-18
+
+The [local result](file-result.json) at revision
+`9f1779d7c313dd1a3963d3f0c0470a41a5aa4a5c` covers 7,812,500 chunks,
+7,812,502 attempts, eight in flight at peak and seven pending at peak.
+The source index used 488,288 bytes. Peak process RSS was 23,429,120
+bytes on arm64 macOS with Python 3.13.1. The loop took 36.039 s.
+The source, reopened destination and separate OpenSSL digest of the
+generated sequence all matched SHA-256
+`92e0068bc0fe3b1fbdbc4c146a08ae7395eeb724ae85c1b737c86f3b7cb57f4e`.
+CI checks the report arithmetic and the reduced exercise. The full run
+used one local process with no encryption, relay, sockets or registry.
