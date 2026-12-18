@@ -153,8 +153,8 @@ func TestStateAndPolicyIsolation(t *testing.T) {
 	}
 }
 
-func TestFreshDelivery(t *testing.T) {
-	r, rawRequest := fixture(t)
+func signingKeys(t *testing.T, rawRequest []byte) map[id]ed25519.PrivateKey {
+	t.Helper()
 	var publicTest struct {
 		Context struct {
 			Nodes []struct {
@@ -170,6 +170,12 @@ func TestFreshDelivery(t *testing.T) {
 	for _, n := range publicTest.Context.Nodes {
 		keys[id(unhex(n.NFT))] = ed25519.NewKeyFromSeed(unhex(n.Seed))
 	}
+	return keys
+}
+
+func TestFreshDelivery(t *testing.T) {
+	r, rawRequest := fixture(t)
+	keys := signingKeys(t, rawRequest)
 	tc := r.Cases[43]
 	s, err := r.prepare(tc)
 	if err != nil {

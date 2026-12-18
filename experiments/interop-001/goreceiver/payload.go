@@ -10,22 +10,33 @@ import (
 // The encrypted part is opened only at the destination. Never return the
 // fixture plaintext to the CLI, even when a test case is accepted.
 func (s *state) payload(f *frame) string {
+	plain, code := s.open(f)
+	if code != "" {
+		return code
+	}
+	return s.content(f, plain)
+}
+
+func (s *state) open(f *frame) ([]byte, string) {
+	if f.kind < 5 || f.path[len(f.path)-1] != s.local {
+		return nil, denied
+	}
 	n := s.nodes[s.local].original
 	key, err := ecdh.X25519().NewPrivateKey(unhex(n.Secret))
 	if err != nil || !bytes.Equal(key.PublicKey().Bytes(), unhex(n.Encryption)) {
-		return revoked
+		return nil, revoked
 	}
 	recipient, err := hpke.NewDHKEMPrivateKey(key)
 	if err != nil {
-		return unavailable
+		return nil, unavailable
 	}
 	info := input("hpke-info", f.header, f.info)
 	sealed := append(bytes.Clone(f.enc), f.ciphertext...)
 	plain, err := hpke.Open(recipient, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), info, sealed)
 	if err != nil {
-		return invalid
+		return nil, invalid
 	}
-	return s.content(f, plain)
+	return plain, ""
 }
 
 func (s *state) content(f *frame, plain []byte) string {

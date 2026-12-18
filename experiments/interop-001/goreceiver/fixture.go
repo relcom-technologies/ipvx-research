@@ -87,7 +87,7 @@ type flags struct {
 	Tag           string `json:"finality_tag"`
 }
 
-type context struct {
+type fixtureContext struct {
 	Fixture     bool   `json:"fixture_only"`
 	Online      bool   `json:"network_access_allowed"`
 	Profile     string `json:"profile_id_hex"`

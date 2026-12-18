@@ -18,10 +18,10 @@ const requestDigest = "7351416cbe3f51c0f36666bce226d1966cad84b8807c7918658d0c774
 
 type request struct {
 	Schema    int
-	TestOnly  bool    `json:"public_test_material_only"`
-	Context   context `json:"bcp_context"`
-	Hello     string  `json:"pending_hello"`
-	Challenge string  `json:"pending_challenge"`
+	TestOnly  bool           `json:"public_test_material_only"`
+	Context   fixtureContext `json:"bcp_context"`
+	Hello     string         `json:"pending_hello"`
+	Challenge string         `json:"pending_challenge"`
 	Cases     []trial
 }
 
