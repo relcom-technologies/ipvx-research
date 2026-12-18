@@ -3486,5 +3486,15 @@
   "43bb577703536f0e": "experiments/bcp02-net-001-l/proof_fixture.mjs",
   "eeae23b5a44e463f": "experiments/bcp02-net-001-l/proof.test.mjs",
   "7055b453f4b5e621": "experiments/bcp02-net-001-l/test_proof.py",
-  "95b7feffbb0e9a01": "Revision f6ff5eba6ea51b1ec81ba43237cd00877130a557. Only call 23 of 24 was checked against both a proof and the journal. Live receipts and the source of finality still need verification."
+  "95b7feffbb0e9a01": "Revision f6ff5eba6ea51b1ec81ba43237cd00877130a557. Only call 23 of 24 was checked against both a proof and the journal. Live receipts and the source of finality still need verification.",
+  "61591f098f013287": "221 events through HX-0221 with authors, rationale, checks and limitations.",
+  "f445a89b71d4a69c": "434.4 KiB · 12 files",
+  "4d59ff5f6a8a1836": "HX-0221 · Disk journals and encrypted files in STACK-001",
+  "261756ab0acc40c4": "Two transfers of 1,000,000 bytes each completed over the backup path. After reopening the databases read-only I found 7,813 deliveries and 7,813 acknowledgements per run. The rejected probe received no receipt.",
+  "a307bf3c78296f18": "I store files and the BCP journal on disk to limit memory use. A second rollback obscured the original database capacity error. The actor now detects the cause and stops. All 13 tests passed, including abrupt exit after a write.",
+  "f0b0e49606643dd5": "experiments/stack-001/disk_actor.py",
+  "dc2063c5d33b129a": "experiments/stack-001/disk_exercise.py",
+  "5cd9c5ad1b6688a6": "experiments/stack-001/disk-result.json",
+  "63cb8776c0bfbefe": "experiments/stack-001/test_disk.py",
+  "b53185657b466e32": "Measurements at revision 20b557659a1162a009dee489d85030813f6f509e. Local pipes and a simulated clock. Joint recovery of the file and journal after an endpoint crash remains untested."
 }

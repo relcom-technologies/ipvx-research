@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "b2d6dd9bbdcf6eda",
-      "source": "220 событий по HX-0220; авторы, основания, проверки и ограничения.",
+      "id": "61591f098f013287",
+      "source": "221 событий по HX-0221; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "c0c993ed22228970",
-      "source": "433.4 КиБ · 12 файлов",
+      "id": "f445a89b71d4a69c",
+      "source": "434.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,6 +4987,86 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "4d59ff5f6a8a1836",
+      "source": "HX-0221 · Дисковые журналы и зашифрованные файлы в STACK-001",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c17bc454a9367fbb",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "261756ab0acc40c4",
+      "source": "Две передачи по 1 000 000 байт завершились через запасной путь. После открытия баз только для чтения в каждом опыте нашёл 7 813 доставок и 7 813 подтверждений. Отклонённая проба осталась без квитанции.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "a307bf3c78296f18",
+      "source": "Сохраняю файлы и журнал BCP на диске для ограничения расхода памяти. При переполнении базы повторный откат скрывал причину отказа. Узел теперь распознаёт её и останавливается. Прошли 13 тестов, включая аварийный выход после записи.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ce0446c7d9e8586d",
+      "source": "experiments/stack-001/exercise.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8a700145b2d03166",
+      "source": "experiments/stack-001/peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f0b0e49606643dd5",
+      "source": "experiments/stack-001/disk_actor.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dc2063c5d33b129a",
+      "source": "experiments/stack-001/disk_exercise.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5cd9c5ad1b6688a6",
+      "source": "experiments/stack-001/disk-result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "63cb8776c0bfbefe",
+      "source": "experiments/stack-001/test_disk.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d4b01b1321e1d0a6",
+      "source": "experiments/stack-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "b53185657b466e32",
+      "source": "Измерения по ревизии 20b557659a1162a009dee489d85030813f6f509e. Локальные каналы и модельные часы. Совместное восстановление файла и журнала после аварии узла пока не проверено.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "27c1bf2a4a94f0b7",
       "source": "HX-0220 · Доказательства включения транзакции и квитанции NET-001-L",
       "context": "history.html:text:section/details/summary"
@@ -4997,29 +5077,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "c17bc454a9367fbb",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-18",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "cea0bb247d81b0b8",
       "source": "Проверяю заголовки до контрольной точки, два пути с одним номером позиции, отправителя, вызов и события. Вычисляю расход и цену газа. Сверил вызов N07a с журналом Python на синтетических данных.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "247deaf84f94c7fc",
       "source": "Согласованные поля ответа могут не принадлежать блоку. Первый тест также пропускал блок до резерва. Добавил ограничение времени. Прошли шесть проверок Node.js и тест сверки журнала с двенадцатью искажениями.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "7a3f785e7a954f8c",
@@ -5047,19 +5112,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "95b7feffbb0e9a01",
       "source": "Ревизия f6ff5eba6ea51b1ec81ba43237cd00877130a557. Из 24 вызовов только для 23-го проверена связка доказательства и журнала. Проверка реальных квитанций и источника финальности остаётся открытой.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "62dcc9dff2b2b0fa",
@@ -5322,11 +5377,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "d4b01b1321e1d0a6",
-      "source": "experiments/stack-001/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "1617950745181491",
       "source": "experiments/stack-001/result.json",
       "context": "history.html:text:ul/li/a"
@@ -5339,16 +5389,6 @@
     {
       "id": "b5b0eed8a92de52b",
       "source": "experiments/stack-001/network.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "8a700145b2d03166",
-      "source": "experiments/stack-001/peer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ce0446c7d9e8586d",
-      "source": "experiments/stack-001/exercise.py",
       "context": "history.html:text:ul/li/a"
     },
     {
