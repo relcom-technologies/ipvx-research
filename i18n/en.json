@@ -3528,5 +3528,11 @@
   "347866208cba1493": "experiments/stack-003/result.json",
   "f00fb81fa90ae2c2": "experiments/stack-003/test_restart.py",
   "1c125d40350d0b35": "experiments/stack-003/README.md",
-  "eb12aac2fb9c8641": "Measurements at revision f506be112e425d721169283e8de7228c9da1d0b2. Local pipes and a simulated clock. The supervisor retained the keys. Loss of the host and rollback of the entire disk remain untested."
+  "eb12aac2fb9c8641": "Measurements at revision f506be112e425d721169283e8de7228c9da1d0b2. Local pipes and a simulated clock. The supervisor retained the keys. Loss of the host and rollback of the entire disk remain untested.",
+  "d4de15c37609c8d8": "224 events through HX-0224 with authors, rationale, checks and limitations.",
+  "1d0622d1043bd19a": "437.9 KiB · 12 files",
+  "e8cf0833e0d15dbe": "HX-0224 · Clock alignment in STREAM-001 and NET-001-L tests",
+  "8c1320bae3726bc8": "At e835a9d the STREAM-001 check stopped with TIME_UNTRUSTED. I reproduced the failure with a 125 ms read and a 100 ms tick. A separate NAME-001 job could not fetch the repository and never reached its tests.",
+  "3b3849f0402a75f7": "I added the host monotonic clock to the test schedule. A slow read now permits progress while an older time still stops the node. Locally 18 STREAM-001 and 76 NET-001-L tests passed.",
+  "3b8c60c27ae91c88": "Fix a124fba51dddab68d770e67a7f39efd96c29014e affects tests only. Deadlines and the NET-001-F checksum are unchanged."
 }

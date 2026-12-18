@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "40b0db18c04a8ab8",
-      "source": "223 событий по HX-0223; авторы, основания, проверки и ограничения.",
+      "id": "d4de15c37609c8d8",
+      "source": "224 событий по HX-0224; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "f5ac0f8b776ea329",
-      "source": "437.0 КиБ · 12 файлов",
+      "id": "1d0622d1043bd19a",
+      "source": "437.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "1922fc885a3da375",
-      "source": "HX-0223 · Начальная загрузка по отдельным линиям Ethernet в BOOTSTRAP-002",
+      "id": "e8cf0833e0d15dbe",
+      "source": "HX-0224 · Согласование времени в тестах STREAM-001 и NET-001-L",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "98ce937b1039f891",
-      "source": "В каждом из двух запусков четыре узла передали открытые ключи, получили подписанное состояние и доказательства имён. Зафиксировал 15 кадров управления и 283 кадра данных. В обоих направлениях дошли 8 193 байта. После отзыва передача прекратилась.",
+      "id": "8c1320bae3726bc8",
+      "source": "На e835a9d проверка STREAM-001 остановилась с TIME_UNTRUSTED. Воспроизвёл отказ чтением за 125 мс при шаге в 100 мс. Другая задача NAME-001 не смогла скачать репозиторий и до тестов не дошла.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,59 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "365c29cb0f78a7db",
-      "source": "Проверил подписи, привязку ключей и смену состояния по записям кадров на Python и Go. Python дополнительно сверил порядок событий на восьми парах интерфейсов и счётчики. Прошли девять тестов Python, тесты Go и отдельная проверка прежнего сценария STACK-002.",
+      "id": "3b3849f0402a75f7",
+      "source": "Добавил время монотонных часов машины к расписанию тестов. При медленном чтении обмен продолжается, при подаче старого времени узел останавливается. Локально прошли 18 тестов STREAM-001 и 76 тестов NET-001-L.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "522c9d7833f9f9af",
+      "source": "experiments/stream-001/test_transfer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1f57755169e04f13",
+      "source": "experiments/stream-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "160d3a4a4051686d",
+      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3b8c60c27ae91c88",
+      "source": "Исправление a124fba51dddab68d770e67a7f39efd96c29014e касается только тестов. Пределы времени и контрольная сумма NET-001-F сохранены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "1922fc885a3da375",
+      "source": "HX-0223 · Начальная загрузка по отдельным линиям Ethernet в BOOTSTRAP-002",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "98ce937b1039f891",
+      "source": "В каждом из двух запусков четыре узла передали открытые ключи, получили подписанное состояние и доказательства имён. Зафиксировал 15 кадров управления и 283 кадра данных. В обоих направлениях дошли 8 193 байта. После отзыва передача прекратилась.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "365c29cb0f78a7db",
+      "source": "Проверил подписи, привязку ключей и смену состояния по записям кадров на Python и Go. Python дополнительно сверил порядок событий на восьми парах интерфейсов и счётчики. Прошли девять тестов Python, тесты Go и отдельная проверка прежнего сценария STACK-002.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b6ee548139eb3653",
@@ -5102,19 +5147,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "37b61f76064756bd",
       "source": "Запуски по ревизии 064be6dc175466aa1e071d2a948b1904ed1d3b90. Проверки по dbf6e004432e3c25e967e9c08aa6452d7e7ab442. Один оператор задавал допуск, время и ключи свидетелей. Оба проверяющих модуля имеют общего автора. Окончательность состояния сети не проверена.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ee119c9a917d6b79",
@@ -5287,11 +5322,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "1f57755169e04f13",
-      "source": "experiments/stream-001/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "1874e7446c71fbd9",
       "source": "experiments/stream-001/file_transfer.py",
       "context": "history.html:text:ul/li/a"
@@ -5309,11 +5339,6 @@
     {
       "id": "638f23ad4bae4abd",
       "source": "experiments/stream-001/test_file_transfer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "522c9d7833f9f9af",
-      "source": "experiments/stream-001/test_transfer.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5494,11 +5519,6 @@
     {
       "id": "b7e07db39102837a",
       "source": "experiments/bcp02-net-001-l/pipe_fixture.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "160d3a4a4051686d",
-      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
       "context": "history.html:text:ul/li/a"
     },
     {
