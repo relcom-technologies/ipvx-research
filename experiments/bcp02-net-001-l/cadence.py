@@ -42,9 +42,14 @@ def summarize(rows):
           and type(start["transactions"]) is int and start["transactions"] == 0
           and word(start["checkpoint"]) and start["checkpoint"] != PIN["checkpoint"]
           and start["binary"] == PIN["helios_binary_sha256"], "unexpected startup")
-    fields(end, "verified_windows")
-    check(end["event"] == "end" and end["verified_windows"] == 4
-          and type(end["verified_windows"]) is int, "incomplete run")
+    stopped = end.get("event") == "stopped"
+    if stopped:
+        fields(end, "reason")
+        check(end["reason"] == "STATE_UNAVAILABLE", "unclassified failure")
+    else:
+        fields(end, "verified_windows")
+        check(end["event"] == "end" and end["verified_windows"] == 4
+              and type(end["verified_windows"]) is int, "incomplete run")
     elapsed = -1
     utc = start["utc"]
     previous_tick = previous_read = None
@@ -109,11 +114,22 @@ def summarize(rows):
             windows.append(opened)
             opened = None
 
-    check(len(windows) == 4 and utc <= end["utc"] <= utc+5, "incomplete windows")
-    return dict(windows=windows, ready_intervals_ms=periods, header_intervals_s=deltas,
+    # A rejected opening has no verified block, duration or closing probe.
+    # Keep it separate from successes. A truncated file is never a failure report.
+    failed = None
+    if stopped:
+        check(pending is not None and 0 <= end["utc"]-utc <= 31, "missing failed opening")
+        if windows:
+            periods.append(pending - windows[-1]["first_ready_ms"])
+        failed = dict(first_ready_ms=pending, reason=end["reason"], stopped_utc=end["utc"])
+    else:
+        check(len(windows) == 4 and utc <= end["utc"] <= utc+5, "incomplete windows")
+    return dict(outcome="STOPPED" if stopped else "COMPLETED", failed_opening=failed,
+                windows=windows, ready_intervals_ms=periods, header_intervals_s=deltas,
                 previous_header_margin_s=margins, startup_samples=startups, probes=probes,
-                max_probe_interval_ms=max(gaps), max_read_ms=max(w["verified_ms"]-w["first_ready_ms"] for w in windows),
-                elapsed_ms=elapsed)
+                max_probe_interval_ms=max(gaps, default=None),
+                max_read_ms=max((w["verified_ms"]-w["first_ready_ms"] for w in windows), default=None),
+                last_sample_ms=elapsed)
 
 
 def audit(path):

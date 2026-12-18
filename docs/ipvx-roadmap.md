@@ -19,6 +19,11 @@ passed 14 variants on one Linux VM with synthetic state. The earlier mesh used
 pre-admitted peers. None demonstrates live registry-controlled delivery across
 independent operators. Keep these evidence sets separate.
 
+On 2026-12-18 a [read-only preflight](../experiments/bcp02-net-001-l/preflight/result.json)
+verified the three run 6 contract runtimes and immutable links in three
+windows. The fourth required read stopped with `STATE_UNAVAILABLE`. The
+refresh rule remains open. NET-001-L has no live delivery result.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly

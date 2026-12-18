@@ -19,6 +19,17 @@ def sample():
 
 
 class TestCadence(unittest.TestCase):
+    def test_explicit_stop_never_counts_as_a_success_or_a_closed_window(self):
+        rows = list(sample())[:-3]
+        rows.append(dict(event="stopped", utc=rows[-1]["utc"]+3, reason="STATE_UNAVAILABLE"))
+        result = summarize(rows)
+        self.assertEqual(result["outcome"], "STOPPED")
+        self.assertEqual(len(result["windows"]), 3)
+        self.assertEqual(len(result["header_intervals_s"]), 2)
+        self.assertEqual(result["failed_opening"]["first_ready_ms"], 1200000)
+        with self.assertRaises(ValueError):
+            summarize(rows[:-1])
+
     def test_summary_separates_header_age_from_sampling_times(self):
         result = summarize(list(sample()))
         self.assertEqual(result["ready_intervals_ms"], [400000]*3)

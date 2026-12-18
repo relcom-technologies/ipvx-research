@@ -34,7 +34,17 @@
       "read_on_ready_transition": true,
       "on_syncing": "probe only, no snapshot issued by a probe, never extend the age of an existing checkpoint",
       "on_required_read_failure": "deny use immediately, expired state remains STATE_STALE",
-      "basis": "one measured interval, no periodicity assumed; measure a series before a live run"
+      "basis": "three verified windows, fourth mandatory read failed; schedule remains open"
+    },
+    "read_only_preflight": {
+      "date": "2026-12-18",
+      "outcome": "STOPPED",
+      "reason": "STATE_UNAVAILABLE",
+      "verified_windows": 3,
+      "observed_openings": 4,
+      "evidence": "preflight/result.json",
+      "trace": "preflight/windows.jsonl",
+      "new_check_required_before_writes": true
     },
     "refresh_period_finding": {"status": "open", "date": "2026-11-06", "source": "experiments/bcp02-reg-001-lc, results.head_cadence", "observed": "with lodestar-sepolia.chainsafe.io the Helios head advanced after 384 s in the one full interval measured, and eth_syncing was false for about 32 s of it, so the adapter cannot refresh every 300 s", "estimate": "the finalized block was 815 s old at the read; one interval adds about 384 s, so state stays under 1800 s with reads in each window and about one missed window, from one read only"},
     "clock_skew_seconds": 5
