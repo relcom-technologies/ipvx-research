@@ -1,10 +1,12 @@
-name: Offline routing, compact frames and transfers
+name: Offline routing, transfer and bootstrap tests
 on:
   pull_request:
     paths:
       - 'experiments/route-001/**'
       - 'experiments/compact-001/**'
       - 'experiments/stream-001/**'
+      - 'experiments/bootstrap-001/**'
+      - 'experiments/name-001/**'
       - 'adapters/bcp02/**'
       - 'integration/bcp02/**'
       - 'bcp/**'
@@ -25,3 +27,4 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/route-001 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
+      - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v
