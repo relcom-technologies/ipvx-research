@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "37a926d9516de2e2",
-      "source": "230 событий по HX-0230; авторы, основания, проверки и ограничения.",
+      "id": "12d524017a30ebfc",
+      "source": "231 событий по HX-0231; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "15f020ac9511c0fe",
-      "source": "447.4 КиБ · 12 файлов",
+      "id": "12f4329ffe233857",
+      "source": "448.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,9 +4987,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "fcd1f115eedb9526",
-      "source": "HX-0230 · Go и Python передали по миллиону байт через два маршрута Ethernet в STACK-005",
+      "id": "ce6b5fb95de3f07f",
+      "source": "HX-0231 · Сверка всего журнала NET-001-L по четырём этапам реестра",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "c17bc454a9367fbb",
@@ -4997,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "81aa0aa66aed52df",
-      "source": "Четыре процесса создавали ключи, регистрировались, проверяли имена и открывали сеансы через восемь виртуальных линий Ethernet. Проверил четыре коротких обмена и передачу 1 000 000 байт в каждом направлении со сменой языка маршрутизатора. В каждом большом опыте после остановки основного узла подтверждены 7 813 частей и один повтор. После отзыва права запасной узел отклонил пакет.",
+      "id": "cbc3295f2355bd95",
+      "source": "Связал 53 строки с условиями допуска, 24 хешами вызовов и четырьмя проверяемыми точками. Проверил в памяти пути к транзакциям и квитанциям, события контрактов, порядок, пределы затрат и точность суммы свыше 2⁵³. Прошли 81 тест Python и 6 тестов Node.js.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5012,79 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "c6ffd953f39c93e5",
-      "source": "В первой большой передаче от Go время записи кадра 9 672 отступило на 3 404 мкс. Сохранил отказ. Для обеих записей ввёл общий отсчёт по монотонным часам. Проверку порядка оставил без изменений. После повтора Go и Python проверили 62 550 кадров данных и 30 кадров регистрации и состояния в двух больших опытах.",
+      "id": "233f655681585132",
+      "source": "Одной квитанции N07a недостаточно для проверки всего опыта. Время включения каждого вызова и время наблюдения итоговой точки этапа проверяются отдельно. Первая копия учётной записи в модели EVM дала пустой код. Перенёс код и данные конструкторов отдельно и сверил все три хеша до вызовов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "51d2bd2a11dc2e2b",
+      "source": "experiments/bcp02-net-001-l/audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c632fb724d2b2b64",
+      "source": "experiments/bcp02-net-001-l/audit.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a3f785e7a954f8c",
+      "source": "experiments/bcp02-net-001-l/proof.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5fb1ba7b56dbe688",
+      "source": "experiments/bcp02-net-001-l/audit_fixture.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "835420ced5ce6a7e",
+      "source": "experiments/bcp02-net-001-l/test_audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7055b453f4b5e621",
+      "source": "experiments/bcp02-net-001-l/test_proof.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c29fe3bc4832e589",
+      "source": "Ревизия 53859aa185c5bd98c50d267289c55c78eea93c2f. Для положительного теста отдельный процесс подставляет отправителей из EVM. Обычная проверка отвергает искусственные подписи. Заголовки и время тестовые. Кошельки и сеть не использовались. Проверка подлинных квитанций и запуск L остаются открытыми задачами.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "fcd1f115eedb9526",
+      "source": "HX-0230 · Go и Python передали по миллиону байт через два маршрута Ethernet в STACK-005",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "81aa0aa66aed52df",
+      "source": "Четыре процесса создавали ключи, регистрировались, проверяли имена и открывали сеансы через восемь виртуальных линий Ethernet. Проверил четыре коротких обмена и передачу 1 000 000 байт в каждом направлении со сменой языка маршрутизатора. В каждом большом опыте после остановки основного узла подтверждены 7 813 частей и один повтор. После отзыва права запасной узел отклонил пакет.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c6ffd953f39c93e5",
+      "source": "В первой большой передаче от Go время записи кадра 9 672 отступило на 3 404 мкс. Сохранил отказ. Для обеих записей ввёл общий отсчёт по монотонным часам. Проверку порядка оставил без изменений. После повтора Go и Python проверили 62 550 кадров данных и 30 кадров регистрации и состояния в двух больших опытах.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "cea50ce239bad8e3",
@@ -5092,29 +5162,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "3e2ac7f72cd2033a",
       "source": "Первые запуски по 88a3394ec23977d35262c1643d865d270f702052, повтор по 27dee0b15290ecd38d142d54db8351b056de0950, проверки по 1f350f2edc467db5565322eee558ee77aa3062fa. Один автор и оператор. Контроллер задаёт время протокола и сообщает об обрыве связи. Большие записи хранятся отдельно. Независимые сети, финальность реестра и передача 1 ГБ остаются открытыми задачами.",
       "context": "history.html:text:details/ul/li"
     },
     {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "10b0370b84024ce4",
       "source": "HX-0229 · Воспроизводимый комплект заданий для самостоятельной реализации IPvX",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "4bdc1dbdb6e7804b",
@@ -5732,11 +5787,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "7a3f785e7a954f8c",
-      "source": "experiments/bcp02-net-001-l/proof.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "43bb577703536f0e",
       "source": "experiments/bcp02-net-001-l/proof_fixture.mjs",
       "context": "history.html:text:ul/li/a"
@@ -5744,16 +5794,6 @@
     {
       "id": "eeae23b5a44e463f",
       "source": "experiments/bcp02-net-001-l/proof.test.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "7055b453f4b5e621",
-      "source": "experiments/bcp02-net-001-l/test_proof.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
