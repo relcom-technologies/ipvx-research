@@ -20,6 +20,12 @@ class Fixture(NativeLab):
     program = HERE/"live.py"
     frame_limit = 294
     deadline_us = 5000000
+    object_size = 8193
+    recovery_chunks = 1
+    before_retry = 23
+
+    def activation(self):
+        return dict(op="go", ms=0, origin=self.origin)
 
     def elapsed(self):
         return (time.monotonic_ns()-self.origin)//1000
@@ -28,7 +34,7 @@ class Fixture(NativeLab):
         for sock in ready:
             dst, src = self.reverse[sock]
             raw = incoming(sock, dst, src)
-            stamp = divmod(time.time_ns()//1000, 1000000)
+            stamp = self.capture_time()
             self.sink.write(pack("<IIII", *stamp, len(raw), len(raw))+raw)
             self.frames[src,dst] += 1
             self.octets[src,dst] += len(raw)
@@ -70,13 +76,13 @@ class Fixture(NativeLab):
             ready = self.ask(n, "install", bundle=first, keys=witnesses)
             check(ready["height"] == 1 and ready["digest"] == head.hex(), "registration")
         self.connect()
-        checksum = self.ask(src, "start", size=8193)
+        checksum = self.ask(src, "start", size=self.object_size)
         check(self.counts["full"] == 20, "setup")
         self.reverse = {sock: pair for pair, sock in self.taps.items()}
         self.origin = time.monotonic_ns()
         for n in (R, S, dst, src):
             pipe = self.processes[n].stdin
-            pipe.write(json.dumps(dict(op="go", ms=0, origin=self.origin)).encode()+b"\n")
+            pipe.write(json.dumps(self.activation()).encode()+b"\n")
             pipe.close()
 
         actors = {R: self.wait(R, "result")}
@@ -86,7 +92,7 @@ class Fixture(NativeLab):
             # A tap on an administratively down veth wakes with ENETDOWN.
             # Account for the initial DATA and half-return before lowering
             # those two ports. Kernel counters still cover all eight ends.
-            self.boundary(23)
+            self.boundary(self.before_retry)
             for n in (A, B):
                 del self.reverse[self.taps[R,n]]
                 ip("link", "set", "dev", name(R,n), "down")
@@ -95,7 +101,7 @@ class Fixture(NativeLab):
         times["checked_us"] = self.elapsed()
         self.wait(src, "resumed")
         times["ack_us"] = self.elapsed()
-        self.boundary(27)
+        self.boundary(self.before_retry+4)
         if not early:
             bundle, head = issue(keys, registry(rows), 2, EPOCH+self.elapsed()//1000000, head)
             self.trust["refresh"] = bundle
@@ -104,7 +110,7 @@ class Fixture(NativeLab):
                 self.observe(n, encode(n, bundle))
                 check(self.wait(n, "advanced")["digest"] == head.hex(), "refresh identity")
             self.wait(S, "held")
-            self.boundary(294)
+            self.boundary(self.frame_limit)
         revoke, last = issue(keys, registry(rows, [src, dst]), 2 if early else 3,
                              EPOCH+self.elapsed()//1000000, head)
         self.trust["withdrawal"] = revoke
@@ -115,12 +121,13 @@ class Fixture(NativeLab):
             check(actors[n]["heads"][-1] == last.hex(), "withdrawal identity")
         while ready := select.select(list(self.reverse), [], [], 0)[0]:
             self.drain(ready)
-        check(self.counts["full"] == (27 if early else 294), "frame total")
+        check(self.counts["full"] == (self.before_retry+4 if early else self.frame_limit), "frame total")
         a, b = actors[src], actors[dst]
-        count = 1 if early else 65
-        check(a["prefix"] == b["prefix"] == (128 if early else 8193) and
+        count = self.recovery_chunks if early else (self.object_size+127)//128
+        check(a["prefix"] == b["prefix"] == (128*self.recovery_chunks if early else self.object_size) and
               a["counts"] == {"RECEIPT": count} and b["counts"] == {"NEW": count, "DUPLICATE": 1}
-              and actors[R]["counts"] == {"FORWARD": 2} and actors[S]["counts"] == {"FORWARD": 2*count},
+              and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks}
+              and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+1)},
               "stream accounting")
         check(a["refusal"] == "NO_AUTHORIZED_ROUTE" and actors[S]["refusal"] == "POLICY_DENIED", "refusal")
         for n, expected in ((src, "receipt timeout"), (dst, "alternate duplicate")):
@@ -132,11 +139,11 @@ class Fixture(NativeLab):
                 check(0 <= failure["at_us"]-times["exit_us"] <= 500000, "slow carrier detection")
         check(0 < a["resumed_us"]-actors[R]["stopped_us"] <= 2000000, "slow recovery")
         if not early:
-            check(b["result"]["size"] == 8193 and b["result"]["digest"] == checksum, "content mismatch")
+            check(b["result"]["size"] == self.object_size and b["result"]["digest"] == checksum, "content mismatch")
             self.endpoints["result"] = dict(nft=dst, stream=b["result"]["stream"],
                                              signature=b["result"]["signature"])
         return dict(scope="isolated veth with autonomous data loop and synthetic issuer",
-                    source_nft=src, bytes=8193, profile=PROFILE.hex(), source_sha256=checksum,
+                    source_nft=src, bytes=self.object_size, profile=PROFILE.hex(), source_sha256=checksum,
                     fault=fault, early=early, actors=actors, times=times, full_frames=self.counts["full"],
                     body_bytes=dict(self.sizes), independent_operators=False, live_finality=False)
 

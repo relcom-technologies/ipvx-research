@@ -13,6 +13,8 @@ from network import A, B, LABELS, START
 
 
 class Native(EthernetActor):
+    update_limit = 4000
+
     def __init__(self, n, directory, ports, control):
         super().__init__(n, directory, ports)
         check(control.family == socket.AF_PACKET and control.type == socket.SOCK_RAW and
@@ -32,7 +34,7 @@ class Native(EthernetActor):
             check(self.control.send(response) == len(response), "short registration")
             return len(response)
         if op == "update":
-            check(self.enrolled and type(ms) is int and self.ms <= ms <= 4000, "time or phase")
+            check(self.enrolled and type(ms) is int and self.ms <= ms <= self.update_limit, "time or phase")
             self.ms = ms
             if self.port is None:
                 check(set(kwargs) == {"pins"}, "only offline pins")

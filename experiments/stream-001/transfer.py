@@ -99,7 +99,7 @@ class Sender:
         body = self.data[pos:pos+CHUNK]
         return HEADER.pack(b"IXT1", 2, 0, len(body), identity, pos, total, checksum) + body
 
-    def poll(self, milliseconds):
+    def poll(self, milliseconds, *, before=None):
         need(not self.failed, "failed transfer")
         need(type(milliseconds) is int and milliseconds >= self.last, "clock")
         self.last = milliseconds
@@ -117,6 +117,10 @@ class Sender:
             return [self._chunk(pos)]
         batch = []
         end = min(len(self.data), self.base+WINDOW*CHUNK)
+        if before is not None:
+            need(type(before) is int and self.base <= before <= len(self.data)
+                 and (before == len(self.data) or before % CHUNK == 0), "send boundary")
+            end = min(end, before)
         for pos in range(self.base, end, CHUNK):
             if len(self.flight) >= self.window:
                 break

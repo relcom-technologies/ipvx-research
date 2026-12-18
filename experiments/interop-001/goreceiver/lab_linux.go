@@ -79,6 +79,7 @@ func (p ports) send(peer int, raw []byte) int {
 
 type command struct {
 	Op         string
+	Origin     int64
 	Ms         uint64
 	Peer, Size int
 	Ticket     uint64
@@ -161,6 +162,11 @@ func main() {
 		d := json.NewDecoder(bytes.NewReader(scanner.Bytes()))
 		d.DisallowUnknownFields()
 		demand(d.Decode(&c) == nil, malformed)
+		if c.Op == "go" {
+			demand(c.Ms == 0 && !scanner.Scan() && scanner.Err() == nil, "command pipe")
+			livePorts(a, p, c, out)
+			return
+		}
 		demand(out.Encode(a.handle(p, c)) == nil, "output")
 	}
 	demand(scanner.Err() == nil, "input")

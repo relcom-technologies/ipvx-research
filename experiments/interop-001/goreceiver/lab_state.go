@@ -1,6 +1,6 @@
 //go:build stacklab
 
-// This path is compiled only for the disconnected STACK-005 experiment.
+// This path is compiled only for the disconnected STACK-005/006 experiments.
 // It never loads fixture keys or prepared sessions from INTEROP-001.
 package main
 
@@ -78,6 +78,7 @@ type actor struct {
 	pending                   map[uint64]queued
 	serial                    uint64
 	stream                    *stream
+	live                      *liveLoop
 }
 
 func newActor(n int) *actor {
@@ -134,10 +135,18 @@ func (a *actor) install(raw []byte, pins []string) meta {
 	} else {
 		demand(len(pins) == 0, auth)
 	}
-	h, err := a.trust.NextLinkHead(raw, byte(a.n), a.public, a.head, a.now())
+	validate := a.trust.NextLinkHead
+	if a.live != nil {
+		validate = a.trust.RenewLinkHead
+	}
+	h, err := validate(raw, byte(a.n), a.public, a.head, a.now())
 	demand(err == nil, "STATE_CONFLICT")
 	point := checkpoint{Number: h.Height, Timestamp: h.Time, Block: hx(h.Identity[:]), Root: hx(h.State[:])}
 	if a.view == nil {
+		a.view = a.initial(h, point)
+	} else if h.Withdrawn == 0 {
+		demand(a.live != nil && h.Height == 2 && h.State == a.head.State, unavailable)
+		a.live.promote()
 		a.view = a.initial(h, point)
 	} else {
 		src := int(h.Withdrawn)
@@ -159,7 +168,7 @@ func (a *actor) install(raw []byte, pins []string) meta {
 
 func (a *actor) now() uint64 { return epoch + a.ms/1000 }
 func (a *actor) advance(ms uint64) {
-	demand(!a.stopped && ms >= a.ms && ms <= 4000, "TIME_UNTRUSTED")
+	demand(!a.stopped && ms >= a.ms && ((a.live == nil && ms <= 4000) || (a.live != nil && ms < 60000)), "TIME_UNTRUSTED")
 	a.ms = ms
 	if a.view != nil {
 		a.view.test.Now = a.now()

@@ -19,6 +19,16 @@ type LinkHead struct {
 // NextLinkHead verifies a first enrollment or the single test withdrawal
 // for this slot. A failure must stop traffic, including on an older view.
 func (p BootTrust) NextLinkHead(frame []byte, slot byte, local [2][32]byte, prior LinkHead, now uint64) (LinkHead, error) {
+	return p.nextLinkHead(frame, slot, local, prior, now, false)
+}
+
+// RenewLinkHead also allows one unchanged height-2 successor and a
+// subsequent height-3 withdrawal. The original two-height profile is separate.
+func (p BootTrust) RenewLinkHead(frame []byte, slot byte, local [2][32]byte, prior LinkHead, now uint64) (LinkHead, error) {
+	return p.nextLinkHead(frame, slot, local, prior, now, true)
+}
+
+func (p BootTrust) nextLinkHead(frame []byte, slot byte, local [2][32]byte, prior LinkHead, now uint64, renew bool) (LinkHead, error) {
 	var zero LinkHead
 	if slot < 1 || slot > 4 || p.Profile == [32]byte{} || p.Registry == [20]byte{} || p.Start == [32]byte{} {
 		return zero, errors.New("missing trust")
@@ -44,7 +54,9 @@ func (p BootTrust) NextLinkHead(frame []byte, slot byte, local [2][32]byte, prio
 			return zero, errors.New("initial state required")
 		}
 	} else {
-		if prior.Height != 1 || prior.Withdrawn != 0 || prior.Identity == [32]byte{} || (selector != 1 && selector != 2) {
+		if !(prior.Height == 1 || (renew && prior.Height == 2)) || prior.Withdrawn != 0 ||
+			prior.Identity == [32]byte{} || prior.State != publicPairs(prior.Keys).commitment(0) ||
+			selector > 2 || (selector == 0 && !(renew && prior.Height == 1)) {
 			return zero, errors.New("unexpected successor")
 		}
 		previous = prior.Identity
@@ -60,10 +72,10 @@ func (p BootTrust) NextLinkHead(frame []byte, slot byte, local [2][32]byte, prio
 			pairs[i][j] = k
 		}
 	}
-	if pairs[slot-1] != local || (prior.Height == 1 && prior.Keys != pairs) {
+	if pairs[slot-1] != local || (prior.Height != 0 && prior.Keys != pairs) {
 		return zero, errors.New("device binding")
 	}
-	digest, stamp, err := p.update(frame, slot, selector, previous, prior.Time, now, pairs)
+	digest, stamp, err := p.updateAt(frame, slot, selector, previous, prior.Time, now, pairs, prior.Height+1)
 	if err != nil {
 		return zero, err
 	}

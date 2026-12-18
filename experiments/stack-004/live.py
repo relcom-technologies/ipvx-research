@@ -42,6 +42,12 @@ def promote(core, now):
 
 
 class Live(Native):
+    recovery_chunks = 1
+    deadline_ms = 4000
+
+    def control_allowed(self, frame):
+        return self.core.state.packet.checkpoint.number == 2
+
     def elapsed(self):
         return (time.monotonic_ns()-self.origin)//1000
 
@@ -115,10 +121,10 @@ class Live(Native):
             return self.finish(head.height, revoked)
         check(head.height == 2 and self.held is None, "refresh order")
         if self.sender:
-            check(self.sender.base == 128 and self.sender.paused and not self.sender.flight,
+            check(self.sender.base == self.recovery_chunks*128 and self.sender.paused and not self.sender.flight,
                   "non-quiescent sender")
         elif self.receiver:
-            check(len(self.receiver._data) == 128, "different receive prefix")
+            check(len(self.receiver._data) == self.recovery_chunks*128, "different receive prefix")
         elif self.n != S:
             raise ValueError("unexpected participant")
         promote(self.core, self.clock()["now"])
@@ -201,7 +207,7 @@ class Live(Native):
         raw = incoming(self.ports[peer], self.n, peer)
         frame = decode(raw[14:], PROFILE)
         if frame.kind <= 4:
-            check(self.core.state.packet.checkpoint.number == 2, "unscheduled control")
+            check(self.control_allowed(frame), "unscheduled control")
             self.handle_control(peer, raw)
             return False
         if self.n == S and frame.kind == 5 and frame.fields["message"] == message_id(PROBE):
@@ -221,7 +227,7 @@ class Live(Native):
             self.direction = direction
         check(self.direction == direction, "wrong stream direction")
         self.counts[status["disposition"] or status["action"]] += 1
-        if self.n == R and frame.kind == 6:
+        if self.n == R and frame.kind == 6 and self.counts["FORWARD"] == 2*self.recovery_chunks:
             # Sole injected process failure. Exit before sending this receipt.
             self.queue.pop(status["out"]["ticket"])
             self.events["stopped_us"] = self.elapsed()
@@ -229,7 +235,7 @@ class Live(Native):
         if status["out"]:
             self.send(status["out"])
         if self.sender:
-            if self.sender.base == 128 and self.core.state.packet.checkpoint.number == 1:
+            if self.sender.base == self.recovery_chunks*128 and self.core.state.packet.checkpoint.number == 1:
                 self.sender.paused = True
                 self.events["resumed_us"] = self.elapsed()
                 signal("resumed")
@@ -252,7 +258,7 @@ class Live(Native):
             inputs = {sock: peer for peer, sock in self.ports.items() if peer not in self.excluded}
             ready = select.select([self.control, *inputs], [], [], delay)[0]
             self.ms = self.elapsed()//1000
-            check(0 <= self.ms < 4000, "test deadline")
+            check(0 <= self.ms < self.deadline_ms, "test deadline")
             self.carrier()
             if self.control in ready:
                 if self.refresh():

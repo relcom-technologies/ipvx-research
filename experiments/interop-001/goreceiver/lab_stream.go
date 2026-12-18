@@ -33,7 +33,7 @@ func messageID(data []byte) id { return sha256.Sum256(append([]byte("IPvX/STREAM
 func (a *actor) statement(stage byte, value any) meta {
 	s := a.stream
 	b := append([]byte("IPvX STACK-002 endpoint evidence v1\x00"), stage)
-	b = addNode(addID(b, a.head.Identity), a.n)
+	b = addNode(addID(b, id(unhex(a.view.test.C.Block))), a.n)
 	b = append(b, s.token[:]...)
 	b = addID(add64(b, uint64(s.total)), s.hash)
 	return meta{"value": value, "stream": hx(s.token[:]), "signature": hx(ed25519.Sign(a.key, b))}
@@ -78,6 +78,10 @@ func (a *actor) emitPart(pos int, attempts int) meta {
 }
 
 func (a *actor) poll() meta {
+	return a.pollUntil(maxObject)
+}
+
+func (a *actor) pollUntil(end int) meta {
 	s := a.stream
 	demand(s != nil && s.sender, denied)
 	frames := []meta{}
@@ -93,7 +97,7 @@ func (a *actor) poll() meta {
 			s.window, s.credit = 1, 0
 			frames = append(frames, a.emitPart(retry, s.sent[retry].attempts+1))
 		} else {
-			for i := s.base; i < min(s.total, s.base+8*chunk) && len(s.sent) < s.window; i += chunk {
+			for i := s.base; i < min(end, s.total, s.base+8*chunk) && len(s.sent) < s.window; i += chunk {
 				if _, pending := s.sent[i]; !pending && !s.acked[i] {
 					frames = append(frames, a.emitPart(i, 1))
 				}
@@ -131,7 +135,7 @@ func (a *actor) acknowledge(msg id, plain []byte) {
 	}
 }
 
-func (a *actor) accept(plain []byte, msg, hash id) (string, meta) {
+func (a *actor) accept(plain []byte, msg, hash id, peer int) (string, meta) {
 	demand(len(plain) > 72 && len(plain) <= 200 && string(plain[:6]) == "IXT1\x02\x00" && u16(plain[6:]) == len(plain)-72 &&
 		messageID(plain) == msg, invalid)
 	token := [16]byte(plain[8:])
@@ -161,6 +165,9 @@ func (a *actor) accept(plain []byte, msg, hash id) (string, meta) {
 		if len(s.data) == s.total {
 			demand(sha256.Sum256(s.data) == s.hash, invalid)
 		}
+	}
+	if status == "DUPLICATE" && a.live != nil {
+		a.live.duplicate(peer, pos)
 	}
 	ack := add64(bytes.Clone(s.token[:]), off)
 	b := addID(addID(addNode(nil, 3-a.n), msg), hash)

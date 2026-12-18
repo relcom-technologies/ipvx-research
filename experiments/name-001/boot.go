@@ -124,6 +124,14 @@ func (pairs publicPairs) commitment(selector byte) [32]byte {
 }
 
 func (p BootTrust) update(frame []byte, slot, selector byte, previous [32]byte, minTime, now uint64, pairs publicPairs) ([32]byte, uint64, error) {
+	height := uint64(1)
+	if selector != 0 {
+		height = 2
+	}
+	return p.updateAt(frame, slot, selector, previous, minTime, now, pairs, height)
+}
+
+func (p BootTrust) updateAt(frame []byte, slot, selector byte, previous [32]byte, minTime, now uint64, pairs publicPairs, height uint64) ([32]byte, uint64, error) {
 	var zero [32]byte
 	data, err := linkPayload(frame, 5, slot)
 	if err != nil || string(data[:4]) != "IXU2" || data[4] != slot || data[5] != selector {
@@ -134,10 +142,6 @@ func (p BootTrust) update(frame []byte, slot, selector byte, previous [32]byte, 
 		return zero, 0, errors.New("update length")
 	}
 	cert := data[8 : 8+size]
-	height := uint64(1)
-	if selector != 0 {
-		height = 2
-	}
 	stamp := binary.BigEndian.Uint64(cert[44:52])
 	if string(cert[:4]) != "IXB1" || [32]byte(cert[4:]) != p.Profile || binary.BigEndian.Uint64(cert[36:44]) != height ||
 		stamp == 0 || stamp < minTime || (stamp > now && stamp-now > 5) || (now > stamp && now-stamp > 1800) ||

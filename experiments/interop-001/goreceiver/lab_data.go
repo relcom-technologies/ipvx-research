@@ -85,7 +85,7 @@ func (a *actor) receive(peer int, raw []byte) meta {
 			plain, code := s.open(f)
 			success(code)
 			if f.kind == 5 {
-				info["disposition"], info["out"] = a.accept(plain, msg, hash)
+				info["disposition"], info["out"] = a.accept(plain, msg, hash, peer)
 			} else {
 				demand(f.kind == 6, invalid)
 				a.acknowledge(msg, plain)
