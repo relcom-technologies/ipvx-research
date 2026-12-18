@@ -2,6 +2,14 @@
 
 Public research and draft RFC portal for IPvX. Static HTML/CSS/JavaScript, local IBM Plex fonts, public sanitized evidence snapshots. The portal itself uses ordinary IP/DNS/HTTPS; experimental native Ethernet delivery is a separate lab.
 
+## IPvX 1.0
+
+The [implementation roadmap](docs/ipvx-roadmap.md) starts with
+[NET-001-L](experiments/bcp02-net-001-l/README.md). The release test is whether
+another manufacturer can implement IPvX from the published specification,
+interoperate with other implementations and operate without Relcom services.
+The milestones are proposed targets. The current wire version is BCP 0.2.
+
 ## Run
 
 Python 3: `python3 -m http.server 8091 --bind 127.0.0.1`, then open http://127.0.0.1:8091/ . The static preview needs no npm, server secrets or private database. Authentication requires the separate server-side service; it is not simulated as a successful sign-in by this preview. Rebuild owned page sources with `python3 scripts/build_portal.py`.

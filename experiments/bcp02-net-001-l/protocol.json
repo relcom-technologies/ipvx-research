@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
   "protocol_id": "IPVX-BCP02-NET-001-L",
-  "version": "0.1",
+  "version": "0.2",
+  "revision": {"by": "codex-assistant", "date": "2026-12-18", "base": "122f4634da4ae74c76130a32d02177eb9a4c0c18", "scope": "proposed L schedule and run 6 deployment choice only, no run authorization"},
   "status": "proposed_not_run",
   "source_base": "45da649059ab25e7ac330e31c14aa93f9846dc98",
   "author": "claude-code-assistant",
@@ -26,12 +27,22 @@
     "max_state_age_seconds": 1800,
     "age_measured_from": "finalized execution header timestamp",
     "observed_acceptance_age_seconds": {"min": 781, "max": 792, "source": "REG-001 run 6, snapshots S1-S4"},
-    "refresh_period_seconds_max": 300,
+    "refresh": {
+      "status": "proposed",
+      "probe_period_seconds": 5,
+      "continuous_ready_read_period_seconds": 300,
+      "read_on_ready_transition": true,
+      "on_syncing": "probe only, no snapshot issued by a probe, never extend the age of an existing checkpoint",
+      "on_required_read_failure": "deny use immediately, expired state remains STATE_STALE",
+      "basis": "one measured interval, no periodicity assumed; measure a series before a live run"
+    },
     "refresh_period_finding": {"status": "open", "date": "2026-11-06", "source": "experiments/bcp02-reg-001-lc, results.head_cadence", "observed": "with lodestar-sepolia.chainsafe.io the Helios head advanced after 384 s in the one full interval measured, and eth_syncing was false for about 32 s of it, so the adapter cannot refresh every 300 s", "estimate": "the finalized block was 815 s old at the read; one interval adds about 384 s, so state stays under 1800 s with reads in each window and about one missed window, from one read only"},
     "clock_skew_seconds": 5
   },
   "contracts": {
-    "choice": "owner decision: reuse the REG-001 run 6 deployment (runtime already verified) or deploy afresh with the same build",
+    "choice": "reuse_reg001_run6_after_runtime_recheck",
+    "runtime_source": "experiments/bcp02-reg-001-lc/protocol.json",
+    "require_finalized_code_check_before_writes": true,
     "reg001_run6": {"NodeRegistry": "0x69A23A6E1b55D05Ae4CBD76fe17De5E9bACde639", "TransitPolicy": "0xf44c3948039E43A34B4Dd90BF57af3f86857Da3A", "ConnectionPolicy": "0x7F9e74b8b2E8C62A88D144eb6FE082f0BB0b83F6"},
     "chain_id": 11155111,
     "mainnet_forbidden": true
@@ -49,8 +60,8 @@
       "effective": "only after the finalized snapshot C containing all of them is accepted in read mode LC"
     },
     "inside_window": [
-      {"case": "N07", "phase": "a", "call": "TransitPolicy.withdraw on the forward edge R->B"},
       {"case": "N07", "phase": "b", "call": "ConnectionPolicy.withdraw on the reverse connection B->A"},
+      {"case": "N07", "phase": "a", "call": "TransitPolicy.withdraw on the forward edge R->B"},
       {"case": "N06", "call": "NodeRegistry.setKeys on A (epoch increases)"}
     ],
     "total_max": 24,
@@ -60,7 +71,7 @@
   "timing": {
     "rationale": "REG-001 R4: a registry change becomes effective for a finalized reader after 14.2-19.0 min (median 16.5). NET-001-F deadlines assume an instantly published fixture state.",
     "state_change_cases_last": true,
-    "state_change_order": ["N07a", "N07b", "N06"],
+    "state_change_order": ["N07b", "N07a", "N06"],
     "one_change_per_snapshot": true,
     "finality_wait_seconds_max": 1500,
     "deadlines_start_at": "the node's first observation of the finalized snapshot L containing the change, not the transaction submission",
@@ -81,7 +92,8 @@
     {"item": "Helios 0.12.0 installed on the stand with an explicit checkpoint (VALIDATOR-001 and relcom-infra PR854 closed 2026-11-05: no separate VM); the temporary instance of REG-001-LC was removed", "owner": "project owner", "status": "open"},
     {"item": "current state of the REG-001 run 6 contracts read in mode LC with zero transactions and equal to S4 plus the 20 setKeys writes of the R4 series (experiments/bcp02-reg-001-lc); closes R1 and accepts the mode (S1-S3 are older than the light client window)", "owner": "project", "status": "closed", "closed_on": "2026-11-06", "evidence": "experiments/bcp02-reg-001-lc/result.json"},
     {"item": "the snapshot refresh rule reconciled with the readable window of the light client (state_source.refresh_period_finding)", "owner": "project", "status": "open"},
-    {"item": "NET-001-F components implemented, reviewed and NET-001-F run first", "owner": "project", "status": "open"},
+    {"item": "NET-001-F components implemented, reviewed and NET-001-F run first", "owner": "project", "status": "closed", "closed_on": "2026-11-08", "evidence": "experiments/bcp02-net-001-f/result.json"},
+    {"item": "verify the three run 6 runtime hashes and immutable links at a fresh finalized block through LC before writes", "owner": "project", "status": "open"},
     {"item": "L-only components: per-run registry writer, live state-reader binding, finality-wait scheduler, firewall barrier for N08", "owner": "project", "status": "open"},
     {"item": "stand VM (IPVX-BCP02-STAND-001) with outbound HTTPS for the light client only", "owner": "project owner / infrastructure operator", "status": "open"},
     {"item": "owner permit for up to 24 Sepolia transactions per run, window and step list", "owner": "project owner", "status": "open"}

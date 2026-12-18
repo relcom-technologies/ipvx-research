@@ -1,0 +1,98 @@
+# Road to IPvX 1.0
+
+**Any manufacturer must be able to implement IPvX in an operating system,
+router or device, independently of Relcom.** A conforming network must be able
+to start, admit peers, resolve names, forward traffic and recover after failure
+with Relcom offline. This is the release criterion.
+
+Work plan recorded 2026-12-18. Milestone labels below are planning targets.
+They do not assign wire versions, adopt an RFC, grant a licence, authorize a
+run or claim a release. [BCP 0.2](proposals/bcp-0.2/README.md) remains the
+experimental wire profile. Preserve its vectors and results.
+
+## Baseline
+
+[REG-001](../experiments/bcp02-reg-001/README.md) measured Sepolia registry
+changes. [REG-001-LC](../experiments/bcp02-reg-001-lc/README.md) checked current
+state using a light client. [NET-001-F](../experiments/bcp02-net-001-f/README.md)
+passed 14 variants on one Linux VM with synthetic state. The earlier mesh used
+pre-admitted peers. None demonstrates live registry-controlled delivery across
+independent operators. Keep these evidence sets separate.
+
+## Architecture to test
+
+- **Authority.** The registry binds a node to an owner, keys and explicitly
+  agreed connection and transit rights. Specify the chain and registry context
+  of every identifier. Moving links should keep the node identity. Changing a
+  key, owner or registry requires explicit transition and rollback rules.
+  Sepolia is a test binding. Specify a registry interface and test migration
+  across bindings before selecting a long-term registry.
+- **Routing.** Neighbours advertise signed paths. Each node checks permissions
+  against verified state and reacts locally to link loss. Rerouting within
+  existing permissions must take seconds without waiting for a transaction.
+  A change of rights takes effect under the declared finality and freshness
+  rules. Measure that delay separately. Start with deterministic ranking.
+  Optional predictors may rank permitted routes only. Operation without a
+  model must remain fully specified.
+- **Delivery.** Carry data directly over links. Keep chain reads out of the
+  forwarding loop. Measure bytes, CPU, queues and failures per hop. Document
+  every remaining dependency on IP, including bootstrap, time, registry
+  updates and management. Label transitional transports explicitly.
+
+## Milestones and exit tests
+
+| Target | Deliverable | Evidence required to advance |
+| --- | --- | --- |
+| 0.3 | [NET-001-L](../experiments/bcp02-net-001-l/README.md) over Ethernet with live finalized state | Recheck REG-001 run 6 contract code through the pinned light client. Resolve the read-window constraint. Run all F variants with real authorization changes, verify captures and publish L1 timings for revocation and key rotation. |
+| 0.4 | NAME-001, IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
+| 0.5 | Distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
+| 0.6 | Compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
+| 0.7 | Streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.8 | BCP-N | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
+| 0.9 | Interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
+| 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |
+
+A failed experiment remains evidence. Record the failure and the revised
+hypothesis before a new run. Offline work on later milestones may proceed
+without changing the status of an earlier experiment.
+
+## What a manufacturer must receive
+
+1. A versioned specification with byte layouts, signed inputs, state machines,
+   timers, rejection codes, resource bounds, recovery and upgrade rules.
+   Define required behaviour independently of the reference code. Include
+   positive and negative examples for every mandatory message and profile.
+2. Offline test vectors with public test keys, expected outputs, invalid cases,
+   interoperability fixtures, a capture decoder and a reproducible procedure.
+   A vendor can run them without an account, access to the project lab, a
+   Relcom-issued secret or a proprietary SDK.
+3. Public procedures to bootstrap an independent registry and trust roots,
+   exchange policies and join a willing peer under the same rules as Relcom.
+   Test with all Relcom services unreachable. Document the remaining trust
+   assumptions, resource requirements and partition behaviour.
+4. Published implementation and redistribution terms, a process for changes,
+   extensions and identifier allocation, a security contact and a conformance
+   policy open to independent operators. The [current rights statement](../README.md#content-and-dependency-rights)
+   leaves licensing open. Publication alone cannot close this requirement.
+
+## Acceptance exercise
+
+Use three independent operators at separate sites, several dozen nodes and
+two disjoint transit paths. An external team implements from the specification
+and public vectors without copying the reference implementation. Exchange a
+client and router between implementations. Start with IPv4 and IPv6 disabled
+on the participating stack, including its registry and naming path.
+
+Register a new node, resolve its peer by name and establish a permitted
+connection. Transfer 1,000,000,000 bytes. Stop the active relay mid-transfer.
+Verify authorized failover without a new chain write, completion and equal
+file digests. Revoke the connection and record the time from submission to
+the first refusal, including finality and each node's first observation.
+Reject further traffic within the predeclared bound. Repeat with the other
+implementation originating the transfer.
+
+Before running, publish the topology, resource limits, timing bounds, controls,
+expected failures and verification method. Retain the source revisions, public
+configuration, captures and independent reproduction report. Distinguish a
+verified native link from any IP-based underlay. No claim of global scale or
+performance superiority follows from this exercise.
