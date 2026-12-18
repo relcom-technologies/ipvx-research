@@ -45,13 +45,16 @@ def window_timers(a, p, k):
          "first recovery")
 
 
-def results(r, src, dst, size, total, loss, early, retries, duplicates, receipt_retry):
+def results(r, src, dst, size, total, loss, early, retries, duplicates, receipt_retry, delayed=0):
     actors, times = r["actors"], r["times"]
     a,b,p,q = (actors[str(n)] for n in (src,dst,R,S))
     count, confirmed = (loss,loss*128) if early else (total,size)
-    need(a["prefix"] == b["prefix"] == confirmed and a["counts"] == {"RECEIPT":count}
-         and b["counts"] == {"NEW":count,"DUPLICATE":duplicates+receipt_retry}
-         and p["counts"] == {"FORWARD":2*loss-retries+duplicates}
+    receipts = {"RECEIPT": count}
+    if delayed:
+        receipts["DUPLICATE_RECEIPT"] = delayed
+    need(a["prefix"] == b["prefix"] == confirmed and a["counts"] == receipts
+         and b["counts"] == {"NEW":count,"DUPLICATE":duplicates+receipt_retry+delayed}
+         and p["counts"] == {"FORWARD":2*loss-retries+duplicates+2*delayed}
          and q["counts"] == {"FORWARD":2*(count-loss+retries)+receipt_retry}, "delivery accounting")
     need(a["refusal"] == "NO_AUTHORIZED_ROUTE" and q["refusal"] == "POLICY_DENIED", "withdrawal")
     stop = p["stopped_us"]
@@ -106,8 +109,9 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
     loss = k+retries
     need(r["loss_chunk"] == k+1, "fault position")
     repeat = int(mode=="receipt")
-    confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates, repeat)
-    boundary = 20+4*k+8*((k-1)//512)+retries*5+duplicates*2
+    delayed = int(mode == "delayed")
+    confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates, repeat, delayed)
+    boundary = 20+4*k+8*((k-1)//512)+retries*5+duplicates*2+4*delayed
     count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//512)
     count += 3*repeat+int(mode=="data")
     need(r["full_frames"] == count and len(bytes.fromhex(r["pcap_sha256"])) == 32, "frame total")
@@ -143,8 +147,8 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
                   independent_operators=False, live_finality=False)
     if window:
         result.update(first_recovery_us=r["actors"][str(src)]["first_ack_us"]-r["actors"][str(R)]["stopped_us"],
-                      retries=retries+int(mode in ("data","receipt")),
-                      duplicate_deliveries_suppressed=duplicates+repeat)
+                      retries=retries+int(mode in ("data","receipt"))+delayed,
+                      duplicate_deliveries_suppressed=duplicates+repeat+delayed)
     if data is None:
         need(size == 1000000, "short capture required")
         return result
@@ -164,9 +168,18 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
         for relay,name in ((R,"send_ms"),(S,"retry_ms")):
             ticks = [us(t)-origin for f,t in zip(frames[:boundary],clocks,strict=False)
                      if f[20]==5 and f[11]==src and f[5]==relay]
-            need(len(ticks) == (loss if relay == R else retries)
+            need(len(ticks) == (loss+delayed if relay == R else retries)
                  and all(t >= ms*1000-1 for t,ms in zip(ticks[-retries:],a[name],strict=True)),
                  "captured window order")
+            if delayed and relay == R:
+                # The first flight has only one slot. Per-link FIFO and the
+                # signed packet checks below identify the retry and replies.
+                returns = [us(t)-origin for f,t in zip(frames[:boundary],clocks,strict=False)
+                           if f[20]==6 and f[11]==R and f[5]==src]
+                p = r["actors"][str(R)]
+                need(len(returns) == k+1 and 999000 <= ticks[1] < 2000000
+                     and returns[0] >= p["released_us"]-1, "delayed receipt capture")
+                result.update(retry_tap_us=ticks[1]-ticks[0], receipt_gap_us=returns[1]-returns[0])
     if size==1000000:
         need(us(clocks[-1])-origin > 5000000, "short capture duration")
 
@@ -187,6 +200,9 @@ def review_full(r, boot, data, *, window, mode, schedule, binary):
                 log.advertise(relays,seen)
                 rounds += 1
             msg, req = part(i)
+            if i == 0 and delayed:
+                log.packet(5, src, via, dst, msg, req)
+                log.packet(6, dst, via, src, msg, req)
             if i == loss+16 and mode in ("data","receipt"):
                 log.packet(5, src, via, dst, msg, req, probe=mode=="data")
                 if mode=="receipt":

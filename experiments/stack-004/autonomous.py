@@ -25,6 +25,7 @@ class Fixture(NativeLab):
     before_retry = 23
     retries = duplicates = 1
     repair_duplicates = 0
+    delayed_receipts = 0
 
     def activation(self):
         return dict(op="go", ms=0, origin=self.origin)
@@ -127,10 +128,13 @@ class Fixture(NativeLab):
         check(self.counts["full"] == (recovered if early else self.frame_limit), "frame total")
         a, b = actors[src], actors[dst]
         count = self.recovery_chunks if early else (self.object_size+127)//128
+        receipts = {"RECEIPT": count}
+        if self.delayed_receipts:
+            receipts["DUPLICATE_RECEIPT"] = self.delayed_receipts
         check(a["prefix"] == b["prefix"] == (128*self.recovery_chunks if early else self.object_size) and
-              a["counts"] == {"RECEIPT": count} and
-              b["counts"] == {"NEW": count, "DUPLICATE": self.duplicates+self.repair_duplicates}
-              and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks-self.retries+self.duplicates}
+              a["counts"] == receipts and
+              b["counts"] == {"NEW": count, "DUPLICATE": self.duplicates+self.repair_duplicates+self.delayed_receipts}
+              and actors[R]["counts"] == {"FORWARD": 2*self.recovery_chunks-self.retries+self.duplicates+2*self.delayed_receipts}
               and actors[S]["counts"] == {"FORWARD": 2*(count-self.recovery_chunks+self.retries)+self.repair_duplicates},
               "stream accounting")
         check(a["refusal"] == "NO_AUTHORIZED_ROUTE" and actors[S]["refusal"] == "POLICY_DENIED", "refusal")
