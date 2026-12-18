@@ -32,7 +32,7 @@ def bootstrap(transport, behind):
 
 
 def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
-            monotonic=time.monotonic, sleep=time.sleep, seconds=2100, windows=4):
+            monotonic=time.monotonic, sleep=time.sleep, seconds=2100, windows=4, diagnostic=None):
     """Sample all ready intervals, one mandatory runtime check per opening.
 
     RPC not listening during startup is reported separately. Once reachable,
@@ -72,7 +72,10 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
                         binding = run6_binding(checkpoint=checkpoint, bootstrap=anchor,
                                                binary_sha256=binary_digest)
                         store = Store(":memory:", binding.fingerprint)
-                    cp = recheck_deployment(binding, store, clock_trusted=clock_trusted, now=wall)
+                    if diagnostic is not None:
+                        diagnostic(dict(event="read_start", window=count+1, elapsed_ms=tick["elapsed_ms"]))
+                    cp = recheck_deployment(binding, store, clock_trusted=clock_trusted, now=wall,
+                                            diagnostic=diagnostic)
                     count += 1
                     end = int(wall())
                     emit(dict(event="verified", window=count, utc=end, block=cp.number,
@@ -94,6 +97,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, help="fresh root agreed by the two checkpoint sources")
     parser.add_argument("--helios-binary", type=Path, required=True)
+    parser.add_argument("--diagnostic", action="store_true", help="emit sanitized read stages on stderr")
     parser.add_argument("--clock-synchronized", action="store_true", required=True)
     args = parser.parse_args()
     def emit(row):
@@ -103,7 +107,10 @@ def main():
         binary_digest = sha256(args.helios_binary.read_bytes()).digest()
         emit(dict(event="start", checkpoint=hx(checkpoint), binary=binary_digest.hex(),
                   mode="read-only-preflight", transactions=0, utc=int(time.time())))
-        count = observe(checkpoint, binary_digest, emit=emit, clock_trusted=args.clock_synchronized)
+        def stages(row):
+            print(json.dumps(row, separators=(",", ":")), file=sys.stderr, flush=True)
+        count = observe(checkpoint, binary_digest, emit=emit, clock_trusted=args.clock_synchronized,
+                        diagnostic=stages if args.diagnostic else None)
         emit(dict(event="end", verified_windows=count, utc=int(time.time())))
         return 0 if count == 4 else 2
     except Reject as error:

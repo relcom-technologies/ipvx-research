@@ -8,6 +8,7 @@ from unittest.mock import patch
 from adapters.bcp02.codec import hx
 from adapters.bcp02.store import Store
 from bcp.wire import Reject
+from diagnostics import TimedLoopback
 from lightclient.bcp02.light import LightAdapter, LoopbackHTTP
 from lightclient.bcp02.tests.test_light import LightChain
 from reader import (HERE, PROBE_SECONDS, READY_SECONDS, REG, WindowReader,
@@ -79,6 +80,38 @@ class ReaderTests(unittest.TestCase):
         with patch("reader.run6_binding", return_value=altered), self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
             recheck_deployment(altered, store, clock_trusted=True, now=lambda: self.cp.timestamp + 10)
         self.assertIsNone(store.get())
+
+    def test_diagnostics_preserve_checks_and_report_only_stages(self):
+        events = []
+        with patch("reader.run6_binding", return_value=self.chain.light):
+            point = recheck_deployment(self.chain.light, self.store, clock_trusted=True,
+                                       now=lambda: self.cp.timestamp + 10, diagnostic=events.append)
+        self.assertEqual(point, self.cp)
+        self.assertEqual(events[-1], {"event": "validation", "outcome": "accepted"})
+        self.assertEqual(sum(r["count"] for r in events[:-1] if r["operation"] == "eth_getCode"), 3)
+        self.assertNotIn(hx(point.block_hash), json.dumps(events))
+
+    def test_rpc_failure_diagnostics_are_redacted_and_never_retried(self):
+        events = []
+        for outcome, response in (
+                ("rpc_error", [{"jsonrpc":"2.0", "id":1, "error":{"message":"private detail"}}]),
+                ("invalid_batch", []), ("transport_or_http_or_json", Reject("STATE_UNAVAILABLE"))):
+            transport = TimedLoopback(self.chain.light.endpoint, events.append)
+            with patch.object(LoopbackHTTP, "_exchange", side_effect=[response]) as exchange:
+                with self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
+                    transport.batch([("eth_call", ["private parameter"])], 3.0)
+                self.assertEqual(exchange.call_count, 1)
+            self.assertEqual(events[-1]["outcome"], outcome)
+        self.assertNotIn("private", json.dumps(events))
+
+    def test_lost_readiness_is_distinct_from_rpc_failure(self):
+        self.chain.syncing = {"currentBlock":"0x1"}
+        events = []
+        with patch("reader.run6_binding", return_value=self.chain.light), self.assertRaises(Reject):
+            recheck_deployment(self.chain.light, self.store, clock_trusted=True,
+                               now=lambda: self.cp.timestamp+10, diagnostic=events.append)
+        self.assertEqual(events[-2]["outcome"], "not_ready")
+        self.assertEqual(events[-1], {"event": "validation", "outcome": "STATE_UNAVAILABLE"})
 
     def test_single_observed_cadence_replayed_with_a_missed_window(self):
         cadence = json.loads((REG / "protocol.json").read_text())["results"]["head_cadence"]

@@ -53,7 +53,7 @@ def run6_binding(*, checkpoint, bootstrap, binary_sha256):
     return binding
 
 
-def recheck_deployment(binding, store, *, clock_trusted, now=time.time):
+def recheck_deployment(binding, store, *, clock_trusted, now=time.time, diagnostic=None):
     """Validate all three runtimes and immutable links at one finalized hash.
 
     Empty selection still invokes Adapter._snapshot's code and getter checks.
@@ -64,7 +64,12 @@ def recheck_deployment(binding, store, *, clock_trusted, now=time.time):
                             bootstrap=binding.bootstrap_execution,
                             binary_sha256=binding.client_binary_sha256)
     require(expected == binding, "STATE_UNAVAILABLE")
-    bundle = LightAdapter(binding, store).read(Selection(), now=int(now()), clock_trusted=clock_trusted)
+    adapter = LightAdapter(binding, store)
+    if diagnostic is None:
+        bundle = adapter.read(Selection(), now=int(now()), clock_trusted=clock_trusted)
+    else:
+        from diagnostics import checked
+        bundle = checked(adapter, Selection(), diagnostic, now=int(now()), clock_trusted=clock_trusted)
     cp = bundle.view.latest.checkpoint
     bundle.view.check(binding.profile, cp, int(now()))
     return cp
