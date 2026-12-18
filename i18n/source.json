@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "6b93621d6c8aa1b5",
-      "source": "219 событий по HX-0219; авторы, основания, проверки и ограничения.",
+      "id": "b2d6dd9bbdcf6eda",
+      "source": "220 событий по HX-0220; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "54fea9fbc2fc6c68",
-      "source": "432.3 КиБ · 12 файлов",
+      "id": "c0c993ed22228970",
+      "source": "433.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,9 +4987,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "62dcc9dff2b2b0fa",
-      "source": "HX-0219 · Проверка STREAM-001 на файле в один миллиард байт",
+      "id": "27c1bf2a4a94f0b7",
+      "source": "HX-0220 · Доказательства включения транзакции и квитанции NET-001-L",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "c17bc454a9367fbb",
@@ -4997,8 +5002,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "038a0201f836c754",
-      "source": "Дисковый приёмник собрал 7 812 500 частей. Потеря данных и потеря подтверждения потребовали двух повторов. Хеш после повторного открытия совпал с исходным и с расчётом OpenSSL. Пик памяти процесса составил 23 429 120 байт.",
+      "id": "cea0bb247d81b0b8",
+      "source": "Проверяю заголовки до контрольной точки, два пути с одним номером позиции, отправителя, вызов и события. Вычисляю расход и цену газа. Сверил вызов N07a с журналом Python на синтетических данных.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5012,69 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "159f37bd81ed34ca",
-      "source": "Сохраняю части во временном файле и сверяю весь файл перед публикацией без перезаписи. Прошли 17 тестов, включая повреждение данных, сбои записи и отдельный обмен 513 байт с шифрованием BCP.",
+      "id": "247deaf84f94c7fc",
+      "source": "Согласованные поля ответа могут не принадлежать блоку. Первый тест также пропускал блок до резерва. Добавил ограничение времени. Прошли шесть проверок Node.js и тест сверки журнала с двенадцатью искажениями.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7a3f785e7a954f8c",
+      "source": "experiments/bcp02-net-001-l/proof.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "43bb577703536f0e",
+      "source": "experiments/bcp02-net-001-l/proof_fixture.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eeae23b5a44e463f",
+      "source": "experiments/bcp02-net-001-l/proof.test.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7055b453f4b5e621",
+      "source": "experiments/bcp02-net-001-l/test_proof.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "95b7feffbb0e9a01",
+      "source": "Ревизия f6ff5eba6ea51b1ec81ba43237cd00877130a557. Из 24 вызовов только для 23-го проверена связка доказательства и журнала. Проверка реальных квитанций и источника финальности остаётся открытой.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "62dcc9dff2b2b0fa",
+      "source": "HX-0219 · Проверка STREAM-001 на файле в один миллиард байт",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "038a0201f836c754",
+      "source": "Дисковый приёмник собрал 7 812 500 частей. Потеря данных и потеря подтверждения потребовали двух повторов. Хеш после повторного открытия совпал с исходным и с расчётом OpenSSL. Пик памяти процесса составил 23 429 120 байт.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "159f37bd81ed34ca",
+      "source": "Сохраняю части во временном файле и сверяю весь файл перед публикацией без перезаписи. Прошли 17 тестов, включая повреждение данных, сбои записи и отдельный обмен 513 байт с шифрованием BCP.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1f57755169e04f13",
@@ -5052,19 +5112,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "060e031aa1dd4db3",
       "source": "Ревизия 9f1779d7c313dd1a3963d3f0c0470a41a5aa4a5c. В опыте на 1 ГБ работал один локальный процесс без сети и шифрования. Перезапуск и внешняя передача через запасной маршрут остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ee453004fad880dc",
@@ -5202,11 +5252,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "48a3263084a6d8c8",
       "source": "В локальном тесте одна из восьми попыток заняла номер прогона. После аварийного выхода повторный запуск отклонён. Журнал сохранил 53 записи для 24 вызовов EVM и четырёх наблюдений. Отдельный процесс передавал подписанные снимки трём ядрам через односторонние каналы. Проверены доставка, отзывы, смена ключа и отказ при недоступности и устаревании данных.",
       "context": "history.html:text:section/details/p"
@@ -5215,11 +5260,6 @@
       "id": "861f9cd03ee1f8ae",
       "source": "Резерв до вызова сохраняет верхнюю границу расхода при неизвестном исходе. Узлы применяют состояние без запросов к реестру. Исправил передачу именованных аргументов в тесте перезапуска. Прошли 69 тестов Python и две проверки EVM.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "df6813dbabaf4447",
