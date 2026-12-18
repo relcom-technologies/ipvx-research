@@ -24,6 +24,10 @@ Process the cases with your own implementation and write the response before
 running the second command. Never use public fixture keys in a real network.
 No implementation code runs inside the comparator.
 
+The [Go reader](goreceiver/README.md) accepts exactly this request on
+standard input, including its final newline. Its answer goes to standard
+output. Keep the answer separate until the comparison step.
+
 ## Inputs
 
 - The request is an ASCII JSON object, schema 1. Binary fields are lowercase

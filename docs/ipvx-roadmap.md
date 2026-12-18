@@ -62,6 +62,11 @@ cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score
 separate from the 91 BCP and naming cases. Both local readers share authorship.
 
+The [Go receiver](../experiments/interop-001/goreceiver/README.md)
+also reproduced all 51 BCP and 40 naming decisions from the public input
+with no external modules. It consumes synthetic state one trial at a time.
+The same contributor developed the Python and Go implementations.
+
 [STACK-004](../experiments/stack-004/README.md) closed the command pipes
 after activation. In eight isolated Ethernet trials the endpoints used
 local carrier or the receipt timeout to recover via S in 1.006–1.019 s,
