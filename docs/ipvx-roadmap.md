@@ -101,6 +101,15 @@ paths usable beyond the five-second local lease. All four completed and
 stopped forwarding after withdrawal. The issuer, kernel and administrator
 were shared, with a drained window at the planned interruption.
 
+[STACK-007](../experiments/stack-007/README.md) kept eight requests in
+flight at failure. R suppressed four receipts and four DATA packets.
+Across four 1,000,000-byte transfers, S returned all eight receipts
+within 0.978–1.045 s of R's last decision. Each receiver reported four
+duplicates and accepted the four missing chunks. All four signed results
+matched the original manifests. The short matrix included eight early
+withdrawals at 5,120 bytes. These local runs still used one test issuer,
+one operator and a scripted outage.
+
 [ROUTE-002](../experiments/route-002/README.md) held eight outstanding
 requests across a registry update in six isolated trials. In each
 direction, reannouncing the routes delivered 8,193 bytes. Local cache

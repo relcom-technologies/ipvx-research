@@ -11,6 +11,7 @@ from verify_live import (A, B, R, S, EPOCH, PROFILE, PEERS, HEADER, Directed, di
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 BINARY = "077f7110c2f10ec30e7de248c4f73ca20b935ff0730378ad244419fbe321043f"
+WINDOW_BINARY = "67b0e7f92bdb0963225d97af0207a6d0507642f23e56baa51b52117bfbcd1f18"
 
 
 class Replay(Directed):
@@ -29,13 +30,29 @@ class Replay(Directed):
                 seen.add(origin["nonce"])
 
 
-def results(r, src, dst, size, total, loss, early):
+def window_timers(a, p, k):
+    sent, retry = a["send_ms"], a["retry_ms"]
+    for stamps in (sent, retry):
+        need(len(stamps) == 8 and all(type(t) is int and 0 <= t < 60000 for t in stamps)
+             and stamps == sorted(stamps), "window timestamps")
+    base = a["prior_base"]
+    need(type(base) is int and base%128 == 0 and (k-7)*128 <= base < k*128, "drained window")
+    need(p["lost_data"] == p["lost_receipts"] == 4, "wrong losses")
+    need(sent[0]*1000 <= a["first_us"] and sent[-1]*1000 <= p["stopped_us"]
+         and retry[0]*1000 <= a["retry_us"] and retry[-1]*1000 <= a["resumed_us"]
+         and all(end-start >= 1000 for start,end in zip(sent,retry,strict=True)), "window retry")
+    need(type(a["first_ack_us"]) is int and a["retry_us"] <= a["first_ack_us"] <= a["resumed_us"],
+         "first recovery")
+
+
+def results(r, src, dst, size, total, loss, early, retries, duplicates):
     actors, times = r["actors"], r["times"]
     a,b,p,q = (actors[str(n)] for n in (src,dst,R,S))
     count, confirmed = (loss,loss*128) if early else (total,size)
     need(a["prefix"] == b["prefix"] == confirmed and a["counts"] == {"RECEIPT":count}
-         and b["counts"] == {"NEW":count,"DUPLICATE":1} and p["counts"] == {"FORWARD":2*loss}
-         and q["counts"] == {"FORWARD":2*(count-loss+1)}, "delivery accounting")
+         and b["counts"] == {"NEW":count,"DUPLICATE":duplicates}
+         and p["counts"] == {"FORWARD":2*loss-retries+duplicates}
+         and q["counts"] == {"FORWARD":2*(count-loss+retries)}, "delivery accounting")
     need(a["refusal"] == "NO_AUTHORIZED_ROUTE" and q["refusal"] == "POLICY_DENIED", "withdrawal")
     stop = p["stopped_us"]
     stamps = [a["first_us"], stop, times["exit_us"], times["checked_us"],
@@ -45,8 +62,11 @@ def results(r, src, dst, size, total, loss, early):
     else:
         stamps.extend([times["refresh_us"],a["ready_us"],a["complete_us"]])
     stamps.append(times["withdraw_us"])
-    need(all(type(v) is int and 0 <= v < 60000000 for v in stamps) and stamps == sorted(stamps)
-         and a["retry_us"]//1000 >= a["first_us"]//1000+1000, "timer order")
+    need(all(type(v) is int and 0 <= v < 60000000 for v in stamps) and stamps == sorted(stamps), "timer order")
+    if retries == 8:
+        window_timers(a, p, loss-retries)
+    else:
+        need(a["retry_us"]//1000 >= a["first_us"]//1000+1000, "timer order")
     delta = a["resumed_us"]-stop
     need(0 < delta <= 2000000, "recovery bound")
     for actor, reason in ((a,"receipt timeout"),(b,"alternate duplicate")):
@@ -61,22 +81,26 @@ def results(r, src, dst, size, total, loss, early):
     return confirmed, delta
 
 
-def check(r, boot, data=None):
+def check(r, boot, data=None, *, window=False):
     """Omitting the large data capture checks only the issuer, reports and statements."""
     src, size, early = r["source_nft"], r["bytes"], r["early"]
     need(type(src) is int and src in (A,B) and type(size) is int and size in (8193,1000000)
          and type(early) is bool and r["fault"] in ("carrier","silent") and r["profile"] == PROFILE.hex()
-         and r["schedule"] == "STACK-006" and r["links_removed"] is True and r["independent_operators"] is False
-         and r["live_finality"] is False and r["go_binary_sha256"] == BINARY, "scope")
+         and r["schedule"] == ("STACK-007" if window else "STACK-006")
+         and r["links_removed"] is True and r["independent_operators"] is False
+         and r["live_finality"] is False and r["go_binary_sha256"] == (WINDOW_BINARY if window else BINARY), "scope")
     roles = r["languages"]
     need(set(roles) == set(map(str,PEERS)) and (roles["1"],roles["2"]) == ("go","python")
          and {roles["3"],roles["4"]} == {"go","python"}, "roles")
     dst = 3-src
     total = (size+127)//128
-    loss = total//2+1
-    need(r["loss_chunk"] == loss, "fault position")
-    confirmed, delta = results(r, src, dst, size, total, loss, early)
-    count = 155 if early else (294 if size == 8193 else 31370)
+    retries, duplicates = (8,4) if window else (1,1)
+    k = total//2
+    loss = k+retries
+    need(r["loss_chunk"] == k+1, "fault position")
+    confirmed, delta = results(r, src, dst, size, total, loss, early, retries, duplicates)
+    boundary = 20+4*k+8*((k-1)//512)+retries*5+duplicates*2
+    count = boundary if early else boundary+11+4*(total-loss)+4*((total-loss-1)//512)
     need(r["full_frames"] == count and len(bytes.fromhex(r["pcap_sha256"])) == 32, "frame total")
     plan = [("initial", PEERS, None)]
     if not early:
@@ -108,21 +132,31 @@ def check(r, boot, data=None):
     result = dict(recovery_us=delta, confirmed_bytes=confirmed, signed_completion=not early,
                   issuer_frames=len(stamps), data_verified=False, verified_data_frames=0,
                   independent_operators=False, live_finality=False)
+    if window:
+        result.update(first_recovery_us=r["actors"][str(src)]["first_ack_us"]-r["actors"][str(R)]["stopped_us"],
+                      retries=retries, duplicate_deliveries_suppressed=duplicates)
     if data is None:
         need(size == 1000000, "short capture required")
         return result
 
     need(digest(data).hex()==r["pcap_sha256"], "data capture")
     frames, clocks = records(data, count)
-    boundary = 155 if size == 8193 else 15707
     origin = r["activation_ns"]//1000
     us = lambda stamp: stamp[0]*1000000+stamp[1]
     need(stamps[11] <= clocks[0] and us(clocks[19]) <= origin <= us(clocks[20])
          and clocks[boundary-1] <= stamps[12], "activation or recovery phase")
     if not early:
         need(stamps[14] <= clocks[boundary] and clocks[-1] <= stamps[15], "refresh order")
-    need(us(clocks[boundary-4])-origin >= r["actors"][str(src)]["retry_us"]-1
+    need(us(clocks[boundary-4*retries])-origin >= r["actors"][str(src)]["retry_us"]-1
          and us(clocks[boundary-1])-origin <= r["times"]["withdraw_us"], "captured retry time")
+    if window:
+        a = r["actors"][str(src)]
+        for relay,name in ((R,"send_ms"),(S,"retry_ms")):
+            ticks = [us(t)-origin for f,t in zip(frames[:boundary],clocks,strict=False)
+                     if f[20]==5 and f[11]==src and f[5]==relay]
+            need(len(ticks) == (loss if relay == R else retries)
+                 and all(t >= ms*1000-1 for t,ms in zip(ticks[-retries:],a[name],strict=True)),
+                 "captured window order")
     if size==1000000:
         need(us(clocks[-1])-origin > 5000000, "short capture duration")
 
@@ -148,12 +182,15 @@ def check(r, boot, data=None):
         return rounds
 
     log.begin(frames[20:boundary])
-    rounds = transfer(0,loss-1,R,(R,S))
-    msg, req = part(loss-1)
-    log.packet(5, src, R, dst, msg, req)
-    log.packet(6, dst, R, src, msg, req, probe=True)
-    log.packet(5, src, S, dst, msg, req)
-    log.packet(6, dst, S, src, msg, req)
+    rounds = transfer(0,k,R,(R,S))
+    for i in range(k,loss):
+        msg, req = part(i)
+        reached = i < k+duplicates
+        log.packet(5, src, R, dst, msg, req, probe=not reached)
+        if reached:
+            log.packet(6, dst, R, src, msg, req, probe=True)
+        log.packet(5, src, S, dst, msg, req)
+        log.packet(6, dst, S, src, msg, req)
     if not early:
         log.begin(frames[boundary:])
         log.renew(states[1])
@@ -164,7 +201,7 @@ def check(r, boot, data=None):
     return dict(result, verified_data_frames=log.done(r), data_verified=True, reannouncements=rounds)
 
 
-def verify(directory, *, reports_only=False):
+def verify(directory, *, reports_only=False, window=False):
     def read(name, limit):
         with (directory/name).open("rb") as f:
             data = f.read(limit+1)
@@ -172,10 +209,15 @@ def verify(directory, *, reports_only=False):
         return data
     report = json.loads(read("report.json",65536), object_pairs_hook=unique)
     partial = reports_only and report["bytes"] == 1000000
-    return check(report, read("boot.pcap",28000), None if partial else read("transfer.pcap",40000000))
+    return check(report, read("boot.pcap",28000), None if partial else read("transfer.pcap",40000000),
+                 window=window)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: verify_duplex.py EVIDENCE_DIRECTORY")
-    print(json.dumps(verify(Path(sys.argv[1])), indent=2))
+    if len(sys.argv) == 2:
+        review = verify(Path(sys.argv[1]))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--window":
+        review = verify(Path(sys.argv[2]), window=True)
+    else:
+        sys.exit("usage: verify_duplex.py [--window] EVIDENCE_DIRECTORY")
+    print(json.dumps(review, indent=2))

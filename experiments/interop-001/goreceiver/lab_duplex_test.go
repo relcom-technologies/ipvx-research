@@ -20,6 +20,7 @@ import (
 
 type liveReport struct {
 	networkReport
+	Schedule   string
 	Early      bool
 	Activation uint64 `json:"activation_ns"`
 	Actors     map[string]struct{ Heads []string }
@@ -267,7 +268,12 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	}
 	src, dst := int(r.Source), 3-int(r.Source)
 	total := (r.Size + 127) / 128
-	loss := total/2 + 1
+	k := total / 2
+	retries, duplicates := 1, 1
+	if r.Schedule == "STACK-007" {
+		retries, duplicates = 8, 4
+	}
+	loss := k + retries
 	begin, end, via := 0, loss, 3
 	if phase == 1 {
 		begin, end, via = loss, total, 4
@@ -281,12 +287,17 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 		if index > begin && (index-begin)%512 == 0 {
 			advertise()
 		}
-		first := packet(src, via, dst, 5, false, false)
-		if index == loss-1 {
-			match(first, packet(dst, 3, src, 6, true, false))
-			via = 4
+		if phase == 0 && index >= k {
+			reached := index < k+duplicates
+			first := packet(src, 3, dst, 5, !reached, false)
+			if reached {
+				match(first, packet(dst, 3, src, 6, true, false))
+			}
 			match(first, packet(src, 4, dst, 5, false, false))
+			match(first, packet(dst, 4, src, 6, false, false))
+			continue
 		}
+		first := packet(src, via, dst, 5, false, false)
 		match(first, packet(dst, via, src, 6, false, false))
 	}
 	if phase == 1 {
@@ -307,7 +318,15 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 }
 
 func TestEthernetDuplex(t *testing.T) {
-	root := filepath.Join("..", "..", "stack-006", "evidence")
+	reviewMatrix(t, "STACK-006", "IPVX_DUPLEX_CAPTURES")
+}
+
+func TestEthernetWindowReplay(t *testing.T) {
+	reviewMatrix(t, "STACK-007", "IPVX_WINDOW_CAPTURES")
+}
+
+func reviewMatrix(t *testing.T, schedule, captures string) {
+	root := filepath.Join("..", "..", strings.ToLower(schedule), "evidence")
 	dirs, err := os.ReadDir(root)
 	if err != nil || len(dirs) != 20 {
 		t.Fatal("evidence matrix", err)
@@ -316,7 +335,13 @@ func TestEthernetDuplex(t *testing.T) {
 		t.Run(item.Name(), func(t *testing.T) {
 			dir := filepath.Join(root, item.Name())
 			r, p, heads, boot := liveIssuer(t, dir)
+			if r.Schedule != schedule {
+				t.Fatal("wrong schedule")
+			}
 			count, split := 294, 155
+			if schedule == "STACK-007" {
+				count, split = 307, 196
+			}
 			if r.Early {
 				count = split
 			}
@@ -324,13 +349,16 @@ func TestEthernetDuplex(t *testing.T) {
 				if r.Size != 1000000 {
 					t.Fatal("large report")
 				}
-				base := os.Getenv("IPVX_DUPLEX_CAPTURES")
+				base := os.Getenv(captures)
 				if base == "" {
 					t.Log("issuer only")
 					return
 				}
 				dir = filepath.Join(base, item.Name())
 				count, split = 31370, 15707
+				if schedule == "STACK-007" {
+					count, split = 31383, 15748
+				}
 			}
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
 			if data[0].us < boot[11].us || data[split-1].us > boot[12].us || (!r.Early && (data[split].us < boot[14].us || data[count-1].us > boot[15].us)) {
