@@ -44,6 +44,32 @@ On error the decoder clears the output and returns a BCP structural error
 number. Zero means parsed. No access to wallets, Relcom services, Python
 or a proprietary SDK is needed to compile and run the C tools.
 
+## Embedded builds
+
+The following command builds the parser only, with an LLVM installation
+that includes the respective targets. The PCAP file reader runs on the host.
+
+```sh
+for target in armv7m-none-eabi riscv32-none-elf aarch64-none-elf; do
+  clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+    -ffreestanding -fno-builtin -c experiments/wire-001/ipvx.c -o "$target.o"
+  llvm-size "$target.o"
+  llvm-nm -u "$target.o"
+done
+```
+
+Local LLVM Clang 22.1.8 produced these relocatable objects on 2026-12-18.
+Apple Clang 21 lacked the RISC-V target. All three builds below used the
+same separate LLVM installation. The measurements exclude link-time
+changes, runtime helpers, caller buffers and stack. They do not establish
+hardware behavior.
+
+| Target | llvm-size text bytes | Undefined symbols |
+|---|---:|---|
+| armv7m-none-eabi | 2276 | `__aeabi_memclr8` |
+| riscv32-none-elf | 1238 | `memcpy`, `memset` |
+| aarch64-none-elf | 1856 | none |
+
 ## Reading an existing capture
 
 The optional [capture.c](capture.c) program uses standard C file I/O. Run
