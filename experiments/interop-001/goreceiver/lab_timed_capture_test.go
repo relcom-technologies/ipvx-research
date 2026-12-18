@@ -11,6 +11,10 @@ func TestEthernetTimedReplay(t *testing.T) {
 	reviewMatrix(t, "STACK-009", "IPVX_TIMED_CAPTURES")
 }
 
+func timedSchedule(schedule string) bool {
+	return schedule == "STACK-009" || schedule == "STACK-010"
+}
+
 func timedCounts(t *testing.T, r liveReport) (int, int) {
 	t.Helper()
 	actor := r.Actors[strconv.Itoa(int(r.Source))]

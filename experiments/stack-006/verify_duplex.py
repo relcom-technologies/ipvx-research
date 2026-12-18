@@ -91,11 +91,13 @@ def check(r, boot, data=None, *, window=False):
                        binary=WINDOW_BINARY if window else BINARY)
 
 
-def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None):
+def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, local=None):
     """Verify full frames, including a previously expanded COMPACT-002 trace."""
+    need((schedule == "STACK-010") == (local is not None), "local trust scope")
+    profile = PROFILE if local is None else local.profile
     src, size, early = r["source_nft"], r["bytes"], r["early"]
     need(type(src) is int and src in (A,B) and type(size) is int and size in (8193,1000000)
-         and type(early) is bool and r["fault"] in ("carrier","silent") and r["profile"] == PROFILE.hex()
+         and type(early) is bool and r["fault"] in ("carrier","silent") and r["profile"] == profile.hex()
          and r["schedule"] == schedule
          and r["links_removed"] is True and r["independent_operators"] is False
          and r["live_finality"] is False and r["go_binary_sha256"] == binary, "scope")
@@ -115,7 +117,8 @@ def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None):
     if timed is None:
         before, after = (k-1)//interval, (total-loss-1)//interval
     else:
-        need(schedule == "STACK-009" and window and not early and mode is None, "timer scope")
+        need(schedule in ("STACK-009", "STACK-010") and window and not early and mode is None,
+             "timer scope")
         before, after = map(len, timed)
     boundary = 20+4*k+8*before+retries*5+duplicates*2+4*delayed
     count = boundary if early else boundary+11+4*(total-loss)+4*after
@@ -125,7 +128,7 @@ def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None):
     if not early:
         plan.append(("refresh",(dst,src,S),None))
     plan.append(("withdrawal",(S,dst,src),[src,dst]))
-    states, labels, stamps = issuer_history(r, boot, plan, 60)
+    states, labels, stamps = issuer_history(r, boot, plan, 60, local=local)
     need(states[0].checkpoint.timestamp == EPOCH, "initial time")
     for n in PEERS:
         need(r["actors"][str(n)]["heads"] == (labels[:1] if n == R else labels), "state transition")

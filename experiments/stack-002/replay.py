@@ -90,7 +90,7 @@ class Transcript:
         need(micros < 1_000_000 and 14 <= original == length <= 1514, "capture record")
         raw = self.input.read(length)
         need(len(raw) == length, "short frame")
-        dst, src, frame = decode_ethernet(raw, PROFILE)
+        dst, src, frame = decode_ethernet(raw, self.state.profile)
         need(src == mac(a) and dst == (b"\xff"*6 if k == 1 else mac(b)) and frame.kind == k, "wrong hop")
         f = frame.fields
         need(f["checkpoint"] == self.state.checkpoint, "different packet checkpoint")
@@ -125,7 +125,7 @@ class Transcript:
             f = challenge.fields
             need(challenge.body[:-64] == confirm.body[:-64] and f["expires"] == EPOCH+200 and
                  f["initiator_nonce"] == hello["nonce"] and
-                 f["session"] == digest(domain("session") + PROFILE + challenge.body[:248]) and
+                 f["session"] == digest(domain("session") + self.state.profile + challenge.body[:248]) and
                  f["session"] not in self.sessions.values(), "handshake mismatch")
             for role, nft in (("initiator", a), ("responder", b)):
                 need(f[role] == nft and f[role+"_epoch"] == 1 and f[role+"_mac"] == mac(nft)

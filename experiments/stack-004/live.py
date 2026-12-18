@@ -10,7 +10,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent/"bootstrap-002"))
 from boot_actor import Native, main
 from links import check, incoming, name
-from network import R, S, LABELS, PROFILE, rule, view
+from network import R, S, LABELS, rule, view
 from peer import Peer
 from bcp.wire import Reject, decode, require
 from transfer import message_id
@@ -27,12 +27,12 @@ def promote(core, now):
     """Advance C only on an identical, freshly checked registry. Keep replay records."""
     state = core.state
     c, latest = state.packet, state.latest
-    state.check(PROFILE, c.checkpoint, now)
+    state.check(core.profile, c.checkpoint, now)
     require(latest.checkpoint.number == c.checkpoint.number+1 and
             (c.nodes, c.edges, c.connections) == (latest.nodes, latest.edges, latest.connections),
             "STATE_CONFLICT")
     updated = view(latest, latest)
-    updated.check(PROFILE, latest.checkpoint, now)
+    updated.check(core.profile, latest.checkpoint, now)
     # This fixture has a single event loop. Preserve the journal, monotonic
     # floor, HELLO rate limit and token bucket across the cutover.
     for table in (core._sessions, core._routes, core._floors, core._hellos,
@@ -55,7 +55,7 @@ class Live(Native):
         now = self.clock()["now"]
         head = self.port.current(now=now, trusted=True)
         require(head.identity == self.core.state.latest.checkpoint.block_hash, "STATE_CONFLICT")
-        self.core.state.check(PROFILE, self.core.state.packet.checkpoint, now)
+        self.core.state.check(self.core.profile, self.core.state.packet.checkpoint, now)
         return head
 
     def send(self, ticket):
@@ -222,7 +222,7 @@ class Live(Native):
         raw = self.incoming(peer)
         if raw is None:
             return False
-        frame = decode(raw[14:], PROFILE)
+        frame = decode(raw[14:], self.core.profile)
         if frame.kind <= 4:
             check(self.control_allowed(frame), "unscheduled control")
             self.handle_control(peer, raw)

@@ -26,9 +26,9 @@ def stats():
     return rows
 
 
-def inspect_capture(path):
+def inspect_capture(path, profile=PROFILE):
     # The C reader consumes an independent copy from the receiving interface.
-    result = subprocess.check_output(["/usr/local/bin/capture", PROFILE.hex(), str(path)],
+    result = subprocess.check_output(["/usr/local/bin/capture", profile.hex(), str(path)],
                                      timeout=20, text=True)
     counts, octets = Counter(), 0
     for i, row in enumerate(csv.DictReader(result.splitlines()), 1):
@@ -40,6 +40,7 @@ def inspect_capture(path):
 
 class EthernetLab(Lab):
     program = HERE / "actor.py"
+    profile = PROFILE
 
     def extra_args(self, n, ports):
         return []
@@ -123,7 +124,7 @@ class EthernetLab(Lab):
         check(not self.fault, "missing relay exit")
         check_no_ip()
         self.sink.flush()
-        kinds, size = inspect_capture(path)
+        kinds, size = inspect_capture(path, self.profile)
         check(kinds == self.kinds and size == sum(self.octets.values()), "capture mismatch")
         return self.verified_counters(path, kinds, size)
 

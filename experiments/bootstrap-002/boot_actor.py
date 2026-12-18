@@ -14,6 +14,11 @@ from network import A, B, LABELS, START
 
 class Native(EthernetActor):
     update_limit = 4000
+    expected_profile = PROFILE
+
+    def initial_pins(self, kwargs):
+        check(set(kwargs) == {"pins"}, "only offline pins")
+        return Pins(PROFILE, 0, START, tuple(bytes.fromhex(k) for k in kwargs["pins"]))
 
     def __init__(self, n, directory, ports, control):
         super().__init__(n, directory, ports)
@@ -30,15 +35,15 @@ class Native(EthernetActor):
         if op == "enroll":
             check(ms == 0 and not kwargs and not self.enrolled, "enrollment")
             self.enrolled = True
-            response = respond(self.n, receive(self.control, self.n), self.public(), self.key)
+            response = respond(self.n, receive(self.control, self.n), self.public(), self.key,
+                               expected_profile=self.expected_profile)
             check(self.control.send(response) == len(response), "short registration")
             return len(response)
         if op == "update":
             check(self.enrolled and type(ms) is int and self.ms <= ms <= self.update_limit, "time or phase")
             self.ms = ms
             if self.port is None:
-                check(set(kwargs) == {"pins"}, "only offline pins")
-                pins = Pins(PROFILE, 0, START, tuple(bytes.fromhex(k) for k in kwargs["pins"]))
+                pins = self.initial_pins(kwargs)
                 self.port = Port(self.path, pins, provision=True)
                 self.compact = False
                 other = {A:B, B:A}.get(self.n)
@@ -46,7 +51,7 @@ class Native(EthernetActor):
             else:
                 check(not kwargs, "replacement pins")
             bundle = accept(self.port, self.n, receive(self.control, self.n),
-                            now=self.clock()["now"], trusted=True)
+                            now=self.clock()["now"], trusted=True, namespace=self.namespace)
             return self.install(bundle)
         return super().run(op, ms, **kwargs)
 

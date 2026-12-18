@@ -93,15 +93,24 @@ def check_observations(r, data, positions):
     return gaps
 
 
-def review(r, boot, data):
+def review(r, boot, data, *, local=None, binary=BINARY):
     need(r["source_nft"] in (1,2) and r["bytes"] in (8193,1000000)
          and r["early"] is False, "scope")
     positions, late = timeline(r)
-    result = review_full(r, boot, data, window=True, mode=None, schedule="STACK-009",
-                         binary=BINARY, timed=positions)
+    schedule = "STACK-009" if local is None else "STACK-010"
+    result = review_full(r, boot, data, window=True, mode=None, schedule=schedule,
+                         binary=binary, timed=positions, local=local)
     if data is not None:
         result["observed_gaps_us"] = check_observations(r, data, positions)
     return dict(result, rounds_by_phase=list(map(len, positions)), max_lateness_ms=late)
+
+
+def assignment(directory, report):
+    need(type(report["source_nft"]) is int and report["source_nft"] in (1, 2), "source")
+    src = "ab"[report["source_nft"]-1]
+    relay = "r" if report["languages"]["3"] == "go" else "s"
+    label = "-".join((src, relay, report["fault"], str(report["bytes"])))
+    need(label in CASES and directory.name == label, "assignment")
 
 
 def verify(directory, reports_only=False):
@@ -111,10 +120,7 @@ def verify(directory, reports_only=False):
         need(len(data) <= limit, "evidence size")
         return data
     report = json.loads(read("report.json", 65536), object_pairs_hook=unique)
-    src = "ab"[report["source_nft"]-1]
-    relay = "r" if report["languages"]["3"] == "go" else "s"
-    label = "-".join((src, relay, report["fault"], str(report["bytes"])))
-    need(label in CASES and directory.name == label, "assignment")
+    assignment(directory, report)
     partial = report["bytes"] == 1000000 and reports_only
     return review(report, read("boot.pcap", 28000),
                   None if partial else read("transfer.pcap", 40000000))

@@ -36,8 +36,8 @@ def unwrap(n, raw, *, reply=False):
     return raw[14:]
 
 
-def challenge(n):
-    return wrap(n, QUESTION.pack(b"IXQ2", n, PROFILE, secrets.token_bytes(32)))
+def challenge(n, *, profile=PROFILE):
+    return wrap(n, QUESTION.pack(b"IXQ2", n, profile, secrets.token_bytes(32)))
 
 
 def question(n, raw, *, expected_profile=PROFILE):
@@ -75,14 +75,15 @@ def registration(n, request, pin, raw, *, expected_profile=PROFILE):
 
 class Invitation:
     """One operator-approved device, one port, one reply including errors."""
-    def __init__(self, n, pin):
+    def __init__(self, n, pin, *, profile=PROFILE):
         require(type(pin) is bytes and len(pin) == 32 and any(pin), "device pin")
-        self.n, self.pin, self.request = n, pin, challenge(n)
+        self.profile = profile
+        self.n, self.pin, self.request = n, pin, challenge(n, profile=profile)
 
     def consume(self, raw):
         request, self.request = self.request, None
         require(request is not None, "spent invitation")
-        return registration(self.n, request, self.pin, raw)
+        return registration(self.n, request, self.pin, raw, expected_profile=self.profile)
 
 
 def encode(n, bundle):

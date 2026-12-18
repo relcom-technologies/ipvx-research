@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/"bootstrap-002"))
 from native_lab import NativeLab, boot_links, isolated_links
 from link_record import encode
-from network import A, B, R, S, PEERS, EPOCH, PROFILE, START, issue, registry
+from network import A, B, R, S, PEERS, EPOCH, PROFILE, REGISTRY, START, issue, registry
 from exercise import Ed25519PrivateKey
 from links import check, carrier, incoming, ip, name
 
@@ -26,6 +26,15 @@ class Fixture(NativeLab):
     retries = duplicates = 1
     repair_duplicates = 0
     delayed_receipts = 0
+    namespace = REGISTRY
+    initial_anchor = START
+
+    def prepare(self, witnesses):
+        """Optional local provisioning before the first enrollment."""
+
+    def checkpoint(self, keys, data, height, timestamp, prior):
+        return issue(keys, data, height, timestamp, prior,
+                     profile=self.profile, namespace=self.namespace)
 
     def activation(self):
         return dict(op="go", ms=0, origin=self.origin)
@@ -73,8 +82,9 @@ class Fixture(NativeLab):
         dst = 3-src
         keys = [Ed25519PrivateKey.generate() for _ in range(4)]
         witnesses = [key.public_key().public_bytes_raw().hex() for key in keys]
+        self.prepare(witnesses)
         rows = [self.ask(n, "public") for n in PEERS]
-        first, head = issue(keys, registry(rows), 1, EPOCH, START)
+        first, head = self.checkpoint(keys, registry(rows), 1, EPOCH, self.initial_anchor)
         for n in PEERS:
             ready = self.ask(n, "install", bundle=first, keys=witnesses)
             check(ready["height"] == 1 and ready["digest"] == head.hex(), "registration")
@@ -107,7 +117,7 @@ class Fixture(NativeLab):
         recovered = self.before_retry+4*self.retries
         self.boundary(recovered)
         if not early:
-            bundle, head = issue(keys, registry(rows), 2, EPOCH+self.elapsed()//1000000, head)
+            bundle, head = self.checkpoint(keys, registry(rows), 2, EPOCH+self.elapsed()//1000000, head)
             self.trust["refresh"] = bundle
             times["refresh_us"] = self.elapsed()
             for n in (dst, src, S):
@@ -115,8 +125,8 @@ class Fixture(NativeLab):
                 check(self.wait(n, "advanced")["digest"] == head.hex(), "refresh identity")
             self.wait(S, "held")
             self.boundary(self.frame_limit)
-        revoke, last = issue(keys, registry(rows, [src, dst]), 2 if early else 3,
-                             EPOCH+self.elapsed()//1000000, head)
+        revoke, last = self.checkpoint(keys, registry(rows, [src, dst]), 2 if early else 3,
+                                      EPOCH+self.elapsed()//1000000, head)
         self.trust["withdrawal"] = revoke
         times["withdraw_us"] = self.elapsed()
         for n in (S, dst, src):
@@ -151,7 +161,7 @@ class Fixture(NativeLab):
             self.endpoints["result"] = dict(nft=dst, stream=b["result"]["stream"],
                                              signature=b["result"]["signature"])
         return dict(scope="isolated veth with autonomous data loop and synthetic issuer",
-                    source_nft=src, bytes=self.object_size, profile=PROFILE.hex(), source_sha256=checksum,
+                    source_nft=src, bytes=self.object_size, profile=self.profile.hex(), source_sha256=checksum,
                     fault=fault, early=early, actors=actors, times=times, full_frames=self.counts["full"],
                     body_bytes=dict(self.sizes), independent_operators=False, live_finality=False)
 

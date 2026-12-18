@@ -17,6 +17,7 @@ if __name__ == "__main__":
     sys.addaudithook(deny_sockets)
 
 from network import EPOCH, PROFILE, START, LABELS, PEERS, LINKS, Pins, NameFailure, mac, rule, resolve, snapshot, view
+from network import REGISTRY
 from bootstrap import Port
 from bcp import build
 from bcp.core import Core
@@ -31,6 +32,8 @@ from transfer import ACK, Receiver, Sender, message_id, parse
 
 
 class Peer:
+    namespace = REGISTRY
+
     def __init__(self, number, directory):
         require(number in PEERS, "PROFILE_MISMATCH")
         self.n = number
@@ -76,20 +79,22 @@ class Peer:
             require(keys is None and name is None, "PROFILE_MISMATCH")
         now = self.clock()["now"]
         head = self.port.receive(bytes.fromhex(bundle["record"]), now=now, trusted=True)
-        latest = snapshot(head, bundle["registry"])
+        profile = self.port.pins.profile
+        latest = snapshot(head, bundle["registry"], profile=profile, namespace=self.namespace)
         local = latest.nodes[self.n]
         require([local.signing_key.hex(), local.encryption_key.hex()] == self.public(), "KEY_REVOKED")
         c = self.core.state.packet if self.core else latest
         state = view(c, latest)
-        state.check(PROFILE, c.checkpoint, now)
+        state.check(profile, c.checkpoint, now)
         if self.name is not None:
             target = resolve(head, latest, self.name, bundle["proofs"][self.name], now)
             require(self.target is None or self.target == target, "NODE_CHANGED")
             self.target = target
         if self.core is None:
-            self.core = Core(PROFILE, self.n, mac(self.n), state, self.open_journal(),
+            self.core = Core(profile, self.n, mac(self.n), state, self.open_journal(),
                              decryption_key=self.decrypt if self.n in LABELS else None)
             self.decoder = Decoder(self.core)
+        require(self.core.profile == profile, "PROFILE_MISMATCH")
         self.core.state = state
         self.core.journal.checkpoint(latest.checkpoint, True)
         return dict(height=head.height, digest=head.identity.hex(), resolved=self.target)
@@ -115,7 +120,7 @@ class Peer:
 
     def hello(self, peer):
         local = self.core.state.node(self.n)
-        frame = build.hello(PROFILE, self.n, local.epoch, secrets.token_bytes(32),
+        frame = build.hello(self.core.profile, self.n, local.epoch, secrets.token_bytes(32),
                             self.core.state.packet.checkpoint, local.roles, mac(self.n), self.key)
         self.core.sent_hello(frame, self.clock()["monotonic"])
         return self.emit(peer, frame)
@@ -129,10 +134,10 @@ class Peer:
                           + f["nonce"]+secrets.token_bytes(32)+mac(peer)+mac(self.n)
                           + f["checkpoint"].encode()+uint(f["roles"], 1)+uint(local.roles, 1)
                           + bytes(2)+uint(clock["now"]+200, 8))
-            reply = build.handshake(PROFILE, 2, transcript, self.key)
+            reply = build.handshake(self.core.profile, 2, transcript, self.key)
             self.core.sent_challenge(reply, clock["monotonic"])
         elif frame.kind == 2:
-            reply = build.handshake(PROFILE, 3, frame.body[:248], self.key)
+            reply = build.handshake(self.core.profile, 3, frame.body[:248], self.key)
             self.core.sent_confirm(reply, clock["monotonic"], clock["now"], clock_trusted=True)
             self.links[peer] = reply.fields["session"]
         else:
@@ -151,7 +156,7 @@ class Peer:
             f = suffix.fields
             issued, expires, nonce = f["issued"], f["expires"], f["nonce"]
             kwargs = dict(suffix=suffix, edge=(rule(self.n, f["path"][0]), 1), view=state)
-        out = advertise(PROFILE, state.packet.checkpoint, local, self.key, self.links[peer],
+        out = advertise(self.core.profile, state.packet.checkpoint, local, self.key, self.links[peer],
                         self.sequence(peer), nonce, issued, expires, **kwargs)
         return self.emit(peer, out)
 
@@ -168,7 +173,7 @@ class Peer:
         else:
             mid, rh = response["message"], response["request_hash"]
         now = self.clock()["now"]
-        frame = build.packet(PROFILE, kind, s.checkpoint, s.nodes[self.n], s.nodes[dest],
+        frame = build.packet(self.core.profile, kind, s.checkpoint, s.nodes[self.n], s.nodes[dest],
             s.connections[rule_id], mid, secrets.token_bytes(32), plain, path.nodes, path.edges,
             path.session, self.sequence(path.nodes[1]), 0, self.key, self.key,
             X25519PublicKey.from_public_bytes(s.nodes[dest].encryption_key),
@@ -185,7 +190,7 @@ class Peer:
             decision = self.decoder.receive(mac(peer), body, **clock)
         else:
             require(wire["mode"] == "full", "UNSUPPORTED_VERSION")
-            frame = decode(body, PROFILE)
+            frame = decode(body, self.core.profile)
             if frame.kind >= 5 and self.compact:
                 require(dest == mac(self.n), "AUTH_FAILED")
                 decision = self.decoder.full(mac(peer), body, **clock)

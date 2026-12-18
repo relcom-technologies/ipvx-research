@@ -92,6 +92,7 @@ type command struct {
 	Peer, Size int
 	Ticket     uint64
 	Pins       []string
+	Local      string
 }
 
 func (a *actor) handle(p ports, c command) (reply meta) {
@@ -112,6 +113,8 @@ func (a *actor) handle(p ports, c command) (reply meta) {
 	switch c.Op {
 	case "pin":
 		result = a.pin()
+	case "provision":
+		result = a.provision(c.Local)
 	case "enroll":
 		result = p.send(5, a.respond(p.recv(5)))
 	case "update":
@@ -185,6 +188,8 @@ func main() {
 		d := json.NewDecoder(bytes.NewReader(scanner.Bytes()))
 		d.DisallowUnknownFields()
 		demand(d.Decode(&c) == nil, malformed)
+		demand(c.Op == "provision" || c.Local == "", malformed)
+		demand(c.Pins == nil || (c.Op == "update" && !a.provisioned), auth)
 		if c.Op == "go" {
 			demand(c.Ms == 0 && !scanner.Scan() && scanner.Err() == nil, "command pipe")
 			livePorts(a, p, c, out, side, fault)

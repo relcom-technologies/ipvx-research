@@ -20,6 +20,7 @@ import (
 
 type liveReport struct {
 	networkReport
+	localReport
 	Schedule   string
 	Codec      string
 	Expanded   string `json:"expanded_sha256"`
@@ -38,6 +39,11 @@ type liveReport struct {
 		Idle        [][]int `json:"idle"`
 		TimerOrigin int     `json:"timed_origin"`
 		ReadyUS     int     `json:"ready_us"`
+		Refusal     string
+		Result      struct {
+			Size                      int
+			Digest, Stream, Signature string
+		}
 	}
 	Support, Injection string
 	ReadyFrames        int    `json:"ready_frames"`
@@ -79,18 +85,23 @@ func readObservations(t *testing.T, path, hash string, count int) []observation 
 	return out
 }
 
-func liveIssuer(t *testing.T, dir string) (liveReport, names.BootTrust, []names.LinkHead, []observation) {
+func liveIssuer(t *testing.T, dir, schedule string) (liveReport, names.BootTrust, []names.LinkHead, []observation) {
 	t.Helper()
 	buf, err := os.ReadFile(filepath.Join(dir, "report.json"))
 	var r liveReport
-	if err != nil || json.Unmarshal(buf, &r) != nil || len(r.Boot.Pins) != 4 || len(r.Trust.Witnesses) != 4 ||
+	if err != nil || json.Unmarshal(buf, &r) != nil || r.Schedule != schedule || len(r.Boot.Pins) != 4 || len(r.Trust.Witnesses) != 4 ||
 		!(r.Size == 8193 || r.Size == 1000000 && !r.Early) {
 		t.Fatal("report")
 	}
-	p := newActor(3).trust
-	for i := range 4 {
-		p.Witnesses[i] = [32]byte(unhex(r.Trust.Witnesses[i]))
-		p.Devices[i] = [32]byte(unhex(r.Boot.Pins[strconv.Itoa(i+1)]))
+	var p names.BootTrust
+	if schedule == "STACK-010" {
+		p = localIssuer(t, dir, r)
+	} else {
+		p = newActor(3).trust
+		for i := range 4 {
+			p.Witnesses[i] = [32]byte(unhex(r.Trust.Witnesses[i]))
+			p.Devices[i] = [32]byte(unhex(r.Boot.Pins[strconv.Itoa(i+1)]))
+		}
 	}
 	count := 18
 	if r.Early {
@@ -107,6 +118,10 @@ func liveIssuer(t *testing.T, dir string) (liveReport, names.BootTrust, []names.
 	history, err := verify(wires)
 	if err != nil || history[0].Time != epoch {
 		t.Fatal("issuer history", err)
+	}
+	if schedule == "STACK-010" {
+		checkForeignRoots(t, dir, p, wires, r.Source)
+		r.expected = localStream(t, r, history)
 	}
 	for n := 1; n <= 4; n++ {
 		labels := r.Actors[strconv.Itoa(n)].Heads
@@ -239,7 +254,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			for _, via := range relays {
 				origin := next(a, via, 4)
 				suffix := next(via, 3-a, 4)
-				if r.Schedule == "STACK-009" {
+				if timedSchedule(r.Schedule) {
 					nonce := id(origin.b[120:])
 					if nonce == (id{}) || unique[nonce] || !bytes.Equal(origin.b[120:168], suffix.b[120:168]) {
 						t.Fatal("stale or changed route announcement")
@@ -296,7 +311,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 	total := (r.Size + 127) / 128
 	k := total / 2
 	retries, duplicates := 1, 1
-	if r.Schedule == "STACK-007" || r.Schedule == "STACK-008" || r.Schedule == "STACK-009" || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
+	if r.Schedule == "STACK-007" || r.Schedule == "STACK-008" || timedSchedule(r.Schedule) || r.Schedule == "COMPACT-002" || r.Schedule == "COMPACT-004" {
 		retries, duplicates = 8, 4
 	}
 	loss := k + retries
@@ -314,7 +329,7 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 		interval = 256
 	}
 	for index := begin; index < end; index++ {
-		if r.Schedule == "STACK-009" {
+		if timedSchedule(r.Schedule) {
 			// Discover each round from the captured FIFO. Peer reports
 			// are cross-checked separately, never used to order packets.
 			for q := lanes[lane{src, via}]; len(q) > 0 && q[0].raw[20] == 4; q = lanes[lane{src, via}] {
@@ -329,6 +344,9 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 		if phase == 0 && index >= k {
 			reached := index < k+duplicates
 			first := packet(src, 3, dst, 5, !reached, false)
+			if r.expected != nil {
+				checkLocalRequest(t, first, r.expected.part(index*chunk))
+			}
 			if reached {
 				match(first, packet(dst, 3, src, 6, true, false))
 			}
@@ -346,6 +364,9 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 			continue
 		}
 		first := packet(src, via, dst, 5, false, false)
+		if r.expected != nil {
+			checkLocalRequest(t, first, r.expected.part(index*chunk))
+		}
 		if index == 0 && r.Schedule == "STACK-008" {
 			// Two distinct requests and two receipts bound to one
 			// message. packet also checks unique packet IDs and hop order.
@@ -362,7 +383,10 @@ func livePhase(t *testing.T, r liveReport, p names.BootTrust, heads []names.Link
 		policy := view.policies[key]
 		policy.current.Status, policy.current.Version = 2, 2
 		view.policies[key] = policy
-		packet(src, 4, dst, 5, true, true)
+		probe := packet(src, 4, dst, 5, true, true)
+		if r.expected != nil {
+			checkLocalRequest(t, probe, []byte("revocation check"))
+		}
 	}
 	for _, q := range lanes {
 		if len(q) != 0 {
@@ -393,7 +417,7 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 		expected = 40
 	} else if schedule == "STACK-008" {
 		expected = 3
-	} else if schedule == "STACK-009" {
+	} else if timedSchedule(schedule) {
 		expected = 6
 	}
 	if err != nil || len(dirs) != expected {
@@ -402,10 +426,7 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 	for _, item := range dirs {
 		t.Run(item.Name(), func(t *testing.T) {
 			dir := filepath.Join(root, item.Name())
-			r, p, heads, boot := liveIssuer(t, dir)
-			if r.Schedule != schedule {
-				t.Fatal("wrong schedule")
-			}
+			r, p, heads, boot := liveIssuer(t, dir, schedule)
 			count, split := 294, 155
 			if schedule == "STACK-007" || schedule == "COMPACT-002" || schedule == "COMPACT-004" {
 				count, split = 307, 196
@@ -444,11 +465,11 @@ func reviewMatrix(t *testing.T, schedule, captures string) {
 					count, split = 31483, 15816
 				}
 			}
-			if schedule == "STACK-009" {
+			if timedSchedule(schedule) {
 				count, split = timedCounts(t, r)
 			}
 			data := readObservations(t, filepath.Join(dir, "transfer.pcap"), r.Hash, count)
-			if schedule == "STACK-009" {
+			if timedSchedule(schedule) {
 				verifyTimers(t, r, data, split)
 			}
 			if schedule == "COMPACT-002" {

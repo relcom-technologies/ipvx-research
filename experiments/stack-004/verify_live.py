@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent/"bootstrap-002"))
 from verify_boot import records
 from bootstrap import Pins, Port
 from link_record import accept, question, registration
-from network import A, B, R, S, EPOCH, PROFILE, START, PEERS, mac, registry, rule, snapshot
+from network import A, B, R, S, EPOCH, PROFILE, START, REGISTRY, PEERS, mac, registry, rule, snapshot
 from bcp.wire import decode_ethernet, digest, domain
 from record import statement
 from replay import Transcript, need, unique
@@ -21,7 +21,7 @@ from transfer import message_id, HEADER
 SIZE = 8193
 
 
-def issuer_history(report, boot, plan, duration):
+def issuer_history(report, boot, plan, duration, *, local=None):
     """Verify issuer Ethernet frames against an experiment's local plan."""
     summary = report["bootstrap"]
     count = 8+sum(len(members) for _,members,_ in plan)
@@ -31,14 +31,25 @@ def issuer_history(report, boot, plan, duration):
     trust = report["test_trust"]
     expected = {"witnesses"} | {label for label,_,_ in plan}
     need(set(trust) == expected and set(summary["pins"]) == set(map(str, PEERS)), "trust set")
-    pins = Pins(PROFILE, 0, START, tuple(map(bytes.fromhex, trust["witnesses"])))
+    if local is None:
+        pins = Pins(PROFILE, 0, START, tuple(map(bytes.fromhex, trust["witnesses"])))
+        namespace = REGISTRY
+        devices = tuple(bytes.fromhex(summary["pins"][str(n)]) for n in PEERS)
+    else:
+        # Locally provisioned inputs are authoritative even if a report
+        # supplies a self-consistent set of different keys.
+        pins = Pins(local.profile, 0, local.start, local.witnesses)
+        namespace, devices = local.namespace, local.devices
+        need(trust["witnesses"] == [key.hex() for key in pins.keys] and
+             summary["pins"] == {str(n): pin.hex() for n, pin in zip(PEERS, devices, strict=True)},
+             "local witness or device mismatch")
     nonces, rows, traffic = set(), [], {}
     for i, n in enumerate(PEERS):
         query, reply = frames[2*i:2*i+2]
-        nonce = question(n, query)[-32:]
+        nonce = question(n, query, expected_profile=pins.profile)[-32:]
         need(nonce not in nonces, "repeated challenge")
         nonces.add(nonce)
-        rows.append(registration(n, query, bytes.fromhex(summary["pins"][str(n)]), reply))
+        rows.append(registration(n, query, devices[i], reply, expected_profile=pins.profile))
         traffic[n] = [1, len(reply), 1, len(query), 0, 0]
     states, labels = [], []
     with tempfile.TemporaryDirectory() as work, ExitStack() as stack:
@@ -48,13 +59,14 @@ def issuer_history(report, boot, plan, duration):
             required = registry(rows, withdrawal)
             for n in members:
                 frame = next(it)
-                bundle = accept(ports[n], n, frame, now=EPOCH+duration, trusted=True)
+                bundle = accept(ports[n], n, frame, now=EPOCH+duration, trusted=True,
+                                namespace=namespace)
                 head = ports[n].current(now=EPOCH+duration, trusted=True)
                 need(bundle == trust[label] and bundle["registry"] == required and head.height == height
                      and EPOCH <= head.timestamp < EPOCH+duration, "different signed state")
                 traffic[n][2] += 1
                 traffic[n][3] += len(frame)
-            states.append(snapshot(head, required))
+            states.append(snapshot(head, required, profile=pins.profile, namespace=namespace))
             labels.append(head.identity.hex())
     counters = {}
     for n, values in traffic.items():
@@ -91,14 +103,14 @@ class Directed(Transcript):
         answers = {}
         for raw in frames:
             if raw[20] == 2:
-                f = decode_ethernet(raw, PROFILE)[2].fields
+                f = decode_ethernet(raw, self.state.profile)[2].fields
                 nonce = f["initiator_nonce"]
                 need(nonce not in answers, "ambiguous challenge")
                 answers[nonce] = f["responder"]
         for raw in frames:
             sender, peer = raw[11], raw[5]
             if raw[20] == 1:
-                nonce = decode_ethernet(raw, PROFILE)[2].fields["nonce"]
+                nonce = decode_ethernet(raw, self.state.profile)[2].fields["nonce"]
                 peer = answers.pop(nonce, None)
                 need(peer in (A, B), "unbound HELLO")
             self.lanes[sender, peer].append(raw)
@@ -112,6 +124,7 @@ class Directed(Transcript):
         return super().get(k, a, b)
 
     def renew(self, latest):
+        need(latest.profile == self.state.profile, "different renewal profile")
         prior = set(self.sessions.values())
         self.sessions.clear()
         self.sequences.clear()
@@ -124,7 +137,7 @@ class Directed(Transcript):
             need(hello["node"] == S and hello["mac"] == mac(S) and hello["epoch"] == 1
                  and hello["roles"] == latest.nodes[S].roles and hello["nonce"] == f["initiator_nonce"]
                  and challenge.body[:-64] == confirm.body[:-64]
-                 and f["session"] == digest(domain("session")+PROFILE+challenge.body[:248])
+                 and f["session"] == digest(domain("session")+self.state.profile+challenge.body[:248])
                  and f["session"] not in prior and EPOCH+200 <= f["expires"] <= EPOCH+200+self.latest_renewal,
                  "renewal handshake")
             for role, nft in (("initiator", S), ("responder", n)):

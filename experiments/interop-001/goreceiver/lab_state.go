@@ -1,6 +1,6 @@
 //go:build stacklab
 
-// This path is compiled only for the disconnected STACK-005/006 experiments.
+// This path is compiled only for the disconnected STACK experiments.
 // It never loads fixture keys or prepared sessions from INTEROP-001.
 package main
 
@@ -72,6 +72,7 @@ type actor struct {
 	trust                     names.BootTrust
 	head                      names.LinkHead
 	pinned, enrolled, stopped bool
+	provisioned               bool
 	view                      *state
 	links                     map[int]*sessionLink
 	routes                    map[int]routeEntry
@@ -102,14 +103,31 @@ func newActor(n int) *actor {
 
 func (a *actor) keys() []byte { return append(bytes.Clone(a.public[0][:]), a.public[1][:]...) }
 func (a *actor) pin() string {
-	demand(!a.pinned && !a.enrolled && a.ms == 0, denied)
+	demand(!a.stopped && !a.pinned && !a.enrolled && a.ms == 0, denied)
 	a.pinned = true
 	pin := sha256.Sum256(a.keys())
 	return hx(pin[:])
 }
+
+// STACK-010. Only the local controller may supply the IXP3 file. A bad
+// selection must not leave the actor usable with the legacy test profile.
+func (a *actor) provision(local string) string {
+	demand(!a.stopped && a.pinned && !a.enrolled && !a.provisioned && a.ms == 0, denied)
+	a.stopped = true
+	demand(len(local) == 624, auth)
+	raw, err := hex.DecodeString(local)
+	demand(err == nil, auth)
+	trust, err := names.LocalBootTrust(raw)
+	demand(err == nil && trust.Devices[a.n-1] == sha256.Sum256(a.keys()), auth)
+	a.trust = trust
+	a.provisioned = true
+	a.stopped = false
+	return hx(a.trust.Profile[:])
+}
+
 func (a *actor) respond(raw []byte) []byte {
-	demand(a.pinned && !a.enrolled && a.ms == 0, denied)
-	a.enrolled = true
+	demand(!a.stopped && a.pinned && !a.enrolled && a.ms == 0, denied)
+	a.stopped = true
 	expected := []byte{2, 1, 0, 0, 0, byte(a.n), 2, 1, 0, 0, 0, 5, 0x88, 0xb5}
 	demand(len(raw) == 83 && bytes.Equal(raw[:14], expected) && string(raw[14:18]) == "IXQ2" &&
 		raw[18] == byte(a.n) && bytes.Equal(raw[19:51], a.trust.Profile[:]) && !zero(raw[51:]), auth)
@@ -119,13 +137,18 @@ func (a *actor) respond(raw []byte) []byte {
 	wire := append(bytes.Clone(raw[6:12]), raw[:6]...)
 	wire = append(wire, 0x88, 0xb5)
 	wire = append(wire, payload...)
+	a.enrolled = true
+	a.stopped = false
 	return append(wire, sig...)
 }
 
 func (a *actor) install(raw []byte, pins []string) meta {
 	demand(a.enrolled && !a.stopped, unavailable)
 	a.stopped = true
-	if a.view == nil {
+	if a.provisioned {
+		demand(pins == nil, auth)
+		demand(a.view != nil || a.ms == 0, unavailable)
+	} else if a.view == nil {
 		demand(len(pins) == 4 && a.ms == 0, unavailable)
 		for i, key := range pins {
 			b, err := hex.DecodeString(key)
@@ -141,6 +164,14 @@ func (a *actor) install(raw []byte, pins []string) meta {
 	}
 	h, err := validate(raw, byte(a.n), a.public, a.head, a.now())
 	demand(err == nil, "STATE_CONFLICT")
+	if a.provisioned {
+		// NextLinkHead binds our own key pair and checks continuity.
+		// Here even the first signed head must match all four local pins.
+		for i, keys := range h.Keys {
+			pair := append(bytes.Clone(keys[0][:]), keys[1][:]...)
+			demand(sha256.Sum256(pair) == a.trust.Devices[i], "STATE_CONFLICT")
+		}
+	}
 	point := checkpoint{Number: h.Height, Timestamp: h.Time, Block: hx(h.Identity[:]), Root: hx(h.State[:])}
 	if a.view == nil {
 		a.view = a.initial(h, point)
