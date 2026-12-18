@@ -3817,5 +3817,22 @@
   "df761d3ba4a45607": "experiments/interop-001/goreceiver/lab_local_capture_test.go",
   "388ddd6d2d2ee21c": "experiments/interop-001/goreceiver/lab_split_capture_test.go",
   "b7cde142504fa150": "experiments/bootstrap-003/local_pins.py",
-  "4dadb022af0fd96b": "Plan and code 7e98d8b8010a337e033b3986c22f886f647585c5, measurements and checks 583eafba3f560aed49b223139deeb9b273b6bbe0. The first Go test run included recordings that did not exist yet. It passed with the full set. The two large data captures are stored separately with their hashes in the reports. Codex agents assisted. One operator controlled all keys and nodes. Witness rotation, an external network and an independent implementation remain open."
+  "4dadb022af0fd96b": "Plan and code 7e98d8b8010a337e033b3986c22f886f647585c5, measurements and checks 583eafba3f560aed49b223139deeb9b273b6bbe0. The first Go test run included recordings that did not exist yet. It passed with the full set. The two large data captures are stored separately with their hashes in the reports. Codex agents assisted. One operator controlled all keys and nodes. Witness rotation, an external network and an independent implementation remain open.",
+  "0828f06e4eaa661c": "241 events through HX-0241 with authors, rationale, checks and limitations.",
+  "a318d4c18acfb479": "466.6 KiB · 12 files",
+  "a031938e29e56a7e": "HX-0241 · Scheduled witness key replacement within the same network",
+  "a485c85f6ccdb5af": "In BOOTSTRAP-004 I tested one handover between two groups of four witnesses. The owner chooses the time and new keys in advance. Each group separately confirms the change with at least three signatures. The device stops accepting the old state at the scheduled time even if disconnected. Python, Go and the WebAssembly build of Go returned identical results for four ports with fresh test keys.",
+  "af7ba9ea74b42fdf": "Replacing keys must preserve device addresses, names and permissions. The first 48 examples missed a difference. Python allowed a device to use a witness key for signing or encryption. After the fix both programs accepted four examples and rejected 46. In Python I also tested stopping on conflict, eight concurrent submissions and restart before and after the decision was committed.",
+  "ae2f8d5b86c985ce": "experiments/bootstrap-004/README.md",
+  "987ff5f4f398c57a": "experiments/bootstrap-004/examples.json",
+  "2c05728307337603": "experiments/bootstrap-004/generate.py",
+  "4b0d1b238d11cafa": "experiments/bootstrap-004/fresh.py",
+  "5f3fc2059dbc2d59": "experiments/bootstrap-004/rotate.py",
+  "034aa3fa341c4a2e": "experiments/bootstrap-004/store.py",
+  "f575e247dce1fbb0": "experiments/bootstrap-004/test_rotate.py",
+  "8a1f68d79aaebad4": "experiments/bootstrap-004/wasi.mjs",
+  "3e043c016b67c117": "experiments/name-001/rotate.go",
+  "9021f813893bf253": "experiments/name-001/rotate_test.go",
+  "7f97264aa2d8d003": "experiments/name-001/cmd/provision/rotate.go",
+  "28aa9d79d47a6f5b": "Code and examples 96a4201da17c46eb0e26baa524d9704d25c49ce6. Codex agents worked in one lab. Only Python has a journal. It requires trusted time and storage. Restoring an old disk image together with the old clock, emergency key replacement and live operation across different operators remain untested."
 }

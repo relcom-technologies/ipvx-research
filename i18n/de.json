@@ -3817,5 +3817,22 @@
   "df761d3ba4a45607": "experiments/interop-001/goreceiver/lab_local_capture_test.go",
   "388ddd6d2d2ee21c": "experiments/interop-001/goreceiver/lab_split_capture_test.go",
   "b7cde142504fa150": "experiments/bootstrap-003/local_pins.py",
-  "4dadb022af0fd96b": "Plan und Code 7e98d8b8010a337e033b3986c22f886f647585c5, Messungen und Prüfungen 583eafba3f560aed49b223139deeb9b273b6bbe0. Der erste Go-Testlauf bezog noch nicht erstellte Aufzeichnungen ein. Mit dem vollständigen Satz bestand er. Die beiden großen Datenmitschnitte sind separat gespeichert, ihre Hashwerte stehen in den Berichten. Codex-Agenten halfen mit. Ein Betreiber kontrollierte alle Schlüssel und Knoten. Der Wechsel der Zeugenschlüssel, ein externes Netz und eine unabhängige Implementierung stehen noch aus."
+  "4dadb022af0fd96b": "Plan und Code 7e98d8b8010a337e033b3986c22f886f647585c5, Messungen und Prüfungen 583eafba3f560aed49b223139deeb9b273b6bbe0. Der erste Go-Testlauf bezog noch nicht erstellte Aufzeichnungen ein. Mit dem vollständigen Satz bestand er. Die beiden großen Datenmitschnitte sind separat gespeichert, ihre Hashwerte stehen in den Berichten. Codex-Agenten halfen mit. Ein Betreiber kontrollierte alle Schlüssel und Knoten. Der Wechsel der Zeugenschlüssel, ein externes Netz und eine unabhängige Implementierung stehen noch aus.",
+  "0828f06e4eaa661c": "241 Einträge bis HX-0241 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "a318d4c18acfb479": "466.6 KiB · 12 Dateien",
+  "a031938e29e56a7e": "HX-0241 · Geplanter Wechsel der Zeugenschlüssel im selben Netz",
+  "a485c85f6ccdb5af": "In BOOTSTRAP-004 habe ich eine Übergabe zwischen zwei Gruppen mit je vier Zeugen geprüft. Der Eigentümer legt Zeit und neue Schlüssel im Voraus fest. Jede Gruppe bestätigt den Wechsel separat mit mindestens drei Signaturen. Zum festgelegten Zeitpunkt akzeptiert das Gerät auch bei einer Verbindungsunterbrechung den alten Zustand nicht mehr. Python, Go und die WebAssembly-Version von Go lieferten für vier Ports mit neuen Testschlüsseln identische Ergebnisse.",
+  "af7ba9ea74b42fdf": "Geräteadressen, Namen und Berechtigungen müssen beim Schlüsselwechsel erhalten bleiben. Die ersten 48 Beispiele übersahen einen Unterschied. Python erlaubte dem Gerät, einen Zeugenschlüssel zum Signieren oder Verschlüsseln zu verwenden. Nach der Korrektur akzeptierten beide Programme vier Beispiele und lehnten 46 ab. In Python prüfte ich zusätzlich den Stopp bei Konflikten, acht gleichzeitige Anfragen und den Neustart vor und nach dem Speichern der Entscheidung.",
+  "ae2f8d5b86c985ce": "experiments/bootstrap-004/README.md",
+  "987ff5f4f398c57a": "experiments/bootstrap-004/examples.json",
+  "2c05728307337603": "experiments/bootstrap-004/generate.py",
+  "4b0d1b238d11cafa": "experiments/bootstrap-004/fresh.py",
+  "5f3fc2059dbc2d59": "experiments/bootstrap-004/rotate.py",
+  "034aa3fa341c4a2e": "experiments/bootstrap-004/store.py",
+  "f575e247dce1fbb0": "experiments/bootstrap-004/test_rotate.py",
+  "8a1f68d79aaebad4": "experiments/bootstrap-004/wasi.mjs",
+  "3e043c016b67c117": "experiments/name-001/rotate.go",
+  "9021f813893bf253": "experiments/name-001/rotate_test.go",
+  "7f97264aa2d8d003": "experiments/name-001/cmd/provision/rotate.go",
+  "28aa9d79d47a6f5b": "Code und Beispiele 96a4201da17c46eb0e26baa524d9704d25c49ce6. Die Codex-Agenten arbeiteten in einem Labor. Nur Python führt ein Journal. Es erfordert eine verlässliche Uhr und vertrauenswürdigen Speicher. Die Wiederherstellung eines alten Datenträgerabbilds zusammen mit der alten Uhrzeit, der Schlüsselwechsel im Notfall und ein gemeinsamer Netzbetrieb verschiedener Betreiber sind noch ungeprüft."
 }

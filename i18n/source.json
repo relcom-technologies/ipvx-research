@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "49ee2edb63ba85cb",
-      "source": "240 событий по HX-0240; авторы, основания, проверки и ограничения.",
+      "id": "0828f06e4eaa661c",
+      "source": "241 событий по HX-0241; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "d06c729918216968",
-      "source": "464.9 КиБ · 12 файлов",
+      "id": "a318d4c18acfb479",
+      "source": "466.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "44022e2bb22b4a56",
-      "source": "HX-0240 · Проверка выбора сети при передаче через два маршрутизатора",
+      "id": "a031938e29e56a7e",
+      "source": "HX-0241 · Плановая замена ключей свидетелей без смены сети",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "db1e967b06addeeb",
-      "source": "В STACK-010 я проверил на изолированных линиях Ethernet, что узлы используют выбранные владельцем ключи от регистрации до отзыва связи. При разных ключах свидетелей все восемь подписанных приветствий остались без ответа. При одинаковых настройках завершились шесть передач, включая по 1 МБ в каждом направлении. После остановки первого маршрутизатора подтверждение восьми запросов через запасной заняло от 1,019 до 1,035 секунды.",
+      "id": "a485c85f6ccdb5af",
+      "source": "В BOOTSTRAP-004 я проверил один переход между двумя группами по четыре свидетеля. Владелец заранее задаёт время и новые ключи. Обе группы отдельно подтверждают переход как минимум тремя подписями. В срок перехода устройство перестаёт принимать старое состояние даже при обрыве связи. На четырёх портах с новыми тестовыми ключами Python, Go и сборка Go для WebAssembly дали одинаковые ответы.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "0275704cd8ba5591",
-      "source": "При одинаковых устройствах, именах и номере сети границу доверия задавали только ключи свидетелей. Python и Go проверили подписи в обеих группах, 64 162 кадра шести передач и по 30 подстановок чужих настроек. Отдельный комплект позволяет производителю проверить открытые поля без кода лаборатории. Для подтверждения доставки нужны и подписанные сообщения конечных узлов.",
+      "id": "af7ba9ea74b42fdf",
+      "source": "Смена ключей не должна менять адреса устройств, имена и разрешения. Первые 48 примеров пропустили расхождение. Python разрешал использовать ключ свидетеля для подписи или шифрования на устройстве. После исправления обе программы приняли четыре примера и отклонили 46. В Python я также проверил остановку при конфликте, восемь одновременных запросов и перезапуск до и после записи решения.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,111 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ae2f8d5b86c985ce",
+      "source": "experiments/bootstrap-004/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "987ff5f4f398c57a",
+      "source": "experiments/bootstrap-004/examples.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c05728307337603",
+      "source": "experiments/bootstrap-004/generate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4b0d1b238d11cafa",
+      "source": "experiments/bootstrap-004/fresh.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5f3fc2059dbc2d59",
+      "source": "experiments/bootstrap-004/rotate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "034aa3fa341c4a2e",
+      "source": "experiments/bootstrap-004/store.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f575e247dce1fbb0",
+      "source": "experiments/bootstrap-004/test_rotate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8a1f68d79aaebad4",
+      "source": "experiments/bootstrap-004/wasi.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3e043c016b67c117",
+      "source": "experiments/name-001/rotate.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9021f813893bf253",
+      "source": "experiments/name-001/rotate_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7f97264aa2d8d003",
+      "source": "experiments/name-001/cmd/provision/rotate.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf068dc95704b60f",
+      "source": "experiments/name-001/cmd/provision/main.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e6d3498ab16fcc9",
+      "source": ".github/workflows/route-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "28aa9d79d47a6f5b",
+      "source": "Код и примеры 96a4201da17c46eb0e26baa524d9704d25c49ce6. Агенты Codex работали в одной лаборатории. Журнал есть только в Python. Для него нужны проверенные часы и доверенное хранилище. Возврат старой копии диска вместе с часами, экстренная смена ключей и работа разных операторов в реальной сети пока не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "44022e2bb22b4a56",
+      "source": "HX-0240 · Проверка выбора сети при передаче через два маршрутизатора",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "db1e967b06addeeb",
+      "source": "В STACK-010 я проверил на изолированных линиях Ethernet, что узлы используют выбранные владельцем ключи от регистрации до отзыва связи. При разных ключах свидетелей все восемь подписанных приветствий остались без ответа. При одинаковых настройках завершились шесть передач, включая по 1 МБ в каждом направлении. После остановки первого маршрутизатора подтверждение восьми запросов через запасной заняло от 1,019 до 1,035 секунды.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0275704cd8ba5591",
+      "source": "При одинаковых устройствах, именах и номере сети границу доверия задавали только ключи свидетелей. Python и Go проверили подписи в обеих группах, 64 162 кадра шести передач и по 30 подстановок чужих настроек. Отдельный комплект позволяет производителю проверить открытые поля без кода лаборатории. Для подтверждения доставки нужны и подписанные сообщения конечных узлов.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9a53e72b3e17f550",
@@ -5117,39 +5222,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "b7cde142504fa150",
       "source": "experiments/bootstrap-003/local_pins.py",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9e6d3498ab16fcc9",
-      "source": ".github/workflows/route-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "4dadb022af0fd96b",
       "source": "План и код 7e98d8b8010a337e033b3986c22f886f647585c5, измерения и проверка 583eafba3f560aed49b223139deeb9b273b6bbe0. Первый запуск теста Go включал ещё не созданные записи. С полным набором он прошёл. Две длинные записи данных хранятся отдельно, их хеши есть в отчётах. В работе помогали агенты Codex. Все ключи и узлы контролировал один оператор. Смена ключей свидетелей, внешняя сеть и независимая реализация остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d0619d6e7d99fe17",
@@ -5199,11 +5279,6 @@
     {
       "id": "a09ca778f49e16a1",
       "source": "experiments/name-001/local_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "cf068dc95704b60f",
-      "source": "experiments/name-001/cmd/provision/main.go",
       "context": "history.html:text:ul/li/a"
     },
     {

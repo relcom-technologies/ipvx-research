@@ -3817,5 +3817,22 @@
   "df761d3ba4a45607": "experiments/interop-001/goreceiver/lab_local_capture_test.go",
   "388ddd6d2d2ee21c": "experiments/interop-001/goreceiver/lab_split_capture_test.go",
   "b7cde142504fa150": "experiments/bootstrap-003/local_pins.py",
-  "4dadb022af0fd96b": "Plan y código 7e98d8b8010a337e033b3986c22f886f647585c5, mediciones y comprobaciones 583eafba3f560aed49b223139deeb9b273b6bbe0. La primera prueba de Go incluyó capturas que aún no existían. Pasó con el conjunto completo. Las dos capturas grandes se guardan por separado y sus hashes figuran en los informes. Colaboraron agentes de Codex. Un solo operador controló todas las claves y nodos. Siguen pendientes la rotación de claves de testigos, una red externa y una implementación independiente."
+  "4dadb022af0fd96b": "Plan y código 7e98d8b8010a337e033b3986c22f886f647585c5, mediciones y comprobaciones 583eafba3f560aed49b223139deeb9b273b6bbe0. La primera prueba de Go incluyó capturas que aún no existían. Pasó con el conjunto completo. Las dos capturas grandes se guardan por separado y sus hashes figuran en los informes. Colaboraron agentes de Codex. Un solo operador controló todas las claves y nodos. Siguen pendientes la rotación de claves de testigos, una red externa y una implementación independiente.",
+  "0828f06e4eaa661c": "241 entradas hasta HX-0241 con autores, motivos, comprobaciones y límites.",
+  "a318d4c18acfb479": "466.6 KiB · 12 archivos",
+  "a031938e29e56a7e": "HX-0241 · Sustitución programada de claves de testigos en la misma red",
+  "a485c85f6ccdb5af": "En BOOTSTRAP-004 probé un relevo entre dos grupos de cuatro testigos. El propietario elige de antemano la hora y las nuevas claves. Cada grupo confirma el cambio por separado con al menos tres firmas. A la hora prevista, el dispositivo deja de aceptar el estado anterior aunque esté desconectado. Python, Go y la versión de Go para WebAssembly coincidieron en cuatro puertos con nuevas claves de prueba.",
+  "af7ba9ea74b42fdf": "El cambio de claves debe preservar las direcciones, los nombres y los permisos de los dispositivos. Los primeros 48 ejemplos no detectaron una diferencia. Python permitía que un dispositivo usara una clave de testigo para firmar o cifrar. Tras la corrección ambos programas aceptaron cuatro ejemplos y rechazaron 46. En Python también probé la parada por conflicto, ocho solicitudes simultáneas y el reinicio antes y después de guardar la decisión.",
+  "ae2f8d5b86c985ce": "experiments/bootstrap-004/README.md",
+  "987ff5f4f398c57a": "experiments/bootstrap-004/examples.json",
+  "2c05728307337603": "experiments/bootstrap-004/generate.py",
+  "4b0d1b238d11cafa": "experiments/bootstrap-004/fresh.py",
+  "5f3fc2059dbc2d59": "experiments/bootstrap-004/rotate.py",
+  "034aa3fa341c4a2e": "experiments/bootstrap-004/store.py",
+  "f575e247dce1fbb0": "experiments/bootstrap-004/test_rotate.py",
+  "8a1f68d79aaebad4": "experiments/bootstrap-004/wasi.mjs",
+  "3e043c016b67c117": "experiments/name-001/rotate.go",
+  "9021f813893bf253": "experiments/name-001/rotate_test.go",
+  "7f97264aa2d8d003": "experiments/name-001/cmd/provision/rotate.go",
+  "28aa9d79d47a6f5b": "Código y ejemplos 96a4201da17c46eb0e26baa524d9704d25c49ce6. Los agentes de Codex trabajaron en un laboratorio. Solo Python lleva un registro persistente. Requiere un reloj y almacenamiento de confianza. Quedan sin probar la restauración de una imagen anterior del disco junto con la hora antigua, el cambio de claves de emergencia y el funcionamiento de una red real con distintos operadores."
 }
