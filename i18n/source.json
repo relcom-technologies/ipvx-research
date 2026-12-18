@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "d5f249a2e262df2c",
-      "source": "225 событий по HX-0225; авторы, основания, проверки и ограничения.",
+      "id": "1cd06be1d748a7d5",
+      "source": "226 событий по HX-0226; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e56dca7eaff2225d",
-      "source": "439.3 КиБ · 12 файлов",
+      "id": "cb96c30fa42668ae",
+      "source": "440.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "93b24f453831ff6a",
-      "source": "HX-0225 · Открытые примеры начальной загрузки для сторонних разработчиков в INTEROP-002",
+      "id": "736e2a6094a9f36a",
+      "source": "HX-0226 · Автономная смена пути и обновление состояния в STACK-004",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "b5283f30538935cc",
-      "source": "Подготовил отдельный набор из 48 открытых примеров для разработчиков. Оба местных модуля на Python и Go приняли восемь записей и отклонили сорок. Отказ получили в том числе подписанные записи с неверным предшественником, состоянием или корнем дерева имён.",
+      "id": "7566c83d4df1753f",
+      "source": "В восьми опытах после старта закрыл каналы команд. При потере сигнала или молчании узла подтверждение через запасной путь пришло за 1,006–1,019 с. В четырёх случаях узлы сменили сеансы на новой контрольной точке и передали 8 193 байта. При досрочном отзыве все четыре передачи остановились на 128 байтах.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,109 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "0b7a07d101424022",
-      "source": "Сравниваю решение и оба хеша контрольных точек без запуска чужого кода. Набор воспроизводится из двух записей Ethernet. Ответы и входные данные разделены. Локально прошли 117 тестов стека на Python, проверки Go, шесть тестов реестра и доказательств, 154 теста портала.",
+      "id": "0ecc33a6482befdd",
+      "source": "Сначала отключение интерфейса прервало запись кадров с ENETDOWN. Теперь дочитываю очередь до отключения и сверяю счётчики. Семь тестов проверяют 1 416 кадров, смену сеансов и отказ при подменах. Время измерено от последнего решения основного узла до подтверждения отправителю.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c23b330be7cb3f83",
+      "source": "experiments/stack-004/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e63ece437d7f4353",
+      "source": "experiments/stack-004/autonomous.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "62f99b2b28954ea1",
+      "source": "experiments/stack-004/live.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ae9274c6d6ad17da",
+      "source": "experiments/stack-004/verify_live.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "03a43451740d7c50",
+      "source": "experiments/stack-004/test_autonomous.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e958dfd5e4439244",
+      "source": "experiments/stack-004/evidence/a-carrier-refresh/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4a3ec86b238623e6",
+      "source": "experiments/stack-004/evidence/a-carrier-withdraw/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e990024ff4c55d87",
+      "source": "experiments/stack-004/evidence/a-silent-refresh/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "43bcb5b698caa923",
+      "source": "experiments/stack-004/evidence/a-silent-withdraw/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c44881aa12ee4b59",
+      "source": "experiments/stack-004/evidence/b-carrier-refresh/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "245ebf12d77f3462",
+      "source": "experiments/stack-004/evidence/b-carrier-withdraw/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f2173b2876e86550",
+      "source": "experiments/stack-004/evidence/b-silent-refresh/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3b92a46cc025877d",
+      "source": "experiments/stack-004/evidence/b-silent-withdraw/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "e7ea065116b85cef",
+      "source": "Запуски по ревизии 65cc13943df689aa317458aceeb9e52cafe2f700. Проверка по bf25807b4f9056b1fbf3c835bc9c6cec53b070cd. Один оператор, локальные виртуальные линии и тестовые подписи. Обновление приостанавливает поток после первой квитанции. Долгие передачи и независимые сети остаются открытыми задачами.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "93b24f453831ff6a",
+      "source": "HX-0225 · Открытые примеры начальной загрузки для сторонних разработчиков в INTEROP-002",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "b5283f30538935cc",
+      "source": "Подготовил отдельный набор из 48 открытых примеров для разработчиков. Оба местных модуля на Python и Go приняли восемь записей и отклонили сорок. Отказ получили в том числе подписанные записи с неверным предшественником, состоянием или корнем дерева имён.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0b7a07d101424022",
+      "source": "Сравниваю решение и оба хеша контрольных точек без запуска чужого кода. Набор воспроизводится из двух записей Ethernet. Ответы и входные данные разделены. Локально прошли 117 тестов стека на Python, проверки Go, шесть тестов реестра и доказательств, 154 теста портала.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "22bafcb2a22a28cd",
@@ -5057,19 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "7819a6fd280752c8",
       "source": "Ревизия c6c4fa806194d2eb4aa114de285dd76fe85dab60. Независимой реализации ещё нет. На предыдущей ревизии 3af13dd четыре задания GitHub остановились при скачивании репозитория. Два задания, включая NET-001-L, прошли.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e8cf0833e0d15dbe",
