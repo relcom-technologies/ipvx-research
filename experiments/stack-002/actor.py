@@ -12,6 +12,7 @@ from links import PAIRS, TYPE, carrier, check, incoming, name, status
 from network import NameFailure, mac
 from peer import Peer
 from bcp.wire import Reject, ethernet
+from record import statement
 
 
 def drop_privileges():
@@ -61,7 +62,15 @@ class EthernetActor(Peer):
             carrier(self.n, peer, 0)
             self.ports.pop(peer).close()
             self.queue = {k:v for k, v in self.queue.items() if v[0] != peer}
-        return super().run(op, ms, **kwargs)
+        value = super().run(op, ms, **kwargs)
+        if op in ("start", "result"):
+            # Evidence only. The random stream ID belongs to this public test.
+            identity, size, checksum = (self.sender if op == "start" else self.receiver).manifest
+            check(checksum.hex() == (value if op == "start" else value["digest"]), "stream hash mismatch")
+            anchor = self.core.state.latest.checkpoint.block_hash
+            message = statement(op, anchor, self.n, identity, size, checksum)
+            return dict(value=value, stream=identity.hex(), signature=self.key.sign(message).hex())
+        return value
 
 
 def main():

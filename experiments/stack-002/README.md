@@ -58,6 +58,19 @@ These are local virtual links. Production throughput, external operators,
 physical links, independent authorship and the 1 GB acceptance exercise
 are outside this experiment.
 
+## Public evidence extension
+
+The original runs at `8f14e38` did not export test public keys. They
+support structural replay only. For signature replay run the same three
+cases with an additional public evidence record. Keep the four test
+witness keys, both signed states, registration public keys, name proofs
+and test stream identifier. The source and receiver each sign their own
+statement using [record.py](record.py) at start and completion. The
+statements bind stage, initial checkpoint, endpoint identity, stream,
+size and digest. They are test evidence outside the BCP wire format.
+Never use private application data in this fixture. A verifier may
+reconstruct the public chunk hashes but has no decryption keys.
+
 ## Reproduce locally
 
 Use a disposable local Linux Docker engine with veth support. Run from
@@ -87,7 +100,7 @@ COPYFILE_DISABLE=1 tar -cf - \
   experiments/compact-001/compact.py experiments/name-001/names.py \
   experiments/name-001/vectors.py experiments/name-001/model.py \
   experiments/stack-001/network.py experiments/stack-001/peer.py experiments/stack-001/exercise.py \
-  "$lab/links.py" "$lab/actor.py" "$lab/ethernet.py" |
+  "$lab/links.py" "$lab/actor.py" "$lab/ethernet.py" "$lab/record.py" |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
   --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \
   --pids-limit 24 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=96m \

@@ -47,6 +47,19 @@ class EthernetLab(Lab):
         self.frames, self.octets, self.kinds = Counter(), Counter(), Counter()
         self.before = stats()
         self.fault = False
+        self.trust, self.endpoints = {}, {}
+
+    def ask(self, n, op, **kwargs):
+        response = super().ask(n, op, **kwargs)
+        if op == "install":
+            label = "initial" if "keys" in kwargs else "withdrawal"
+            if label == "initial":
+                check(self.trust.setdefault("witnesses", kwargs["keys"]) == kwargs["keys"], "different pins")
+            check(self.trust.setdefault(label, kwargs["bundle"]) == kwargs["bundle"], "different states")
+        elif op in ("start", "result"):
+            self.endpoints[op] = dict(nft=n, stream=response["stream"], signature=response["signature"])
+            return response["value"]
+        return response
 
     def __enter__(self):
         try:
@@ -112,6 +125,7 @@ class EthernetLab(Lab):
             for chunk in iter(lambda: source.read(65536), b""):
                 checksum.update(chunk)
         return dict(ethernet_octets=size, c99_kinds=dict(kinds), pcap_sha256=checksum.hexdigest(),
+                    test_trust=self.trust, endpoint_statements=self.endpoints,
                     link_deltas=differences)
 
 
