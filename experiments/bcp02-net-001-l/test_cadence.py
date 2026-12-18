@@ -1,0 +1,50 @@
+import unittest
+
+from cadence import PIN, summarize, unique
+
+
+def sample():
+    start = 2_000_000_000
+    yield dict(event="start", utc=start, mode="read-only-preflight", transactions=0,
+               checkpoint="0x"+"01"*32, binary=PIN["helios_binary_sha256"])
+    for t in range(0, 1206, 5):
+        number = 1+t//400
+        yield dict(event="probe", utc=start+t, elapsed_ms=t*1000, ready=t%400 == 0)
+        if t%400 == 0:
+            yield dict(event="verified", window=number, utc=start+t, elapsed_ms=t*1000+500,
+                       block=1000+number, header_time=start+t-800, age=800,
+                       block_hash="0x"+f"{number:064x}", state_root="0x"+"02"*32,
+                       binding="0x"+"03"*32, profile=PIN["profile"], bootstrap_block=937)
+    yield dict(event="end", utc=start+1205, verified_windows=4)
+
+
+class TestCadence(unittest.TestCase):
+    def test_summary_separates_header_age_from_sampling_times(self):
+        result = summarize(list(sample()))
+        self.assertEqual(result["ready_intervals_ms"], [400000]*3)
+        self.assertEqual(result["previous_header_margin_s"], [600]*3)
+        self.assertEqual(result["header_intervals_s"], [400]*3)
+        self.assertEqual(result["max_read_ms"], 500)
+        self.assertEqual(result["windows"][0]["sampled_duration_ms"], 5000)
+
+    def test_repeated_block_counts_as_another_window_but_not_a_refresh(self):
+        rows = list(sample())
+        first, second, *_ = [r for r in rows if r["event"] == "verified"]
+        second.update(block=first["block"], block_hash=first["block_hash"],
+                      header_time=first["header_time"], age=1200)
+        result = summarize(rows)
+        self.assertEqual(result["header_intervals_s"], [0, 800, 400])
+        self.assertEqual(result["previous_header_margin_s"], [600, 200, 600])
+
+    def test_cannot_silently_drop_or_relabel_failed_checks(self):
+        for mutation in (lambda r: r.pop(2), lambda r: r.pop(-2), lambda r: r.pop(),
+                         lambda r: r[0].update(transactions=False), lambda r: r[2].update(age=1),
+                         lambda r: r[2].update(profile=""), lambda r: r[3].update(ready=0),
+                         lambda r: r[-3].update(binding="0x"+"11"*32),
+                         lambda r: r[3].update(utc=1), lambda r: r[-1].update(event="stopped")):
+            rows = list(sample())
+            mutation(rows)
+            with self.assertRaises(ValueError):
+                summarize(rows)
+        with self.assertRaises(ValueError):
+            unique([("utc", 1), ("utc", 2)])

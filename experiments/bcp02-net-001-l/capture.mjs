@@ -6,10 +6,11 @@ import { createRequire } from 'node:module';
 import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
 import { MemoryBackend } from '../../contracts/bcp02/reg001/runner.mjs';
 import { registration } from './registry.mjs';
+import { checkInclusion } from './inclusion.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { createAddressFromString, bytesToHex } = require('@ethereumjs/util');
-const { keccak256 } = require('ethers');
+const { keccak256, id: digest } = require('ethers');
 const { keys } = JSON.parse(readFileSync(new URL('../../integration/bcp02/tests/contract-reads.json', import.meta.url)));
 const pair = id => ['signing', 'encryption'].map(k => '0x' + keys[id][k].public_key_hex);
 const evm = await MemoryEVM.create();
@@ -45,14 +46,43 @@ async function capture() {
 }
 
 const plan = registration('public-fixture', { A: pair(1), R: pair(2), B: pair(3), rotatedA: pair(101) });
+const deployment = Object.fromEntries(names.map((name, i) => [name, addresses[i]]));
+let number = 0;
 let step = plan.next(), previous = 'setup';
 while (!step.done) {
   const { stage, wallet, contract, method, args } = step.value;
   if (stage !== previous) stages[previous] = await capture();
   previous = stage;
-  const result = await backend.send(wallet, contract, method, args);
-  assert.equal(result.status, 'success', method);
-  const id = result.returned[0];
+  const c = backend.contracts[contract], from = backend.wallets[wallet];
+  const result = await evm.attempt(c, method, args, from);
+  assert.ok(!result.exceptionError, method);
+  // Only the envelope is synthetic. Preserve the actual emitting contract,
+  // order, topics and ABI data of every EVM log.
+  const submittedHash = digest('fixture transaction ' + ++number);
+  const block = { blockNumber: number, blockHash: digest('fixture block ' + number) };
+  const common = { ...block, hash: submittedHash, from, to: c.address, index: 0 };
+  const tx = { ...common, data: c.iface.encodeFunctionData(method, args), value: 0n, chainId: 11155111n };
+  const logs = result.logs.map(([address, topics, data], index) => ({
+    ...block, transactionHash: submittedHash, transactionIndex: 0, index, removed: false,
+    address: bytesToHex(address), topics: topics.map(bytesToHex), data: bytesToHex(data)
+  }));
+  const receipt = { ...common, status: 1, logs };
+  const input = { wallets: backend.wallets, deployment, step: step.value, submittedHash, tx, receipt };
+  const id = checkInclusion(input);
+  if (method === 'register' || method === 'propose') {
+    assert.equal(id, c.iface.decodeFunctionResult(method, result.returnValue)[0]);
+  }
+  for (const change of [
+    v => { v.tx.chainId = 1n; }, v => { v.tx.data += '00'; },
+    v => { v.receipt.status = 0; }, v => { v.receipt.logs[0].removed = true; },
+    v => { v.receipt.logs[0].transactionHash = digest('other'); },
+    v => { v.receipt.logs[0].address = from; }, v => { v.receipt.logs.at(-1).data += '00'; },
+    v => { v.receipt.logs.push(v.receipt.logs[0]); }, v => { v.receipt.logs[0].topics[1] = digest('wrong rule'); }
+  ]) {
+    const changed = structuredClone(input);
+    change(changed);
+    assert.throws(() => checkInclusion(changed));
+  }
   if (method === 'register') ids.push(id);
   if (method === 'propose') {
     const rules = contract === 'TransitPolicy' ? edges : connections;
@@ -61,6 +91,7 @@ while (!step.done) {
   step = plan.next(id);
 }
 stages[previous] = await capture();
+assert.equal(number, 24);
 assert.deepEqual(step.value.nfts, { A: 1n, R: 2n, B: 3n });
 assert.deepEqual(Object.keys(stages), ['setup', 'N07b', 'N07a', 'N06']);
 console.log(JSON.stringify({ addresses, codes, hashes: addresses.map(a => keccak256(codes[a])),
