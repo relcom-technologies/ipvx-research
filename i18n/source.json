@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "94c374e58e0eb809",
-      "source": "227 событий по HX-0227; авторы, основания, проверки и ограничения.",
+      "id": "120ec3f60118fe71",
+      "source": "228 событий по HX-0228; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "a82a86c03d01f32b",
-      "source": "442.4 КиБ · 12 файлов",
+      "id": "42ebae90ab0dc2fb",
+      "source": "444.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d61db9d05f42df35",
-      "source": "HX-0227 · Обновление и истечение маршрута с восемью пакетами в очереди в ROUTE-002",
+      "id": "0a6ed2b13dbb88c6",
+      "source": "HX-0228 · Обмен пакетами между Go и Python и проверка трёх сборок Linux в INTEROP-001",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "50971e0403fe913c",
-      "source": "Проверил три режима в обоих направлениях. При обновлении маршрутов дошли 8 193 байта. Без обновления передача остановилась на 4 608 байтах, пока подпись ещё действовала. После отзыва права получатель подтвердил 3 584 байта. В каждом направлении узел отклонил все восемь пакетов в очереди.",
+      "id": "6d65d370aac208b7",
+      "source": "Реализовал обработку кадров на Go. Все 91 решение совпали с образцом на macOS и в трёх сборках Linux. В 12 опытах Go и Python менялись ролями отправителя, маршрутизатора и получателя. В каждом опыте отправитель получил хеш исходных данных в зашифрованной квитанции. Обе реализации проверили все 48 кадров.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,114 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "b4d223b6f011c4cf",
-      "source": "После пробного запуска сократил интервал с 750 до 650 мс, чтобы очередь заполнялась до истечения маршрута. Пять тестов проверяют 1 360 кадров, подписи, порядок смены состояния и отказ при подменах. Узел сообщил о 16 633–24 346 мкс от заполнения очереди до конца обработки.",
+      "id": "f8963cd7074e2e6e",
+      "source": "При усечении примера 5 удалился лишний байт и восстановился пример 43. Выделил это в отдельный тест. Проверки отклонили 11 924 усечения правильных кадров и 11 924 изменения одного байта. Прямой запуск двух сборок вернул ошибку формата. Для x86-64 и RISC-V применил QEMU, для ARM64 — виртуальную машину Linux на ARM.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "0552c746612a81d7",
+      "source": "experiments/interop-001/goreceiver/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "84927b0b03aa3f05",
+      "source": "experiments/interop-001/goreceiver/main.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "35adce62f0abe798",
+      "source": "experiments/interop-001/goreceiver/wire.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ce23143fb91666d9",
+      "source": "experiments/interop-001/goreceiver/auth.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "32cc36779947de88",
+      "source": "experiments/interop-001/goreceiver/fixture.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cc5258db2e6cc507",
+      "source": "experiments/interop-001/goreceiver/policy.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c06ce9739093aaf5",
+      "source": "experiments/interop-001/goreceiver/payload.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5634962e35988765",
+      "source": "experiments/interop-001/goreceiver/receiver_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93b03b31f98b09d8",
+      "source": "experiments/interop-001/goreceiver/exchange_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c69b896c1dbb51e7",
+      "source": "experiments/interop-001/goreceiver/mixed_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "19f2fff443e31fb2",
+      "source": "experiments/interop-001/goreceiver/exchange.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "17d82b7bd48c50ae",
+      "source": "experiments/interop-001/goreceiver/exchange.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0d7895412bbaed9f",
+      "source": "experiments/interop-001/goreceiver/test_exchange.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3fc9208468d43dec",
+      "source": "Обмен по ревизии 242a5e1cbc0e1d6e9a15de215422b72b6d68fa56. Проверки по 82886b1f4ed70b5ed92859415fa912e4878c16ab. Общий автор, один оператор, учебные ключи, готовые сеансы и каналы между процессами. Испытания на физических маршрутизаторах и независимая разработка ещё нужны.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d61db9d05f42df35",
+      "source": "HX-0227 · Обновление и истечение маршрута с восемью пакетами в очереди в ROUTE-002",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "50971e0403fe913c",
+      "source": "Проверил три режима в обоих направлениях. При обновлении маршрутов дошли 8 193 байта. Без обновления передача остановилась на 4 608 байтах, пока подпись ещё действовала. После отзыва права получатель подтвердил 3 584 байта. В каждом направлении узел отклонил все восемь пакетов в очереди.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b4d223b6f011c4cf",
+      "source": "После пробного запуска сократил интервал с 750 до 650 мс, чтобы очередь заполнялась до истечения маршрута. Пять тестов проверяют 1 360 кадров, подписи, порядок смены состояния и отказ при подменах. Узел сообщил о 16 633–24 346 мкс от заполнения очереди до конца обработки.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "4c8fecdb3f7468b4",
@@ -5072,19 +5172,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "ecaefc3ec9194168",
       "source": "Запуски по ревизии 94ce9b6fc7b8fa201648c8e71300097446114cfd. Проверка по d3529f09f36f86b5b7b560619309b7b37f4ac0a9. Один оператор, локальные виртуальные линии, общие часы и управляемая очередь. Задержка подтверждения в реестре и распространения между независимыми сетями не измерена.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "736e2a6094a9f36a",
