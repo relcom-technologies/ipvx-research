@@ -85,6 +85,7 @@ type command struct {
 	Codec      string
 	WindowLoss bool
 	Renew256   bool
+	Timed      bool
 	Op         string
 	Origin     int64
 	Ms         uint64

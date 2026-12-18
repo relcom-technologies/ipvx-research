@@ -63,7 +63,7 @@ class WindowPeer(Endpoint):
                   and all(t[0] == 1 for t in s.flight.values()) and not s.acked, "incomplete window")
             self.exclude(R, "receipt timeout")
             self.events["retry_us"] = self.elapsed()
-        for plain in s.poll(self.ms, before=self.end):
+        for plain in s.poll(self.ms, before=self.send_limit()):
             pos = HEADER.unpack_from(plain)[5]
             if pos >= self.cut:
                 attempt, _ = s.flight[pos]

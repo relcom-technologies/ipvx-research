@@ -96,6 +96,9 @@ class Endpoint(Live):
         if self.seen != set(self.links):
             return
         self.seen.clear()
+        self.renewed()
+
+    def renewed(self):
         if self.sender:
             check(self.sender.paused and self.sender.base == self.end and not self.sender.flight,
                   "unscheduled announcement")

@@ -14,6 +14,7 @@ type liveLoop struct {
 	*actor
 	size, cut, end, source int
 	renewal                int
+	timed                  *routeTimer
 	elapsed                func() int64
 	send                   func(queued)
 	signal                 func(meta)
@@ -88,6 +89,7 @@ func (l *liveLoop) duplicate(peer, pos int) {
 }
 
 func (l *liveLoop) promote() {
+	demand(l.timed == nil || !l.timed.waiting, unavailable)
 	demand(l.source != 0 && l.n != 3 && !l.rebinding && len(l.seen) == 0 && len(l.pending) == 0 &&
 		len(l.view.outbox) == 0 && l.held == nil, unavailable)
 	if l.n <= 2 {
@@ -127,6 +129,9 @@ func (l *liveLoop) tick() {
 	if s == nil || !s.sender || l.paused || s.base == s.total {
 		return
 	}
+	if l.timed != nil && l.renewTick() {
+		return
+	}
 	if s.base == l.end {
 		demand(len(s.sent) == 0 && len(s.acked) == 0, invalid)
 		if s.base == l.cut {
@@ -145,6 +150,9 @@ func (l *liveLoop) tick() {
 		l.events["retry_us"] = l.elapsed()
 	}
 	end := l.end
+	if l.timed != nil {
+		end = l.timedLimit(end)
+	}
 	if l.codec != nil && l.head.Height == 2 && s.base <= l.guardOffset() {
 		end = min(end, l.guardOffset()+chunk)
 	}
@@ -191,15 +199,23 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 		if l.stream.sender {
 			l.paused = false
 			l.events["ready_us"] = l.elapsed()
+			if l.timed != nil {
+				l.events["timed_origin"] = l.ms
+				l.timed.due = l.ms + 1500
+			}
 		}
 		return
 	}
-	demand(!l.seen[peer] && l.stream != nil, routeError)
+	demand(!l.seen[peer] && (l.stream != nil || l.timed != nil), routeError)
 	l.seen[peer] = true
 	if len(l.seen) < len(l.links) {
 		return
 	}
 	clear(l.seen)
+	if l.timed != nil {
+		l.renewed()
+		return
+	}
 	if l.stream.sender {
 		demand(l.paused && l.stream.base == l.end && len(l.stream.sent) == 0, unavailable)
 		l.paused = false
