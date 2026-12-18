@@ -69,7 +69,7 @@ class NativeLab(EthernetLab):
             return Lab.ask(self, n, "update", **pins)
         return super().ask(n, op, **kwargs)
 
-    def check_boot(self, path):
+    def check_boot(self, path, *, expected=15):
         audit_links()
         self.boot.flush()
         delta = counters()
@@ -81,8 +81,8 @@ class NativeLab(EthernetLab):
                                  self.frames_boot[n,issuer], self.bytes_boot[n,issuer], 0, 0],
                       "bootstrap counters")
                 delta[dev] = values
-        check(sum(self.frames_boot.values()) == 15, "missing bootstrap frames")
-        return dict(frames=15, octets=sum(self.bytes_boot.values()), counters=delta, pins=self.pins,
+        check(sum(self.frames_boot.values()) == expected, "missing bootstrap frames")
+        return dict(frames=expected, octets=sum(self.bytes_boot.values()), counters=delta, pins=self.pins,
                     sha256=sha256(path.read_bytes()).hexdigest())
 
 
