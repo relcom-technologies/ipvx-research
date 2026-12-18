@@ -1,0 +1,114 @@
+{
+  "scope": "isolated Linux veth, one namespace, synthetic registry and clock",
+  "compact": false,
+  "source_nft": 1,
+  "destination_nft": 2,
+  "resolved_name": "two.lab",
+  "bytes": 8193,
+  "source_sha256": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+  "destination_sha256": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+  "initial_checkpoint": "ae46e86188d7679ede1bab97e1019b5d638e3d55a50ef39af056a1594a43ca19",
+  "final_checkpoint": "6c286728c7c306f24399e5d124e89ac546d66aeeaf493a9c1f11edb6cb4d8907",
+  "full_frames": 283,
+  "compact_records": 0,
+  "body_bytes": {
+    "full": 300162
+  },
+  "primary_stopped": true,
+  "dropped_receipt": {
+    "at_chunk": 36,
+    "message": "4baacc7a355164a64dc8600f6c54124c2c6e3b230e9a454c2560ee3d89e601e9",
+    "packet": "8ce7ececa67de8ed5cb2f4420f704eaeec8f189a692d2d4628e317b9e24be83e"
+  },
+  "alternate_retry": {
+    "message": "4baacc7a355164a64dc8600f6c54124c2c6e3b230e9a454c2560ee3d89e601e9",
+    "packet": "cb3a6c99dbaaf50378042e10afe1e52ad805050857f78d1233b048b4d120126f"
+  },
+  "new_deliveries": 65,
+  "duplicates": 1,
+  "completed_receipts": 65,
+  "relay_after_withdrawal": "POLICY_DENIED",
+  "source_after_withdrawal": "NO_AUTHORIZED_ROUTE",
+  "local_transfer_ms": 230,
+  "ethernet_octets": 304124,
+  "c99_kinds": {
+    "1": 4,
+    "2": 4,
+    "3": 4,
+    "4": 8,
+    "5": 133,
+    "6": 130
+  },
+  "pcap_sha256": "b31e61a158645860b8b1d87127157dd152e57cee4537731f8df83cf184eb7eac",
+  "link_deltas": {
+    "ix13": [
+      39,
+      42338,
+      37,
+      39724,
+      0,
+      0
+    ],
+    "ix31": [
+      37,
+      39724,
+      39,
+      42338,
+      0,
+      0
+    ],
+    "ix32": [
+      39,
+      42482,
+      37,
+      39580,
+      0,
+      0
+    ],
+    "ix23": [
+      37,
+      39580,
+      39,
+      42482,
+      0,
+      0
+    ],
+    "ix24": [
+      33,
+      34322,
+      32,
+      35197,
+      0,
+      0
+    ],
+    "ix42": [
+      32,
+      35197,
+      33,
+      34322,
+      0,
+      0
+    ],
+    "ix41": [
+      33,
+      34466,
+      33,
+      36015,
+      0,
+      0
+    ],
+    "ix14": [
+      33,
+      36015,
+      33,
+      34466,
+      0,
+      0
+    ]
+  },
+  "profile": "ca50263d77ecf54c0a1fe4c65434907f7f8d403b32c65745ed0ea066c8acb7fc",
+  "machine": "aarch64",
+  "kernel": "7.0.14-linuxkit",
+  "python": "3.12.16",
+  "links_removed": true
+}
