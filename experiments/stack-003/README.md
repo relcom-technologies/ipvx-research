@@ -92,3 +92,19 @@ production key recovery, reboot or power-loss test. Recovery after a crash
 during initial provisioning or before any cursor exists is outside scope.
 A fresh checkpoint transition during transfer needs a separate design.
 The experiments use no live registry, physical links or external operators.
+
+## Results on 2026-12-18
+
+The [20 local runs](result.json) used revision
+`f506be112e425d721169283e8de7228c9da1d0b2`. All 18 short transfers
+survived the specified interruption. For the two link faults the receiver
+reopened all 8,193 bytes. The retry returned a receipt without appending
+a second copy. No session survived an endpoint restart.
+
+Both 1,000,000-byte runs restored a confirmed prefix of 500,096 bytes.
+Each needed one retry through S and delivered 7,813 unique chunks in
+7,814 attempts. Each sender journal had 7,813 completed receipts plus
+one request left without a receipt after the withdrawal probe. The SHA-256
+of each reopened output matched the independent byte pattern. Separate
+tests reject withdrawal during an outage, changed keys, missing journals,
+damaged bytes, forged cursors and an exhausted retry budget.

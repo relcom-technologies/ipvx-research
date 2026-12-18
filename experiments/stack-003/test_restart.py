@@ -1,6 +1,7 @@
 """Protocol, disk and fault-boundary regression tests. No external interfaces."""
 from contextlib import closing
 from hashlib import sha256
+import json
 from pathlib import Path
 import secrets
 import sqlite3
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 
 from exercise_restart import A, B, PHASES, run
-from actor import Actor, Ed25519PrivateKey
+from actor import Actor, Ed25519PrivateKey, RX
 from network import EPOCH, START, issue, registry
 from bcp.wire import Reject
 from bcp.journal import Journal
@@ -203,6 +204,18 @@ class ReopenTrust(unittest.TestCase):
 
 
 class Faults(unittest.TestCase):
+    def test_published_runs(self):
+        report = json.loads(Path(__file__).with_name("result.json").read_bytes())
+        expected = [(p,n,8193) for p in PHASES for n in (A,B)]
+        expected.extend([("after-sync", A, 1000000), ("after-receipt", B, 1000000)])
+        self.assertEqual(len(report["cases"]), len(expected))
+        for row, item in zip(report["cases"], expected, strict=True):
+            self.assertEqual((row["phase"], row["source"], row["bytes"]), item)
+            self.assertEqual({row["source"], row["destination"]}, {A,B})
+            self.assertEqual(row["stopped"], row["destination"] if row["phase"] in RX else row["source"])
+            self.assertEqual(row["reopened"]["resolved"], B if row["stopped"] == A else A)
+            check_result(self, row)
+
     def test_exit_boundaries_both_directions(self):
         for phase in PHASES:
             for source in (A, B):

@@ -36,7 +36,13 @@ do not meet the external acceptance exercise below.
 The [disk-backed variant](../experiments/stack-001/README.md#disk-backed-variant)
 used SQLite and file storage in the same four-process test. Both 1 MB
 transfers preserved 7,813 unique delivery records and completed receipts
-after a relay exit. Durable application recovery after endpoint loss is open.
+after a relay exit.
+
+[STACK-003](../experiments/stack-003/README.md) recovered file and journal
+progress after abrupt sender or receiver exit across 20 local runs. Both
+1 MB transfers restarted from a 500,096-byte prefix and completed on the
+alternate path. These tests require the same authenticated checkpoint and
+a surviving supervisor. Host loss and full storage rollback remain open.
 
 [STACK-002](../experiments/stack-002/README.md) repeated both directions
 over four isolated Linux veth pairs. The recorded 1 MB transfers each
