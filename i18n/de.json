@@ -3360,5 +3360,21 @@
   "66e666850a8a80d9": "experiments/bcp02-net-001-l/test_timeline.py",
   "6f5710162187af76": "experiments/bcp02-net-001-l/observe.py",
   "c3118e15ff6bd946": "experiments/bcp02-net-001-l/test_observe.py",
-  "93d229f725e4c095": "Revisionen 0b3aef1 und 5ce0cbc. Header und Finalität sind im Test simuliert. Die Prüfung von Helios auf der VM erfolgt separat. Für NET-001-L liegt keine Startgenehmigung vor."
+  "93d229f725e4c095": "Revisionen 0b3aef1 und 5ce0cbc. Header und Finalität sind im Test simuliert. Die Prüfung von Helios auf der VM erfolgt separat. Für NET-001-L liegt keine Startgenehmigung vor.",
+  "f1e9b666e020df54": "211 Ereignisse bis HX-0211 mit Autoren, Begründungen, Prüfungen und Einschränkungen.",
+  "7335e9309a7d4c9d": "421.6 KiB · 12 Dateien",
+  "a6f40e505670a6b8": "HX-0211 · NAME-001 und Ereignisprüfung für NET-001-L",
+  "880e4b823d8d00db": "Ich habe ein Nachweisformat für IPvX-Namen vorgeschlagen. Meine beiden Implementierungen in Python und Go lieferten für 40 Beispiele dieselben Ergebnisse. Im Modell prüfte ich Namensübertragung, Löschung und widersprüchliche finalisierte Zustände. Für NET-001-L prüfte ich die Ereignisse aus 24 Aufrufen in einer lokalen EVM und ergänzte die Auswertung der Helios-Intervalle.",
+  "69466750a3d02b0d": "Nur ein geprüfter Nachweis eines fehlenden Eintrags belegt, dass ein Name fehlt. Die Weiterleitungsrechte werden getrennt geprüft. Im ersten Belegtest erwartete ich die alte Regelversion. Der Vertrag erhöht die Version vor dem Ereignis Withdrawn. Ich korrigierte die Prüfung und wiederholte die Tests.",
+  "85b39dafe47a391e": "experiments/name-001/README.md",
+  "f1c8effb6282434c": "experiments/name-001/model.py",
+  "6b7bb9e61aab6950": "experiments/name-001/names.py",
+  "72b34b37287f2190": "experiments/name-001/reader.go",
+  "b08a28ddfe517014": "experiments/name-001/vectors.json",
+  "873f5244d4bca74e": "experiments/name-001/test_names.py",
+  "c627a6efcde9a1b5": "experiments/name-001/reader_test.go",
+  "2c1ae93a1d37c801": "experiments/bcp02-net-001-l/inclusion.mjs",
+  "d925dcb88b9b6f84": "experiments/bcp02-net-001-l/cadence.py",
+  "85fecd9fda6384e2": "experiments/bcp02-net-001-l/test_cadence.py",
+  "4288ebfe12293c23": "Revisionen b7629a3 und fd1bd34. Registerwurzel, Zustimmungen der Eigentümer und Finalität sind Testvorgaben. Eine externe Implementierung und die Ausführung von NET-001-L stehen noch aus."
 }

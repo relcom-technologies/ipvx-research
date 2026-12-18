@@ -3360,5 +3360,21 @@
   "66e666850a8a80d9": "experiments/bcp02-net-001-l/test_timeline.py",
   "6f5710162187af76": "experiments/bcp02-net-001-l/observe.py",
   "c3118e15ff6bd946": "experiments/bcp02-net-001-l/test_observe.py",
-  "93d229f725e4c095": "Revisions 0b3aef1 and 5ce0cbc. Test headers and finality are synthetic. The VM check of Helios is separate. NET-001-L has no run permit."
+  "93d229f725e4c095": "Revisions 0b3aef1 and 5ce0cbc. Test headers and finality are synthetic. The VM check of Helios is separate. NET-001-L has no run permit.",
+  "f1e9b666e020df54": "211 events through HX-0211 with authors, rationale, checks and limitations.",
+  "7335e9309a7d4c9d": "421.6 KiB · 12 files",
+  "a6f40e505670a6b8": "HX-0211 · NAME-001 and NET-001-L event verification",
+  "880e4b823d8d00db": "I proposed a proof format for IPvX names. My two readers in Python and Go agreed on 40 examples. I tested name transfer, deletion and conflicting finalized states in a model. For NET-001-L I checked the events from 24 calls in a local EVM and added a Helios interval analyzer.",
+  "69466750a3d02b0d": "Only verified absence of a record establishes that a name is missing. Forwarding rights are checked separately. I expected the previous rule version in the first receipt test. The contract increments the version before emitting Withdrawn. I corrected the check and reran the tests.",
+  "85b39dafe47a391e": "experiments/name-001/README.md",
+  "f1c8effb6282434c": "experiments/name-001/model.py",
+  "6b7bb9e61aab6950": "experiments/name-001/names.py",
+  "72b34b37287f2190": "experiments/name-001/reader.go",
+  "b08a28ddfe517014": "experiments/name-001/vectors.json",
+  "873f5244d4bca74e": "experiments/name-001/test_names.py",
+  "c627a6efcde9a1b5": "experiments/name-001/reader_test.go",
+  "2c1ae93a1d37c801": "experiments/bcp02-net-001-l/inclusion.mjs",
+  "d925dcb88b9b6f84": "experiments/bcp02-net-001-l/cadence.py",
+  "85fecd9fda6384e2": "experiments/bcp02-net-001-l/test_cadence.py",
+  "4288ebfe12293c23": "Revisions b7629a3 and fd1bd34. The registry root, owner approvals and finality are test inputs. An external implementation and the NET-001-L run are still pending."
 }
