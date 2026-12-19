@@ -37,6 +37,7 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
 
     RPC not listening during startup is reported separately. Once reachable,
     a failed probe or read terminates the series. No read can be retried.
+    Count a window only after a later busy sample confirms its closure.
     """
     require(clock_trusted is True and type(seconds) is int and 1 <= seconds <= 2100
             and type(windows) is int and 1 <= windows <= 4, "TIME_UNTRUSTED")
@@ -46,7 +47,7 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
     transport = LoopbackHTTP(LoopbackEndpoint(config["endpoint"]))
     start, epoch = monotonic(), wall()
     ready = reached = False
-    count = 0
+    closed = 0
     store = None
     try:
         while monotonic() - start < seconds:
@@ -54,7 +55,8 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
             utc = int(wall())
             elapsed = at - start
             require(abs(elapsed - (utc - epoch)) <= 5, "TIME_UNTRUSTED")
-            tick = {"elapsed_ms": round(elapsed * 1000), "utc": utc}
+            # Keep a sample just inside the open interval below the limit.
+            tick = {"elapsed_ms": int(elapsed * 1000), "utc": utc}
             try:
                 status, = transport.batch([("eth_syncing", [])], 3.0)
             except Reject as err:
@@ -64,6 +66,8 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
             else:
                 reached = True
                 require(status is False or (type(status) is dict and bool(status)), "STATE_UNAVAILABLE")
+                if monotonic()-start >= seconds:
+                    break
                 available = status is False
                 emit(dict(tick, event="probe", ready=available))
                 if available and not ready:
@@ -72,22 +76,25 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
                         binding = run6_binding(checkpoint=checkpoint, bootstrap=anchor,
                                                binary_sha256=binary_digest)
                         store = Store(":memory:", binding.fingerprint)
+                    if monotonic()-start >= seconds:
+                        break
                     if diagnostic is not None:
-                        diagnostic(dict(event="read_start", window=count+1, elapsed_ms=tick["elapsed_ms"]))
+                        diagnostic(dict(event="read_start", window=closed+1, elapsed_ms=tick["elapsed_ms"]))
                     cp = recheck_deployment(binding, store, clock_trusted=clock_trusted, now=wall,
                                             diagnostic=diagnostic)
-                    count += 1
                     end = int(wall())
-                    emit(dict(event="verified", window=count, utc=end, block=cp.number,
+                    emit(dict(event="verified", window=closed+1, utc=end, block=cp.number,
                               block_hash=hx(cp.block_hash), state_root=hx(cp.state_root),
                               header_time=cp.timestamp, age=end-cp.timestamp, profile=hx(binding.profile),
                               binding=hx(binding.fingerprint), bootstrap_block=anchor.number,
-                              elapsed_ms=round((monotonic()-start)*1000)))
-                if ready and not available and count == windows:
-                    return count
+                              elapsed_ms=int((monotonic()-start)*1000)))
+                if ready and not available:
+                    closed += 1
+                    if closed == windows:
+                        return closed
                 ready = available
             sleep(max(0, min(PROBE_SECONDS - (monotonic() - at), seconds - (monotonic() - start))))
-        return count
+        return closed
     finally:
         if store is not None:
             store.close()
@@ -111,8 +118,11 @@ def main():
             print(json.dumps(row, separators=(",", ":")), file=sys.stderr, flush=True)
         count = observe(checkpoint, binary_digest, emit=emit, clock_trusted=args.clock_synchronized,
                         diagnostic=stages if args.diagnostic else None)
+        if count != 4:
+            emit(dict(event="cutoff", closed_windows=count, utc=int(time.time())))
+            return 2
         emit(dict(event="end", verified_windows=count, utc=int(time.time())))
-        return 0 if count == 4 else 2
+        return 0
     except Reject as error:
         emit(dict(event="stopped", reason=error.code, utc=int(time.time())))
         return 2

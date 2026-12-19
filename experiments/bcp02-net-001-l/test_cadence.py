@@ -19,6 +19,51 @@ def sample():
 
 
 class TestCadence(unittest.TestCase):
+    def test_explicit_cutoff_preserves_unclosed_read_without_inventing_duration(self):
+        rows = list(sample())[:-2]
+        start = rows[0]["utc"]
+        rows.extend(dict(event="probe", utc=start+t, elapsed_ms=1000*t, ready=True)
+                    for t in range(1205, 2100, 5))
+        end = dict(event="cutoff", utc=start+2100, closed_windows=3)
+        result = summarize(rows+[end])
+        self.assertEqual(result["outcome"], "CUTOFF")
+        self.assertEqual(len(result["windows"]), 3)
+        self.assertEqual(result["unclosed_window"]["block"], 1004)
+        self.assertNotIn("sampled_duration_ms", result["unclosed_window"])
+        self.assertIsNone(result["failed_opening"])
+        for bad in (dict(end, closed_windows=4), dict(end, closed_windows=2),
+                    dict(end, closed_windows=True), dict(end, utc=start+1205),
+                    dict(event="end", utc=start+2100, verified_windows=4), None):
+            with self.assertRaises(ValueError):
+                summarize(rows+[bad])
+        with self.assertRaises(ValueError):
+            summarize(rows)
+
+    def test_cutoff_without_any_opening(self):
+        start = next(sample())
+        rows = [start]+[dict(event="probe", utc=start["utc"]+t, elapsed_ms=t*1000, ready=False)
+                        for t in range(0, 2100, 5)]
+        rows.append(dict(event="cutoff", utc=start["utc"]+2100, closed_windows=0))
+        result = summarize(rows)
+        self.assertEqual(result["outcome"], "CUTOFF")
+        self.assertEqual(result["windows"], [])
+        self.assertIsNone(result["unclosed_window"])
+        self.assertIsNone(result["unverified_opening_ms"])
+        rows[-2]["ready"] = True
+        pending = summarize(rows)
+        self.assertEqual(pending["outcome"], "CUTOFF")
+        self.assertEqual(pending["unverified_opening_ms"], 2095000)
+        self.assertIsNone(pending["unclosed_window"])
+
+    def test_late_busy_sample_cannot_complete_a_series(self):
+        rows = list(sample())
+        for seconds in (2100, 2105):
+            end = rows[0]["utc"]+seconds
+            rows[-2].update(elapsed_ms=seconds*1000, utc=end)
+            rows[-1].update(utc=end)
+            with self.assertRaises(ValueError):
+                summarize(rows)
+
     def test_explicit_stop_never_counts_as_a_success_or_a_closed_window(self):
         rows = list(sample())[:-3]
         rows.append(dict(event="stopped", utc=rows[-1]["utc"]+3, reason="STATE_UNAVAILABLE"))

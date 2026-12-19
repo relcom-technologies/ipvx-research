@@ -42,10 +42,16 @@ def summarize(rows):
           and type(start["transactions"]) is int and start["transactions"] == 0
           and word(start["checkpoint"]) and start["checkpoint"] != PIN["checkpoint"]
           and start["binary"] == PIN["helios_binary_sha256"], "unexpected startup")
+    check(type(end) is dict, "terminal event type")
     stopped = end.get("event") == "stopped"
+    cutoff = end.get("event") == "cutoff"
     if stopped:
         fields(end, "reason")
         check(end["reason"] == "STATE_UNAVAILABLE", "unclassified failure")
+    elif cutoff:
+        fields(end, "closed_windows")
+        check(type(end["closed_windows"]) is int and 0 <= end["closed_windows"] < 4,
+              "cutoff count")
     else:
         fields(end, "verified_windows")
         check(end["event"] == "end" and end["verified_windows"] == 4
@@ -94,7 +100,9 @@ def summarize(rows):
             opened = dict(first_ready_ms=pending, verified_ms=t, block=row["block"], age_s=row["age"])
             pending = None
             continue
-        check(pending is None and len(windows) < 4, "missing or extra sample")
+        # A verification already in flight can finish after the observation
+        # budget. A new probe cannot establish closure outside that budget.
+        check(pending is None and len(windows) < 4 and t < 2100000, "missing, late or extra sample")
         if previous_tick is not None:
             gaps.append(t-previous_tick)
             check(t - previous_tick >= 4999, "probe interval")
@@ -122,14 +130,25 @@ def summarize(rows):
         if windows:
             periods.append(pending - windows[-1]["first_ready_ms"])
         failed = dict(first_ready_ms=pending, reason=end["reason"], stopped_utc=end["utc"])
+    elif cutoff:
+        # A cutoff is an explicit, incomplete 35-minute observation.
+        # Never infer one from a missing terminal record.
+        check(len(windows) == end["closed_windows"]
+              and 2095 <= end["utc"]-start["utc"] <= 2135
+              and 0 <= end["utc"]-utc <= 31, "incomplete cutoff")
     else:
         check(len(windows) == 4 and utc <= end["utc"] <= utc+5, "incomplete windows")
-    return dict(outcome="STOPPED" if stopped else "COMPLETED", failed_opening=failed,
-                windows=windows, ready_intervals_ms=periods, header_intervals_s=deltas,
-                previous_header_margin_s=margins, startup_samples=startups, probes=probes,
-                max_probe_interval_ms=max(gaps, default=None),
-                max_read_ms=max((w["verified_ms"]-w["first_ready_ms"] for w in windows), default=None),
-                last_sample_ms=elapsed)
+    outcome = "STOPPED" if stopped else "CUTOFF" if cutoff else "COMPLETED"
+    summary = dict(outcome=outcome, failed_opening=failed,
+                   windows=windows, ready_intervals_ms=periods, header_intervals_s=deltas,
+                   previous_header_margin_s=margins, startup_samples=startups, probes=probes,
+                   max_probe_interval_ms=max(gaps, default=None),
+                   max_read_ms=max((w["verified_ms"]-w["first_ready_ms"] for w in windows), default=None),
+                   last_sample_ms=elapsed)
+    if cutoff:
+        summary["unclosed_window"] = opened
+        summary["unverified_opening_ms"] = pending
+    return summary
 
 
 def audit(path):
