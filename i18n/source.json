@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "ef1f72535e692eb9",
-      "source": "267 событий по HX-0267; авторы, основания, проверки и ограничения.",
+      "id": "9540e599ce2fd75d",
+      "source": "269 событий по HX-0269; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "a5e3b856259ed0bb",
-      "source": "513.7 КиБ · 12 файлов",
+      "id": "e3fe50257d732e6b",
+      "source": "516.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "12c9b7ae4898d8b0",
-      "source": "HX-0267 · Автономная проверка клиента и восемь заданий для производителей",
+      "id": "87092a325435a519",
+      "source": "HX-0269 · Первый ответ клиента Node.js и два обмена по миллиарду байт",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "098d6b061f16fd12",
-      "source": "В INTEROP-008 приёмники Go и Python совпали с ожидаемыми результатами в 32 сценариях. На 456 шагах они сверили 52 повтора и выдали 19 подтверждений с хешем файла. При неверном хеше итогового подтверждения не было. Раздельные архивы заданий и проверки дважды собрались побайтно одинаково. Для восьми локальных ответов совпали 91, 48, 96, 40, 24, 96, 198 и 32 сценария соответственно.",
+      "id": "c2fc2955c4264ff2",
+      "source": "В одной команде Codex по архиву заданий создан третий приёмник. Первый ответ совпал в 32 сценариях. На диске проверены 15 файлов и отсутствие данных после 17 отказов. После четырёх коротких опытов Python передал Go миллиард байт при потере восьмого фрагмента партии. В обратном направлении потерялось последнее подтверждение. Оба файла после повторного открытия совпали с заранее рассчитанным хешем.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,129 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "db50b941ab2454fd",
-      "source": "Известный шаблон байтов не проверял приём произвольного файла. Для отдельного опыта заданы только длина и хеш. Правила IXO2 сохранены. Проверяющий сверяет точный архив и отмечает первый неверный шаг клиента. После двух остановок по времени предел автономной проверки маршрутов увеличен с 5 до 10 минут.",
+      "id": "13c97486ecccb9d1",
+      "source": "Проверка диска дополняет сравнение ответов. Условия и хеши зафиксированы до больших передач. При смене пути приёмники сверили 8 960 и 2 560 повторных байт соответственно. Каждый отправитель получил 97 657 подтверждений.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "98fafc2c93ae493f",
+      "source": "experiments/interop-008/trial/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "30d4c6479d7e6b20",
+      "source": "experiments/interop-008/trial/first.sha256",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6e523bb1ab9f1810",
+      "source": "experiments/interop-008/trial/test_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "06c1e07174ab20d6",
+      "source": "experiments/interop-008/transfer-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c4e01cde05d53e1",
+      "source": "experiments/interop-008/transfer/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3d8da43191df08fd",
+      "source": "experiments/interop-008/transfer/evidence/1000000000-python-prefix7.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93ddec2fafcb220e",
+      "source": "experiments/interop-008/transfer/evidence/1000000000-go-final.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7ca3dcb52bae0e15",
+      "source": "experiments/interop-008/transfer/test_transfer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "0826243efeb10c6d",
+      "source": "Обмен в версии 10791c8759438f5662790f8b12f66e7629a9e7e9. Два процесса и наблюдатель на одном компьютере, локальные каналы и заданные потери. Отказ физического маршрутизатора, независимые операторы и приёмка IPvX 1.0 остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e28c60b6f5ebd47c",
+      "source": "HX-0268 · Проверка исполняемого файла до сетевых запросов NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "8b2d55a21f519e3d",
+      "source": "Новая проверка закрепляет хеши протокола, результата и программы Helios. Внутри ограниченной службы она проверяет права пользователя, режим файла и флаг noexec. Только после этого разрешена одна команда --version с таймаутом 5 секунд. Любой отказ останавливает подготовку.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6382da456d858489",
+      "source": "При предыдущей попытке служба обратилась к источникам до обнаружения запрета на запуск. Локально прошли 107 тестов Python, включая 9 для подготовки, и 6 тестов Node.js.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "aea7a2c70292d998",
+      "source": "experiments/bcp02-net-001-l/preflight/launch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3692851c65243861",
+      "source": "experiments/bcp02-net-001-l/test_launch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e5e0efe20ec62ac5",
+      "source": "Версия 2d837c601d7e05a4de94cea8cac35cbd6ae64da9. Использован тестовый файл. Фактический вывод Helios 0.12.0 ещё не подтверждён. Новых обращений к ВМ или реестру не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "12c9b7ae4898d8b0",
+      "source": "HX-0267 · Автономная проверка клиента и восемь заданий для производителей",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "098d6b061f16fd12",
+      "source": "В INTEROP-008 приёмники Go и Python совпали с ожидаемыми результатами в 32 сценариях. На 456 шагах они сверили 52 повтора и выдали 19 подтверждений с хешем файла. При неверном хеше итогового подтверждения не было. Раздельные архивы заданий и проверки дважды собрались побайтно одинаково. Для восьми локальных ответов совпали 91, 48, 96, 40, 24, 96, 198 и 32 сценария соответственно.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "db50b941ab2454fd",
+      "source": "Известный шаблон байтов не проверял приём произвольного файла. Для отдельного опыта заданы только длина и хеш. Правила IXO2 сохранены. Проверяющий сверяет точный архив и отмечает первый неверный шаг клиента. После двух остановок по времени предел автономной проверки маршрутов увеличен с 5 до 10 минут.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "db135202b48a46cc",
@@ -5027,11 +5142,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "ea4322a1bf3016cd",
       "source": ".github/workflows/name-001.yml",
       "context": "history.html:text:ul/li/a"
@@ -5042,19 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "5b0dbd6fae9d7feb",
       "source": "Версия c53684d6e4e0bbb39b184dd6f5cfcd20fbea5bde. Обе программы созданы одной командой. Опыт начинается после проверки прав и подлинности данных. Самостоятельная реализация сторонним производителем, условия распространения и приёмка IPvX 1.0 остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "66bcbe6d0f0ce996",
@@ -5084,11 +5184,6 @@
     {
       "id": "160d3a4a4051686d",
       "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5130,11 +5225,6 @@
       "id": "19ddc2883e8b9560",
       "source": "HX-0264 · Учёт неудачного опроса готовности Helios в NET-001-L",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "3a1d13050e8a2065",
