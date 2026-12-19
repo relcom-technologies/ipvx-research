@@ -9,6 +9,11 @@ typedef struct ix_relay ix_relay;
 /* Nodes are in source order. Keys are RX then TX for DATA, then for ACK. */
 ix_relay *ix_new(unsigned lane, unsigned index, uint64_t total,
                  const uint8_t *nodes, const uint8_t *context, const uint8_t *keys);
+/* Pin an exclusive upper deadline in the same local clock as ix_grant.
+ * Valid range: 1..190000000 us. Renewals cannot move this deadline. */
+ix_relay *ix_new_bounded(unsigned lane, unsigned index, uint64_t total,
+                         const uint8_t *nodes, const uint8_t *context, const uint8_t *keys,
+                         uint64_t hard_until);
 void ix_free(ix_relay *r);
 
 /* All times are monotonic microseconds. The deadline is exclusive. */

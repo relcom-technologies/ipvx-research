@@ -22,18 +22,30 @@ def load(path):
         (lib.ix_free, None, [ptr]),
     ):
         func.restype, func.argtypes = out, args
+    bounded = getattr(lib, "ix_new_bounded", None)
+    if bounded is not None:
+        bounded.restype = ptr
+        bounded.argtypes = [*lib.ix_new.argtypes, c_uint64]
     return lib
 
 
 class Relay:
-    def __init__(self, path, lane, index, total, nodes, context, keys):
+    def __init__(self, path, lane, index, total, nodes, context, keys, *, hard_until=None):
         self.lib = load(path)
         if (len(nodes) != 8 or type(context) is not bytes or len(context) != 32 or
                 type(keys) is not bytes or len(keys) != 128):
             raise ValueError("incorrect provisioned buffer")
         ids = bytes(uint(n, 8) for n in nodes)
-        self.r = self.lib.ix_new(uint(lane, 32), uint(index, 32), uint(total, 64),
-                                 ids, context, keys)
+        args = (uint(lane, 32), uint(index, 32), uint(total, 64), ids, context, keys)
+        if hard_until is None:
+            self.r = self.lib.ix_new(*args)
+        else:
+            if type(hard_until) is not int or not 1 <= hard_until <= 190_000_000:
+                raise ValueError("invalid hard deadline")
+            bounded = getattr(self.lib, "ix_new_bounded", None)
+            if bounded is None:
+                raise ValueError("relay lacks bounded creation")
+            self.r = bounded(*args, hard_until)
         if not self.r:
             raise ValueError("creation rejected")
 

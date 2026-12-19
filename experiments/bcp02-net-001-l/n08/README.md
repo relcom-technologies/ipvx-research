@@ -52,13 +52,15 @@ revision. Building downloads dependencies. The lab itself runs offline.
 The base image is pinned. Distribution packages can change between builds.
 The invocation below starts in the repository root and transfers only
 the fixture and its selected sources through stdin. CI checks the stored
-record without requesting any network capability.
+record without requesting any network capability. This command uses
+the current reader. For the archived source revision in the manifest,
+omit `"$lab/freshness.py"` as it predates the elapsed-time checks.
 
 ```sh
 lab=experiments/bcp02-net-001-l
 image=$(docker build --quiet - < "$lab/n08.Dockerfile")
 COPYFILE_DISABLE=1 tar -cf - \
-  bcp/__init__.py bcp/state.py bcp/wire.py \
+  bcp/__init__.py bcp/state.py bcp/wire.py "$lab/freshness.py" \
   adapters/bcp02/binding.py adapters/bcp02/codec.py adapters/bcp02/reader.py \
   adapters/bcp02/rpc.py adapters/bcp02/store.py adapters/bcp02/tests/fixtures.py \
   adapters/bcp02/tests/contract-reads.json lightclient/bcp02/light.py \

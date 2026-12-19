@@ -10,6 +10,8 @@ import time
 
 from adapters.bcp02.binding import Selection
 from adapters.bcp02.codec import CHAIN_ID, hexdata
+from freshness import ClockFence, SECOND
+from bcp.state import StateView
 from bcp.wire import Reject, require
 from lightclient.bcp02.light import HELIOS_VERSION, LightAdapter, LightBinding, LoopbackEndpoint
 
@@ -88,34 +90,35 @@ class WindowReader:
         self.selection = selection
         self.wall = wall
         self.monotonic = monotonic
-        self._last_probe = self._last_read = self._previous_time = None
+        self._fence = ClockFence()
+        self._last_probe_ns = self._last_read_ns = None
         self._ready = False
         self._view = None
         self._failure = None
 
     def _time(self, clock_trusted):
-        current = self.monotonic()
-        utc = int(self.wall())
-        if self._previous_time is not None:
-            before, previous_utc = self._previous_time
-            if current < before or abs((utc - previous_utc) - (current - before)) > 5:
-                self._failure = "TIME_UNTRUSTED"
-        if clock_trusted is not True:
-            self._failure = "TIME_UNTRUSTED"
-        self._previous_time = current, utc
-        if self._failure == "TIME_UNTRUSTED":
+        return self._fence.sample(self.monotonic(), self.wall(), clock_trusted=clock_trusted)
+
+    def _check_failure(self):
+        if self._failure == "STATE_UNAVAILABLE" and self._view is not None:
+            # N08 reports stale L once its age limit passes, even after the
+            # mandatory read failed and the cache stopped serving packets.
+            last = self._view.latest
+            self._fence.until_ns(StateView(last, last, self._view.attestation))
+        if self._failure:
             raise Reject(self._failure)
-        return current, utc
 
     def current(self, *, clock_trusted):
         """For the current selection only. Both packet C and latest L must be fresh."""
+        return self.current_window(clock_trusted=clock_trusted)[0]
+
+    def current_window(self, *, clock_trusted):
+        """Return the verified view and its exclusive monotonic age limit."""
         _, utc = self._time(clock_trusted)
-        if self._view is not None:
-            self._view.check(self.adapter.binding.profile, self._view.packet.checkpoint, utc)
-        if self._failure:
-            raise Reject(self._failure)
+        self._check_failure()
         require(self._view is not None, "STATE_UNAVAILABLE")
-        return self._view
+        self._view.check(self.adapter.binding.profile, self._view.packet.checkpoint, utc)
+        return self._view, self._fence.until_ns(self._view)
 
     def poll(self, *, clock_trusted, packet_checkpoint=None, confirmed_core_checkpoint=None):
         """Return a new verified view or None when no full read is due.
@@ -124,19 +127,19 @@ class WindowReader:
         A probe cannot attest ancestry or return a view for a different packet.
         """
         start, utc = self._time(clock_trusted)
-        if self._failure:
-            raise Reject(self._failure)
+        self._check_failure()
         required = packet_checkpoint is not None or confirmed_core_checkpoint is not None
-        if not required and self._last_probe is not None and start - self._last_probe < PROBE_SECONDS:
+        if (not required and self._last_probe_ns is not None
+                and start - self._last_probe_ns < PROBE_SECONDS * SECOND):
             return None
-        self._last_probe = start
+        self._last_probe_ns = start
         try:
             syncing, = self.adapter.el.batch([("eth_syncing", [])], 3.0)
             if syncing is not False:
                 require(type(syncing) is dict and bool(syncing) and not required, "STATE_UNAVAILABLE")
                 self._ready = False
                 return None
-            if self._ready and not required and start - self._last_read < READY_SECONDS:
+            if self._ready and not required and start - self._last_read_ns < READY_SECONDS * SECOND:
                 return None
             bundle = self.adapter.read(self.selection, now=utc, clock_trusted=clock_trusted,
                                        packet_checkpoint=packet_checkpoint,
@@ -144,13 +147,15 @@ class WindowReader:
             _, ended = self._time(clock_trusted)
             view = bundle.view
             view.check(self.adapter.binding.profile, packet_checkpoint or view.latest.checkpoint, ended)
+            self._fence.until_ns(view)
             self._view = view
-            self._last_read = start
+            self._last_read_ns = start
             self._ready = True
             return view
         except Reject as error:
             self._failure = error.code
-            raise
         except (OSError, ValueError, TypeError):
             self._failure = "STATE_UNAVAILABLE"
-            raise Reject(self._failure) from None
+        if self._failure == "STATE_UNAVAILABLE":
+            self._time(clock_trusted)
+        self._check_failure()

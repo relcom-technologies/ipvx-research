@@ -185,6 +185,7 @@ const (
 type session struct {
 	lanes       [2]lane
 	now         uint64
+	hardUntil   uint64 // STREAM-017 ceiling on both grants. Zero in earlier modes.
 	total       uint64
 	digest      [32]byte
 	rx          *Receiver
@@ -213,13 +214,20 @@ func (s *session) init(m fields, mode string) error {
 		!m.get("lanes", &config) || len(config) != 2 {
 		return errWire
 	}
-	// The two-chunk final batch fixture is for the two STREAM-008 receivers.
-	s.receive7 = mode == "receive7" || mode == "auto7" || mode == "file-receive"
+	window := mode == "window-send" || mode == "window-receive"
+	fileFields := 5
+	if window {
+		if !m.get("hard_until", &s.hardUntil) || s.hardUntil == 0 || s.hardUntil > 190_000_000 {
+			return errWire
+		}
+		fileFields++
+	}
+	s.receive7 = mode == "receive7" || mode == "auto7" || mode == "file-receive" || mode == "window-receive"
 	peers := [2]byte{3, 23}
 	s.renewSend = mode == "renew-send"
-	if mode == "file-send" || mode == "file-receive" || s.renewSend {
+	if window || mode == "file-send" || mode == "file-receive" || s.renewSend {
 		var first byte
-		if len(m) != 5 || s.total == 0 || s.total > objectLimit || !privateDir() || !config[0].get("peer", &first) {
+		if len(m) != fileFields || s.total == 0 || s.total > objectLimit || !privateDir() || !config[0].get("peer", &first) {
 			return errWire
 		}
 		if first == peers[1] {
@@ -233,11 +241,14 @@ func (s *session) init(m fields, mode string) error {
 		if err := s.lanes[i].setup(config[i], peer, used); err != nil {
 			return err
 		}
+		if window && s.lanes[i].until > s.hardUntil {
+			return errWire
+		}
 	}
 	if s.renewSend && (s.lanes[0].until != initialExpiry || s.lanes[1].until != initialExpiry) {
 		return errWire
 	}
-	if mode == "file-send" || s.renewSend {
+	if mode == "file-send" || mode == "window-send" || s.renewSend {
 		if source != 1 {
 			return errWire
 		}
@@ -267,7 +278,7 @@ func (s *session) init(m fields, mode string) error {
 		}
 		return nil
 	}
-	if (mode != "receive" && !s.receive7) || source != 2 || len(m) != 5 {
+	if (mode != "receive" && !s.receive7) || source != 2 || len(m) != fileFields {
 		return errWire
 	}
 	dir, err := os.Getwd()
@@ -462,7 +473,7 @@ func (s *session) grant(m fields) (int, uint64, error) {
 	var id int
 	var until uint64
 	if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("until", &until) ||
-		!grantAllowed(s.lanes[id].until, s.now, until) {
+		(s.hardUntil != 0 && until > s.hardUntil) || !grantAllowed(s.lanes[id].until, s.now, until) {
 		return 0, 0, errWire
 	}
 	s.lanes[id].until = until
@@ -503,7 +514,8 @@ func (s *session) step(m fields) (reply, error) {
 	case s.rx != nil && op == "data" && len(m) == 4:
 		return s.receive(m, nil)
 	case s.rx == nil && op == "send" && len(m) == 2:
-		return s.send(nil)
+		// In the synchronous file mode, reading and sealing use the command's logical time.
+		return s.send(func() uint64 { return now })
 	case s.rx == nil && op == "ack" && len(m) == 4:
 		return s.ack(m)
 	case s.rx == nil && op == "timeout" && len(m) == 2:

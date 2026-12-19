@@ -137,6 +137,66 @@ class ReaderTests(unittest.TestCase):
         self.assertIsNone(self.poll(295))
         self.assertIsNotNone(self.poll(300))
 
+    def test_accumulated_drift_survives_probes_and_is_latched(self):
+        self.poll(0)
+        self.reader.wall = lambda: self.cp.timestamp + 815
+        self.current(3)
+        self.assertIsNone(self.poll(5))
+        with self.assertRaisesRegex(Reject, "TIME_UNTRUSTED"):
+            self.current(5.125)
+        self.reader.wall = lambda: self.cp.timestamp + 815 + self.elapsed
+        with self.assertRaisesRegex(Reject, "TIME_UNTRUSTED"):
+            self.poll(6)
+
+    def test_window_expires_without_extending_a_repeated_read(self):
+        self.reader.wall = lambda: self.cp.timestamp + 815.25 + min(self.elapsed, 985)
+        first = self.poll(0)
+        deadline = 985_750_000_000
+        self.assertEqual(self.reader.current_window(clock_trusted=True), (first, deadline))
+        self.assertEqual(self.poll(985.5), first)
+        self.assertEqual(self.reader.current_window(clock_trusted=True), (first, deadline))
+        with self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.current(985.75)
+        with self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.poll(985.75, confirmed_core_checkpoint=self.cp)
+
+    def test_pair_uses_older_packet_and_a_forward_correction_is_sticky(self):
+        self.poll(0)
+        self.chain.head = 2
+        self.reader.wall = lambda: self.cp.timestamp + 815 + self.elapsed + 2
+        pair = self.poll(5, packet_checkpoint=self.cp)
+        self.assertGreater(pair.latest.checkpoint.timestamp, self.cp.timestamp)
+        self.reader.wall = lambda: self.cp.timestamp + 815 + self.elapsed
+        self.current(6)
+        self.assertEqual(self.reader.current_window(clock_trusted=True), (pair, 984_000_000_000))
+        with self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.current(984)
+        self.assertEqual(self.poll(984).latest.checkpoint, self.chain.points[2])
+
+    def test_failed_barrier_ages_latest_even_with_utc_lag(self):
+        self.poll(0)
+        self.reader.wall = lambda: self.cp.timestamp + 815 + min(self.elapsed, 985)
+        self.chain.syncing = {"currentBlock": "0x2"}
+        with self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
+            self.poll(985, confirmed_core_checkpoint=self.cp)
+        with self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
+            self.current(985)
+        with self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.current(986)
+
+    def test_expiry_during_full_read_prevents_return(self):
+        self.poll(0)
+        original = self.adapter.read
+
+        def delayed(*args, **kwargs):
+            bundle = original(*args, **kwargs)
+            self.elapsed = 986
+            return bundle
+
+        self.reader.wall = lambda: self.cp.timestamp + 815 + min(self.elapsed, 985)
+        with patch.object(self.adapter, "read", delayed), self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.poll(985)
+
     def test_n08_required_read_failure_never_serves_cached_state(self):
         self.poll(0)
         self.chain.syncing = {"currentBlock": "0x2"}

@@ -1,18 +1,104 @@
 """Exercise the actual binding on both public and reseeded histories."""
 from base64 import b64decode
 from ctypes import create_string_buffer
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import unittest
+from unittest.mock import Mock, patch
 
 from answer import answer
-from binding import load
-from generate import generate
+from binding import Relay, load
+from generate import Corpus, History, generate
 
 
 LIB = os.environ.get("IPVX_RELAY")
 HERE = Path(__file__).resolve().parent
+CONFIG = (1, 4, 43_520, bytes([1, 23, 24, 27, 33, 39, 42, 2]), b"x"*32, bytes(range(128)))
+
+
+class LegacyLibrary(unittest.TestCase):
+    def test_no_implicit_downgrade(self):
+        legacy = Mock(spec=["ix_new", "ix_free"])
+        with patch("binding.load", return_value=legacy):
+            with Relay("old", *CONFIG):
+                pass
+            with self.assertRaisesRegex(ValueError, "lacks bounded creation"):
+                Relay("old", *CONFIG, hard_until=4_000_000)
+        legacy.ix_new.assert_called_once_with(*CONFIG)
+        legacy.ix_free.assert_called_once()
+
+
+@unittest.skipUnless(LIB, "set IPVX_RELAY to a trusted local build")
+class HardDeadline(unittest.TestCase):
+    def test_creation(self):
+        lib = load(LIB)
+        for hard in (0, 190_000_001, 2**64-1):
+            self.assertIsNone(lib.ix_new_bounded(*CONFIG, hard))
+        for hard in (False, True, 1.0, "1", -1, 0, 190_000_001, 2**64+1):
+            with self.subTest(hard=hard), self.assertRaisesRegex(ValueError, "hard deadline"):
+                Relay(LIB, *CONFIG, hard_until=hard)
+        with self.assertRaises(TypeError):
+            Relay(LIB, *CONFIG, 1)
+        for hard in (1, 190_000_000):
+            with Relay(LIB, *CONFIG, hard_until=hard) as relay:
+                relay.grant(hard-1, hard)
+                self.assertTrue(relay.current(hard-1))
+                self.assertFalse(relay.current(hard))
+
+    def test_no_clipping_or_revival(self):
+        for initial in (False, True):
+            with self.subTest(initial=initial), Relay(LIB, *CONFIG, hard_until=4_000_000) as relay:
+                if initial:
+                    relay.grant(0, 3_000_000)
+                with self.assertRaises(ValueError):
+                    relay.grant(2_500_000, 4_000_001)
+                self.assertFalse(relay.current(2_500_000))
+                with self.assertRaises(ValueError):
+                    relay.grant(2_500_000, 4_000_000)
+
+    def test_repeated_extensions(self):
+        with Relay(LIB, *CONFIG, hard_until=9_000_000) as relay:
+            relay.grant(0, 4_000_000)
+            relay.grant(2_500_000, 6_700_000)
+            relay.grant(6_699_999, 9_000_000)
+            self.assertTrue(relay.current(8_999_999))
+            self.assertFalse(relay.current(9_000_000))
+            with self.assertRaises(ValueError):
+                relay.grant(8_999_999, 9_000_001)
+        for at, until in ((9, 2000), (10, 1000), (1000, 2000), (100, 4_500_101)):
+            with self.subTest(at=at), Relay(LIB, *CONFIG, hard_until=9_000_000) as relay:
+                relay.grant(10, 1000)
+                with self.assertRaises(ValueError):
+                    relay.grant(at, until)
+
+    def test_data_and_ack_at_ingress_and_release(self):
+        hard = 6_700_000
+        for side, index in ((0, 4), (1, 3)):
+            history = History(Corpus("bounded"), lane=1, index=index, total=43_520)
+            history.batch(start=40_960)
+            args = (1, index, history.total, history.nodes, history.context, b"".join(history.keys))
+            first, second, ack = (b64decode(op[3]) for op in history.ops)
+            for when in (hard-1, hard, hard+1):
+                for held in (False, True):
+                    with self.subTest(side=side, when=when, held=held), \
+                            Relay(LIB, *args, hard_until=hard) as relay:
+                        relay.grant(0, 4_000_000)
+                        relay.frame(0, 2_000_000, first)
+                        relay.grant(2_500_000, hard)
+                        if side:
+                            relay.frame(0, 2_500_001, second)
+                        frame = ack if side else second
+                        if not held and when >= hard:
+                            # The binding also checks the untouched output buffer.
+                            with self.assertRaisesRegex(ValueError, "frame rejected"):
+                                relay.frame(side, when, frame)
+                            self.assertFalse(relay.current(hard-1))
+                            continue
+                        candidate = relay.frame(side, hard-2 if held else when, frame)
+                        self.assertEqual(sha256(candidate).hexdigest(), history.results[1+side])
+                        self.assertEqual(relay.current(when), when < hard)
 
 
 @unittest.skipUnless(LIB, "set IPVX_RELAY to a trusted local build")

@@ -9,6 +9,7 @@ import sqlite3
 import time
 
 from adapters.bcp02.reader import Bundle
+from freshness import SECOND
 from bcp.state import StateView
 from bcp.wire import Checkpoint, Reject, require
 from lightclient.bcp02.light import LightAdapter, NO_CL_ROOT
@@ -28,7 +29,7 @@ class SnapshotPort:
         require(type(adapter) is LightAdapter, "STATE_UNAVAILABLE")
         self.binding, self.limits = adapter.binding, adapter.limits
         self._reader = WindowReader(adapter, selection, wall=wall, monotonic=monotonic)
-        self._tip = self._resumed = self._failure = self._polled = None
+        self._tip = self._resumed = self._failure = self._polled_ns = None
         self._history = {}
 
     def _anchor(self):
@@ -50,7 +51,7 @@ class SnapshotPort:
         try:
             view = self._reader.poll(clock_trusted=clock_trusted,
                                      confirmed_core_checkpoint=self._tip if barrier else resume)
-            self._polled = self._reader._last_probe
+            self._polled_ns = self._reader._last_probe_ns
             if view is None:
                 return None
             if resume is not None:
@@ -77,9 +78,9 @@ class SnapshotPort:
         current = self._reader.current(clock_trusted=clock_trusted)
         if self._failure:
             raise Reject(self._failure)
-        wall = int(self._reader.wall())
+        tick, wall = self._reader._time(clock_trusted)
         require(type(now) is int and abs(wall-now) <= 5, "TIME_UNTRUSTED")
-        require(self._polled is not None and self._reader.monotonic()-self._polled <= PROBE_SECONDS + 1,
+        require(self._polled_ns is not None and tick-self._polled_ns <= (PROBE_SECONDS + 1)*SECOND,
                 "STATE_UNAVAILABLE")
         require(current.latest.checkpoint == self._tip, "STATE_CONFLICT")
         cp = self._tip if packet_checkpoint is None else packet_checkpoint
@@ -92,4 +93,5 @@ class SnapshotPort:
         view = StateView(self._history[cp], current.latest, attestation)
         view.check(self.binding.profile, cp, wall)
         view.check(self.binding.profile, cp, now)
+        self._reader._fence.until_ns(view)
         return Bundle(view, NO_CL_ROOT, 0, 0, selection)

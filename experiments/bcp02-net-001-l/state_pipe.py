@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 from adapters.bcp02.binding import Limits
 from adapters.bcp02.reader import Bundle
+from freshness import ClockFence, SECOND
 from bcp.state import Attestation, Connection, Edge, Node, Snapshot, StateView
 from bcp.wire import Checkpoint, Reader, Reject, fixed, require, uint
 from lightclient.bcp02.light import NO_CL_ROOT
@@ -31,7 +32,7 @@ ERRORS = (None, "STATE_UNAVAILABLE", "STATE_CONFLICT", "STATE_STALE",
 ATTESTED = Attestation(True, True, True, True, True, "finalized", False, False, True, True)
 BODY = 80 + 3*94 + 4*99 + 2*97
 SIZE = 8 + 8 + 8 + 1 + BODY + 64
-LIFETIME_NS = (PROBE_SECONDS + 1) * 10**9
+LIFETIME_NS = (PROBE_SECONDS + 1) * SECOND
 PUBLICATION_SIZE = 32 + 8
 FANOUT = b"IPvX NET-001-L three receivers v1\0"
 
@@ -146,12 +147,12 @@ class Publisher:
             if self.port._tip is None:
                 self._key = key
                 return None
-            utc = int(reader.wall())
+            _, utc = reader._time(clock_trusted)
             view = self.port.read(self.scope, now=utc, clock_trusted=clock_trusted).view
             require(view.packet == view.latest and view.attestation == ATTESTED, "STATE_CONFLICT")
             data = body(view.latest, self.scope)
             # Never renew a lease by calling poll() before the next probe is due.
-            tick = int(self.port._polled * 10**9)
+            tick = self.port._polled_ns
             status = 0
         except Reject as err:
             status = ERRORS.index(err.code) if err.code in ERRORS else 1
@@ -197,7 +198,8 @@ class PipePort:
             self._poll.register(fd, select.POLLIN)
         self.wall, self.monotonic = wall, monotonic
         self._history = {}
-        self._latest = self._failure = self._time = None
+        self._fence = ClockFence()
+        self._latest = self._failure = None
         self._sequence = self._tick = 0
 
     def _accept(self, record, utc, tick):
@@ -215,7 +217,9 @@ class PipePort:
         require(tick - probe <= LIFETIME_NS, "STATE_UNAVAILABLE")
         new = snapshot(r.take(BODY), self.binding.profile, self.selection)
         cp = new.checkpoint
-        StateView(new, new, ATTESTED).check(self.binding.profile, cp, utc)
+        view = StateView(new, new, ATTESTED)
+        view.check(self.binding.profile, cp, utc)
+        self._fence.until_ns(view)
         if self._latest is not None:
             last = self._latest.checkpoint
             require(new == self._latest or (cp.number > last.number and cp.timestamp > last.timestamp
@@ -258,43 +262,38 @@ class PipePort:
         require(not pending_or_closed, "STATE_UNAVAILABLE")
         return True
 
-    def _clock(self, utc, now, clock_trusted):
-        tick = int(self.monotonic() * 10**9)
-        require(clock_trusted is True and type(now) is int and abs(now-utc) <= 5, "TIME_UNTRUSTED")
-        if self._time is not None:
-            old_utc, old_tick = self._time
-            require(tick >= old_tick and abs((utc-old_utc)*10**9 - (tick-old_tick)) <= 5*10**9,
-                    "TIME_UNTRUSTED")
-        self._time = utc, tick
-        return tick
+    def _clock(self, now, clock_trusted):
+        try:
+            tick, utc = self._fence.sample(self.monotonic(), self.wall(), clock_trusted=clock_trusted)
+            require(type(now) is int and abs(now-utc) <= 5, "TIME_UNTRUSTED")
+            return tick, utc
+        except Reject as err:
+            self._failure = err.code
+            raise
 
     def read(self, selection, *, now, clock_trusted, packet_checkpoint=None, confirmed_core_checkpoint=None):
         require(selection == self.selection, "STATE_UNAVAILABLE")
         ready = False
-        committed = None
-        utc = int(self.wall())
         try:
-            if self.publication is not None and self._failure is None:
-                committed = self._committed()
-            tick = self._clock(utc, now, clock_trusted)
             if self._failure is None:
+                committed = self._committed() if self.publication is not None else None
+                tick, utc = self._clock(now, clock_trusted)
                 if self.publication is None:
                     self._drain(utc, tick)
                     ready = True
                 else:
                     ready = self._read_publication(committed, utc, tick)
-                # The reader can be suspended while decoding the batch.
-                utc = int(self.wall())
-                tick = self._clock(utc, now, clock_trusted)
         except (InvalidSignature, OSError):
             self._failure = "STATE_UNAVAILABLE"
         except Reject as err:
             self._failure = err.code
         if self._failure and self._failure != "STATE_UNAVAILABLE":
             raise Reject(self._failure)
+        # Decoding or a failed read may outlast the remaining age budget.
+        tick, utc = self._clock(now, clock_trusted)
         latest = self._latest
         require(latest is not None, "STATE_UNAVAILABLE")
-        require(utc - latest.checkpoint.timestamp <= 1800, "STATE_STALE")
+        self._fence.until_ns(StateView(latest, latest, ATTESTED))
         require(ready and not self._failure and tick - self._tick <= LIFETIME_NS, "STATE_UNAVAILABLE")
         cp = latest.checkpoint if packet_checkpoint is None else packet_checkpoint
         require(type(cp) is Checkpoint and cp in self._history, "FINALITY_REQUIRED")
@@ -304,4 +303,5 @@ class PipePort:
         view = StateView(self._history[cp], latest, flags)
         view.check(self.binding.profile, cp, utc)
         view.check(self.binding.profile, cp, now)
+        self._fence.until_ns(view)
         return Bundle(view, NO_CL_ROOT, 0, 0, selection)

@@ -9,14 +9,15 @@
 enum {
     ETH = 14, HEADER = 64, NONCE = 12, TAG = 16, MAC = 32,
     OVERHEAD = ETH + HEADER + NONCE + TAG + MAC,
-    CHUNK = 1280, BATCH = 8 * CHUNK, DIGEST = 32, KEY = 32, CONTEXT = 32
+    CHUNK = 1280, BATCH = 8 * CHUNK, DIGEST = 32, KEY = 32, CONTEXT = 32,
+    MAX_UNTIL = 190000000
 };
 
 struct ix_relay {
     uint8_t nodes[8], context[CONTEXT], keys[4][KEY];
     unsigned index;
     int closed;
-    uint64_t last, deadline, total;
+    uint64_t last, deadline, hard_until, total;
     uint64_t first, next;  /* Batch start and first byte not yet forwarded. */
     uint64_t seq[2];       /* One input and one output for every accepted frame. */
 };
@@ -26,10 +27,17 @@ typedef char check_instance_size[sizeof(ix_relay) <= 512 ? 1 : -1];
 ix_relay *ix_new(unsigned lane, unsigned index, uint64_t total,
                  const uint8_t *nodes, const uint8_t *context, const uint8_t *keys)
 {
+    return ix_new_bounded(lane, index, total, nodes, context, keys, MAX_UNTIL);
+}
+
+ix_relay *ix_new_bounded(unsigned lane, unsigned index, uint64_t total,
+                         const uint8_t *nodes, const uint8_t *context, const uint8_t *keys,
+                         uint64_t hard_until)
+{
     const uint8_t zero[32] = {0};
     uint64_t seen = 0;
     if (!nodes || !context || !keys || lane > 1 || index < 1 || index > 6 ||
-        !total || total > 1000000000 ||
+        !total || total > 1000000000 || !hard_until || hard_until > MAX_UNTIL ||
         !((nodes[0] == 1 && nodes[7] == 2) || (nodes[0] == 2 && nodes[7] == 1)) ||
         CRYPTO_memcmp(context, zero, CONTEXT) == 0)
         return NULL;
@@ -58,6 +66,7 @@ ix_relay *ix_new(unsigned lane, unsigned index, uint64_t total,
     memcpy(r->keys, keys, sizeof r->keys);
     r->index = index;
     r->total = total;
+    r->hard_until = hard_until;
     r->first = lane ? UINT64_MAX : 0;  /* The alternate learns its start on ingress. */
     r->seq[0] = r->seq[1] = 1;
     return r;
@@ -81,7 +90,7 @@ static int fail(ix_relay *r)
 int ix_grant(ix_relay *r, uint64_t now, uint64_t until)
 {
     if (!r || r->closed || now < r->last || now >= until ||
-        until > 190000000 || until - now > 4500000 ||
+        until > r->hard_until || until - now > 4500000 ||
         until <= r->deadline || (r->deadline && now >= r->deadline))
         return fail(r);
 
@@ -92,7 +101,7 @@ int ix_grant(ix_relay *r, uint64_t now, uint64_t until)
 
 int ix_current(const ix_relay *r, uint64_t now)
 {
-    return r && !r->closed && now >= r->last && now < r->deadline;
+    return r && !r->closed && now >= r->last && now < r->deadline && now < r->hard_until;
 }
 
 static uint64_t read64(const uint8_t *p)

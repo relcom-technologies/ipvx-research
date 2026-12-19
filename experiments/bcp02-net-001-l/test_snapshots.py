@@ -68,6 +68,19 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(Reject, "STATE_STALE"):
             self.read(packet_checkpoint=self.cp)
 
+    def test_historical_c_expires_on_elapsed_time_despite_lagging_utc(self):
+        self.chain.head = 2
+        self.t = 985
+        latest = self.port.poll(clock_trusted=True)
+        self.assertEqual(self.read(packet_checkpoint=self.cp).view.latest.checkpoint, latest)
+        self.port._reader.wall = lambda: self.origin + 985
+        self.t = 986
+        with self.assertRaisesRegex(Reject, "STATE_STALE"):
+            self.port.read(self.chain.selection, clock_trusted=True, now=self.origin+985,
+                           packet_checkpoint=self.cp)
+        result = self.port.read(self.chain.selection, clock_trusted=True, now=self.origin+985)
+        self.assertEqual(result.view.packet.checkpoint, latest)
+
     def test_other_writer_invalidates_entire_chain(self):
         self.chain.head = 2
         self.adapter.read(self.chain.selection, now=self.origin, clock_trusted=True)

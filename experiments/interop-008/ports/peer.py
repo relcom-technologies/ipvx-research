@@ -92,9 +92,11 @@ def decode(value, size=None):
 
 
 class Port:
-    def __init__(self, config, peer, sending, total):
+    def __init__(self, config, peer, sending, total, *, hard_until=190_000_000):
         require(config.keys() == {"peer", "until", "data", "ack", "context", "send", "read"})
         require(type(config["peer"]) is int and config["peer"] == peer)
+        require(type(hard_until) is int and 1 <= hard_until <= 190_000_000)
+        self.hard_until = hard_until
         self.total = total
         self.until = None
         self.grant(0, config["until"])
@@ -105,7 +107,7 @@ class Port:
         self.rx = Direction(peer, 2, rx, 6, context, key(config["read"]), cipher[rx])
 
     def grant(self, now, until):
-        require(type(until) is int and now < until <= min(now + 4_500_000, 190_000_000))
+        require(type(until) is int and now < until <= min(now + 4_500_000, self.hard_until))
         require(self.until is None or now < self.until < until)
         self.until = until
 
@@ -427,13 +429,16 @@ def auto_receive(worker, ports, control):
 def run():
     require(len(sys.argv) == 2)
     mode = sys.argv[1]
-    file_mode = mode in ("file-send", "file-receive", "renew-send")
+    window = mode in ("window-send", "window-receive")
+    file_mode = window or mode in ("file-send", "file-receive", "renew-send")
     require(file_mode or mode in ("send", "receive", "receive7", "auto", "auto7"))
-    sending = mode in ("send", "auto", "file-send", "renew-send")
-    receive7 = mode in ("receive7", "auto7", "file-receive")
-    control = AutoInput() if file_mode or mode in ("auto", "auto7") else None
+    sending = mode in ("send", "auto", "file-send", "renew-send", "window-send")
+    receive7 = mode in ("receive7", "auto7", "file-receive", "window-receive")
+    control = AutoInput() if not window and (file_mode or mode in ("auto", "auto7")) else None
     init = control.read() if control else command()
     fields = {"op", "source", "total", "sha256", "lanes"}
+    if window:
+        fields.add("hard_until")
     if sending and not file_mode:
         fields.add("seed")
     require(init["op"] == "init" and init.keys() == fields)
@@ -449,7 +454,8 @@ def run():
     require(type(lanes) is list and len(lanes) == 2 and all(type(x) is dict for x in lanes))
     peers = tuple(x["peer"] for x in lanes)
     require(peers == NEIGHBOURS or file_mode and peers == NEIGHBOURS[::-1])
-    ports = [Port(config, peer, sending, total) for config, peer in zip(lanes, peers, strict=True)]
+    ports = [Port(config, peer, sending, total, hard_until=init.get("hard_until", 190_000_000))
+             for config, peer in zip(lanes, peers, strict=True)]
     if mode == "renew-send":
         require(all(port.until == INITIAL_UNTIL for port in ports))
     require(len({x[k] for x in lanes for k in ("data", "ack", "context", "send", "read")}) == 10)
