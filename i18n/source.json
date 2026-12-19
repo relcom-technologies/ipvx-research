@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "9d0b63644033ff27",
-      "source": "259 событий по HX-0259; авторы, основания, проверки и ограничения.",
+      "id": "97e80cd3c6676c68",
+      "source": "260 событий по HX-0260; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "46860e315c9f7077",
-      "source": "500.3 КиБ · 12 файлов",
+      "id": "5e5350db0940ea1d",
+      "source": "502.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "971d239db279008b",
-      "source": "HX-0259 · Самостоятельный выбор маршрута на 42 узлах в ROUTE-005",
+      "id": "b197c4f0858e50ca",
+      "source": "HX-0260 · Разновременный запуск и восстановление соседских сеансов в ROUTE-006",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "050417788f7a0fe5",
-      "source": "В трёх опытах 42 процесса сами создавали ключи, устанавливали 52 соседских сеанса и обменивались объявлениями. При пропуске обновлений основной ветви обе стороны выбрали запасную из шести доступных путей. Когда устарели все пути, отправители остановились. Свежие объявления восстановили основной маршрут. На 1 799 кадрах проверки на Python и Go подтвердили 16 обменов и восемь отказов по подписанным журналам.",
+      "id": "27d8a895695df4a4",
+      "source": "В четырёх опытах 42 маршрутизатора включались в разное время. В каждом случае после 43 повторных приветствий установились все 52 сеанса. Четыре процесса были принудительно остановлены. После заданного ожидания в 6,5 секунды местные службы запустили их заново. На восстановление четырёх связей с момента запуска ушло от 108,826 до 118,465 мс. При потере одной ветви обмен шёл по запасной. При потере обеих отправители дождались свежих объявлений.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,139 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "dc194a40f8afe6ce",
-      "source": "После запуска наблюдатель не указывал узлам пути. В контрольной копии продление только местного срока хранения снова давало 12 путей. Это отделяет устаревание маршрута от отзыва разрешения. В комплекте для разработчиков есть открытые ключи, кадры и время каждого перехода. Решения узлов оставлены у проверяющего.",
+      "id": "66c8011666114c04",
+      "source": "Смена процесса проверяет, сможет ли узел восстановить связи без общей команды. Проверки на Python и Go охватили 4 104 кадра и 22 завершённых обмена. При разборе записей все 32 старых объявления принимались в прежних сеансах и отклонялись в новых. По отдельному заданию без кадров данных и ответов другая программа той же команды воспроизвела 32 решения о маршрутах и четыре сводки по связям.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9ae7712b0f0851bf",
+      "source": "experiments/route-006/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ac2d7a23dc7f7eae",
+      "source": "experiments/route-006/profile6.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "01c10f44fda1b84a",
+      "source": "experiments/route-006/node6.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2d7956ec511dd531",
+      "source": "experiments/route-006/supervisor6.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "313bf3dc2e5ccbdf",
+      "source": "experiments/route-006/evidence/steady/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "13898f50b99436e4",
+      "source": "experiments/route-006/evidence/left/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b5224e41a74a3a5e",
+      "source": "experiments/route-006/evidence/right/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "06e9fc559d57f0d9",
+      "source": "experiments/route-006/evidence/split/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5f94bb58cc4859f6",
+      "source": "experiments/route-006/audit6.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "285d9ff6c45c63fb",
+      "source": "experiments/route-006/six_protocol.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2630260cb033943",
+      "source": "experiments/route-006/test_six_nodes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a413f6fa6897ff6d",
+      "source": "experiments/route-006/test_captures6.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5f314b5fe75d25fd",
+      "source": "experiments/interop-001/goreceiver/route_six_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0a2b547bd50fd65b",
+      "source": "experiments/route-006/handoff.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "94d1dbedca2f3b5d",
+      "source": "experiments/route-006/exercise.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8a2b5c816091841c",
+      "source": "experiments/route-006/participant.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f336fb9cc3ba6cdc",
+      "source": "experiments/route-006/first.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8dfee063fb854f80",
+      "source": "experiments/route-006/compare.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d53a66b33dabc818",
+      "source": "Запуск 4ffd12a249aef72b969729f644dd35544e90ae1a, проверка 5999ad9382acac94fad041a11f6c22e8b6d351a7. Один оператор, общий реестр и часы. Программа участника не проверяла подписи. Остановленные узлы сами открывали все свои сеансы. Отказ отвечающей стороны, потеря устройства и работа разных операторов остаются непроверенными.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "971d239db279008b",
+      "source": "HX-0259 · Самостоятельный выбор маршрута на 42 узлах в ROUTE-005",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "050417788f7a0fe5",
+      "source": "В трёх опытах 42 процесса сами создавали ключи, устанавливали 52 соседских сеанса и обменивались объявлениями. При пропуске обновлений основной ветви обе стороны выбрали запасную из шести доступных путей. Когда устарели все пути, отправители остановились. Свежие объявления восстановили основной маршрут. На 1 799 кадрах проверки на Python и Go подтвердили 16 обменов и восемь отказов по подписанным журналам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "dc194a40f8afe6ce",
+      "source": "После запуска наблюдатель не указывал узлам пути. В контрольной копии продление только местного срока хранения снова давало 12 путей. Это отделяет устаревание маршрута от отзыва разрешения. В комплекте для разработчиков есть открытые ключи, кадры и время каждого перехода. Решения узлов оставлены у проверяющего.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "f10087874df8669f",
@@ -5087,24 +5212,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "18a8c0269a01e5f8",
       "source": "Запуск 56d889c58a6f5adebf595396fe376482d530426b, проверка c5be390f7e4073d53e22edff8d691ef1dc94a7a2. Одна команда разработала стенд и обе проверки. Один оператор задал начальный реестр, часы и схему связей. Получение содержимого подтверждают подписи конечных узлов. Опыт с сообщениями по 208 байт не проверял самостоятельное продление больших передач и совместимость между операторами.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6cda89faf31364e6",
