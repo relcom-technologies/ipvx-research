@@ -93,6 +93,31 @@ class Records(unittest.TestCase):
             self.assertEqual(check(name, BytesIO(data)),
                              dict(series=name, checked=sum(counts.values()), outcomes=counts))
 
+    def test_explicit_large_directions(self):
+        rows = list(map(_line, _series(True)))
+        for name, group, other in (("large-1", rows[:12], rows[12:]),
+                                   ("large-2", rows[12:], rows[:12])):
+            self.assertEqual(check(name, BytesIO(b"".join(group))),
+                             dict(series=name, checked=12, outcomes=dict(complete=8, guard=4)))
+            for label, bad in (
+                ("omitted", group[:6] + group[7:]),
+                ("truncated", group[:-1]),
+                ("duplicate", group[:6] + group[5:6] + group[7:]),
+                ("extra", group + group[-1:]),
+                ("swapped", other),
+                ("mixed", group[:-1] + other[-1:]),
+                ("both", rows),
+            ):
+                with self.subTest(series=name, error=label), self.assertRaises(ValueError):
+                    check(name, BytesIO(b"".join(bad)))
+
+    def test_large_requires_both_directions_in_order(self):
+        rows = list(map(_line, _series(True)))
+        first, second = rows[:12], rows[12:]
+        for bad in (first, second, first + first, second + first, first + second[:-1]):
+            with self.assertRaises(ValueError):
+                check("large", BytesIO(b"".join(bad)))
+
     def test_strict_order_and_framing(self):
         rows = list(map(_line, _series()))
         valid = b"".join(rows)

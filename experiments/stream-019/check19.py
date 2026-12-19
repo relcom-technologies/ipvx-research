@@ -6,7 +6,12 @@ import sys
 
 
 SHORT, LARGE = 706_561, 1_000_000_000
-SIZES = {"short": SHORT, "large": LARGE}
+SERIES = {
+    "short": (SHORT, (1, 2)),
+    "large": (LARGE, (1, 2)),
+    "large-1": (LARGE, (1,)),
+    "large-2": (LARGE, (2,)),
+}
 FAULTS = {SHORT: ("control", "loss", "revoked", "unavailable", "ack"),
           LARGE: ("control", "loss")}
 # Short object independently generated from STREAM-007 replay.md (see test).
@@ -111,9 +116,9 @@ def _unique(pairs):
 
 def check(series, stream):
     """Verify a complete binary JSON Lines stream in the planned order."""
-    size = SIZES[series]
+    size, sources = SERIES[series]
     counts = Counter()
-    cases = product((1, 2), (1, 16, 32), (1_000, 25_000), FAULTS[size])
+    cases = product(sources, (1, 16, 32), (1_000, 25_000), FAULTS[size])
     for line, (source, width, wait_us, fault) in enumerate(cases, 1):
         raw = stream.readline(LINE_LIMIT + 1)
         if len(raw) > LINE_LIMIT or not raw.endswith(b"\n"):
@@ -135,8 +140,8 @@ def check(series, stream):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in SIZES:
-        sys.exit("usage: check19.py short|large FILE")
+    if len(sys.argv) != 3 or sys.argv[1] not in SERIES:
+        sys.exit("usage: check19.py " + "|".join(SERIES) + " FILE")
     try:
         with open(sys.argv[2], "rb") as records:
             report = check(sys.argv[1], records)
