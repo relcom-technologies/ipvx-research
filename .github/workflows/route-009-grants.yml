@@ -54,3 +54,20 @@ jobs:
           python3 -IB "$out/reader/$lab/grant_evm_review.py" "$out/evm"
           python3 -IB "$lab/grant_trial.py" "$out/task" "$out/guest/router.wasm" "$out/records" > "$out/grants.log" 2>&1 || { tail -16 "$out/grants.log"; exit 1; }
           python3 -IB "$out/reader/$lab/grant_series.py" repeat "$out/records"
+          # Compare per-node publication with the C99 prediction and public replay.
+          effective="$out/evm/effective.json"
+          out="$out/propagation"
+          mkdir "$out"
+          python3 -B -m unittest discover -s "$lab" -p test_propagation.py -v
+          python3 -IB "$lab/propagation_kit.py" "$out/material"
+          for part in exercise review reader; do
+            python3 -ISB -m zipfile -e "$out/material/$part.zip" "$out/$part"
+            (cd "$out/$part" && sha256sum --quiet -c SHA256SUMS.txt)
+          done
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/propagation.c" -o "$out/device"
+          "$out/device" < "$out/exercise/cases.txt" > "$out/device.txt"
+          cmp "$out/device.txt" "$out/review/expected.txt"
+          python3 -IB "$lab/propagation_run.py" "$effective" "$out/records" > "$out/propagation.log" 2>&1 || { tail -16 "$out/propagation.log"; exit 1; }
+          cmp "$out/device.txt" "$out/records/answer.txt"
+          python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
+          python3 -IB "$lab/propagation_controls.py" "$out/records"
