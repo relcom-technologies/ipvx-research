@@ -8,6 +8,13 @@ worker=${3:?expected python or go}
 [[ "$image" =~ ^sha256:[0-9a-f]{64}$ && -d "$out" ]]
 [[ "$worker" == python || "$worker" == go ]]
 test ! -e "$out/$worker.tar"
+[[ $# -le 4 ]]
+case "${4:-relay}" in
+  relay) program=experiments/stack-013/wire_lab.py; set -- ;;
+  content) program=experiments/content-001/page_lab.py
+           set -- experiments/content-001/{page_peer.py,page_lab.py,page.html} ;;
+  *) exit 2 ;;
+esac
 COPYFILE_DISABLE=1 tar -cf - \
  bcp/__init__.py bcp/build.py bcp/core.py bcp/journal.py bcp/state.py bcp/wire.py \
  runners/bcp02/routes.py experiments/bootstrap-001/bootstrap.py \
@@ -23,21 +30,21 @@ COPYFILE_DISABLE=1 tar -cf - \
  experiments/stack-011/change_peer.py experiments/stack-012/{exercise_relay,gate,relay_fixture}.py \
  experiments/bootstrap-004/generate.py experiments/bootstrap-005/{exercise,port_worker}.py \
  experiments/bootstrap-006/{outbox,recover,recovery_worker}.py experiments/interop-001/kit.py \
- experiments/interop-004/{cases.json,check_port.py} experiments/stack-013/{wire_lab,wire_peer}.py |
+ experiments/interop-004/{cases.json,check_port.py} experiments/stack-013/{wire_lab,wire_peer}.py "$@" |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
  --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \
  --pids-limit 48 --memory 384m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=96m \
  -i "$image" /bin/sh -eu -c '
 cd /tmp
 tar xf -
-if timeout 90 /opt/lab/bin/python -I -B experiments/stack-013/wire_lab.py "$1"; then
+if timeout 90 /opt/lab/bin/python -I -B "$2" "$1"; then
   rv=0
 else
   rv=1
 fi
 set --
-for p in report.json progress.jsonl *.pcap; do
+for p in report.json progress.jsonl *.pcap received.html; do
   if test -f "$p"; then set -- "$@" "$p"; fi
 done
 if test "$#" -gt 0; then tar cf - "$@"; fi
-exit "$rv"' lab "$worker" > "$out/$worker.tar"
+exit "$rv"' lab "$worker" "$program" > "$out/$worker.tar"

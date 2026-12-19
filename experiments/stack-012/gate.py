@@ -6,12 +6,13 @@ from math import isfinite
 class Gate:
     """Single relay event loop. Entries can also arrive from another process."""
 
-    def __init__(self, source, relay, admit):
+    def __init__(self, source, relay, admit, *, receipts=False):
         if relay.queue:
             raise ValueError("unbound egress")
         self.source = source
         self.relay = relay
         self.admit = admit
+        self.allowed_kinds = (5, 6) if receipts else (5,)
         self.tickets = {}
         self.last_monotonic = 0
 
@@ -68,7 +69,7 @@ class Gate:
         relay = self.relay
         dst, src, packet = decode_ethernet(raw, relay.core.profile)
         f, now = packet.fields, clock["now"]
-        if packet.kind != 5 or f["sender"] != relay.n or f["next"] != peer:
+        if packet.kind not in self.allowed_kinds or f["sender"] != relay.n or f["next"] != peer:
             return "STALE"
         if not (0 < f["expires"]-f["issued"] <= 60 and f["issued"] <= now+5 and now <= f["expires"]):
             return "EXPIRED"

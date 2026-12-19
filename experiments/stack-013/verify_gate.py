@@ -38,6 +38,13 @@ def decisions():
 
 def expected(case, raw, decision):
     packets = verify_packets(raw, case)
+    row = account(packets, raw, decision)
+    check(row["link_deltas"][name(S, B)][1]-len(packets[3])-len(packets[5]) == decision["sent_bytes"],
+          "outgoing DATA bytes")
+    return row
+
+
+def account(packets, raw, decision):
     nodes = {mac(n): n for n in (A, B, S)}
     kinds = Counter()
     count, size = Counter(), Counter()
@@ -52,8 +59,6 @@ def expected(case, raw, decision):
         kinds[str(data[20])] += 1
     links = {name(a, b): [count[a, b], size[a, b], count[b, a], size[b, a], 0, 0]
              for a, b in PAIRS}
-    check(size[S, B]-sum(map(len, (packets[3], packets[5]))) == decision["sent_bytes"],
-          "outgoing DATA bytes")
     return dict(decisions=decision, sha256=sha256(raw).hexdigest(), frames=len(packets),
                 octets=sum(size.values()), link_deltas=links, c99_kinds=dict(kinds))
 

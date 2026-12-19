@@ -21,12 +21,12 @@ def quiet(sockets):
     check(not select.select(sockets, [], [], 0.02)[0], "extra Ethernet data")
 
 
-def measure(worker, case, sockets):
+def measure(worker, case, sockets, program):
     quiet(sockets)
     check_no_ip()
     before = stats()
     fds = tuple(sock.fileno() for sock in sockets)
-    child = [sys.executable, "-I", "-B", HERE/"wire_peer.py", worker, case, *map(str, fds)]
+    child = [sys.executable, "-I", "-B", program, worker, case, *map(str, fds)]
     data = subprocess.check_output(child, env={}, pass_fds=fds, timeout=15)
     quiet(sockets)
     check_no_ip()
@@ -46,7 +46,7 @@ def measure(worker, case, sockets):
                                frames=len(rows), octets=size, link_deltas=delta, c99_kinds=dict(kinds))
 
 
-def run(worker):
+def run(worker, *, order=ORDER, program=HERE/"wire_peer.py", validate=None):
     check(worker in ("python", "go") and Path.cwd() == Path("/tmp"), "test context")
     port = (HERE.parent/"bootstrap-006"/"recovery_worker.py" if worker == "python"
             else Path("/usr/local/bin/portlab"))
@@ -55,9 +55,11 @@ def run(worker):
     with isolated_links(), ExitStack() as stack:
         sockets = [stack.enter_context(channel(*p)) for p in PAIRS if S in p]
         sockets.extend(stack.enter_context(channel(*p)) for p in PAIRS)
-        for case in ORDER:
+        for case in order:
             print(worker, case, file=sys.stderr, flush=True)
-            profile, result = measure(worker, case, sockets)
+            profile, result = measure(worker, case, sockets, program)
+            if validate is not None:
+                validate(case, result["decisions"])
             check(profile == report.setdefault("profile", profile), "mixed profiles")
             report["cases"][case] = result
             with Path("progress.jsonl").open("a") as out:
