@@ -116,6 +116,15 @@ memory sinks and an honest journal under one administrator. Loss of
 both stores, independently operated witnesses and actual propagation
 delay on physical links remain open.
 
+[BOOTSTRAP-010](../experiments/bootstrap-010/README.md) withheld an
+already signed withdrawal. Eight first packets arrived at 4499 ms on
+the old permission. Eight stopped at or after the experimental 4500 ms
+deadline. Four other relays saw the change and four had incomplete
+support. All eight stopped. In 24 trials a public copy restored the
+permitted direction without another signature. No duplicate extended
+the deadline. The time limit is local to this synthetic experiment.
+Sustained renewal, real clock bounds and propagation remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -693,6 +702,9 @@ without changing the status of an earlier experiment.
    supplies the first four-slot lab example with no pooled signing keys.
    The [separate signing exercise](../experiments/bootstrap-009/README.md#exercise-for-an-external-implementer)
    covers different signing subsets at successive heights.
+   The [relay reader exercise](../experiments/bootstrap-010/README.md#portable-exercise-for-implementers)
+   covers 176 signed-state and clock cases with separate developer and
+   reviewer packages. Both readers belong to the same team.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
