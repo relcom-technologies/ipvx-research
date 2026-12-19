@@ -15,8 +15,10 @@ class RelayGate(unittest.TestCase):
         self.writes = []
         self.source = SimpleNamespace(observation=self.observe)
         self.relay = SimpleNamespace(queue={}, current=lambda: self.current,
-                                     clock=lambda: dict(now=100, clock_trusted=True), send=self.write)
+                                     clock=lambda: dict(now=100, monotonic=1, clock_trusted=True), send=self.write)
         self.gate = Gate(self.source, self.relay, Mock(side_effect=self.admit))
+        # Real DATA frames and sessions are exercised in test_pending.py.
+        self.gate._pending = Mock(return_value=None)
 
     @contextmanager
     def observe(self, send, now, *, trusted):
@@ -53,6 +55,15 @@ class RelayGate(unittest.TestCase):
         self.assertEqual(self.gate.transmit(None, 1), "NO_TICKET")
         self.assertEqual(self.writes, [(1, b"frame")])
         self.assert_drained()
+
+    def test_bad_monotonic_time(self):
+        for invalid in (0, False, float("nan"), float("inf")):
+            self.queue()
+            with patch.object(self.relay, "clock", return_value=dict(now=100, monotonic=invalid,
+                                                                    clock_trusted=True)):
+                self.assertEqual(self.gate.transmit(None, 1), "REJECT")
+            self.assert_drained()
+        self.assertEqual(self.writes, [])
 
     def test_boolean_cannot_stand_for_ticket_one(self):
         self.queue()

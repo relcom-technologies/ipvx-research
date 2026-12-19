@@ -160,3 +160,13 @@ session immediately before emission. Use both signed UTC and the local
 monotonic deadline. Flush outstanding tickets if the source binding
 changes. Run the same follow-up with these checks and repeat the
 original seven trials.
+
+On 2026-12-19 UTC the [corrected gate](gate.py) and
+[follow-up cases](test_pending.py) delivered and decrypted the packet
+at T + 61. At T + 62 the relay returned EXPIRED and the sink stayed
+empty. Each session change returned SESSION_EXPIRED without writing.
+An advanced source sequence cleared both pending frames. The original
+seven trials with both port workers reproduced the recorded log and
+result hash. These checks cover full DATA in the local test loop.
+They do not measure time between a driver accepting a frame and
+transmission on a physical link.

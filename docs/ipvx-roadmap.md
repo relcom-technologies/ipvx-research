@@ -119,7 +119,10 @@ can still erase that conflict. An independent record is needed to detect it.
 through admission and emission on one Python relay with an in-memory
 Ethernet sink. With each port reader, five fresh packets reached the
 destination and five distinct queued outputs were discarded. No bytes
-escaped during the refusals. Applying the same checks to real interfaces,
+escaped during the refusals. A [separate deadline test](../experiments/stack-012/README.md#additional-checks-defined-after-the-seven-trials)
+first found that the relay could write an expired packet while the port
+was current. The corrected gate rechecks DATA and session lifetimes
+before emission. Applying the same checks to real interfaces,
 control traffic and later revocations remains open.
 
 [INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
