@@ -1,0 +1,105 @@
+{
+  "answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+  "boots": 136,
+  "controller_bytes": {
+    "aarch64-none-elf": 248,
+    "armv7m-none-eabi": 248,
+    "riscv32-none-elf": 248
+  },
+  "controls": [
+    "upstream-challenge",
+    "upstream-confirm",
+    "owed-wrong-port",
+    "repeated-receive",
+    "repeated-send"
+  ],
+  "copied_and_control_rows": 51,
+  "decisions": {
+    "1": 3767,
+    "2": 36,
+    "3": 26,
+    "5": 53,
+    "6": 13,
+    "7": 94
+  },
+  "devices": 82,
+  "emulation": {
+    "exercise": "c03ad03a20bee4b5d923b78619903b80158c9f1cdbcaf5ca623ad82fef4e0ab5",
+    "records": 4040,
+    "stack_reserved": 16384,
+    "state_reserved": 512,
+    "targets": [
+      {
+        "answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+        "bss_bytes": 0,
+        "code_bytes": 7164,
+        "code_sha256": "8183bd352a2b8a5bdb6a20fad1be6f2309328542e6f63155a4b413cae4ebbaec",
+        "data_bytes": 0,
+        "image_sha256": "8d7b30b441f2c7df98706516e0f2551ec7a996c5ed4d4587175554a8da79ff4b",
+        "rodata_bytes": 16,
+        "target": "armv7m-none-eabi"
+      },
+      {
+        "answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+        "bss_bytes": 0,
+        "code_bytes": 4072,
+        "code_sha256": "cc31c614cfacebf74a931407e1736f77a8206afcc10224566e978be5b3d62b44",
+        "data_bytes": 0,
+        "image_sha256": "16b750addce5ac2a90e9f141b1da711fcdb7609a1e72421cf8b704b82c421c4b",
+        "rodata_bytes": 0,
+        "target": "riscv32-none-elf"
+      },
+      {
+        "answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+        "bss_bytes": 0,
+        "code_bytes": 5356,
+        "code_sha256": "570d693e05d04b50ecc0b34bb2938667e46f79f48329eba51112210632cfba8c",
+        "data_bytes": 0,
+        "image_sha256": "044bf7676077a70b2fca364c712dd0676fd1e86584b6cb8aefecc33843ee8309",
+        "rodata_bytes": 80,
+        "target": "aarch64-none-elf"
+      }
+    ]
+  },
+  "environment": {
+    "cross_clang": "22.1.8",
+    "go": "1.26.4",
+    "host": "darwin/arm64",
+    "pyelftools": "0.32",
+    "python": "3.13.1",
+    "unicorn": "2.1.4",
+    "ziglang": "0.14.1"
+  },
+  "exercise": "c03ad03a20bee4b5d923b78619903b80158c9f1cdbcaf5ca623ad82fef4e0ab5",
+  "exercise_zip_sha256": "3f30bda7ce50f2662aef1c5ac28796101a00ef1ff76df64a557520df568bc9c8",
+  "final_hops": 164,
+  "implementation_revision": "97d43cb8dd92fbdc92aa41b1e43e4b23f2587164",
+  "installs": 323,
+  "method_revision": "52438346890e65b24f3b6c50694eec8217a80fab",
+  "observations": 3989,
+  "observed_operations": {
+    "0": 82,
+    "1": 54,
+    "2": 1984,
+    "3": 1869
+  },
+  "ordinary_proofs": 1,
+  "public_keys": 3444,
+  "recordings_revision": "165c9153b016c8f524ca6ca5f75abc0e3f40d22a",
+  "records": 4040,
+  "review_zip_sha256": "0f7de22aa84f05e88ebc78c03ef73dd11e17615913e2f397ab1422aeca482b78",
+  "schema": "ROUTE-009/two-port/1",
+  "sources_sha256": "9ccaea1241c9da429f75a2209a2172067d97192211a3f91d6432cd5313ac806f",
+  "task_sha256": "ee5df918ba06ff10dfaa6b041b8e689d1edb315d072e5579b9dd69395d8c60e7",
+  "trials": 41,
+  "rust": {
+    "first_revision": "893b53f356119477077d8719dd3f30efed7dc796",
+    "first_source_sha256": "e69224492b6ff7fdabf18f1e607322dc2e358e22d97138b1b71eca976db79693",
+    "first_answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+    "framing_source_sha256": "66be686d09c3776d3b84a0f2882804f1ce93b919a514628ec87a266d4db8f78c",
+    "framing_answer_sha256": "a12c60df89f3b2387978da0fc6433df4b8c5f7416c39608a028ac15f2a475bc3",
+    "framing_checks": 6,
+    "rustc": "1.96.1",
+    "scope": "additional internal task-only implementation"
+  }
+}

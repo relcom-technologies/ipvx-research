@@ -79,14 +79,14 @@ class Router(RestartingRouter):
                                     self.next_sequence(peer), secrets.token_bytes(32), now, now+2))
 
 
-def fixture(descriptor):
+def fixture(descriptor, router=Router):
     """Ingress-only test shim. No fault information is used by Router."""
     if not descriptor:
-        return Router
+        return router
     sender, kind, count = map(int, descriptor.split(","))
     check(sender in (7, 13) and kind in (1, 2, 3, 4) and count in (1, 2), "bad test fault")
 
-    class Ingress(Router):
+    class Ingress(router):
         remaining = count
 
         def omit_ingress(self, at, peer, raw):

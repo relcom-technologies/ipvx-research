@@ -14,14 +14,22 @@ def direct(frame):
     return frame.kind == 4 and len(frame.fields["path"]) == 1 and frame.fields["path"][0] > 2
 
 
-def handshakes(mode, traffic, boots):
+def handshakes(mode, traffic, boots, *, deferred_kind=None):
     start = {(a, b) for a, b in PAIRS if initiates(a, b)}
     failed = set(FAIL[mode])
     probes = {(a, b) for a in failed for b in PEER_LINKS[a]}
     suppressed = {(a, b) for a, b in probes if b in failed and initiates(b, a)}
     target = (13, 7) if mode in ("passive", "answer") else (7, 13)
-    # Omit the first specified inputs, including their original wire receipts.
-    sender, receiver, kind, budget = OMIT[mode]
+    # The ROUTE-009 caller separately verifies the deferred input at resume.
+    # This schedule counts only frames available during the first attempt.
+    if deferred_kind is None:
+        sender, receiver, kind, budget = OMIT[mode]
+    else:
+        check(mode in ("single", "passive", "cross") and deferred_kind in (2, 3),
+              "unexpected deferred schedule")
+        sender, receiver = target if deferred_kind == 3 else target[::-1]
+        kind, budget = deferred_kind, 1
+    skip = int(deferred_kind == 2)
     lost, hello, confirmed = Counter(), defaultdict(list), defaultdict(list)
     installed, initiated, proofs, opened, setup = {}, set(), {}, {}, {}
     ordinary = omitted = 0
@@ -34,7 +42,9 @@ def handshakes(mode, traffic, boots):
         # restarts. Those discards must not use its test loss budget.
         missing = (second and (a, b, k) == (sender, receiver, kind) and
                    rx >= boots[b, int(b in failed)] and omitted < budget)
-        check((action == "loss") == missing, "wrong ingress loss")
+        check((action == "loss") == (missing and deferred_kind is None), "wrong ingress loss")
+        if missing and deferred_kind is not None:
+            check(action is None and rx <= 20_950_000, "deferred arrival")
         omitted += int(missing)
         if k in (1, 3):
             check(link in (probes if second else start), "unexpected initiator")
@@ -45,7 +55,7 @@ def handshakes(mode, traffic, boots):
                     check(action == ("prefer" if link in suppressed else None), "recovery HELLO")
                     if hello[port]:
                         check(link == target and link not in opened and mode != "answer"
-                              and len(confirmed[port]) == 1, "unexpected retry")
+                              and len(confirmed[port]) == 1-skip, "unexpected retry")
                 else:
                     check(action in (None, "drop", "reject") and link not in setup, "initial HELLO")
                     lost[action] += 1
@@ -58,8 +68,9 @@ def handshakes(mode, traffic, boots):
                 initiated.add(sid)
                 confirmed[port].append(sid)
                 if second:
-                    check(len(confirmed[port]) == len(hello[port]), "unsolicited CONFIRM")
-                    deadline = 20_950_000 if len(confirmed[port]) == 1 else 23_950_000
+                    offset = skip if link == target else 0
+                    check(len(confirmed[port])+offset == len(hello[port]), "unsolicited CONFIRM")
+                    deadline = 20_950_000 if len(hello[port]) == 1 else 23_950_000
                     check(rx <= deadline, "late replacement CONFIRM")
                     if not missing:
                         installed[sid] = (link, rx, deadline)
@@ -93,8 +104,9 @@ def handshakes(mode, traffic, boots):
           "incomplete return evidence")
     for a, b in probes:
         count = 1+int((a, b) == target and mode != "answer")
+        expected = 0 if (a, b) in suppressed else count-int(skip and (a, b) == target)
         check(len(hello[a, b, True]) == count and
-              len(confirmed[a, b, True]) == (0 if (a, b) in suppressed else count), "probe count")
+              len(confirmed[a, b, True]) == expected, "probe count")
     for a, b in suppressed:
         first, = hello[a, b, True]
         # Only the first two opposing probes participate in the crossing.
@@ -105,12 +117,13 @@ def handshakes(mode, traffic, boots):
                 retries=sum(len(v)-1 for v in hello.values()), setup_us=max(setup.values()),
                 reconnect_us=[max(t for pair, t in opened.items() if n in pair)-boots[n, 1]
                               for n in FAIL[mode]],
-                sessions=len(setup)+len(installed), crossings=len(suppressed), losses=omitted,
+                sessions=len(setup)+len(installed), crossings=len(suppressed),
+                losses=omitted if deferred_kind is None else 0,
                 direct_returns=len(proofs), ordinary_returns=ordinary)
 
 
-def schedule(mode, traffic, boots):
-    metrics = handshakes(mode, traffic, boots)
+def schedule(mode, traffic, boots, *, deferred_kind=None):
+    metrics = handshakes(mode, traffic, boots, deferred_kind=deferred_kind)
     late = set(FAIL[mode]) if mode != "answer" else set()
     waves = {(j, n): {} for j in range(len(REFRESH)) for n in (1, 2)}
     held = stale = 0

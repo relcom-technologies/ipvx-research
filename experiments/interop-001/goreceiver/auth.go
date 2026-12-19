@@ -18,7 +18,9 @@ func (s *state) signature(n id, sig, msg []byte) string {
 	return ""
 }
 
-func (s *state) handshake(f *frame) string {
+// Authenticate the signed handshake and link addresses. Stored-attempt
+// correlation and policy still have to succeed before session admission.
+func (s *state) authenticateHandshake(f *frame) string {
 	b := f.b
 	if f.kind == 1 {
 		if !bytes.Equal(f.dstMAC, []byte{255, 255, 255, 255, 255, 255}) || !bytes.Equal(f.srcMAC, b[154:160]) {
@@ -37,9 +39,15 @@ func (s *state) handshake(f *frame) string {
 		sha256.Sum256(input("session", s.profile, b[:248])) != f.session {
 		return auth
 	}
-	if code := s.signature(signer, b[280:], f.linkInput(label)); code != "" {
+	return s.signature(signer, b[280:], f.linkInput(label))
+}
+
+func (s *state) handshake(f *frame) string {
+	if code := s.authenticateHandshake(f); code != "" || f.kind == 1 {
 		return code
 	}
+	b := f.b
+	initiator, iMAC := id(b), b[144:150]
 	h := s.hello
 	if len(h) < 160 || initiator != id(h) || u64(b[64:]) != u64(h[32:]) || id(b[80:]) != id(h[40:]) ||
 		!bytes.Equal(h[72:152], f.checkpoint) || h[152] != b[236] || !bytes.Equal(h[154:160], iMAC) {
