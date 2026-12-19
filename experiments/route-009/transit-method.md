@@ -144,3 +144,37 @@ Two opposite-direction frames share the same pair of replacements
 in each of the 24 rounds. The final event occurs at 26.125 seconds.
 Public replay derives all session choices at the declared times.
 It cannot attest to a process identity, clock, plaintext or exit.
+
+## Combined source check before running a third series
+
+A dry integration of `809b1222f09c5fbbad45b60a7c569b93d27beba8`
+with the base draft `2733b26e4bb733c178f22fd2b24a93656c194f5d`
+produced tree `51d355c692636f917245362d71e116a41d05137f`.
+The first archive comparison stopped at queue.zip before any trials.
+The exercise is byte-identical. Both other inventories differ only
+in the ROUTE-001 selector and the corresponding checksum. The base
+includes `aedf93504b4595cb2da00f88b70912e0a321f058`.
+The selector SHA-256 changes from
+`dfd1cac08ef59174a95d4ebd6d59a638ce1ccf695d71ce34898bb1028306b529` to
+`1595be09492d0dd1afcc86df8998ee952bda223b9adbd13d93d608e797caf7ba`.
+Like the Ethernet kit, the transit kit uses its checkout's selector.
+Do not pin the historical selector over a newer implementation.
+
+Keep the separate archive identities. With a single admitted first
+hop in each direction, expect identical public replay of the original
+two series and identical normalized results in 18 fresh combined
+trials. Check all local ROUTE-009 tests against that tree as well.
+
+## Combined results
+
+The [combined run](transit-combined.json) retained the same exercise
+and produced a queue with SHA-256
+`22687ff8b9a9628ef0e4331bf04f2b5c0c2a6e27ef544419bdd9172a9474e09b`
+and a reviewer with SHA-256
+`c4a243d640aa4602a76cf83b407755a709afc4fb2f7563d48e4811c1124a51f0`.
+That reader accepted all 36 original and repeat recordings and passed
+the controls. All 18 fresh combined trials matched the normalized
+results, including the delivery and controller observations.
+Both source trees passed 46 ROUTE-009 tests each. This third run
+measures compatibility with the base draft. Keep its 1,728 exchanges
+separate from the two main series. No branches were merged.
