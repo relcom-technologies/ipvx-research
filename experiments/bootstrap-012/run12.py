@@ -18,8 +18,9 @@ from bcp.wire import Reject
 class Channel:
     """The channel controls only the arrival of public registry updates."""
 
-    def __init__(self, mode, path):
+    def __init__(self, mode, path, *, recovery=False):
         self.mode, self.path = mode, path
+        self.recovery = recovery
         self.refresh = None
         self.samples, self.events, self.pending = [], [], {}
 
@@ -39,6 +40,7 @@ class Channel:
     def observe(self, ms, issued):
         p = self.path
         p.tick(ms)
+        installed = False
         if ms in self.pending:
             height = self.pending.pop(ms)
             if height is None:
@@ -51,11 +53,13 @@ class Channel:
                     if str(exc) not in ("gap", "rollback"):
                         raise
                     result = str(exc)
+            installed = result == "INSTALLED"
             self.events.append(dict(ms=ms, height=height, result=result, **p.reader.state()))
         if ms == 3000:
             p.release()
         observation, binding = p.reader.observe()
-        if ms % 1000 == 0 and binding is not None and (
+        restored = self.recovery and installed and self.refresh is not None and ms-self.refresh > 5000
+        if (ms % 1000 == 0 or restored) and binding is not None and (
                 self.refresh is None or ms-self.refresh >= 4000):
             p.renew()
             self.refresh = ms
@@ -78,7 +82,7 @@ class Channel:
         return dict(events=self.events, samples=self.samples, path=self.path.result())
 
 
-def deployment(root, source, home, stack, replay):
+def deployment(root, source, home, stack, replay, recovery):
     actors, _ = devices()
     issuer = Issuer(home, actors)
     issued = [issuer.issue(0, 0)]
@@ -88,7 +92,7 @@ def deployment(root, source, home, stack, replay):
             p = stack.enter_context(PathLab(source, relay, issuer.local, actors, issuer.enrollment,
                                            issuer.first_votes))
             require(bytes.fromhex(p.log["initial_update"]) == issued[0][relay], "initial grant")
-            channels.append(Channel(mode, p))
+            channels.append(Channel(mode, p, recovery=recovery))
 
     # Only the driver sees pending delivery times. The witnesses see the
     # current action, the certified prefix and no schedule. Draw the next
@@ -135,13 +139,13 @@ def deployment(root, source, home, stack, replay):
         write(root/f"{source}-{channel.path.r}-{channel.mode}.json", channel.result())
 
 
-def run(root, replay=None):
+def run(root, replay=None, *, recovery=False):
     """Use replay only for a separately identified repeat with fresh credentials."""
     require(root.is_absolute(), "absolute path")
     root.mkdir(mode=0o700)
     for source in (1, 2):
         with tempfile.TemporaryDirectory() as home, ExitStack() as stack:
-            deployment(root, source, Path(home), stack, replay[source-1] if replay else None)
+            deployment(root, source, Path(home), stack, replay[source-1] if replay else None, recovery)
         require(not Path(home).exists(), "private directory remains")
 
 

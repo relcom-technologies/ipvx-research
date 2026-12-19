@@ -51,7 +51,24 @@ def timeline(times, w, mode):
     return events, sorted(ticks)
 
 
-def verify_path(doc, source, relay, mode, heads, frames, times, selectors, w):
+def schedule(times, events, ticks, recovery):
+    """Derive a route opportunity from the preceding authenticated grant."""
+    refreshed = 0
+    for ms in ticks:
+        current = next(e for e in reversed(events) if e["ms"] <= ms)
+        h, target = current["installed"], current["target"]
+        age = ms-times[h]
+        require(age >= 0, "future update")
+        guard = "UNAVAILABLE" if target != h else "EXPIRED" if age >= 4500 else "ACTIVE"
+        poll = ms % 1000 == 0 and (not refreshed or ms >= refreshed+4000)
+        installed = current["ms"] == ms and current["result"] == "INSTALLED"
+        extra = recovery and installed and ms > refreshed+5000
+        if guard == "ACTIVE" and (poll or extra):
+            refreshed = ms
+        yield ms, h, target, guard, refreshed
+
+
+def verify_path(doc, source, relay, mode, heads, frames, times, selectors, w, *, recovery=False):
     require(doc.keys() == {"events", "samples", "path"}, "report shape")
     expected, ticks = timeline(times, w, mode)
     require(encode(doc["events"]) == encode(expected), "arrivals or reader transitions")
@@ -63,14 +80,8 @@ def verify_path(doc, source, relay, mode, heads, frames, times, selectors, w):
     heights, refresh_heights, samples = [], [], []
     counts, reverse = Counter(), Counter()
     exposed = []
-    refreshed = 0
-    for ms in ticks:
-        current = next(e for e in reversed(expected) if e["ms"] <= ms)
-        h, target = current["installed"], current["target"]
-        age = ms-times[h]
-        require(age >= 0, "future update")
-        guard = "UNAVAILABLE" if target != h else "EXPIRED" if age >= 4500 else "ACTIVE"
-        if ms % 1000 == 0 and guard == "ACTIVE" and (not refreshed or ms-refreshed >= 4000):
+    for ms, h, target, guard, refreshed in schedule(times, expected, ticks, recovery):
+        if ms == refreshed:
             for src in (source, 3-source):
                 j = len(refresh_heights)
                 require(j < len(renewals), "missing route renewal")
@@ -78,7 +89,6 @@ def verify_path(doc, source, relay, mode, heads, frames, times, selectors, w):
                 require((item["ms"], item["src"], item["before"]) == (ms, src, len(heights)),
                         "renewal timing")
                 refresh_heights.append(h)
-            refreshed = ms
         pair = []
         for src in (1, 2):
             if ms-refreshed > 5000:
@@ -110,7 +120,7 @@ def verify_path(doc, source, relay, mode, heads, frames, times, selectors, w):
                 exposed_offsets_ms=exposed, **checked)
 
 
-def verify(root):
+def verify(root, *, recovery=False):
     require(root.is_absolute() and stat.S_ISDIR(root.lstat().st_mode), "evidence directory")
     sums, keys, ids = {}, set(), set()
     deployments, paths = [], []
@@ -131,7 +141,8 @@ def verify(root):
         for relay in (3, 4):
             for mode in MODES:
                 doc = load(f"{source}-{relay}-{mode}.json")
-                row = verify_path(doc, source, relay, mode, heads, frames, times, selectors, w)
+                row = verify_path(doc, source, relay, mode, heads, frames, times, selectors, w,
+                                  recovery=recovery)
                 paths.append(row)
                 counts.update(row["outcomes"])
                 reverse.update(row["still_permitted_direction"])
@@ -143,12 +154,15 @@ def verify(root):
     require(set(os.listdir(root)) == sums.keys() and all(
         digest(regular(root/name, LIMIT)) == value for name, value in sums.items()),
         "inventory or changed evidence")
-    return dict(deployments=deployments, paths=paths, sha256=sums, outcomes=dict(counts),
+    report = dict(deployments=deployments, paths=paths, sha256=sums, outcomes=dict(counts),
                 still_permitted_direction=dict(reverse), checks=sum(counts.values()),
                 issued_data=sum(row["probes"] for row in paths),
                 late_sends=sum(len(p["exposed_offsets_ms"]) for p in paths),
                 independent_operators=False, physical_links=False, measured_time=False,
                 public_replay_proves_process_order=False)
+    if recovery:
+        report["refresh_on_recovery"] = True
+    return report
 
 
 if __name__ == "__main__":
