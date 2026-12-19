@@ -4887,5 +4887,22 @@
   "1f31bb746878b753": "experiments/bootstrap-016/test_verify16.py",
   "4f64c48ad9493fed": "experiments/bootstrap-016/repeat16.py",
   "17a7ea622600e708": "experiments/bootstrap-016/README.md",
-  "443a8a667289ca6a": "Plan 09989442df3b9f952c2bbf8e05428548609bf9c1, code 855d4c70f9920b071931fe82389f82114f196d47, data 1d0fb323f1bd6763ac2e3bb5e0d6c0bc7b77730c. Time was simulated. Power loss and storage rollback were not tested."
+  "443a8a667289ca6a": "Plan 09989442df3b9f952c2bbf8e05428548609bf9c1, code 855d4c70f9920b071931fe82389f82114f196d47, data 1d0fb323f1bd6763ac2e3bb5e0d6c0bc7b77730c. Time was simulated. Power loss and storage rollback were not tested.",
+  "869d2f781b8ec40e": "316 events through HX-0316 with authors, rationale, checks and limitations.",
+  "bd7936a5ae36ed51": "576.3 KiB · 12 files",
+  "39cc36415ca735c6": "HX-0316 · Replaying all public records from another computer",
+  "74d2d699a66d050d": "A Linux x86-64 VM reproduced all ten BOOTSTRAP-016 scenarios. The first successful repeat kept a summary. The next run retained all 12 public files. Two H4 readers on another computer produced identical reports.",
+  "2436066848643b46": "The comparison verified signatures, events and uniqueness across 72 public keys and 48 sessions in the original and new collections. Submitting the same collection twice was rejected.",
+  "f4927974f5caa8bf": "experiments/bootstrap-016/portability/plan.md",
+  "7b02ba1894eaa19e": "experiments/bootstrap-016/portability/README.md",
+  "109ce291beae7966": "experiments/bootstrap-016/portability/first-repeat.json",
+  "17ddf8e65d4420bb": "experiments/bootstrap-016/portability/compared.json",
+  "0f50f08cf5042c57": "experiments/bootstrap-016/compare16.py",
+  "c4e4f242af193b6d": "experiments/bootstrap-016/test_compare16.py",
+  "efb0c9e614a22ad2": "Plan and checker e121c932a8e061ca641a8b67cdd81124d28e4e82, data b4dc6966aea0900f75aaae10846a972dc74596a4. One operator. No packets were exchanged between sites. Time was simulated.",
+  "b37d4cce4499f910": "HX-0315 · First attempt to repeat the test on a Linux VM",
+  "30acf7a02c348826": "The system library cryptography 46.0.5 lacked the HPKE module. BOOTSTRAP-016 stopped on import before the first trial on the other computer.",
+  "09d6beab354daa12": "The retry used a temporary environment with the versions listed in the project's dependency file. System packages were unchanged.",
+  "11ab5595788a921f": "experiments/bootstrap-016/portability/wheels.json",
+  "156d370cced106f7": "Original revision 59590472719d4a7915d776280ec13bcc1326b9dd. This failure yields no protocol test results."
 }

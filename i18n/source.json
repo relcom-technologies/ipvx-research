@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "8c44ba930fb0536c",
-      "source": "314 событий по HX-0314; авторы, основания, проверки и ограничения.",
+      "id": "869d2f781b8ec40e",
+      "source": "316 событий по HX-0316; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "8363dbd443b0236b",
-      "source": "574.2 КиБ · 12 файлов",
+      "id": "bd7936a5ae36ed51",
+      "source": "576.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "779109b391621aa3",
-      "source": "HX-0314 · Проверка смены ключей по инструкции для производителя",
+      "id": "39cc36415ca735c6",
+      "source": "HX-0316 · Повтор на другой машине с проверкой всех открытых записей",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "cbfc61046aaf3a3b",
-      "source": "Внутренний агент написал программу на C99 по описанию перехода от H3 к H4. Программы на C, Go и Python совпали на 48 примерах. Для разработчика и проверяющего подготовлены разные архивы.",
+      "id": "74d2d699a66d050d",
+      "source": "Виртуальная машина Linux x86-64 воспроизвела все десять сценариев BOOTSTRAP-016. После первого успешного повтора сохранили сводку. В следующем опыте сохранили все 12 открытых файлов. Две программы проверки H4 на другом компьютере дали одинаковый отчёт.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,104 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "2ccc040dff7a2a47",
-      "source": "Проверка использует доверенную запись H3 и заранее согласованный отпечаток новой пары ключей. Решение о допуске к передаче остаётся за устройством.",
+      "id": "2436066848643b46",
+      "source": "При сравнении исходного и нового наборов проверили подписи, события и отсутствие повторов среди 72 открытых ключей и 48 сеансов. Повторную подачу того же набора отклонили.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f4927974f5caa8bf",
+      "source": "experiments/bootstrap-016/portability/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7b02ba1894eaa19e",
+      "source": "experiments/bootstrap-016/portability/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "109ce291beae7966",
+      "source": "experiments/bootstrap-016/portability/first-repeat.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "17ddf8e65d4420bb",
+      "source": "experiments/bootstrap-016/portability/compared.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0f50f08cf5042c57",
+      "source": "experiments/bootstrap-016/compare16.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c4e4f242af193b6d",
+      "source": "experiments/bootstrap-016/test_compare16.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "efb0c9e614a22ad2",
+      "source": "План и проверка e121c932a8e061ca641a8b67cdd81124d28e4e82, данные b4dc6966aea0900f75aaae10846a972dc74596a4. Один оператор. Пакеты между площадками не передавали. Время задано программой.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b37d4cce4499f910",
+      "source": "HX-0315 · Первая попытка повтора на виртуальной машине Linux",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "633c2da56c895398",
+      "source": "Неудачная попытка",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "30acf7a02c348826",
+      "source": "Системная библиотека cryptography 46.0.5 не содержала модуля HPKE. Первый запуск BOOTSTRAP-016 на другой машине остановился при импорте до начала испытаний.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "09d6beab354daa12",
+      "source": "Для повтора подготовили временную среду с версиями из файла зависимостей проекта. Системные пакеты не меняли.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "11ab5595788a921f",
+      "source": "experiments/bootstrap-016/portability/wheels.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "156d370cced106f7",
+      "source": "Исходная ревизия 59590472719d4a7915d776280ec13bcc1326b9dd. Этот сбой не даёт результатов испытаний протокола.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "779109b391621aa3",
+      "source": "HX-0314 · Проверка смены ключей по инструкции для производителя",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "cbfc61046aaf3a3b",
+      "source": "Внутренний агент написал программу на C99 по описанию перехода от H3 к H4. Программы на C, Go и Python совпали на 48 примерах. Для разработчика и проверяющего подготовлены разные архивы.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2ccc040dff7a2a47",
+      "source": "Проверка использует доверенную запись H3 и заранее согласованный отпечаток новой пары ключей. Решение о допуске к передаче остаётся за устройством.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "61705678c144f4be",
@@ -5052,19 +5142,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "931cbea477c2c89c",
       "source": "Все программы подготовлены в одной команде. Нужны внешняя реализация и испытания на физических устройствах.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "bbc051ef8f51994b",
@@ -6570,11 +6650,6 @@
       "id": "36c57556015eb7ad",
       "source": "HX-0292 · Версия Helios проверена, серия остановлена до синхронизации",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "633c2da56c895398",
-      "source": "Неудачная попытка",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "9dab6ece564e9306",
