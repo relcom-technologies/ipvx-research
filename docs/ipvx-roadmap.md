@@ -572,6 +572,10 @@ without changing the status of an earlier experiment.
    The other 60 stayed unsent after expiry, cancellation, a changed
    snapshot or a clock failure. A fresh repeat matched. This conservative
    local rule still needs a decision about unrelated registry updates.
+   In the [offline endpoint assignment](../experiments/route-009/README.md#offline-endpoint-assignment-for-a-device-implementer),
+   C99 and Python agreed on 12,060 decisions and all 282 released
+   blocks. The implementer received only the assignment and cases.
+   The exercise supplies trusted inputs and uses one project team.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

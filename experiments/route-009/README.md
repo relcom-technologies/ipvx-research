@@ -1887,6 +1887,79 @@ python3 -IB "$lab/gap_trial.py" "$out/task" "$out/guest/router.wasm" "$out/gap"
 python3 -IB "$out/gap-reader/$lab/gap_series.py" repeat "$out/gap"
 ```
 
+## Offline endpoint assignment for a device implementer
+
+Give the implementer only the [instructions](slot-exercise.md) and
+cases in `exercise.zip`. Preserve the first answer before handing out
+`review.zip`. Both archives contain plain data, instructions and a
+manifest. A developer can implement the decision and compare output
+without project source, an account, a registry, any signing material
+or network access.
+
+The input supplies the trusted outcomes of path selection, time and
+policy checks. The task covers one volatile slot, an exclusive deadline,
+cancellation, occupancy, snapshot changes, repeated notifications and the
+exact 240 bytes released on a start. The request ID uses a simple byte
+pattern for this exercise. All retries and completion processing are
+out of scope. Use only well-formed exercise data with the C example.
+
+### First comparison
+
+A separate context of the same assistant received only the assignment
+and cases. Its [C99 port](slot.c) compiled with Apple Clang 21.0.0 on
+Darwin arm64. The first run completed and its output was frozen before
+comparison. The [reference adapter](slot_reference.py) used the
+[Python endpoint](gap.py) at `2b0be5338df3fd69704038074a56a28531a9c5d4`
+with the route choice supplied by the input. It checked the request
+journal against each start. The two outputs matched byte for byte.
+
+| Observed result | Count |
+| --- | ---: |
+| Trials | 1,718 |
+| Decisions | 12,060 |
+| Waiting / busy / empty | 1,972 / 1,300 / 7,070 |
+| Started / cancelled / expired | 282 / 324 / 280 |
+| Policy / clock refusal | 508 / 324 |
+| Answer bytes | 205,840 |
+
+The first run used the two plain files before packaging. The
+[builder](slot_kit.py) at `52b0d3964875c1b188ea0df7fde1156de1c11581`
+regenerated them byte for byte. The answer and both archive identities
+also matched on a temporary combined tree with
+`59590472719d4a7915d776280ec13bcc1326b9dd`.
+
+| File | SHA-256 |
+| --- | --- |
+| START.md in exercise.zip | `8a2376ef140b528a58200e535ff4b4b29a0751c374e58d316e98397e99156d02` |
+| cases.txt | `dddf4c6dddb6c366a2ec5d049d72431f1862e5b7805513a6175795e4379aceb0` |
+| slot.c | `ee7302d955ec46256fe6e269a6b7f48bdf8027207dc57520d502a5ecb03eeab5` |
+| first.txt and expected.txt | `6ce98c0af20030b7470d14728556be06a43ca72b2b344b94643dd5846ea06eed` |
+| exercise.zip | `655465ef0fdbb68118c4c9837270132c741e9984f5aa09c632c9698c73a257d6` |
+| review.zip | `d7f33a0403e8e64fe2bdc78bcda80867122b9271230a2bd52beb3d71dd0e3f84` |
+
+### Repeat the project comparison
+
+With the locked Python dependencies installed, start at the repository
+root. Only the trusted project example is built here. Use the
+[data comparison](slot-review.md) for a supplier answer.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+python3 -IB "$lab/slot_kit.py" "$out/material"
+python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -ISB -m zipfile -e "$out/material/review.zip" "$out/review"
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/slot.c" -o "$out/slot"
+"$out/slot" < "$out/task/cases.txt" > "$out/first.txt"
+cmp "$out/first.txt" "$out/review/expected.txt"
+```
+
+This establishes agreement on a finite decision table within one
+project. It does not show implementation by another operator or native
+device connectivity. Actual encrypted sends and acknowledgements are
+checked separately in the [gap series](gap-method.md).
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original
