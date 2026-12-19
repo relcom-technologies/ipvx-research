@@ -134,6 +134,10 @@ revision against `review.json`. The nine comparisons run independently
 with Python 3.13's standard library, without Git or network access.
 ROUTE exercises have separate review procedures.
 
+For a separate local release check, use the [STREAM-018 input and
+review kits](../stream-018/README.md#external-exercise). The 151 clock
+histories have their own results and leave these nine comparisons intact.
+
 ### Export only the 91 cases
 
 From this directory use new local file names. The tools refuse to overwrite

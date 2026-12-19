@@ -98,6 +98,24 @@ jobs:
         run: |
           python3 -I -B build18.py "$RUNNER_TEMP/stream-018-tools"
           python3 -B -m unittest discover -s . -v
+      - name: Replay the retained captures and compare both native responders
+        run: |
+          set -eu
+          python3 -I -B verify18.py "$PWD/evidence" > "$RUNNER_TEMP/replay18.json"
+          cmp observed.json "$RUNNER_TEMP/replay18.json"
+          python3 -I -S -B bench18.py "$RUNNER_TEMP/stream-018-tools" "$RUNNER_TEMP/stream-018-answers" > "$RUNNER_TEMP/bench18.json"
+          cmp bench.json "$RUNNER_TEMP/bench18.json"
+      - name: Verify the two offline kits and compare both submissions
+        run: |
+          set -eu
+          python3 -I -S -B export18.py "$RUNNER_TEMP/stream-018-inputs.zip" "$RUNNER_TEMP/stream-018-review.zip"
+          for kit in inputs review; do
+            unzip -q "$RUNNER_TEMP/stream-018-$kit.zip" -d "$RUNNER_TEMP/$kit-18"
+            (cd "$RUNNER_TEMP/$kit-18" && sha256sum -c SHA256SUMS.txt)
+          done
+          for impl in c go; do
+            python3 -I -S -B "$RUNNER_TEMP/review-18/check18.py" "$RUNNER_TEMP/stream-018-answers/$impl.json"
+          done
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5
