@@ -91,6 +91,15 @@ timeouts from the sender events, then check them against the ingress
 observations and route grants. Report comparisons separately from writes.
 Keep the final digest ACK distinct from intermediate ACKs.
 
+For [STREAM-004](experiments/stream-004/README.md), replay twelve
+transfers each from [node 1](experiments/stream-004/evidence/inputs-a.json)
+and [node 2](experiments/stream-004/evidence/inputs-b.json). Verify the
+initial signed permissions and extract the next revision from the frames
+on both paths. Derive the decision from the signed rules. Check when all
+14 participants received the change and whether the queued DATA or ACK
+could leave the relay. Record the bytes received and the bytes confirmed
+separately. A missing frame alone cannot prove an explicit refusal.
+
 After freezing the original port answer, apply the same procedure to the
 [96 additional port histories](experiments/interop-006/cases.json).
 Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of

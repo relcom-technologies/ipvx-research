@@ -1,3 +1,4 @@
+from base64 import b64decode
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -111,12 +112,78 @@ class PublicInputs(unittest.TestCase):
                          captures | {root+"README.md", folder+"inputs.json"})
         return captures
 
+    def check_withdrawal_inputs(self, z, schedules):
+        root = "experiments/stream-004/"
+        folder = root+"evidence/"
+        inputs, captures = {root+"README.md"}, set()
+        matrix = [(i, h, m) for i in (0, 1) for h in ("data", "ack") for m in ("keep", "data", "ack")]
+        forward = [[1, 3, 4, 7, 13, 19, 22, 2], [1, 23, 24, 27, 33, 39, 42, 2]]
+        nodes = {str(n) for path in forward for n in path}
+        for source, who in enumerate("ab", 1):
+            filename = folder+f"inputs-{who}.json"
+            inputs.add(filename)
+            raw = z.read(filename)
+            self.assertEqual(sha256(raw).hexdigest(), {
+                "a": "53998cb616a6a1156c901242d7c7e52717452a05c29c6d381b4058f6c2444eb6",
+                "b": "fc62da3b1438c7510c31522b818aea4089c8ef06424c17916e7688e75432ace8",
+            }[who])
+            data = json.loads(raw, object_pairs_hook=unique)
+            self.assertEqual(raw, (json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n").encode())
+            self.assertEqual(set(data), {"schema", "source", "total", "fixture", "fixture_sha256",
+                                         "paths", "public", "trials"})
+            self.assertEqual(data["schema"], "STREAM-004/replay/1")
+            self.assertEqual((data["source"], data["total"]), (source, 40961))
+            self.assertEqual(data["fixture"], "experiments/route-003/evidence/inputs.json")
+            self.assertEqual(data["fixture_sha256"], sha256(schedules).hexdigest())
+            self.assertEqual(data["public"], "843214900fcfa7000de49a10a7f6e359830969cc3b45256afe6b5151032ddd5e")
+            self.assertEqual(data["paths"], forward if source == 1 else [p[::-1] for p in forward])
+            for item, (lane, hold, mode) in zip(data["trials"], matrix, strict=True):
+                self.assertEqual(set(item), {"capture", "sha256", "active", "hold", "initial",
+                                             "anchor_us", "observed_us", "receiver", "opens",
+                                             "renewals", "issued_us", "ready_us", "deadline_us",
+                                             "calls", "installed_us", "samples"})
+                self.assertEqual((item["active"], item["hold"]), (lane, hold))
+                self.assertEqual(item["capture"], f"{who}-{lane}-{hold}-{mode}/control.pcap")
+                capture = folder+item["capture"]
+                captures.add(capture)
+                self.assertEqual(sha256(z.read(capture)).hexdigest(), item["sha256"])
+                initial = bytes.fromhex(item["initial"])
+                self.assertEqual((len(initial), initial[:4], initial[116]), (415, b"IXR4", source))
+                self.assertEqual(int.from_bytes(initial[181:189], "big"), 1)
+                self.assertEqual(len(item["receiver"]), 348)
+                self.assertEqual(len(item["observed_us"]), 348)
+                for key, fields in (("opens", {"index", "picked_us", "return_us"}),
+                                    ("renewals", {"index", "start_us", "end_us"})):
+                    self.assertEqual([row["index"] for row in item[key]], [0, 1])
+                    for row in item[key]:
+                        self.assertEqual(set(row), fields)
+                self.assertEqual(set(item["installed_us"]), nodes)
+                self.assertEqual(set(item["samples"]), nodes)
+                self.assertLessEqual(item["issued_us"], item["ready_us"])
+                observed = set()
+                for n, cmd, before, reply, after in item["calls"]:
+                    self.assertTrue(set(cmd) <= {"Op", "First", "Kind", "Lane"})
+                    self.assertTrue(before <= reply <= after < item["deadline_us"])
+                    if cmd["Op"] in ("update", "install") and str(n) not in observed:
+                        observed.add(str(n))
+                        us = item["installed_us"][str(n)]
+                        self.assertTrue(item["ready_us"] <= before <= us <= reply)
+                self.assertEqual(observed, nodes)
+                frames = [s for rows in item["samples"].values() for s in rows]
+                self.assertTrue(all(set(s) == {"us", "raw"} for s in frames))
+                notices = [b for s in frames if (b := b64decode(s["raw"], validate=True))[14:18] == b"IXR4"]
+                self.assertEqual(len(notices), 14)
+                self.assertTrue(all(len(b) == 14+415+32 and b[14:195] == initial[:181] for b in notices))
+                self.assertEqual(len({b[14:-32] for b in notices}), 1)
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)}, inputs | captures)
+        return captures
+
     def test_exact_inputs_and_empty_forms(self):
         blob = package(self.sha, self.read, self.raw)
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 113)
+            self.assertEqual(len(set(z.namelist())), 140)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -169,6 +236,7 @@ class PublicInputs(unittest.TestCase):
                 captures.add(name)
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
+            captures.update(self.check_withdrawal_inputs(z, schedules))
             captures.update("experiments/stack-011/evidence/"+case+"/"+name
                             for case in ("a-r-carrier-8193", "b-s-silent-8193")
                             for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))
