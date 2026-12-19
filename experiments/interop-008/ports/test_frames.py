@@ -1,11 +1,13 @@
 """Observe every edge, including the last edge of each dropped record."""
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from check_frames import audit, check
-from exercise import trial
+from exercise import exchange, run, trial
 from fixture import CASES, FILES, GRANT, PCAP
 from support import PortTest
 
@@ -14,6 +16,17 @@ EVIDENCE = Path(__file__).resolve().parent/"evidence"
 
 
 class Captures(unittest.TestCase):
+    def test_strict_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = shutil.copytree(EVIDENCE, Path(tmp)/"copy")
+            original = (dest/"results.json").read_text()
+            for value in ("true", "1.0", '9, "compared_bytes": 1', '1, "extra": 7'):
+                modified = original.replace('"compared_bytes": 1,', f'"compared_bytes": {value},', 1)
+                self.assertNotEqual(original, modified)
+                (dest/"results.json").write_text(modified)
+                with self.assertRaises(ValueError):
+                    check(dest)
+
     def test_published_traces(self):
         self.assertEqual(check(EVIDENCE), 1204)
         rows = json.loads((EVIDENCE/"results.json").read_bytes())
@@ -53,6 +66,26 @@ class Replay(PortTest):
                     self.assertNotEqual(new["trace"].pop("pcap_sha256"),
                                         old["trace"].pop("pcap_sha256"))
                     self.assertEqual(new, old)
+
+    def test_interruption_retains_first_capture_and_failed_prefix(self):
+        def interrupt(pair, sender, fault):
+            self.assertNotEqual(pair.tx_dir, pair.rx_dir)
+            if fault == "prefix7":
+                return exchange(pair, sender, fault)
+            pair.send(0, 1000)
+            raise RuntimeError("interrupted")
+
+        with tempfile.TemporaryDirectory() as tmp, patch("exercise.build", return_value=self.tools), \
+                patch("exercise.exchange", side_effect=interrupt):
+            dest = Path(tmp)/"interrupted"
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                run(dest)
+            log = [json.loads(row) for row in (dest/"attempts.jsonl").read_text().splitlines()]
+            self.assertEqual([(r["sender"], r["fault"]) for r in log], CASES[:2])
+            raw = (dest/"python-prefix7.pcap").read_bytes()
+            self.assertEqual(audit(raw, "python", "prefix7", bytes.fromhex(log[0]["label"]))["edges"], 322)
+            self.assertGreater((dest/"python-final.partial").stat().st_size, len(PCAP))
+            self.assertFalse((dest/"results.json").exists())
 
     def test_relay_failure_stops_only_its_lane(self):
         for sender in FILES:

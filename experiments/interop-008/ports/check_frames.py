@@ -94,22 +94,32 @@ def audit(raw, source, fault, label):
                 sha256=digest.hex(), pcap_sha256=sha256(raw).hexdigest())
 
 
+def unique(pairs):
+    row = dict(pairs)
+    require(len(row) == len(pairs), "duplicate key")
+    return row
+
+
 def check(directory):
-    index = json.loads((directory/"results.json").read_bytes())
-    require(len(index) == len(CASES), "case count")
+    with (directory/"results.json").open("rb") as stream:
+        manifest = stream.read(16385)
+    require(len(manifest) <= 16384, "manifest size")
+    index = json.loads(manifest.decode("utf-8"), object_pairs_hook=unique)
+    require(type(index) is list and len(index) == len(CASES), "case count")
     ids = set()
     for (source, fault), row in zip(CASES, index, strict=True):
         label = bytes.fromhex(row["label"])
-        require(label not in ids, "reused run label")
+        require(label.hex() == row["label"] and label not in ids, "invalid or reused run label")
         ids.add(label)
         pcap = directory/f"{source}-{fault}.pcap"
         with pcap.open("rb") as stream:
             observed = audit(stream.read(500_000), source, fault, label)
-        require(row["trace"] == observed and row["sender"] == source and row["fault"] == fault,
-                "trace result")
         # These fields come from the supervisor and cannot be inferred from PCAP.
-        require(row["file_sha256"] == observed["sha256"] and row["accepted_acks"] == 5
-                and row["compared_bytes"] == (8960 if fault == "prefix7" else 1), "worker report")
+        expected = dict(sender=source, fault=fault, label=label.hex(), trace=observed,
+                        file_sha256=observed["sha256"], accepted_acks=5,
+                        compared_bytes=8960 if fault == "prefix7" else 1)
+        require(json.dumps(row, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                "inconsistent report or field types")
     return sum(row["trace"]["edges"] for row in index)
 
 

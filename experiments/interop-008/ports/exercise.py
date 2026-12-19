@@ -84,13 +84,16 @@ class Pair:
         paths, keys = fixtures(source, label)
         self.paths = paths
         self.transit = resources.enter_context(Transit(library, TOTAL, paths))
-        self.tx = resources.enter_context(worker(go, directory, source, True,
+        self.tx_dir, self.rx_dir = (Path(directory)/name for name in ("tx", "rx"))
+        for path in (self.tx_dir, self.rx_dir):
+            path.mkdir(mode=0o700)
+        self.tx = resources.enter_context(worker(go, self.tx_dir, source, True,
                                                   config(source, True, paths, keys)))
         setup = config(source, False, paths, keys)
         if wrong_digest:
             other = "go" if source == "python" else "python"
             setup["sha256"] = FILES[other][1]
-        self.rx = resources.enter_context(worker(go, directory, source, False, setup))
+        self.rx = resources.enter_context(worker(go, self.rx_dir, source, False, setup))
         self.capture = bytearray(PCAP)
 
     def route(self, lane, side, at, frame):
@@ -158,20 +161,29 @@ def exchange(pair, source, fault):
 
 def trial(tools, source, fault, directory):
     label = os.urandom(16)
+    with (directory/"attempts.jsonl").open("a") as log:
+        print(json.dumps(dict(sender=source, fault=fault, label=label.hex())), file=log)
+    stem = f"{source}-{fault}"
     with tempfile.TemporaryDirectory() as work:
         with bounded(), ExitStack() as children:
             pair = Pair(tools, work, source, label, children)
-            acks, compared = exchange(pair, source, fault)
-        file = Path(work)/"received"
+            try:
+                acks, compared = exchange(pair, source, fault)
+            finally:
+                with (directory/f"{stem}.partial").open("xb") as output:
+                    output.write(pair.capture)
+        file = pair.rx_dir/"received"
+        require(not any(pair.tx_dir.iterdir()) and list(pair.rx_dir.iterdir()) == [file],
+                "unexpected endpoint files")
         with file.open("rb") as stream:
             data = stream.read(TOTAL+1)
         require(data == payload(source), "reopened file content")
     raw = bytes(pair.capture)
-    with (directory/f"{source}-{fault}.pcap").open("xb") as output:
-        output.write(raw)
-    return dict(sender=source, fault=fault, label=label.hex(), accepted_acks=acks,
-                compared_bytes=compared, file_sha256=sha256(data).hexdigest(),
-                trace=audit(raw, source, fault, label))
+    result = dict(sender=source, fault=fault, label=label.hex(), accepted_acks=acks,
+                  compared_bytes=compared, file_sha256=sha256(data).hexdigest(),
+                  trace=audit(raw, source, fault, label))
+    (directory/f"{stem}.partial").rename(directory/f"{stem}.pcap")
+    return result
 
 
 def run(directory):

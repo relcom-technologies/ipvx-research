@@ -63,6 +63,17 @@ Tests cover integrity failures, conflicting retained data, an ACK from a
 different exchange, wrong digests, renewal and expiry, rollback of time,
 second timeouts, strict deadlines and isolation of a failed relay lane.
 
+After review, new trials start the two processes in separate working
+directories and check their contents on completion. Both still run under
+one account. Each attempt logs its label to `attempts.jsonl` before
+startup. An exception during exchange leaves the accumulated complete
+groups in a `.partial` file. A successful per-case check promotes that
+file to `.pcap`. A forced failure during the second exchange tests that
+the first trace and both labels survive. This cannot preserve unsaved
+groups after abrupt process termination. The Python verifier also
+rejects duplicate metadata fields and non-integer counts. These changes
+leave the four original captures and first replay untouched.
+
 ## Limits
 
 The original two processes shared a temporary working directory and ran
