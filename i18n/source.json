@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "58b43e62ef8476cf",
-      "source": "291 событий по HX-0291; авторы, основания, проверки и ограничения.",
+      "id": "c7d9ece4b1dba3ab",
+      "source": "293 событий по HX-0293; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "0bd11483e9139f55",
-      "source": "548.4 КиБ · 12 файлов",
+      "id": "0fd7da8ae26b9c1c",
+      "source": "550.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d2937e1ccab7449d",
-      "source": "HX-0291 · Устройства и свидетели собрали тестовый реестр без общего секретного ключа",
+      "id": "1893b03da997ea10",
+      "source": "HX-0293 · Три свидетеля подтвердили отзыв после перезапуска",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "7a923055426fbe7d",
-      "source": "В двух локальных опытах четыре устройства и четыре свидетеля создавали ключи по отдельности. Для каждого направления отзыва проверили все четыре тройки свидетелей и полный состав. В пределах одного опыта все пять вариантов дали одинаковые идентификаторы двух состояний. После удаления временных хранилищ прежние программы на Python и Go приняли все десять записей и отклонили чужие данные доверия.",
+      "id": "1b6d9ba483346292",
+      "source": "В двух локальных опытах четыре свидетеля подписали исходное состояние. После выхода процессов три участника отдельно одобрили отзыв и отклонили противоречащее решение. Четвёртый участник не вызывался повторно.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,139 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "2b5be31d121c03d4",
-      "source": "Сборщику хватило открытых записей и подписей. В каждом опыте прошли 49 команд и 36 проверок отказа, включая все пары свидетелей. Перепроверили 150 сформированных кадров, оба имени и права передачи в обе стороны. Программа на Node.js, написанная другим агентом той же команды только по выданному описанию и входным данным, с первой попытки совпала с эталоном во всех 44 случаях. Сборка Go из отдельного архива совпала с исходной побайтно.",
+      "id": "13358464b5f742c5",
+      "source": "Прежние программы на Python и Go приняли обе записи и отклонили чужие данные доверия. В каждом опыте проверено 16 отказов. Оба имени сохранились. На обоих путях передача осталась разрешена только в обратном направлении.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "4257488068a12ff2",
+      "source": "experiments/bootstrap-008/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cbd7c32d8c2de58c",
+      "source": "experiments/bootstrap-008/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ce6625b4834559a2",
+      "source": "experiments/bootstrap-008/store8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5c669bc9d641da25",
+      "source": "experiments/bootstrap-008/bodies8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6c2ec422201ef8e2",
+      "source": "experiments/bootstrap-008/witness8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fdc7dd050f2feb47",
+      "source": "experiments/bootstrap-008/rehearse8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b8bdcd1729f8eb1f",
+      "source": "experiments/bootstrap-008/verify8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2114c2b033ca25b4",
+      "source": "experiments/bootstrap-008/actions.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "be374a57d0292515",
+      "source": "experiments/bootstrap-008/review.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c87db16d8ea5344",
+      "source": "experiments/bootstrap-008/test_evidence8.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "02b42bf09eb9697b",
+      "source": "План ae6b2da659769e6135406ef28759f4b65daffb3d, код 1734e1d2d03a00b81be3f9c4c243f13c2c1bcf01, результаты fba1240529dd53e9c9b4a0552839ce17e883656a. Один оператор и модельное время. Подписи не доказывают порядок принятия решений или независимость владельцев.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "36c57556015eb7ad",
+      "source": "HX-0292 · Версия Helios проверена, серия остановлена до синхронизации",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "633c2da56c895398",
+      "source": "Неудачная попытка",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "9dab6ece564e9306",
+      "source": "На выделенной ВМ в пределах нового разового допуска проверены хеш и запуск Helios 0.12.0. Служба остановилась на проверке контрольной точки. Чтений контрактов, повторов и транзакций не было. Процесс и временные файлы удалены.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2db2f48eaf78d97e",
+      "source": "Событие checkpoint_disagreement объединяло четыре условия. Нельзя установить, какое из них нарушено. Для будущего запуска добавлен локальный разбор с четырьмя причинами отказа. Прошли 55 автономных тестов, включая семь новых.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f8b2a9491630ff91",
+      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-checkpoint-20261219.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4bc8d9e68221a31d",
+      "source": "experiments/bcp02-net-001-l/preflight/checkpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8ee817f868dcdb4a",
+      "source": "experiments/bcp02-net-001-l/test_checkpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "34fb5d37d5ccc2e1",
+      "source": "Наблюдатель fba00b2178e90cd78619f7ec8af35d0b5f8cfe3d, результат и локальная проверка 4aa0931723daaea85a71928ce821b92e2afdbea7. NET-001-L не запущен. Допуск использован.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "d2937e1ccab7449d",
+      "source": "HX-0291 · Устройства и свидетели собрали тестовый реестр без общего секретного ключа",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "7a923055426fbe7d",
+      "source": "В двух локальных опытах четыре устройства и четыре свидетеля создавали ключи по отдельности. Для каждого направления отзыва проверили все четыре тройки свидетелей и полный состав. В пределах одного опыта все пять вариантов дали одинаковые идентификаторы двух состояний. После удаления временных хранилищ прежние программы на Python и Go приняли все десять записей и отклонили чужие данные доверия.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2b5be31d121c03d4",
+      "source": "Сборщику хватило открытых записей и подписей. В каждом опыте прошли 49 команд и 36 проверок отказа, включая все пары свидетелей. Перепроверили 150 сформированных кадров, оба имени и права передачи в обе стороны. Программа на Node.js, написанная другим агентом той же команды только по выданному описанию и входным данным, с первой попытки совпала с эталоном во всех 44 случаях. Сборка Go из отдельного архива совпала с исходной побайтно.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "3f7f2c1616250dcc",
@@ -5092,19 +5217,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f6e5817fbe112cf8",
       "source": "План 4f91d8bd7ea24573c6e942913e78b897eb19e92c, код 38e1691c286a44f08ad8dd8d3cb1a4e3d994bc40, результаты 710017a4bc03f6e3cdc8758f4aeb80bbf1dc3f24. Один оператор на одном компьютере заранее согласовал оба состояния. Независимость владельцев, подтверждение отзыва после запуска и работа с действующим реестром остаются открытыми вопросами.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "73b25b4a024f701d",
@@ -6467,11 +6582,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "e5e0efe20ec62ac5",
       "source": "Версия 2d837c601d7e05a4de94cea8cac35cbd6ae64da9. Использован тестовый файл. Фактический вывод Helios 0.12.0 ещё не подтверждён. Новых обращений к ВМ или реестру не было.",
       "context": "history.html:text:details/ul/li"
@@ -6565,11 +6675,6 @@
       "id": "7244e6e44656153e",
       "source": "HX-0265 · Остановка подготовки диагностической серии до запуска Helios",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "633c2da56c895398",
-      "source": "Неудачная попытка",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "c2964ea2ce8ff8af",
