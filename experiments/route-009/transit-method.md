@@ -73,3 +73,31 @@ before either receipt. In odd rounds complete both requests before
 holding the receipts. The last two exchanges in each round are serial.
 This resolves a scheduling ambiguity during implementation, before
 measurement. No such reordering was tested or observed.
+
+## First result and supplement before repeating
+
+At `78ea853990b9d5670a3f0b4f712a5bf03a3ea753` the
+[first 18 trials](transit-first.json) matched across all nine
+placements per mode. Both modes completed 96 exchanges per trial
+with the same delivered-content digest. All 36 processes exited
+cleanly. The 1,512 public keys were distinct. The local reviewer
+checked every transmitted session against a public replay of the
+seven links. The first summaries counted central delays and total
+sessions without explicitly counting the changes during each delay.
+
+Before repeating, report the two outer session IDs observed on
+each side of the central delay by comparing their equality, keeping
+the central session unchanged. Require both outer links to have
+changed on all 24 DATA and all 24 RECEIPT waits in renewal, neither
+on any wait in the steady control. Retain the original send and
+arrival instants, frame order, wire bytes and normalized digest rules.
+Recheck all first recordings. Require identical summaries except
+for the additional change counts. Then use fresh keys for another
+full series. Compare the live outputs against the original digests
+and check the new recordings via a separate extracted reviewer.
+
+For controls on a copy of the public record, expect rejection of
+incorrect release time, missing row, interchanged directions,
+inconsistent mode, wrong registered key or changed signed bytes.
+Exercise both held kinds. A refusal of a changed record does not
+demonstrate the live device's behaviour on that input.
