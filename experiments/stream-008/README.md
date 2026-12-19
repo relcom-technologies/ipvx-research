@@ -7,6 +7,11 @@ The new `receive7` mode keeps the verified file available for one
 additional second if the alternate grant stays live. It leaves the
 sender deadlines unchanged. It is an opt-in experiment.
 
+The [elapsed receiver trial](../stream-011/README.md) used the same
+seven-second rule on a local monotonic clock. The [paired trial](../stream-012/README.md)
+then let both endpoints keep their own deadlines during relay loss.
+The measurements below use the original simulated times.
+
 ## Logical clock results
 
 On 2026-12-19 the [Go](../interop-008/ports/peer.go) and

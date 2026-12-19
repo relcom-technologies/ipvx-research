@@ -10,6 +10,10 @@ and retry on its own clock. The results below describe the first pipe trial.
 The separate [STREAM-008 receiver proposal](../../stream-008/final-ack.md)
 adds an explicit `receive7` option for offline tests of delayed final
 ACKs. The original `receive` behavior and captures are unchanged.
+Select `auto7` for the [receiver's elapsed clock](../../stream-011/README.md).
+[STREAM-012](../../stream-012/README.md) pairs that receiver with
+the `auto` sender. The sender now commits an ACK only if its attempt
+and grant are still live after validation.
 
 The [procedure](plan.md) was fixed at
 `ac754d9602758bbbfe560eba66ec602dc5011531` before the first run.

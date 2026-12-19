@@ -34,6 +34,7 @@ on:
       - 'experiments/stream-007/**'
       - 'experiments/stream-010/**'
       - 'experiments/stream-011/**'
+      - 'experiments/stream-012/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -113,8 +114,13 @@ jobs:
       - name: Check receiver clocks and replay stored final retries
         working-directory: experiments/stream-011
         run: |
-          python3 -I -S -B build.py
           python3 -B -m unittest discover -s . -v
+      - name: Verify sender cutoffs and replay both endpoint clocks
+        working-directory: experiments/stream-012
+        run: |
+          python3 -I -B run12.py --test-go
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B summary.py
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
         run: python3 -B -m unittest -v

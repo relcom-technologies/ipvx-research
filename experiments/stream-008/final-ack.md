@@ -10,7 +10,7 @@ unchanged. Never infer the choice from a packet.
 ## Why keep the receiver available longer?
 
 A sender can lose the final digest ACK after the receiver has verified
-the whole file. The [legacy timing test](../interop-008/ports/test_time.py)
+the whole file. The legacy timing test in `interop-008/ports/test_time.py`
 places the receiver cutoff six seconds after that ACK. A complete retry
 can reach the receiver just past that cutoff while the sender still has
 time to accept a replacement. This proposal reserves seven seconds at
@@ -61,7 +61,7 @@ upper bounds are exclusive. Neither side needs the other's timestamp.
 
 ## Logical port model
 
-For the proposed extension to the [INTEROP-008 ports](../interop-008/ports/README.md),
+For the proposed extension to the [INTEROP-008 ports](../interop-008/ports/replay.md),
 select `receive7` explicitly at receiver startup. The existing sender
 and receiver exchange the 40,961-byte fixture. Only `receive7` also
 accepts a 43,520-byte fixture from a simulated last hop for testing
