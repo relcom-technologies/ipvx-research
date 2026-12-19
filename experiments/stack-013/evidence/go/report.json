@@ -1,0 +1,949 @@
+{
+  "cases": {
+    "conflict-after": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 6
+      },
+      "decisions": {
+        "case": "conflict-after",
+        "checked_admissions": 2,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          },
+          {
+            "action": "exit",
+            "status": 74
+          },
+          {
+            "action": "block",
+            "code": "WAIT_SYNC",
+            "egress": 0,
+            "ingress": true,
+            "phase": "unacknowledged",
+            "ticket": true
+          },
+          {
+            "action": "retry",
+            "decision": "CONFLICT"
+          },
+          {
+            "action": "block",
+            "code": "REJECT",
+            "egress": 0,
+            "ingress": true,
+            "phase": "reconciled",
+            "ticket": true
+          },
+          {
+            "action": "block",
+            "code": "REJECT",
+            "egress": 0,
+            "ingress": true,
+            "phase": "reopened",
+            "ticket": true
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 14,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          6,
+          5537,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          6,
+          5537,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 9274,
+      "sha256": "df81efc660c56f0d5229e0b16b8f0656128543a312ae2d9579e14a6c15c124c8"
+    },
+    "conflict-before": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 6
+      },
+      "decisions": {
+        "case": "conflict-before",
+        "checked_admissions": 2,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          },
+          {
+            "action": "exit",
+            "status": 73
+          },
+          {
+            "action": "block",
+            "code": "WAIT_SYNC",
+            "egress": 0,
+            "ingress": true,
+            "phase": "unacknowledged",
+            "ticket": true
+          },
+          {
+            "action": "retry",
+            "decision": "CONFLICT"
+          },
+          {
+            "action": "block",
+            "code": "REJECT",
+            "egress": 0,
+            "ingress": true,
+            "phase": "reconciled",
+            "ticket": true
+          },
+          {
+            "action": "block",
+            "code": "REJECT",
+            "egress": 0,
+            "ingress": true,
+            "phase": "reopened",
+            "ticket": true
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 14,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          6,
+          5537,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          6,
+          5537,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 9274,
+      "sha256": "f741784ecd82214abfe8c91c8533ed5d778fa58fe01194545a0144591ee5b48d"
+    },
+    "expired": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2
+      },
+      "decisions": {
+        "case": "expired",
+        "checked_admissions": 1,
+        "checked_sends": 0,
+        "observations": [
+          {
+            "action": "block",
+            "code": "REJECT",
+            "egress": 0,
+            "ingress": true,
+            "phase": "expired",
+            "ticket": true
+          }
+        ],
+        "sent_bytes": 0
+      },
+      "frames": 10,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          3,
+          2456,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          2,
+          684,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          3,
+          2456,
+          0,
+          0
+        ],
+        "ix42": [
+          2,
+          684,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 5166,
+      "sha256": "9062c4e331ab0045d47c138d19a0cd7e8aae272b5fadc5f5192d9485185a6f41"
+    },
+    "install-after": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 3
+      },
+      "decisions": {
+        "case": "install-after",
+        "checked_admissions": 1,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "exit",
+            "status": 74
+          },
+          {
+            "action": "block",
+            "code": "WAIT_SYNC",
+            "egress": 0,
+            "ingress": true,
+            "phase": "unacknowledged",
+            "ticket": false
+          },
+          {
+            "action": "retry",
+            "decision": "ACTIVE"
+          },
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 11,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          3,
+          2456,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          3,
+          2456,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 6193,
+      "sha256": "7dad052c71dfe67b123cc96afaf2ed4017b235aad79b31f295cb01e8c8be6542"
+    },
+    "install-before": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 3
+      },
+      "decisions": {
+        "case": "install-before",
+        "checked_admissions": 1,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "exit",
+            "status": 73
+          },
+          {
+            "action": "block",
+            "code": "WAIT_SYNC",
+            "egress": 0,
+            "ingress": true,
+            "phase": "unacknowledged",
+            "ticket": false
+          },
+          {
+            "action": "retry",
+            "decision": "ACTIVE"
+          },
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 11,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          3,
+          2456,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          3,
+          2456,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 6193,
+      "sha256": "f90da000ffba3d95a8aa5e0384b5a9d0e6a0c21730904fe9ccdb59951e4d31b4"
+    },
+    "late": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 1
+      },
+      "decisions": {
+        "case": "late",
+        "checked_admissions": 1,
+        "checked_sends": 0,
+        "observations": [
+          {
+            "action": "block",
+            "code": "EXPIRED",
+            "egress": 0,
+            "ingress": false,
+            "phase": "late",
+            "ticket": true
+          }
+        ],
+        "sent_bytes": 0
+      },
+      "frames": 9,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          2,
+          1429,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          2,
+          684,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          2,
+          1429,
+          0,
+          0
+        ],
+        "ix42": [
+          2,
+          684,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 4139,
+      "sha256": "8fcf62c5fc34cabeda71a2a2c4026d996c952ddc44da514dc04eae23ceb86935"
+    },
+    "limit": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2
+      },
+      "decisions": {
+        "case": "limit",
+        "checked_admissions": 1,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 10,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          2,
+          1429,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          2,
+          1429,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 5166,
+      "sha256": "e7f9ceedb8c427ece0333f02373b62648aac5bae93c80a45c69f108562c17a80"
+    },
+    "missing": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2
+      },
+      "decisions": {
+        "case": "missing",
+        "checked_admissions": 1,
+        "checked_sends": 0,
+        "observations": [
+          {
+            "action": "block",
+            "code": "WAIT_SYNC",
+            "egress": 0,
+            "ingress": true,
+            "phase": "missing",
+            "ticket": true
+          }
+        ],
+        "sent_bytes": 0
+      },
+      "frames": 10,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          3,
+          2456,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          2,
+          684,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          3,
+          2456,
+          0,
+          0
+        ],
+        "ix42": [
+          2,
+          684,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 5166,
+      "sha256": "a79083db1574a9d52e2a031399ba574eeb28b2ce4ba03fd569e5811a791b3e2c"
+    },
+    "same-head": {
+      "c99_kinds": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 3
+      },
+      "decisions": {
+        "case": "same-head",
+        "checked_admissions": 2,
+        "checked_sends": 1,
+        "observations": [
+          {
+            "action": "block",
+            "code": "STALE",
+            "egress": 0,
+            "ingress": false,
+            "phase": "same-head",
+            "ticket": true
+          },
+          {
+            "action": "forward",
+            "delivered": true,
+            "egress": 1027,
+            "ingress": 1027
+          }
+        ],
+        "sent_bytes": 1027
+      },
+      "frames": 11,
+      "link_deltas": {
+        "ix13": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix14": [
+          3,
+          2456,
+          3,
+          1226,
+          0,
+          0
+        ],
+        "ix23": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix24": [
+          2,
+          800,
+          3,
+          1711,
+          0,
+          0
+        ],
+        "ix31": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix32": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ix41": [
+          3,
+          1226,
+          3,
+          2456,
+          0,
+          0
+        ],
+        "ix42": [
+          3,
+          1711,
+          2,
+          800,
+          0,
+          0
+        ]
+      },
+      "octets": 6193,
+      "sha256": "a1ccd2c5f419750c8511253253a99cb427f8341e5844c13a66aa3fb066c59f9f"
+    }
+  },
+  "independent_operators": false,
+  "links_removed": true,
+  "live_finality": false,
+  "no_ip": true,
+  "port_sha256": "7d36675510bfe4e63e1d69b8fecfad9a92c52b4360fcee41ea6848c39ec23ce1",
+  "profile": "45cac742a4d8b338d53def5ea37e4af05358afe623fa494e9f81b53afc93f856",
+  "worker": "go"
+}

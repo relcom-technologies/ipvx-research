@@ -73,3 +73,94 @@ This establishes neither physical link behaviour nor isolation between
 different operators. It cannot establish network-wide revocation timing,
 support for a later registry height, power-loss safety, or a new EtherType.
 No public network, production credential or live registry is involved.
+
+## Measurements on 2026-12-19 UTC
+
+The [procedure](https://github.com/relcom-technologies/ipvx-research/tree/bfdb6f6a1e1eac1c606b3e0bbff1eb5c71d03414/experiments/stack-013)
+preceded the [test code](https://github.com/relcom-technologies/ipvx-research/tree/5b2891144a8c95edb340836174ff8fb2c74a592b/experiments/stack-013).
+Both first runs completed on local Docker Desktop for Linux ARM64.
+The measured Go port binary SHA-256 was
+`7d36675510bfe4e63e1d69b8fecfad9a92c52b4360fcee41ea6848c39ec23ce1`.
+The [Python](evidence/python/report.json) and [Go](evidence/go/report.json)
+labels identify the **port worker**. Both used the same Python relay,
+endpoints and source. The raw captures sit beside the reports.
+
+| Total over nine cases | Python port | Go port |
+|---|---:|---:|
+| Setup frames | 72 | 72 |
+| DATA observed at S | 22 | 22 |
+| DATA admitted to BCP | 12 | 12 |
+| DATA received and decrypted at B | 6 | 6 |
+| Ethernet bytes at B for these six frames | 6,162 | 6,162 |
+| All captured Ethernet bytes | 56,764 | 56,764 |
+| Kernel drops on the eight virtual interfaces | 0 | 0 |
+
+All six admitted-but-unsent frames per worker were absent from the B
+tap. The receiver got the second input after both installation failures.
+After a conflict it saw only the first input, including in the case
+where the decision process exited before saving the conflict. The limit
+case reached B and the late case produced no DATA at B. Interface
+counters, taps and the C decoder agreed. Python verified each encrypted
+test input using B's public fixture decryption material and validated
+every successful forwarding pair. Go separately checked the signed
+frames, identities, paths, lifetimes and forwarding pairs and rejected
+altered signatures and replays.
+
+Capture times order observations on the host. Protocol deadlines and
+interruptions are determined by the synthetic clock and process logs.
+A missing packet in a capture alone cannot establish *why* it was
+absent. There is no measured wall-clock cutover bound.
+
+## Offline verification
+
+Use Python 3.13 with the project dependencies and a local Go toolchain
+as in [STACK-012](../stack-012/README.md#reproduction). From the root:
+
+```sh
+set -eu
+lab=experiments/stack-013
+python3 -B -m unittest discover -s "$lab" -v
+for worker in python go; do
+  python3 -I -B "$lab/verify_gate.py" "$lab/evidence/$worker" "$worker"
+done
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -run '^TestEthernetGateReplay$' -count=1 ./...)
+```
+
+[Verification](verify_gate.py) compares received bytes, the original
+decisions and counts, PCAP digests, expected interface deltas and C
+decoder counts. The [recorded-data test](test_gate_capture.py) pins
+the observed Go binary. For a fresh build compare that build's digest
+with its own report, since a different toolchain can change the binary.
+
+## Reproduction on a disposable local Docker engine
+
+Build before running, using a local platform supported by Docker and Go.
+The commands below target Linux ARM64. Building requires the pinned
+dependencies of [STACK-002](../stack-002/ethernet.Dockerfile). The
+[capture runner](capture.sh) uses no external network or host volumes.
+Run only in a local test environment. Keep the output directory on
+failure and inspect the first stopped case before repeating anything.
+
+```bash
+set -euo pipefail
+out=$(mktemp -d)
+lab=experiments/stack-013
+mkdir "$out/build"
+b="$out/build"
+(cd experiments/name-001 && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 GOPROXY=off GOTOOLCHAIN=local go test -c -buildvcs=false -trimpath -tags portlab -o "$b/portlab" .)
+COPYFILE_DISABLE=1 tar -cf - experiments/wire-001/{ipvx.c,ipvx.h,capture.c} bcp/requirements.lock | tar xf - -C "$b"
+cat experiments/stack-002/ethernet.Dockerfile > "$b/Dockerfile"
+printf '\nCOPY --chmod=0555 portlab /usr/local/bin/portlab\n' >> "$b/Dockerfile"
+image=$(docker build --platform linux/arm64 --quiet "$b")
+for worker in python go; do
+  bash "$lab/capture.sh" "$image" "$out" "$worker"
+  mkdir "$out/$worker"
+  tar xf "$out/$worker.tar" -C "$out/$worker"
+  python3 -I -B "$lab/verify_gate.py" "$out/$worker" "$worker"
+done
+shasum -a 256 "$b/portlab"
+```
+
+Fresh sessions and timestamps change each capture digest. The Go test
+reads the committed captures. For new input, use a separate disposable
+checkout with the two newly produced sets at the same relative paths.

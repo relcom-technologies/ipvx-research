@@ -122,8 +122,15 @@ destination and five distinct queued outputs were discarded. No bytes
 escaped during the refusals. A [separate deadline test](../experiments/stack-012/README.md#additional-checks-defined-after-the-seven-trials)
 first found that the relay could write an expired packet while the port
 was current. The corrected gate rechecks DATA and session lifetimes
-before emission. Applying the same checks to real interfaces,
-control traffic and later revocations remains open.
+before emission.
+
+[STACK-013](../experiments/stack-013/README.md) repeated the relay
+checks over Linux virtual Ethernet. Per port language, 22 DATA frames
+reached the relay, 12 entered BCP processing and six reached the
+destination. Two capture sets of 100 frames each agreed with Linux
+counters and offline replay. These trials share a relay implementation,
+operator and synthetic clock. Physical interfaces, setup through the
+gate and revocations beyond the second checkpoint remain open.
 
 [INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
 histories across 68 process sessions. Both local readers matched all
