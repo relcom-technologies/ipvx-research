@@ -11,6 +11,7 @@ from peer import Peer
 from bootstrap import Port
 from link_record import accept, wrap
 from network import S
+from store import observe
 
 
 class Activation(unittest.TestCase):
@@ -77,6 +78,42 @@ class Activation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.arm()
 
+    def conflict(self, after):
+        self.arm()
+        a = self.actor
+        self.clock = 9400000
+        a.ms = 9400
+        other = transition(slot=S, delay=9, masks=(7,7,15,14), second=dict(serial=2))
+        self.assertEqual(self.row["policy"], other["policy"])
+        self.assertNotEqual(self.row["final"], other["final"])
+        second = wrap(S, other["certificate"])
+        with patch("live.signal"):
+            self.assertFalse(self.submit(self.proof))
+            if after:
+                self.assertFalse(self.submit(self.row["next"]))
+            for record in (self.proof, flip(second, 14+572), flip(second, -1)):
+                self.assertFalse(self.submit(record))
+            self.assertEqual(a.proof.final, self.row["final"])
+            self.assertEqual(a.closed(), not after)
+            a.queue[6] = 1, b"stale"
+            self.assertFalse(self.submit(second))
+            for record in (self.proof, self.row["next"], other["next"]):
+                self.assertFalse(self.submit(record))
+            self.assertEqual(a.changed, after)
+        self.assertTrue(a.closed())
+        self.assertFalse(a.queue)
+        self.assertFalse(a.links)
+        with self.assertRaisesRegex(ValueError, "pending"):
+            a.current()
+        with self.assertRaisesRegex(ValueError, "signed conflict"):
+            observe(*a.store, now=EPOCH+10, trusted=True)
+
+    def test_conflict_pending(self):
+        self.conflict(False)
+
+    def test_conflict_active(self):
+        self.conflict(True)
+
     def test_rotated(self):
         self.arm()
         a = self.actor
@@ -88,6 +125,9 @@ class Activation(unittest.TestCase):
         self.assertFalse(self.submit(self.row["next"]))
         self.assertIsNone(a.proof)
         self.assertFalse(self.submit(self.proof))
+        self.assertFalse(self.submit(self.proof))
+        self.assertFalse(self.submit(flip(self.proof, 14+572)))
+        self.assertFalse(self.submit(flip(self.proof, -1)))
         self.assertFalse(self.submit(self.obsolete))
         self.assertFalse(self.submit(flip(self.row["next"], -1)))
         self.assertFalse(a.changed)
@@ -96,6 +136,9 @@ class Activation(unittest.TestCase):
         with patch("live.signal") as report:
             self.assertFalse(self.submit(self.row["next"]))
             report.assert_called_once_with("advanced", digest=self.row["final"].hex())
+        self.assertEqual(a.current().height, 2)
+        self.assertFalse(self.submit(self.proof))
+        self.assertFalse(self.submit(self.row["next"]))
         self.assertEqual(a.current().height, 2)
         self.assertEqual(a.events["heads"][-1], self.row["final"].hex())
         wrong, _ = checkpoint(S, OLD, 7, 3, EPOCH+9, self.row["final"], withdrawn=[1,2])

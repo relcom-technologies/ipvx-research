@@ -73,16 +73,21 @@ func changeSender(t *testing.T, size int, group byte) *changeFixture {
 	body := addID(addID([]byte("IXR4"), a.trust.Profile), a.trust.Start)
 	body = addID(add64(addID(add64(body, 1), a.head.Identity), 1), groupHash(local[56:184]))
 	body = addID(add64(append(body, incoming...), at), next)
-	proof := append(bytes.Clone(frames[8][:14]), body...)
+	f.proof = signChangeForTest(frames[8][:14], body, group)
+	return f
+}
+
+func signChangeForTest(header, body []byte, group byte) []byte {
+	proof := append(bytes.Clone(header), body...)
 	for i, role := range []string{"old", "new"} {
 		proof = append(proof, byte(15-i))
 		msg := append([]byte("IPvX/BOOTSTRAP-004/"+role+"\x00"), body...)
 		for j := i; j < 4; j++ {
-			proof = append(proof, ed25519.Sign(key([2]byte{'w', group}[i], j), msg)...)
+			key := ed25519.NewKeyFromSeed(alphaSeed([2]byte{'w', group}[i], j+1))
+			proof = append(proof, ed25519.Sign(key, msg)...)
 		}
 	}
-	f.proof = proof
-	return f
+	return proof
 }
 
 func (f *changeFixture) at(us int64) {
@@ -166,6 +171,114 @@ func TestEthernetRotationCutoff(t *testing.T) {
 				t.Fatal("data path remained open or cutoff signalled twice")
 			}
 		})
+	}
+}
+
+// Establish real height-two sessions on both hops. Return the signed
+// advertisement before its delivery would let the sender resume.
+func (f *changeFixture) nextRoute(t *testing.T) []byte {
+	t.Helper()
+	peer := func(n int) *actor {
+		a := alphaDevice(t, n)
+		a.trust, a.head, a.ms = f.trust, f.head, f.ms
+		a.view = a.initial(a.head, f.view.test.C)
+		return a
+	}
+	wire := func(a *actor, packet meta) []byte {
+		return a.take(packet["ticket"].(uint64)).raw
+	}
+	relay, destination := peer(4), peer(2)
+	for _, a := range []*actor{f.actor, destination} {
+		reply := a.receive(4, wire(relay, relay.hello(a.n)))
+		ack := relay.receive(a.n, wire(a, reply["out"].(meta)))
+		a.receive(4, wire(relay, ack["out"].(meta)))
+	}
+	ad := relay.receive(2, wire(destination, destination.announce(4, nil)))
+	return wire(relay, ad["out"].(meta))
+}
+
+func TestEthernetRotationConflict(t *testing.T) {
+	for _, phase := range []string{"pending", "rebinding", "before-route", "active", "queued"} {
+		for _, trial := range []string{"repeat", "bad-old", "bad-new", "conflict"} {
+			t.Run(phase+"/"+trial, func(t *testing.T) {
+				f := changeSender(t, 8193, 'r')
+				f.enableRotation(hx(f.policy))
+				f.at(f.cutoff)
+				f.update(f.proof)
+				var route []byte
+				var queued meta
+				if phase != "pending" {
+					f.update(f.new2)
+					if !f.rebinding || f.head.Height != 2 {
+						t.Fatal("expected height two")
+					}
+					if phase != "rebinding" {
+						route = f.nextRoute(t)
+					}
+					if phase == "active" || phase == "queued" {
+						f.traffic(4, route)
+						if f.rebinding || f.paused || len(f.routes) != 1 {
+							t.Fatal("route did not resume sender")
+						}
+					}
+					if phase == "queued" {
+						queued = f.announce(4, nil)
+					}
+				}
+				initial, trust := f.head, f.trust
+				body := bytes.Clone(f.proof[14 : 14+316])
+				if trial != "repeat" {
+					body[284] ^= 1 // same policy, different D2
+				}
+				second := signChangeForTest(f.proof[:14], body, 'r')
+				switch trial {
+				case "bad-old":
+					second[14+572] ^= 1
+				case "bad-new":
+					second[len(second)-1] ^= 1
+				}
+				f.update(second)
+				f.update(f.proof)
+				if !bytes.Equal(f.rotation.certificate, f.proof[14:]) {
+					t.Fatal("first certificate replaced")
+				}
+				if trial != "conflict" {
+					if phase == "pending" {
+						f.update(f.new2)
+					}
+					if f.rotation.conflict != nil || f.head.Height != 2 || f.rotationClosed() {
+						t.Fatal("duplicate or invalid proof prevented activation")
+					}
+					if f.rebinding {
+						if route == nil {
+							route = f.nextRoute(t)
+						}
+						f.traffic(4, route)
+					}
+					if queued != nil {
+						f.transmit(queued)
+					}
+					f.stream.base = f.stream.total
+					f.at(f.cutoff + 1000000)
+					if f.rebinding || f.paused || !f.update(f.new3) {
+						t.Fatal("duplicate or invalid proof blocked route or withdrawal")
+					}
+					return
+				}
+				if !bytes.Equal(f.rotation.conflict, second[14:]) || !f.rotationClosed() {
+					t.Fatal("two authenticated targets did not stop the port")
+				}
+				f.at(f.cutoff + 1000000)
+				f.traffic(4, route)
+				f.transmit(queued)
+				f.tick()
+				f.stream.base = f.stream.total
+				if f.update(f.new2) || f.update(f.new3) || f.head != initial || f.trust != trust ||
+					len(f.writes) != 0 || len(f.pending) != 0 || len(f.routes) != 0 || len(f.view.sessions) != 0 {
+					t.Fatal("traffic or checkpoint accepted after conflict")
+				}
+			})
+		}
 	}
 }
 

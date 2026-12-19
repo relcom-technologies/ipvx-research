@@ -18,6 +18,7 @@ from store import provision, observe, Decision
 class ChangePeer(LocalPeer):
     policy = None
     changed = False
+    conflict = False
     proof = None
 
     def install(self, bundle):
@@ -49,6 +50,8 @@ class ChangePeer(LocalPeer):
         return super().run(op, ms, **kwargs)
 
     def closed(self):
+        if self.conflict:
+            return True
         if self.policy is None or self.changed:
             return False
         if "closed" in self.stamps:
@@ -58,6 +61,15 @@ class ChangePeer(LocalPeer):
             return False
         check(not self.sender or self.sender.paused, "late recovery")
         self.stamps["closed"] = us
+        self._clear_data()
+        check(observe(*self.store, now=EPOCH+us//1000000, trusted=True) ==
+              Decision("WAIT_CERTIFICATE"), "cutoff")
+        if self.n != R:
+            self.events["rotation"] = self.stamps
+            signal("closed", at_us=us)
+        return True
+
+    def _clear_data(self):
         self.queue.clear()
         for table in (self.core._sessions, self.core._routes, self.core._floors,
                       self.core._hellos, self.core._confirms, self.core._challenges):
@@ -65,12 +77,6 @@ class ChangePeer(LocalPeer):
         self.links.clear()
         self.sequences.clear()
         self.warm.clear()
-        check(observe(*self.store, now=EPOCH+us//1000000, trusted=True) ==
-              Decision("WAIT_CERTIFICATE"), "cutoff")
-        if self.n != R:
-            self.events["rotation"] = self.stamps
-            signal("closed", at_us=us)
-        return True
 
     def current(self):
         # The base receive and send paths both require current permission.
@@ -100,6 +106,14 @@ class ChangePeer(LocalPeer):
         except ValueError:
             return
         result = observe(*self.store, now=now, trusted=True, proof=data)
+        if result.status == "CONFLICT":
+            # The journal has durably recorded two authenticated targets.
+            self.conflict = True
+            self._clear_data()
+            return
+        if self.changed:
+            check(result == Decision("ACTIVE", self.proof.final), "unexpected active state")
+            return
         check(result.status == "WAIT_STATE", "unavailable handover")
         self.proof = candidate
         self.mark("buffered")
@@ -135,14 +149,14 @@ class ChangePeer(LocalPeer):
 
     def refresh(self):
         raw = receive(self.control, self.n)
-        if not self.changed and not self.closed():
+        if self.conflict or (not self.changed and not self.closed()):
             return False
         now = self.clock()["now"]
         try:
             data = unwrap(self.n, raw)
         except ValueError:
             return False
-        if data[:4] == b"IXR4" and not self.changed:
+        if data[:4] == b"IXR4":
             self._buffer(data, now)
             return False
         if (len(raw) != 939 or data[:5] != b"IXU2"+bytes([self.n])
@@ -155,6 +169,8 @@ class ChangePeer(LocalPeer):
             self._retired(raw, old, now)
             return False
         if old is not None or new is None:
+            return False
+        if self.changed and (new.height != 3 or new.predecessor != self.proof.final):
             return False
         if not self.changed:
             result = observe(*self.store, now=now, trusted=True, successor=raw)

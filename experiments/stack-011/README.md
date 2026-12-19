@@ -172,6 +172,27 @@ of the incoming state to S. The timing of this deliberately idle interval
 cannot bound the time to reject data under load. None of the live actors
 was restarted. The Go actor holds the handover state in memory.
 
+## Follow-up conflict tests
+
+The six captures contain one target per change. A separate local test
+then supplied two different target identities signed by both authorized
+groups for the same plan. In the recorded implementation Go ignored a
+second certificate while one was pending. Python logged a pending
+conflict and raised an error. Both live actors ignored conflicting
+certificates after installation.
+
+The updated actors check a second IXR4 against the original enrollment
+even after installing height two. A different fully authenticated target
+stops the port, discards pending output and prevents further updates.
+A duplicate or a failed signature check cannot produce that stop. Go
+tests cover five stages from pending activation through queued output
+and four inputs per stage. Python tests cover both pending and active
+states and reopen the stored conflict. The Go actor loses the stop on
+process exit. Neither actor resumes a running stream after a restart.
+These are local tests of a later revision. Replay of the original
+captures checks the recorded actors only.
+
+
 ## Offline review
 
 Use Python with the pinned BCP dependencies and Go with the local
