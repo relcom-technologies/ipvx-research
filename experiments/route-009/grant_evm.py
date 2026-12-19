@@ -45,7 +45,7 @@ class ContractRun(TwoPaths):
             if index:
                 edge = self.links[a, path[index-1]]
                 options = dict(suffix=result.frame, edge=(edge, self.snapshot.edges[edge].version),
-                               view=self.state)
+                               view=self.core[a].state)
             frame = advertise(PROFILE, self.point, self.snapshot.nodes[a], self.sign[a],
                               *self.counter(a, b), nonce, issued, issued+30, **options)
             result = self.receive(a, b, self.send(a, b, frame, at), at)
@@ -77,7 +77,7 @@ class ContractRun(TwoPaths):
         receipt = self.forward(answer, 6, msg, request, plain, REFRESH, False)
         check(flow.finish(REFRESH, receipt), "completion")
 
-    def run(self, origin, policy, latest):
+    def prepare(self, origin, policy):
         for route, t in ((PRIMARY, 100_000), (BACKUP, 1_250_000)):
             for a, b in zip(route, route[1:]):
                 self.complete(a, b, self.begin(a, b, t, t), t, False)
@@ -93,6 +93,12 @@ class ContractRun(TwoPaths):
                         now=elapsed(OFFER)["now"], clock_trusted=True) is None
               and box.waiting is not None and flow.pending is None and len(self.frames) == 70,
               "unavailable at offer")
+        return flow, back, box
+
+    def run(self, origin, policy, latest):
+        flow, back, box = self.prepare(origin, policy)
+        dst = 3-origin
+        msg, body = message(origin, 11), payload(origin, 11)
         for route in (PRIMARY, PRIMARY[::-1]):
             self.announce(route, REFRESH)
         now = elapsed(REFRESH)["now"]
