@@ -483,6 +483,10 @@ without changing the status of an earlier experiment.
 2. Offline test vectors with public test keys, expected outputs, invalid cases,
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
+   The [ROUTE-009 device exercise](../experiments/route-009/README.md#device-exercise-and-c99-interface)
+   includes a portable binary task and a separate reviewer archive. The C99
+   pending-attempt rule matched all 2,662 operations on the host and three
+   emulated CPUs. Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

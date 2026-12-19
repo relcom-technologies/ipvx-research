@@ -9,6 +9,17 @@ static int equal(const uint8_t *a, const uint8_t *b, size_t length)
     return 1;
 }
 
+const uint8_t *ipvx_initiator_nonce(const struct ipvx_view *view)
+{
+    if (!view || !view->nodes[0])
+        return NULL;
+    if (view->kind == IPVX_HELLO)
+        return view->nodes[0] + 40;
+    if (view->kind == IPVX_CHALLENGE || view->kind == IPVX_CONFIRM)
+        return view->nodes[0] + 80;
+    return NULL;
+}
+
 static uint16_t word(const uint8_t *bytes)
 {
     return (uint16_t)(((uint16_t)bytes[0] << 8) | bytes[1]);

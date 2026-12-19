@@ -81,6 +81,79 @@ Both participants belong to the same project.
 (cd experiments/interop-001/goreceiver && GOPROXY=off go test -tags stacklab -count=1 -run '^TestRouteNineMixedSession$' -v .)
 ```
 
+## Device exercise and C99 interface
+
+Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)
+define the input and answer layouts, all transitions and the four-port limit
+for the exercise. The [review archive](device-review.md) contains the expected
+answer, per-capture provenance and a data-only comparator. Both work offline.
+To generate the two archives from the checkout, activate the existing BCP
+Python environment and run the following from the repository root.
+
+```sh
+lab=experiments/route-009
+out=$(mktemp -d)
+python3 -I -B "$lab/device_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/answer.c" "$lab/attempt.c" -o "$out/answer"
+"$out/answer" < "$out/task/task.bin" > "$out/answer.bin"
+python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
+```
+
+[attempt.h](attempt.h) and [attempt.c](attempt.c) implement the slot operations
+in freestanding C99. Callers allocate one 33-byte slot per configured link,
+initialize it to zero and serialize it with session installation. On successful
+HELLO transmission, store the initiator nonce for CHALLENGE. On CHALLENGE
+transmission, store the session ID for CONFIRM. Both bindings are copied.
+The [WIRE-001 decoder](../wire-001/README.md) exposes the nonce through
+`ipvx_initiator_nonce` and the session through `view.session`. For an incoming
+reply, identify the link, verify authenticity and require a matching slot.
+Retire the slot only on successful admission. The host adapters illustrate
+these operations. Authentication, installed sessions, clocks, replay floors,
+the stack and packet buffers require their own resources.
+
+The [device results](device-results.json) cover 2,662 operations on 2026-12-19.
+The first 39 rows include the symbolic examples, resets, a full-width binding
+comparison and reassignment. The remaining 2,623 calls were recorded during
+handshake replay over the five saved captures. Several calls can belong to
+one message. The host C answer and each emulated answer matched the Python
+decisions and every resulting slot, including 11 refusals. The host decoder
+also read all 275 complete transmitted HELLO, CHALLENGE, CONFIRM triples,
+reusing one frame buffer. This includes three CONFIRM frames later omitted at
+protocol ingress. It checks the correspondence of bytes in the original frames.
+
+| Target | Slot bytes per link | Object text bytes | Undefined symbols in attempt.o |
+| --- | ---: | ---: | --- |
+| armv7m-none-eabi | 33 | 706 | none |
+| riscv32-none-elf | 33 | 440 | none |
+| aarch64-none-elf | 33 | 520 | none |
+
+### Repeating the CPU checks
+
+Use a Clang installation with all three targets on PATH. The table uses
+`llvm-size` on each relocatable attempt object, with the flags in
+[device_cpu.py](device_cpu.py). The runner links that object and invokes
+the four slot functions on each emulated CPU. Python handles the task
+format, selects the port, supplies arguments and reads back memory. Only
+the slot functions run on emulated CPUs. Physical devices, the Ethernet
+driver and signature verification require separate measurements.
+
+```sh
+python3 -m venv "$out/cpu-env"
+"$out/cpu-env/bin/python" -m pip install unicorn==2.1.4 pyelftools==0.32 ziglang==0.14.1
+"$out/cpu-env/bin/python" -I -B "$lab/device_cpu.py" "$out/task" "$out/cpu"
+for file in "$out/cpu/"*.bin; do
+  python3 -I -S -B "$out/review/check.py" "$file"
+done
+```
+
+The first sandboxed emulator invocation exited with status 132 before
+producing any answer. A fresh run outside that sandbox completed all three
+targets. The cause of the first exit is unconfirmed.
+
+## Draft history
+
 The [attributed draft record](draft-history.jsonl) preserves the original
 ROUTE-009 entry and its source commit. The parallel NET-001-L draft assigned the
 same sequence number to a different event. At integration, append a new canonical

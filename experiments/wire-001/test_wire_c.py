@@ -43,6 +43,8 @@ class Decoder(unittest.TestCase):
         cls.lib = c.CDLL(str(lib))
         cls.lib.ipvx_parse.argtypes = [c.c_void_p, c.c_size_t, c.c_void_p, c.POINTER(View)]
         cls.lib.ipvx_parse.restype = c.c_int
+        cls.lib.ipvx_initiator_nonce.argtypes = [c.POINTER(View)]
+        cls.lib.ipvx_initiator_nonce.restype = c.c_void_p
 
     def compare(self, raw, profile=PROFILE):
         # Exercise an unaligned frame start. Holds storage alive until all
@@ -70,6 +72,8 @@ class Decoder(unittest.TestCase):
         self.assertEqual(view.kind, frame.kind)
         span(view.checkpoint, f["checkpoint"].encode())
         span(view.session, f.get("session"))
+        span(self.lib.ipvx_initiator_nonce(c.byref(view)),
+             f["nonce"] if frame.kind == 1 else f.get("initiator_nonce"))
         self.assertEqual(view.sequence, f.get("sequence", 0))
         self.assertEqual(view.hop, f.get("hop_index", 0))
         self.assertEqual(view.ciphertext_size, len(f.get("ciphertext", b"")))

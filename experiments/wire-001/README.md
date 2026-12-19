@@ -40,6 +40,13 @@ enum ipvx_status inspect(const uint8_t *ethernet, size_t length,
 | hop | Current sender index for DATA, RECEIPT or ERROR |
 | ciphertext, ciphertext_size | Ciphertext and tag only. Absent for control traffic |
 
+For a successfully parsed HELLO, CHALLENGE or CONFIRM, call
+`ipvx_initiator_nonce(&view)` to borrow the 32-byte initiator nonce from
+the same input buffer. Other kinds return a null pointer. Copy the nonce
+before reusing the frame. The [ROUTE-009 device test](../route-009/test_frames.c)
+uses this accessor with the existing session field. The object sizes below
+describe the original decoder before this accessor was added.
+
 On error the decoder clears the output and returns a BCP structural error
 number. Zero means parsed. No access to wallets, Relcom services, Python
 or a proprietary SDK is needed to compile and run the C tools.

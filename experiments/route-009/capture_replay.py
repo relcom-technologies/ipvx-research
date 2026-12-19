@@ -10,7 +10,7 @@ from bcp.journal import Journal
 from bcp.wire import Reject, decode_ethernet
 
 
-def replay(mode):
+def replay(mode, *, attempts_factory=Attempts):
     source = HERE8 / "evidence" / mode
     hashes = {}
     scope = dict(schema="ROUTE-008", failures=FAIL)
@@ -26,7 +26,7 @@ def replay(mode):
             for i, (at, op, *args) in enumerate(events):
                 if op == "boot":
                     core = AttemptCore(PROFILE, n, mac(n), state, journal)
-                    core.attempts = Attempts(PEER_LINKS[n])
+                    core.attempts = attempts_factory(PEER_LINKS[n])
                 elif op == "halt":
                     core = None
                 elif op in ("tx", "rx"):
