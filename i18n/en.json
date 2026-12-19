@@ -3906,5 +3906,21 @@
   "dc2202f8ae361935": "HX-0246 · NET-001-L counts only closed read windows",
   "94da82f2283360c1": "I reproduced a premature success with a local clock. Four code checks passed in 95 seconds, but only three windows closed. The observer returned 4 while the log audit required one more closure. After the fix the result is 3. When the last window closes at 100 seconds it is 4. Reaching the time limit now has its own CUTOFF outcome.",
   "a1ba816d02295733": "A read confirms the state at the time of the check. Measuring availability also requires observing the transition to busy. I kept an unfinished window separate and excluded late replies. Replaying the 18 December trace still gave STOPPED.",
-  "30b9424d779751b7": "Original test at 642b43c52487277e88f9ada4e2d0651144dc5530, fix 6259dff15caf85134f327cf018199f34063567a0. Only synthetic replies and the earlier trace were used. No new Sepolia access, Helios launch or transactions. The fourth-window failure remains unexplained. NET-001-L has not run."
+  "30b9424d779751b7": "Original test at 642b43c52487277e88f9ada4e2d0651144dc5530, fix 6259dff15caf85134f327cf018199f34063567a0. Only synthetic replies and the earlier trace were used. No new Sepolia access, Helios launch or transactions. The fourth-window failure remains unexplained. NET-001-L has not run.",
+  "f9ed15d695971396": "247 events through HX-0247 with authors, rationale, checks and limitations.",
+  "5f71dab9f8876519": "479.0 KiB · 12 files",
+  "3b693cdbcb3ba9ed": "HX-0247 · Fetching a page by name through an IPvX relay",
+  "f877b022d08ac88d": "In STACK-013 I compared 200 frames across 18 trials with Linux counters. In CONTENT-001 the client verified one.lab and requested a page. With each of the two permission handlers it received 4,788 bytes in 38 chunks. A conflict after the first chunk left no file. Both complete files rendered identically to the original in Chrome at two screen sizes.",
+  "5015085624985890": "I checked name resolution, delivery and display separately. I enabled return receipts subject to the same checks as data before transmission. I replayed the captures in Python and Go. All 270 Python stack tests, Go checks and a comparison of six screenshots passed. The checks rejected damaged records and unrelated receipts.",
+  "8376d0a9c9995623": "experiments/stack-013/README.md",
+  "c9dadf4de02284b7": "experiments/stack-013/evidence/python/report.json",
+  "df3a96748d7f8a21": "experiments/stack-013/evidence/go/report.json",
+  "e3b3dd3d12a6eb2d": "experiments/content-001/README.md",
+  "4c74f0ce26b96634": "experiments/content-001/page_peer.py",
+  "2463b3a73847621e": "experiments/content-001/evidence/python/report.json",
+  "d3296bba42b50c6a": "experiments/content-001/evidence/go/report.json",
+  "cc009297bf06bb85": "experiments/content-001/verify_content.py",
+  "d13c85f29ea0e6ad": "experiments/content-001/display.mjs",
+  "e6c95b3e3d0bf662": "experiments/interop-001/goreceiver/page_capture_test.go",
+  "04eafb30e4381c0a": "STACK-013 captures at f2fb56f1016f701e8eeb7ffe5d6970d813d7c8ab, CONTENT-001 at 570da7c6d13da8a64831fb5c3149ed40db766ae5. One operator, shared authorship and node implementation, virtual Ethernet, test keys and a synthetic clock. The client handled the name. The browser opened a local file. Address bar navigation, independent interoperability and NET-001-L remain open."
 }

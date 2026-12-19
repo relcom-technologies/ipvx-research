@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "400dda8c0f35928e",
-      "source": "246 событий по HX-0246; авторы, основания, проверки и ограничения.",
+      "id": "f9ed15d695971396",
+      "source": "247 событий по HX-0247; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "50193fc8d5be356a",
-      "source": "477.2 КиБ · 12 файлов",
+      "id": "5f71dab9f8876519",
+      "source": "479.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "dc2202f8ae361935",
-      "source": "HX-0246 · NET-001-L учитывает только завершённые окна чтения",
+      "id": "3b693cdbcb3ba9ed",
+      "source": "HX-0247 · Передача страницы по имени через ретранслятор IPvX",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "94da82f2283360c1",
-      "source": "На локальных часах я воспроизвёл преждевременный успех. За 95 секунд прошли четыре проверки кода, но закрылось только три окна. Наблюдатель возвращал 4, а проверка журнала требовала ещё одного закрытия. После исправления результат равен 3. При закрытии на 100-й секунде он равен 4. Достижение лимита теперь обозначается отдельно как CUTOFF.",
+      "id": "f877b022d08ac88d",
+      "source": "В STACK-013 я сверил 200 кадров в 18 опытах с показаниями Linux. В CONTENT-001 клиент проверил имя one.lab и запросил страницу. С каждым из двух обработчиков разрешений он получил 4 788 байт за 38 частей. При конфликте после первой части файл не появился. В Chrome оба полных файла выглядели одинаково с оригиналом на двух размерах экрана.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,104 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a1ba816d02295733",
-      "source": "Чтение подтверждает состояние на момент проверки. Для измерения длительности доступности нужно также увидеть переход к занятости. Я сохранил незавершённое окно отдельно и запретил учитывать поздние ответы. Повторный разбор записи от 18 декабря дал прежний результат STOPPED.",
+      "id": "5015085624985890",
+      "source": "Я разделил проверку имени, доставку и показ. Включил обратные квитанции с теми же проверками перед отправкой, что и у данных. Сверил записи с помощью Python и Go. Прошли 270 тестов Python по стеку, проверки Go и сравнение шести снимков экрана. Повреждённые записи и чужие квитанции отклонены.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66ba6fe023269952",
+      "source": "experiments/stack-012/gate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8376d0a9c9995623",
+      "source": "experiments/stack-013/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c9dadf4de02284b7",
+      "source": "experiments/stack-013/evidence/python/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df3a96748d7f8a21",
+      "source": "experiments/stack-013/evidence/go/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e3b3dd3d12a6eb2d",
+      "source": "experiments/content-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4c74f0ce26b96634",
+      "source": "experiments/content-001/page_peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2463b3a73847621e",
+      "source": "experiments/content-001/evidence/python/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d3296bba42b50c6a",
+      "source": "experiments/content-001/evidence/go/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cc009297bf06bb85",
+      "source": "experiments/content-001/verify_content.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d13c85f29ea0e6ad",
+      "source": "experiments/content-001/display.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e6c95b3e3d0bf662",
+      "source": "experiments/interop-001/goreceiver/page_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "04eafb30e4381c0a",
+      "source": "Записи STACK-013 в f2fb56f1016f701e8eeb7ffe5d6970d813d7c8ab, CONTENT-001 в 570da7c6d13da8a64831fb5c3149ed40db766ae5. Один оператор, общие авторство и реализация узлов, виртуальный Ethernet, учебные ключи и заданное время. Имя обработал клиент. Браузер открыл локальный файл. Работа через адресную строку, независимая совместимость и NET-001-L остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "dc2202f8ae361935",
+      "source": "HX-0246 · NET-001-L учитывает только завершённые окна чтения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "94da82f2283360c1",
+      "source": "На локальных часах я воспроизвёл преждевременный успех. За 95 секунд прошли четыре проверки кода, но закрылось только три окна. Наблюдатель возвращал 4, а проверка журнала требовала ещё одного закрытия. После исправления результат равен 3. При закрытии на 100-й секунде он равен 4. Достижение лимита теперь обозначается отдельно как CUTOFF.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a1ba816d02295733",
+      "source": "Чтение подтверждает состояние на момент проверки. Для измерения длительности доступности нужно также увидеть переход к занятости. Я сохранил незавершённое окно отдельно и запретил учитывать поздние ответы. Повторный разбор записи от 18 декабря дал прежний результат STOPPED.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d2ea48bd792cb82f",
@@ -5052,19 +5142,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "30b9424d779751b7",
       "source": "Исходная проверка на 642b43c52487277e88f9ada4e2d0651144dc5530, исправление 6259dff15caf85134f327cf018199f34063567a0. Только искусственные ответы и ранее сохранённая запись. Нового обращения к Sepolia, запуска Helios и транзакций не было. Причина отказа в четвёртом окне неизвестна. NET-001-L не запускался.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ac121cf78c14d95d",
@@ -5084,11 +5164,6 @@
     {
       "id": "e005ca26fe56fd86",
       "source": "experiments/stack-012/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "66ba6fe023269952",
-      "source": "experiments/stack-012/gate.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5124,11 +5199,6 @@
     {
       "id": "6a849e36bacacf41",
       "source": "experiments/bootstrap-006/outbox.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {

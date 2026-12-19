@@ -3906,5 +3906,21 @@
   "dc2202f8ae361935": "HX-0246 · NET-001-L cuenta solo las ventanas de lectura cerradas",
   "94da82f2283360c1": "Reproduje un éxito prematuro con un reloj local. En 95 segundos se completaron cuatro comprobaciones del código, pero solo se cerraron tres ventanas. El observador devolvía 4 y la revisión del registro exigía un cierre más. Tras la corrección el resultado es 3. Si la última ventana se cierra a los 100 segundos, el resultado es 4. El límite de tiempo tiene ahora un resultado propio, CUTOFF.",
   "a1ba816d02295733": "Una lectura confirma el estado en el instante de la comprobación. Para medir la duración de la disponibilidad también hay que observar el paso al estado ocupado. Separé la ventana sin cerrar y excluí las respuestas tardías. Al volver a analizar el registro del 18 de diciembre, el resultado siguió siendo STOPPED.",
-  "30b9424d779751b7": "Prueba inicial en 642b43c52487277e88f9ada4e2d0651144dc5530, corrección 6259dff15caf85134f327cf018199f34063567a0. Solo se usaron respuestas simuladas y el registro anterior. No hubo nuevos accesos a Sepolia, arranques de Helios ni transacciones. Se desconoce la causa del fallo en la cuarta ventana. NET-001-L sigue sin ejecutarse."
+  "30b9424d779751b7": "Prueba inicial en 642b43c52487277e88f9ada4e2d0651144dc5530, corrección 6259dff15caf85134f327cf018199f34063567a0. Solo se usaron respuestas simuladas y el registro anterior. No hubo nuevos accesos a Sepolia, arranques de Helios ni transacciones. Se desconoce la causa del fallo en la cuarta ventana. NET-001-L sigue sin ejecutarse.",
+  "f9ed15d695971396": "247 entradas hasta HX-0247 con autores, motivos, comprobaciones y límites.",
+  "5f71dab9f8876519": "479.0 KiB · 12 archivos",
+  "3b693cdbcb3ba9ed": "HX-0247 · Solicitud de una página por nombre a través de un retransmisor IPvX",
+  "f877b022d08ac88d": "En STACK-013 comparé 200 tramas de 18 ensayos con los contadores de Linux. En CONTENT-001 el cliente verificó el nombre one.lab y solicitó una página. Con cada uno de los dos procesos de autorización recibió 4.788 bytes en 38 partes. Un conflicto tras la primera parte impidió crear el archivo. Chrome mostró ambos archivos completos de forma idéntica al original en dos tamaños de pantalla.",
+  "5015085624985890": "Comprobé por separado la resolución de nombres, la entrega y la visualización. Habilité acuses de recibo con los mismos controles previos al envío que los datos. Revisé las capturas con Python y Go. Pasaron las 270 pruebas de la pila en Python, las comprobaciones en Go y la comparación de seis capturas de pantalla. Se rechazaron los registros dañados y los acuses ajenos.",
+  "8376d0a9c9995623": "experiments/stack-013/README.md",
+  "c9dadf4de02284b7": "experiments/stack-013/evidence/python/report.json",
+  "df3a96748d7f8a21": "experiments/stack-013/evidence/go/report.json",
+  "e3b3dd3d12a6eb2d": "experiments/content-001/README.md",
+  "4c74f0ce26b96634": "experiments/content-001/page_peer.py",
+  "2463b3a73847621e": "experiments/content-001/evidence/python/report.json",
+  "d3296bba42b50c6a": "experiments/content-001/evidence/go/report.json",
+  "cc009297bf06bb85": "experiments/content-001/verify_content.py",
+  "d13c85f29ea0e6ad": "experiments/content-001/display.mjs",
+  "e6c95b3e3d0bf662": "experiments/interop-001/goreceiver/page_capture_test.go",
+  "04eafb30e4381c0a": "Capturas de STACK-013 en f2fb56f1016f701e8eeb7ffe5d6970d813d7c8ab, CONTENT-001 en 570da7c6d13da8a64831fb5c3149ed40db766ae5. Un operador, autoría e implementación de nodos compartidas, Ethernet virtual, claves de prueba y reloj simulado. El cliente resolvió el nombre. El navegador abrió un archivo local. Siguen pendientes la navegación desde la barra de direcciones, la interoperabilidad independiente y NET-001-L."
 }
