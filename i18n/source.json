@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "f9ed15d695971396",
-      "source": "247 событий по HX-0247; авторы, основания, проверки и ограничения.",
+      "id": "776f89b29f8b5ebb",
+      "source": "248 событий по HX-0248; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "5f71dab9f8876519",
-      "source": "479.0 КиБ · 12 файлов",
+      "id": "a89b6da5f2d9dff9",
+      "source": "480.7 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "3b693cdbcb3ba9ed",
-      "source": "HX-0247 · Передача страницы по имени через ретранслятор IPvX",
+      "id": "53a12035dcdaf980",
+      "source": "HX-0248 · Запрос из вкладки браузера и отказ при повторной загрузке",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "f877b022d08ac88d",
-      "source": "В STACK-013 я сверил 200 кадров в 18 опытах с показаниями Linux. В CONTENT-001 клиент проверил имя one.lab и запросил страницу. С каждым из двух обработчиков разрешений он получил 4 788 байт за 38 частей. При конфликте после первой части файл не появился. В Chrome оба полных файла выглядели одинаково с оригиналом на двух размерах экрана.",
+      "id": "93883bf630992783",
+      "source": "В CONTENT-002 я открыл локальный адрес в двух временных профилях Chrome. Четыре загрузки дали одинаковую страницу. Два конфликта заменили её сообщением об отказе. Ещё четыре запроса с неизвестным именем или путём остались у местного обработчика. В журналах Chrome не было событий транзакций DNS.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "5015085624985890",
-      "source": "Я разделил проверку имени, доставку и показ. Включил обратные квитанции с теми же проверками перед отправкой, что и у данных. Сверил записи с помощью Python и Go. Прошли 270 тестов Python по стеку, проверки Go и сравнение шести снимков экрана. Повреждённые записи и чужие квитанции отклонены.",
+      "id": "d57d1682026cc4f7",
+      "source": "Я связал каждый из шести разрешённых запросов с отдельной передачей по IPvX. Проверил идентификаторы и 690 кадров на Python и Go. Все десять соединений TCP шли к местному обработчику. Для UDP было девять событий подключения без зарегистрированных отправок. Прошли 285 тестов стека на Python, четыре проверки обработчика на Node.js и проверки Go.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,86 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "18b16cabbff377fa",
+      "source": "experiments/content-002/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "945c40b85285170e",
+      "source": "experiments/content-002/port.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a17e51e93f5ffc92",
+      "source": "experiments/content-002/navigate.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ed72e9e77420eff7",
+      "source": "experiments/content-002/dispatch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66303e34a898bc35",
+      "source": "experiments/content-002/evidence/python/browser.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "20a9bcf57374b537",
+      "source": "experiments/content-002/evidence/go/browser.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "65b6054e2c3964a5",
+      "source": "experiments/content-002/evidence/python/net-counts.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6e0b721e1c57e0b9",
+      "source": "experiments/content-002/evidence/go/net-counts.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "48c2295bee780afe",
+      "source": "experiments/content-002/replay_browser.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e6c95b3e3d0bf662",
+      "source": "experiments/interop-001/goreceiver/page_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "e1ce19814dc43b69",
+      "source": "Запуск на c648b5852c8b34e36c4dcecbefe961e538a3333e, записи в 543d9ec8274bedd6b3ae26143febe2e761f925dd. Один оператор. Между браузером и локальным обработчиком использован HTTP по IP. Узлы работали на виртуальном Ethernet с заранее заданным состоянием реестра. Повторный успех получен на чистой установке. Отсутствие DNS при запуске всей сети не установлено. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3b693cdbcb3ba9ed",
+      "source": "HX-0247 · Передача страницы по имени через ретранслятор IPvX",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "f877b022d08ac88d",
+      "source": "В STACK-013 я сверил 200 кадров в 18 опытах с показаниями Linux. В CONTENT-001 клиент проверил имя one.lab и запросил страницу. С каждым из двух обработчиков разрешений он получил 4 788 байт за 38 частей. При конфликте после первой части файл не появился. В Chrome оба полных файла выглядели одинаково с оригиналом на двух размерах экрана.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "5015085624985890",
+      "source": "Я разделил проверку имени, доставку и показ. Включил обратные квитанции с теми же проверками перед отправкой, что и у данных. Сверил записи с помощью Python и Go. Прошли 270 тестов Python по стеку, проверки Go и сравнение шести снимков экрана. Повреждённые записи и чужие квитанции отклонены.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "66ba6fe023269952",
@@ -5072,24 +5152,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "e6c95b3e3d0bf662",
-      "source": "experiments/interop-001/goreceiver/page_capture_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "04eafb30e4381c0a",
       "source": "Записи STACK-013 в f2fb56f1016f701e8eeb7ffe5d6970d813d7c8ab, CONTENT-001 в 570da7c6d13da8a64831fb5c3149ed40db766ae5. Один оператор, общие авторство и реализация узлов, виртуальный Ethernet, учебные ключи и заданное время. Имя обработал клиент. Браузер открыл локальный файл. Работа через адресную строку, независимая совместимость и NET-001-L остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "dc2202f8ae361935",
