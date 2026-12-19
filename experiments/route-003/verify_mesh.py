@@ -25,11 +25,8 @@ def instant(t):
     return t
 
 
-def replay(source, d, wires, stack):
-    check(set(d) == {"anchor_us", "both_down_us", "checkpoint", "control_us", "cut_requested_us",
-                     "frames", "observed_us", "occupancy", "packets", "profile", "refusals", "schema",
-                     "source", "too_large", "updates", "wall_us", "without_withdrawals"}, "decision fields")
-    check(len(d["packets"]) == 13 and len(d["updates"]) == 6, "trial schedule")
+def restore_setup(d, wires, stack):
+    """Replay the shared 52 sessions and 136 announcements before either fault."""
     times = d["observed_us"]
     cores = {n: fresh_core(n, stack) for n in PEERS}
     links = {}
@@ -78,6 +75,17 @@ def replay(source, d, wires, stack):
 
     def up(n, cut):
         return {peer: {links[n, peer]} for peer in PEER_LINKS[n] if not cut or (n, peer) not in CUT}
+
+    return cores, up, receive, fresh
+
+
+def replay(source, d, wires, stack):
+    check(set(d) == {"anchor_us", "both_down_us", "checkpoint", "control_us", "cut_requested_us",
+                     "frames", "observed_us", "occupancy", "packets", "profile", "refusals", "schema",
+                     "source", "too_large", "updates", "wall_us", "without_withdrawals"}, "decision fields")
+    check(len(d["packets"]) == 13 and len(d["updates"]) == 6, "trial schedule")
+    times = d["observed_us"]
+    cores, up, receive, fresh = restore_setup(d, wires, stack)
 
     def pick(n, cut, at, size, traffic=0):
         return choose(cores[n], destination=3-n, connection=(connection(n, 3-n), 1),

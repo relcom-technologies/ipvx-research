@@ -1,4 +1,4 @@
-"""Offline ROUTE-003 capture, interface counter and advertisement checks."""
+"""Offline capture, interface counter and advertisement checks for the 42-node mesh."""
 from collections import Counter
 from hashlib import sha256
 import json
@@ -65,31 +65,35 @@ def advertisement(frame, sender, receiver, pending, accepted):
     pending.remove(key)
 
 
-def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
+def read_trial(directory: Path, source: int, *, schema: str, kinds: dict, cut: list,
+               requests: list[bool]) -> tuple[dict, list[bytes], list[int]]:
+    """Read a fixed schedule and return the PCAP tap times relative to the trial anchor."""
     check(type(source) is int and source in (1, 2), "source")
+    count = sum(kinds.values())
+    check(count == 292+len(requests) and all(type(r) is bool for r in requests), "transfer schedule")
     report = document(bounded(directory/"report.json", 65536))
     raw = bounded(directory/"decisions.json", 1024*1024)
     decisions = document(raw)
     point = state().packet.checkpoint
-    check(decisions.get("schema") == "ROUTE-003/1" and type(decisions.get("source")) is int and
+    check(decisions.get("schema") == schema and type(decisions.get("source")) is int and
           decisions["source"] == source and decisions.get("profile") == PROFILE.hex() and
           decisions.get("checkpoint") == point.encode().hex(), "deployment")
     ledger, observed = decisions.get("frames"), decisions.get("observed_us")
     anchor, wall = decisions.get("anchor_us"), decisions.get("wall_us")
-    check(type(anchor) is int and anchor > 0 and type(wall) is list and len(wall) == COUNT and
+    check(type(anchor) is int and anchor > 0 and type(wall) is list and len(wall) == count and
           all(type(t) is int and t > 0 for t in wall), "tap clock samples")
-    check(type(ledger) is list and type(observed) is list and len(ledger) == len(observed) == COUNT,
+    check(type(ledger) is list and type(observed) is list and len(ledger) == len(observed) == count,
           "observation count")
     check(all(type(t) is int and 0 <= t <= 120_000_000 for t in observed) and
           all(a < b for a, b in zip(observed, observed[1:])), "monotonic receive clock")
 
-    data = bounded(directory/"transfer.pcap", len(HEADER)+COUNT*(16+1514))
+    data = bounded(directory/"transfer.pcap", len(HEADER)+count*(16+1514))
     check(data.startswith(HEADER), "PCAP format")
     offset, last = len(HEADER), 0
     pending = (exports(PATHS), exports(p[::-1] for p in PATHS))
     accepted, setup = {}, {p: 0 for p in LINKS}
-    kinds, packets, octets = Counter(), Counter(), Counter()
-    wires = []
+    seen, packets, octets = Counter(), Counter(), Counter()
+    wires, taps = [], []
     for i, row in enumerate(ledger):
         check(type(row) is list and len(row) == 3 and all(type(n) is int for n in row), "frame row")
         a, b, size = row
@@ -98,6 +102,7 @@ def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
         stamp = sec*1_000_000 + us
         check((observed[i-1] if i else 0) <= stamp-anchor <= observed[i], "tap and receive order")
         check(sec > 0 and us < 1_000_000 and last < stamp and stored == original == size, "PCAP record")
+        taps.append(stamp-anchor)
         last = stamp
         offset += 16
         wire = data[offset:offset+size]
@@ -119,23 +124,30 @@ def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
             check(kind == 4, "advertisement batch")
             advertisement(frame, a, b, pending[(i-156)//68], accepted)
         else:
-            # One request with its receipt withheld, then six request/receipt pairs.
-            request = i < 299 or ((i-299)//7) % 2 == 0
+            request = requests[i-292]
             start = source if request else 3-source
             check((kind, size) == ((5, 1514) if request else (6, 1444)) and
                   (f["source"], f["destination"]) == (start, 3-start) and
                   (f["sender"], f["next"]) == (a, b), "transfer direction or size")
-        kinds[str(kind)] += 1
+        seen[str(kind)] += 1
         packets[a, b] += 1
         octets[a, b] += size
         wires.append(wire)
-    check(offset == len(data) and kinds == KINDS and not any(pending), "incomplete capture or extra data")
+    check(offset == len(data) and seen == kinds and not any(pending), "incomplete capture or extra data")
 
     deltas = {f"r{a}p{b}": [packets[a, b], octets[a, b], packets[b, a], octets[b, a], 0, 0]
               for a, b in PAIRS}
     expected = dict(source=source, sha256=sha256(data).hexdigest(), decisions_sha256=sha256(raw).hexdigest(),
-                    frames=COUNT, octets=sum(octets.values()), c99_kinds=KINDS, link_deltas=deltas,
-                    cut=["r3p1", "r22p2"], links_removed=True, no_ip=True)
+                    frames=count, octets=sum(octets.values()), c99_kinds=kinds, link_deltas=deltas,
+                    cut=cut, links_removed=True, no_ip=True)
     # JSON comparison distinguishes integer counts from booleans and floats.
     check(json.dumps(report, sort_keys=True) == json.dumps(expected, sort_keys=True), "fabric report")
+    return decisions, wires, taps
+
+
+def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
+    # One request with its receipt withheld, then six request/receipt pairs.
+    requests = [True]*7 + ([True]*7 + [False]*7)*6
+    decisions, wires, _ = read_trial(directory, source, schema="ROUTE-003/1", kinds=KINDS,
+                                     cut=["r3p1", "r22p2"], requests=requests)
     return decisions, wires
