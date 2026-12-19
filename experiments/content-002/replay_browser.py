@@ -20,7 +20,11 @@ def load(path):
     return json.loads(read(path, 65536), object_pairs_hook=unique)
 
 
-def replay(folder, seen, worker, *, recorded=False):
+def replay(folder, seen, worker, *, recorded=False, cold_reader=None):
+    cold = cold_reader is not None
+    inspect = cold_reader if cold else verify
+    jobs = 6 if cold else 5
+    bootstrap = 0
     report = load(folder/"browser.json")
     version = report["version"]
     check(isinstance(version, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", version), "browser version")
@@ -37,39 +41,51 @@ def replay(folder, seen, worker, *, recorded=False):
     shot = report["outcomes"][0]["screenshot"]
     check(isinstance(shot, str) and re.fullmatch("[0-9a-f]{64}", shot), "display digest")
     if recorded:
-        check(shot == SHOTS and sha256(read(folder.parent/"page.png", 512000)).hexdigest() == shot,
+        png = HERE/"evidence/page.png" if cold else folder.parent/"page.png"
+        check(shot == SHOTS and sha256(read(png, 512000)).hexdigest() == shot,
               "recorded screenshot")
         counts = load(folder/"net-counts.json")
-        udp = 5 if worker == "python" else 4
-        exact(counts, dict(navigations=5, tcp_attempts=5, loopback_attempts=5,
+        udp = jobs if worker == "python" else jobs-1
+        exact(counts, dict(navigations=jobs, tcp_attempts=jobs, loopback_attempts=jobs,
                           dns_transaction_events=0, named_dns_events=0, udp_connects=udp,
                           udp_port_443=udp, udp_send_events=0), "network summary")
 
-    for index, step in enumerate(("first", "interrupted", "reopened")):
+    steps = ["first", "interrupted", "reopened"]
+    if cold:
+        steps.append("untrusted")
+    for index, step in enumerate(steps):
         path = folder/step
-        cut = step == "interrupted"
-        case = "cut" if cut else "page"
+        cut, bad = step == "interrupted", step == "untrusted"
+        case = "bad" if bad else "cut" if cut else "page"
         request = report["history"][index]["request"]
         check(type(request) is str and request not in seen, "missing or repeated ID")
-        received = verify(path, worker, case, request)
+        received = inspect(path, worker, case, request)
         seen.add(request)
         lab = load(path/"report.json")
         if recorded and worker == "go":
             check(lab["port_sha256"] == PORT, "recorded Go decision binary")
-        frames += lab["cases"][case]["frames"]
-        status = 409 if cut else 200
+        if cold:
+            bootstrap += lab["bootstrap"]["frames"]
+        if not bad:
+            frames += lab["cases"][case]["frames"]
+        status = 503 if bad else 409 if cut else 200
         history.append(dict(step=step, request=request, resource="one.lab/", status=status, bytes=len(received)))
-        outcome(step, ORIGIN, status, request, ERROR if cut else received, None if cut else shot)
+        body = b"IPvX: registry proof refused. No data session.\n" if bad else ERROR if cut else received
+        outcome(step, ORIGIN, status, request, body, shot if status == 200 else None)
 
     outcome("name", "http://missing.lab.invalid/", 404, None, MISSING)
     outcome("path", ORIGIN+"other", 404, None, MISSING)
     totals = report["netlog"]["dns_transaction_events_total"]
     check(type(totals) is int and totals >= 0 and (not recorded or totals == 0), "DNS counters")
     expected = dict(worker=worker, version=version, history=history, outcomes=outcomes,
-                    netlog=dict(jobs=5, dns_transactions_for_test_names=0, dns_transaction_events_total=totals))
+                    netlog=dict(jobs=jobs, dns_transactions_for_test_names=0, dns_transaction_events_total=totals))
     exact(report, expected, "browser or listener mismatch")
-    return dict(worker=worker, statuses=[r["status"] for r in outcomes], frames=frames,
-                transfers=len(history), documents=sum(r["status"] == 200 for r in outcomes))
+    summary = dict(worker=worker, statuses=[r["status"] for r in outcomes], frames=frames,
+                   transfers=sum(r["status"] != 503 for r in history),
+                   documents=sum(r["status"] == 200 for r in outcomes))
+    if cold:
+        summary.update(bootstrap=bootstrap, attempts=len(history))
+    return summary
 
 
 def review(directory, *, recorded=False):

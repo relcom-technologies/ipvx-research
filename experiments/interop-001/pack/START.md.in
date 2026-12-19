@@ -74,6 +74,12 @@ reloads, including a refusal after a successful display. This package
 includes the descriptions only. The exact page and captures are in the
 source revision. These exercises do not change the five scores.
 
+For [CONTENT-003](experiments/content-003/README.md), start with the
+[local trust inputs](experiments/content-003/provision.json) and device
+keys. Only the issuer should see the signed histories before startup.
+Use INTEROP-004 cases 2, 12, 32 and 36. Confirm that corruption of
+the second name proof at B prevents all data sessions.
+
 After preserving your first answers, try [the process restart plan](experiments/bootstrap-005/README.md).
 Use your own journal and a disposable test directory. Record the last
 durable decision on both sides of each interrupted write. Keep these

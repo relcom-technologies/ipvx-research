@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {strict as assert} from 'node:assert';
 import {readFile} from 'node:fs/promises';
-import {endpoint, missing, refused} from './endpoint.mjs';
+import {endpoint, missing, refused, untrusted} from './endpoint.mjs';
 
 const key = '32'.repeat(32);
 const page = await readFile(new URL('../content-001/page.html', import.meta.url));
@@ -70,4 +70,25 @@ test('refuse overlapping navigations', async () => {
     done(page);
     assert.equal((await first).status, 200);
     assert.equal(bridge.history.length, 1);
+});
+
+test('cold rejection has its own response and releases no transfer bytes', async () => {
+    for (const extra of [true, false]) {
+        const bridge = endpoint(key, step => {
+            if (step === 'interrupted' || (step === 'untrusted' && !extra)) return Buffer.alloc(0);
+            return page;
+        }, true);
+        for (const code of [200, 409, 200])
+            assert.equal((await bridge.handle(request())).status, code);
+        const result = await bridge.handle(request());
+        if (extra) {
+            assert.equal(result.status, 502);
+            assert.throws(() => bridge.check());
+        } else {
+            assert.equal(result.status, 503);
+            assert.equal(result.body.toString(), untrusted);
+            assert.equal(bridge.history.at(-1).bytes, 0);
+            bridge.check();
+        }
+    }
 });

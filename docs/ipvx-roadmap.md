@@ -151,6 +151,16 @@ describes the boundary without requiring a particular browser or provider.
 Browser-native origins, independent clients and live cold start without
 DNS remain open.
 
+[CONTENT-003](../experiments/content-003/README.md) repeated navigation
+with empty participant storage. A separate local issuer sent the signed
+state over private Ethernet using operator-selected trust inputs.
+All 22 enrollment challenges were distinct. Four documents arrived, two
+transfers stopped on conflict and two bad name proofs stopped activation
+before the first data-link frame. Two temporary browser profiles recorded
+no DNS transaction events. This checks an isolated bootstrap from public
+test material. The next steps include a current registry, an independent
+issuer and trustworthy time without a vendor connection.
+
 [INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
 histories across 68 process sessions. Both local readers matched all
 256 commands, including 16 interruptions. A retry of a committed decision
