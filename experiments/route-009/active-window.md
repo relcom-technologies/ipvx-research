@@ -46,3 +46,41 @@ Repeat the [clock checks](active-clock.md) and 69 ordinary omission
 and delay trials on a successful replacement build. No result here
 can establish an unbounded lifetime, real throughput, support for an
 arbitrary input stream or independent operation.
+
+## First observation and revised prediction
+
+[First output](active-window-first.json) at
+`f5faf6af758e848f87ea77d6c988036069186ab4` has digest
+`59efe366dbd8348141a4a24310e8e49a907048397091e55e7fdd42da9eeaabc5`.
+The original image stopped in all four cases. Times below are local
+microseconds. The separate 48 clock controls still passed.
+
+| Case | Node | Event | Time | Diagnostic | Earlier HELLOs on that port |
+| --- | ---: | --- | ---: | ---: | ---: |
+| discovery | 7 | send to 13 | 51300000 | 171 | 16 sent |
+| pending | 13 | receive from 7 | 16100100 | 207 | 16 received |
+| renew | 13 | receive from 7 | 16100100 | 207 | 16 received |
+| crossed | 7 | receive from 13 | 12400000 | 207 | 4 sent and 12 received |
+
+Both diagnostics include check 7, capacity. The reader checks HELLO
+capacity before verification of the new signature. These observations
+do not establish an invalid signature or a rollback.
+
+Before retrying, keep the passive reader unchanged. Store the complete
+active history in two fixed tables shared across the ports, with the
+original port and direction on each binding. There are at most 63
+timers per port and 200 admitted incoming HELLOs per device, hence 326
+HELLOs in the stated horizon. With one new CHALLENGE per HELLO this
+also bounds the reply records. Reserve space for a further check at
+the limit. Reject excess records before committing. Keep no history
+across a guest restart. Reconstruct the verified 248 bytes using the
+fixed registry, epochs, expiry and both original nonces. Keep the
+original session ID, timestamps, duplicate checks and exact predecessor
+lookups even after five seconds. Never use a history entry to select
+a session. Keep the 256 KiB memory and 128 KiB stack limits.
+
+Expect completion of all four cases with 2, 3, 200 and 0 holds,
+respectively. Require four superseded decisions across the first
+two cases, 200 direct returns across the middle two, and a final
+spacing refusal in the fourth. The bounds assume one timer per
+eligible port per tick and the specified queue behaviour.
