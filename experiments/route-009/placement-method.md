@@ -199,3 +199,24 @@ A newer signed issue time is a policy input. It cannot prove present
 bidirectional connectivity. A clock correction or coarse issue times
 can postpone failback. The transient case only omits one transmission.
 A rebooted device recovering its state is outside this comparison.
+
+## Follow-up result and reproduction
+
+At `51d304a54ec37cdbbe20977082b8b4d1d1b7d100` the [18 continuations](return-first.json)
+matched the predicted 4,044 transmissions and 186 completed exchanges.
+In all six timer cases the next DATA reached the same stopped
+receiver's input in the queue, where delivery was omitted again.
+The backup delivered it on retry one modeled second later. In the
+six comparable retain cases it used the backup immediately. The
+six transient cases sent block 8 on the backup and block 9 on the
+refreshed primary. The queue saw the expected route expiry results
+at 6,500,001. These are choices under one test policy and synthetic
+clock. No independent administration or hardware was involved.
+
+Rebuild the packages with the continuation reader and exercise the
+current queue and the other draft's selector in a temporary combined
+tree. Expect the same choices, signed histories after normalization,
+delivery digests and process outcomes. Preserve distinct package
+identities if dependencies differ. Recheck all stored public records
+after extraction. Do not treat a newer advertisement as a guarantee
+against another loss.

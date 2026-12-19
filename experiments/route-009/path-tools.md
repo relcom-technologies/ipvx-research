@@ -61,3 +61,16 @@ the local claims in the summary against the published comparison
 and eight control copies of public data per series. Only the live
 observers can establish the local claims. For a vendor's own cases
 use the single-record procedure above.
+
+## Project comparison after the hold
+
+The separate continuation experiment sends a further block after
+the two-second timer. It compares normal selection, the candidate
+rule and a transient omission followed by fresh advertisements.
+Use `python3 -IB experiments/route-009/return_review.py FILE` for one
+record or `python3 -IB experiments/route-009/return_verify.py first ../recordings/after`
+for the 18 archived cases. Use `repeat` for a new project run.
+The capture can verify which route actually carried the next
+transmission. It cannot prove the process status or unpublished
+local decisions. The experiment is separate from the four-router
+supplier assignment.

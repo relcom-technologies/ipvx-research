@@ -273,6 +273,9 @@ jobs:
             tail -1 "$out/log-$r"
             python3 -IB "$out/reader/$lab/path_verify.py" "$r" "$out/trials-$r"
           done
+          python3 -B -m unittest discover -s "$lab" -p test_fresh_return.py -v
+          python3 -IB "$lab/return_trial.py" "$out/task" "$out/guest/router.wasm" "$out/after"
+          python3 -IB "$out/reader/$lab/return_verify.py" repeat "$out/after"
   route-009-active:
     runs-on: ubuntu-latest
     timeout-minutes: 15

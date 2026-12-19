@@ -30,7 +30,8 @@ def package(queue):
     else:
         for old in ("transit_verify.py", "transit-first.json"):
             del files["experiments/route-009/"+old]
-        scripts = ("path_review.py", "path_verify.py", "path-first.json")
+        scripts = ("path_review.py", "path_verify.py", "path-first.json",
+                   "return_review.py", "return_verify.py", "return-first.json")
     for name in scripts:
         files["experiments/route-009/"+name] = bounded(HERE/name, 65536)
     return shared.archive(files)
