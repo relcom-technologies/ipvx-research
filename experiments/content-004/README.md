@@ -54,3 +54,52 @@ pixel-level absence during the transition, erase saved copies or
 establish behavior on a different browser. Device-level checks for
 session restore, offline startup, native downloads, service workers,
 previews and background snapshots remain necessary.
+
+## Recorded outcomes
+
+[Browser observations](evidence/result.json) on Chrome 159.0.8154.108
+and the [sanitized event ledger](evidence/network.json) cover four
+fresh contexts. The article used `private, max-age=3600` for the
+positive cache control. The separate paused response used `no-store`.
+
+| Signed change | Action | Test response bytes sent | Result after the change |
+| --- | --- | ---: | --- |
+| Withdraw DATA | Cancel transfer only | 20,480 | Article still visible. Back and a new tab each showed the cached copy with zero new article requests. |
+| Withdraw DATA | Cancel and close the protected context | 20,480 | Three tabs closed in 13.139 ms. Both clean visits returned 403. |
+| Withdraw ACK | Cancel and close the protected context | 20,480 | Three tabs closed in 16.807 ms. Both clean visits returned 403. |
+| Retain rights | Finish transfer | 40,961 | Complete body digest matched and the article remained available. |
+
+Times start after local verification and installation. Each withdrawal
+stopped the server before it wrote the suffix. The browser had already
+read the prefix. Across 22 visits the network log distinguishes six
+HTTP cache reads and 16 HTTP responses. All 17 recorded TCP attempts
+used loopback. No DNS transaction named a test host. The back navigation
+demonstrates reuse without a server check. It does not identify a
+particular history cache implementation.
+
+Use separate tests for cancellation and disclosure. A network gate alone
+cannot prevent reuse of a page that never requests authorization again.
+Destroying the isolated context here also destroys its history. A browser
+that keeps history must check access before rendering stored content.
+A confirmed withdrawal must prevent an old response from reopening
+the view. Keep unrelated origins and normal browsing data intact.
+
+## Repeat from the repository root
+
+Check the evidence offline with Node.js 22.20.0. For a fresh measurement,
+make Playwright 1.62.1 available to Node and set `CHROME` to an installed
+Chromium executable. Use a new directory with a private parent. Never
+publish `private-network.json`. It can include temporary access headers
+and local details. Compare decisions, bytes, cache and network events.
+Elapsed times and speculative TCP connections can vary across runs.
+
+```sh
+node --test experiments/content-004/test_*.mjs
+node experiments/content-004/probe.mjs NEW_PRIVATE_DIR
+node experiments/content-004/inspect.mjs NEW_PRIVATE_DIR/private-network.json NEW_PRIVATE_DIR/result.json
+```
+
+The [permit reader](permit.mjs) accepts only this test issuer and fixture.
+The signing material is public. Production clients need independently
+provisioned trust, current state, durable rollback protection and a
+platform-specific check before any page, preview or download can resume.

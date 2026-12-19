@@ -22,6 +22,7 @@ on:
       - 'experiments/stream-002/**'
       - 'experiments/stream-003/**'
       - 'experiments/stream-004/**'
+      - 'experiments/stream-005/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -37,6 +38,7 @@ on:
       - 'experiments/content-001/**'
       - 'experiments/content-002/**'
       - 'experiments/content-003/**'
+      - 'experiments/content-004/**'
       - 'experiments/compact-001/window.json'
       - '.github/workflows/name-001.yml'
 permissions: {contents: read}
@@ -147,7 +149,7 @@ jobs:
           python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
           cmp "$out/inputs.zip" "$out/rebuilt.zip"
           python3 -I -S -B -m zipfile -e "$out/inputs.zip" "$out/inputs"
-          (cd ../../stream-002 && IPVX_INPUTS="$out/inputs" go test -count=1 -run '^TestNoticeReplay$' .)
+          (cd ../../stream-002 && IPVX_INPUTS="$out/inputs" go test -count=1 -run '^Test(Notice|Repair)Replay$' .)
           export IPVX_REQUEST="$out/request.json"
           python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
           test -z "$(gofmt -l *.go)"

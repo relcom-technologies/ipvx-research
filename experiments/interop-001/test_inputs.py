@@ -112,13 +112,118 @@ class PublicInputs(unittest.TestCase):
                          captures | {root+"README.md", folder+"inputs.json"})
         return captures
 
+    def check_notice_group(self, raw, schedules, source, active=None):
+        data = json.loads(raw, object_pairs_hook=unique)
+        self.assertEqual(raw, (json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n").encode())
+        keys = {"schema", "source", "total", "fixture", "fixture_sha256", "paths", "public", "trials"}
+        if active is not None:
+            keys.add("active")
+            self.assertEqual(data["active"], active)
+        self.assertEqual(set(data), keys)
+        self.assertEqual(data["schema"], "STREAM-004/replay/1" if active is None else "STREAM-005/replay/1")
+        self.assertEqual((data["source"], data["total"]), (source, 40961))
+        self.assertEqual(data["fixture"], "experiments/route-003/evidence/inputs.json")
+        self.assertEqual(data["fixture_sha256"], sha256(schedules).hexdigest())
+        self.assertEqual(data["public"], "843214900fcfa7000de49a10a7f6e359830969cc3b45256afe6b5151032ddd5e")
+        forward = [[1, 3, 4, 7, 13, 19, 22, 2], [1, 23, 24, 27, 33, 39, 42, 2]]
+        self.assertEqual(data["paths"], forward if source == 1 else [p[::-1] for p in forward])
+        return data
+
+    def check_notice_trial(self, z, folder, data, item, lane, hold, mode, loss=None):
+        source = data["source"]
+        keys = {"capture", "sha256", "active", "hold", "initial", "anchor_us", "observed_us",
+                "receiver", "opens", "renewals", "issued_us", "ready_us", "deadline_us",
+                "calls", "installed_us", "samples"}
+        case = f"{'ab'[source-1]}-{lane}-{hold}-{mode}"
+        if loss:
+            keys.update(("loss", "queued_us", "settled_us"))
+            self.assertEqual(item["loss"], loss)
+            case += "-"+loss
+        self.assertEqual(set(item), keys)
+        self.assertEqual((item["active"], item["hold"]), (lane, hold))
+        self.assertEqual(item["capture"], case+"/control.pcap")
+        capture = folder+item["capture"]
+        self.assertEqual(sha256(z.read(capture)).hexdigest(), item["sha256"])
+        initial = bytes.fromhex(item["initial"])
+        self.assertEqual((len(initial), initial[:4], initial[116]), (415, b"IXR4", source))
+        self.assertEqual(int.from_bytes(initial[181:189], "big"), 1)
+        self.assertEqual(len(item["receiver"]), 348)
+        self.assertEqual(len(item["observed_us"]), 348)
+        for key, fields in (("opens", {"index", "picked_us", "return_us"}),
+                            ("renewals", {"index", "start_us", "end_us"})):
+            self.assertEqual([row["index"] for row in item[key]], [0, 1])
+            for row in item[key]:
+                self.assertEqual(set(row), fields)
+        self.check_notice_clocks(item, data["paths"], lane, loss)
+        self.check_notice_hops(item, data["paths"], lane, loss, initial)
+        return capture
+
+    def check_notice_clocks(self, item, paths, lane, loss):
+        holder = (7, 27)[lane]
+        nodes = {str(n) for path in paths for n in path}
+        expected = nodes-{str(holder)} if loss == "both" else nodes
+        self.assertEqual(set(item["installed_us"]), expected)
+        self.assertEqual(set(item["samples"]), nodes)
+        self.assertLessEqual(item["issued_us"], item["ready_us"])
+        observed, queue_ops = set(), []
+        for n, cmd, before, reply, after in item["calls"]:
+            self.assertTrue(set(cmd) <= {"Op", "First", "Kind", "Lane"})
+            self.assertTrue(before <= reply <= after < item["deadline_us"])
+            op = cmd["Op"]
+            if loss and op in ("hold", "collect"):
+                self.assertEqual(n, holder)
+                queue_ops.append(op)
+                queued = item["queued_us"]
+                if op == "collect":
+                    self.assertLessEqual(item["settled_us"], before)
+                if op == "hold":
+                    self.assertTrue(before <= queued <= reply <= item["issued_us"])
+                elif loss == "both":
+                    self.assertGreaterEqual(item["settled_us"], queued+250000)
+                else:
+                    # Installation can precede the controller's request to collect.
+                    us = item["installed_us"][str(holder)]
+                    self.assertTrue(item["ready_us"] <= us <= item["settled_us"] and us < queued+250000)
+                    observed.add(str(holder))
+            if op in ("update", "install", "omit", "back") and str(n) not in observed:
+                observed.add(str(n))
+                us = item["installed_us"][str(n)]
+                self.assertTrue(item["ready_us"] <= before <= us <= reply)
+        self.assertEqual(queue_ops, ["hold", "collect"] if loss else [])
+        self.assertEqual(observed, expected)
+
+    def check_notice_hops(self, item, paths, lane, loss, initial):
+        routes = paths
+        if loss:
+            active = paths[lane]
+            index = active.index((7, 27)[lane])
+            # The first copy stops one hop short. The echo reaches the first
+            # suppressor unless the destination-side neighbour also omits it.
+            end = index+1 if loss == "both" else index-1
+            routes = [active[:index], paths[1-lane], active[end:][::-1]]
+        expected = [(a, b) for route in routes for a, b in zip(route, route[1:])]
+        hops, notices = [], set()
+        for node, rows in item["samples"].items():
+            for sample in rows:
+                self.assertEqual(set(sample), {"us", "raw"})
+                raw = b64decode(sample["raw"], validate=True)
+                if raw[14:18] != b"IXR4":
+                    continue
+                self.assertEqual(len(raw), 14+415+32)
+                self.assertEqual(raw[5], int(node))
+                self.assertEqual(raw[14:195], initial[:181])
+                self.assertEqual(int.from_bytes(raw[195:203], "big"), 2)
+                hops.append((raw[11], raw[5]))
+                notices.add(raw[14:-32])
+        self.assertEqual(len(hops), 12 if loss == "both" else 14)
+        self.assertCountEqual(hops, expected)
+        self.assertEqual(len(notices), 1)
+
     def check_withdrawal_inputs(self, z, schedules):
         root = "experiments/stream-004/"
         folder = root+"evidence/"
         inputs, captures = {root+"README.md"}, set()
         matrix = [(i, h, m) for i in (0, 1) for h in ("data", "ack") for m in ("keep", "data", "ack")]
-        forward = [[1, 3, 4, 7, 13, 19, 22, 2], [1, 23, 24, 27, 33, 39, 42, 2]]
-        nodes = {str(n) for path in forward for n in path}
         for source, who in enumerate("ab", 1):
             filename = folder+f"inputs-{who}.json"
             inputs.add(filename)
@@ -127,54 +232,33 @@ class PublicInputs(unittest.TestCase):
                 "a": "53998cb616a6a1156c901242d7c7e52717452a05c29c6d381b4058f6c2444eb6",
                 "b": "fc62da3b1438c7510c31522b818aea4089c8ef06424c17916e7688e75432ace8",
             }[who])
-            data = json.loads(raw, object_pairs_hook=unique)
-            self.assertEqual(raw, (json.dumps(data, sort_keys=True, separators=(",", ":"))+"\n").encode())
-            self.assertEqual(set(data), {"schema", "source", "total", "fixture", "fixture_sha256",
-                                         "paths", "public", "trials"})
-            self.assertEqual(data["schema"], "STREAM-004/replay/1")
-            self.assertEqual((data["source"], data["total"]), (source, 40961))
-            self.assertEqual(data["fixture"], "experiments/route-003/evidence/inputs.json")
-            self.assertEqual(data["fixture_sha256"], sha256(schedules).hexdigest())
-            self.assertEqual(data["public"], "843214900fcfa7000de49a10a7f6e359830969cc3b45256afe6b5151032ddd5e")
-            self.assertEqual(data["paths"], forward if source == 1 else [p[::-1] for p in forward])
-            for item, (lane, hold, mode) in zip(data["trials"], matrix, strict=True):
-                self.assertEqual(set(item), {"capture", "sha256", "active", "hold", "initial",
-                                             "anchor_us", "observed_us", "receiver", "opens",
-                                             "renewals", "issued_us", "ready_us", "deadline_us",
-                                             "calls", "installed_us", "samples"})
-                self.assertEqual((item["active"], item["hold"]), (lane, hold))
-                self.assertEqual(item["capture"], f"{who}-{lane}-{hold}-{mode}/control.pcap")
-                capture = folder+item["capture"]
-                captures.add(capture)
-                self.assertEqual(sha256(z.read(capture)).hexdigest(), item["sha256"])
-                initial = bytes.fromhex(item["initial"])
-                self.assertEqual((len(initial), initial[:4], initial[116]), (415, b"IXR4", source))
-                self.assertEqual(int.from_bytes(initial[181:189], "big"), 1)
-                self.assertEqual(len(item["receiver"]), 348)
-                self.assertEqual(len(item["observed_us"]), 348)
-                for key, fields in (("opens", {"index", "picked_us", "return_us"}),
-                                    ("renewals", {"index", "start_us", "end_us"})):
-                    self.assertEqual([row["index"] for row in item[key]], [0, 1])
-                    for row in item[key]:
-                        self.assertEqual(set(row), fields)
-                self.assertEqual(set(item["installed_us"]), nodes)
-                self.assertEqual(set(item["samples"]), nodes)
-                self.assertLessEqual(item["issued_us"], item["ready_us"])
-                observed = set()
-                for n, cmd, before, reply, after in item["calls"]:
-                    self.assertTrue(set(cmd) <= {"Op", "First", "Kind", "Lane"})
-                    self.assertTrue(before <= reply <= after < item["deadline_us"])
-                    if cmd["Op"] in ("update", "install") and str(n) not in observed:
-                        observed.add(str(n))
-                        us = item["installed_us"][str(n)]
-                        self.assertTrue(item["ready_us"] <= before <= us <= reply)
-                self.assertEqual(observed, nodes)
-                frames = [s for rows in item["samples"].values() for s in rows]
-                self.assertTrue(all(set(s) == {"us", "raw"} for s in frames))
-                notices = [b for s in frames if (b := b64decode(s["raw"], validate=True))[14:18] == b"IXR4"]
-                self.assertEqual(len(notices), 14)
-                self.assertTrue(all(len(b) == 14+415+32 and b[14:195] == initial[:181] for b in notices))
-                self.assertEqual(len({b[14:-32] for b in notices}), 1)
+            data = self.check_notice_group(raw, schedules, source)
+            for item, args in zip(data["trials"], matrix, strict=True):
+                captures.add(self.check_notice_trial(z, folder, data, item, *args))
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)}, inputs | captures)
+        return captures
+
+    def check_repair_inputs(self, z, schedules):
+        root = "experiments/stream-005/"
+        digests = (
+            "2579d1307a8cfb4aeddd5dd5125dcf62cba156148f0a8cc28d32207e0e5932b2",
+            "55ff90957418d7c64e5885dd5ac075a8db34059af8ffb7e5153eb6218e4b50a9",
+            "715056510cf8a0761d325540a5d4c0c44b9afd8631f4d43f11b6b8ee7860bfbd",
+            "6be7e941954d8ef517880f15d3bdd29827bbebfe057fa9af9de7fe28298cf06a",
+        )
+        folder = root+"evidence/"
+        inputs, captures = {root+"README.md"}, set()
+        matrix = [(h, m, loss) for h in ("data", "ack") for m in ("keep", "data", "ack")
+                  for loss in ("one", "both")]
+        for source, who in enumerate("ab", 1):
+            for lane in (0, 1):
+                filename = folder+f"inputs-{who}-{lane}.json"
+                inputs.add(filename)
+                raw = z.read(filename)
+                self.assertEqual(sha256(raw).hexdigest(), digests[2*(source-1)+lane])
+                data = self.check_notice_group(raw, schedules, source, lane)
+                for item, args in zip(data["trials"], matrix, strict=True):
+                    captures.add(self.check_notice_trial(z, folder, data, item, lane, *args))
         self.assertEqual({name for name in z.namelist() if name.startswith(root)}, inputs | captures)
         return captures
 
@@ -183,7 +267,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 140)
+            self.assertEqual(len(set(z.namelist())), 193)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -237,6 +321,7 @@ class PublicInputs(unittest.TestCase):
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
             captures.update(self.check_withdrawal_inputs(z, schedules))
+            captures.update(self.check_repair_inputs(z, schedules))
             captures.update("experiments/stack-011/evidence/"+case+"/"+name
                             for case in ("a-r-carrier-8193", "b-s-silent-8193")
                             for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))

@@ -19,6 +19,7 @@ on:
       - 'experiments/stream-002/**'
       - 'experiments/stream-003/**'
       - 'experiments/stream-004/**'
+      - 'experiments/stream-005/**'
       - 'experiments/bootstrap-001/**'
       - 'experiments/bootstrap-002/**'
       - 'experiments/bootstrap-003/**'
@@ -41,6 +42,7 @@ on:
       - 'experiments/content-001/**'
       - 'experiments/content-002/**'
       - 'experiments/content-003/**'
+      - 'experiments/content-004/**'
       - 'experiments/wire-001/**'
       - 'experiments/bcp02-net-001-f/raw/run/captures/*/capture.pcap'
       - 'experiments/name-001/**'
@@ -70,6 +72,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/stream-002 -v
       - run: python3 -B -m unittest discover -s experiments/stream-003 -v
       - run: python3 -B -m unittest discover -s experiments/stream-004 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-005 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-002 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-003 -v
@@ -101,6 +104,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/content-002 -v
       - run: python3 -B -m unittest discover -s experiments/content-003 -v
       - run: node --test experiments/content-002/test_endpoint.mjs
+      - run: node --test experiments/content-004/test_*.mjs
       - run: python3 -B -m unittest discover -s experiments/wire-001 -v
       - name: Compile the freestanding frame decoder for embedded targets
         run: |

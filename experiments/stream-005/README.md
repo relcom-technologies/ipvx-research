@@ -123,3 +123,86 @@ Keep the original Go worker with SHA-256
 `a-0-data-data-one` and keep all measurement limits, including no
 external network. Compare decisions across the series and label
 the image change when reporting timings.
+
+## Measurements and trade-off
+
+All 48 [completed trials](evidence) met the declared checks after the
+stopped setup above. The first two used the original image, the other
+46 the rebuilt image. Treat these clock ranges as observations across
+both environments. The two re-audited trials appear only once.
+
+| Copies omitted | Outcome at holder | Trials | Time queued (ms) | Confirmed bytes |
+| --- | --- | ---: | ---: | ---: |
+| One | Released after signed renewal | 8 | 2.666–11.075 | 40,961 |
+| One | Refused after withdrawal | 16 | 2.520–10.705 | 20,480 |
+| Both | Expired locally | 24 | 250.105–255.233 | 20,480 |
+
+With one omission the destination supplied the missing revision in all
+24 cases. With both copies omitted the holder still had revision 1 when
+it discarded the queue. This cost eight transfers whose rights had
+actually remained valid. There was no timeout-based guess about the
+issuer's choice. No stopped case emitted further bulk frames. Half the
+stopped receivers already held 30,720 bytes while waiting for an ACK.
+The other 20 held 20,480 bytes. All challenges completed within 258.739 ms
+of starting issuance, with at least 4,115,841 microseconds left on the
+route grant at the last command finish.
+
+The [audit](audit5.py) checks each command, sample and observation
+against the declared schedule and [wire rules](wire_check.py).
+The 48 complete captures contain 16,704 control frames and 9,542
+subsequent ingress frames, including 624 notices. Exclude the stopped
+setup from these counts. One operator controlled both paths. This
+schedule deliberately pauses one queue before the change. It does
+not measure simultaneous forwarding, unannounced loss on arbitrary
+links or how soon a browser learns of a real registry decision.
+
+## Replay
+
+The [input exporter](../interop-001/export_inputs.py) supplies
+[1/0](evidence/inputs-a-0.json), [1/1](evidence/inputs-a-1.json),
+[2/0](evidence/inputs-b-0.json) and [2/1](evidence/inputs-b-1.json)
+for source and active lane, with the corresponding control captures.
+[portable5.py](portable5.py) reconstructs each file from 12 trials.
+Use the [previous interpretation](../stream-004/README.md) for
+`calls`, `samples` and the fixture. The extra fields `loss`, `queued_us`
+and `settled_us` identify the injected omission pattern, local arrival
+in the holder's queue and controller receipt of the decision signal.
+The holder's own decision time is recorded in its worker log.
+Look for an authenticated
+return copy on the active lane. With two omissions `installed_us`
+has no holder entry. Infer the outcome from the trace without worker
+answers. To test the exported inputs with [Go](../stream-002/repair_replay_test.go)
+set `IPVX_INPUTS` to the extracted kit's absolute path for the Go command.
+
+```sh
+python3 -B -m unittest discover -s experiments/stream-005 -v
+(cd experiments/stream-002 && go test -count=1 -run '^TestRepairReplay$' .)
+```
+
+## New measurements
+
+From the repository root, prepare `IMAGE` and a private empty `out`
+with only the cross-built worker as in [STREAM-002](../stream-002/README.md).
+Use Bash, retain any failure and stop before proceeding to another case.
+
+```bash
+set -euo pipefail
+for src in 1 2; do
+  who=a
+  if test "$src" = 2; then who=b; fi
+  for lane in 0 1; do
+    for hold in data ack; do
+      for mode in keep data ack; do
+        for loss in one both; do
+          trial="$out/$who-$lane-$hold-$mode-$loss"
+          args=("$src" "$lane" "$hold" "$mode" "$loss")
+          bash experiments/stream-004/capture.sh "$IMAGE" "$out" "${args[@]}"
+          python3 -I -S -B experiments/stream-002/unpack.py "$trial.tar" "$trial"
+          python3 -I -B experiments/stream-005/audit5.py "$trial" "${args[@]}"
+          sleep 1
+        done
+      done
+    done
+  done
+done
+```

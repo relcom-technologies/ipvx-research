@@ -100,6 +100,17 @@ on both paths. Derive the decision from the signed rules. Check when all
 could leave the relay. Record the bytes received and the bytes confirmed
 separately. A missing frame alone cannot prove an explicit refusal.
 
+In [STREAM-005](experiments/stream-005/README.md), follow the signed
+notice after a relay omits it. Replay both active paths from node 1
+([path 0](experiments/stream-005/evidence/inputs-a-0.json),
+[path 1](experiments/stream-005/evidence/inputs-a-1.json)) and node 2
+([path 0](experiments/stream-005/evidence/inputs-b-0.json),
+[path 1](experiments/stream-005/evidence/inputs-b-1.json)). Trace the
+copy returning from the destination. Check which relays installed the
+change and whether the queued traffic could leave its relay. Distinguish
+an expired wait from an explicit withdrawal. The controller may collect
+the result after the relay has already acted.
+
 After freezing the original port answer, apply the same procedure to the
 [96 additional port histories](experiments/interop-006/cases.json).
 Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of
