@@ -35,6 +35,28 @@ class PublicPort(unittest.TestCase):
                         controls=controls, frames=[frame.hex() for frame in wires.values()],
                         events=[rows[n]["events"] for n in port.PEERS])
 
+    def test_confirmation_delivery(self):
+        from author_trial import link_observations
+        # Both CONFIRMs arrive at the tap in cross. Only the second reaches node 13.
+        self.assertEqual(link_observations(self.data), (2, 1, 1, 0))
+        kinds = {sha256(raw).hexdigest(): raw[20] for raw in map(bytes.fromhex, self.data["frames"])}
+        first, final = [e for e in self.data["events"][12] if e[0] >= 20_100_500
+                        and e[1:3] == ["rx", 7] and kinds[e[3]] == 3]
+        self.assertIn([first[0], "loss", 7, first[3]], self.data["events"][12])
+        changed = copy.deepcopy(self.data)
+        changed["controls"] = [c for c in changed["controls"] if c[:4] != [13, final[0], "rx", 7]]
+        with self.assertRaisesRegex(ValueError, "missing participant input"):
+            link_observations(changed)
+        for outcome in ("loss", "drop"):
+            hidden = copy.deepcopy(changed)
+            hidden["events"][12].append([final[0], outcome, 7, final[3]])
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "missing handshake"):
+                link_observations(hidden)
+        refused = copy.deepcopy(self.data)
+        refused["events"][12].append([final[0], "superseded", 7, final[3]])
+        with self.assertRaisesRegex(ValueError, "unaccepted link frame"):
+            link_observations(refused)
+
     def test_decisions(self):
         event = dict(node=7, op="boot", peer=0, us=0)
         valid = dict(Ready=False, Probes=[13], Code="", Disposition="", Frames=[])

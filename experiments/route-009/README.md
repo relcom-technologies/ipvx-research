@@ -382,14 +382,33 @@ normalized trace and readiness digests and local controller counts.
 All 2,100 public keys were distinct. Each exchange counted one completed
 request and its receipt. A retransmission does not add an exchange.
 
-In the ten mixed trials the direct link carried 18 complete handshakes
-after restart. In each orientation the counts in schedule order were
-2, 2, 2, 1 and 2. After ordinary replay, the additional check matched
-transmitted and received frames, the initiating nonce, the challenge and
-confirmation transcript and the session in each hop. Both directions
-carried one DATA and one RECEIPT per trial after recovery, all on the
-last confirmed session. This measures those ten schedules on local pipes.
-It gives no general guarantee under different loss or reordering.
+In the ten mixed trials the direct link carried 18 transmitted CONFIRMs
+after restart. Six were omitted at ingress and 12 were accepted. The
+first version of this additional counter incorrectly counted all 18 as
+delivered. An `rx` entry at the queue can be followed by `loss` for the
+same frame before the router sees it. The [correction](author-method.md#correction-to-the-extra-link-counter)
+uses participant observations and dispositions as well. The original
+reviewer already checked the loss events. The recordings did not change.
+
+The following counts apply to each placement separately.
+
+| Schedule | CONFIRM sent | CONFIRM omitted | CONFIRM accepted | ROUTE omitted |
+| --- | ---: | ---: | ---: | ---: |
+| single | 2 | 1 | 1 | 0 |
+| passive | 2 | 1 | 1 | 0 |
+| cross | 2 | 1 | 1 | 0 |
+| answer | 1 | 0 | 1 | 1 |
+| both | 2 | 0 | 2 | 2 |
+| Total | 9 | 3 | 6 | 3 |
+
+After ordinary replay, the additional check matched transmitted and
+received frames, the initiating nonce, the challenge and confirmation
+transcript and the session in each hop. Both directions carried one DATA
+and one RECEIPT per trial after recovery, all on the last accepted
+session. Omitting the final CONFIRM in a separate control test correctly
+prevents counting the exchange. This measures ten runs over five schedules
+on local pipes. It gives no general guarantee under different loss or
+reordering.
 
 ### Changes after the first recording
 

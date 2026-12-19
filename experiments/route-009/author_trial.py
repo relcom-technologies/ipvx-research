@@ -37,6 +37,9 @@ def unpack(work):
 def link_observations(data):
     """Match the actual link session to its last delivered handshake, after BCP review."""
     frames = {sha256(raw).hexdigest(): raw for raw in map(bytes.fromhex, data["frames"])}
+    # rx is a queue observation. An omitted frame still has an rx record.
+    observed = Counter(tuple(row[:4]) for row in data["controls"])
+    sent_confirms = lost_confirms = lost_routes = 0
     traffic = []
     for sender, receiver in ((7, 13), (13, 7)):
         for event in data["events"][sender-1]:
@@ -44,11 +47,25 @@ def link_observations(data):
                 continue
             key = event[3]
             raw = frames[key]
-            if raw[20] == 4:
-                continue  # Some ROUTEs are intentionally omitted by the queue.
-            counterpart = [event[0]+100, "rx", sender, key]
-            require(data["events"][receiver-1].count(counterpart) == 1, "undelivered link frame")
-            traffic.append((event[0], sender, receiver, raw[20], raw[58:]))
+            kind = raw[20]
+            at = event[0]+100
+            rows = data["events"][receiver-1]
+            require(rows.count([at, "rx", sender, key]) == 1, "missing arrival")
+            outcomes = [e[1] for e in rows if e[0] == at and e[2:4] == [sender, key] and e[1] != "rx"]
+            if kind == 3:
+                sent_confirms += 1
+            if outcomes in (["loss"], ["drop"]):
+                require(kind in (3, 4), "missing handshake input or transit packet")
+                lost_confirms += kind == 3
+                lost_routes += kind == 4
+                continue
+            if kind == 4:
+                continue
+            require(observed[receiver, at, "rx", sender] == 1, "missing participant input")
+            if outcomes == ["prefer"] and kind == 1:
+                continue
+            require(not outcomes, "unaccepted link frame")
+            traffic.append((event[0], sender, receiver, kind, raw[58:]))
 
     greetings, challenges, sessions = {}, {}, []
     counts = Counter()
@@ -71,7 +88,8 @@ def link_observations(data):
             counts[sender, kind] += 1
     require(counts == {(n, k): 1 for n in (7, 13) for k in (5, 6)}, "post-recovery traffic")
     require(len({sid for _, sid in sessions}) == len(sessions), "session reused")
-    return len(sessions)
+    require(sent_confirms == lost_confirms + len(sessions), "confirmation accounting")
+    return sent_confirms, lost_confirms, len(sessions), lost_routes
 
 
 def observe(report, mode, layout, path, seen):
@@ -107,7 +125,11 @@ def review(queue, directory, live, *, pair_only=False):
         require(trials == live, "offline summary mismatch")
     counts = {mode: link_observations(json.loads((directory/f"pair-{mode}.json").read_bytes()))
               for mode in MODES}
-    print("delivered handshake triples on 7–13", counts, flush=True)
+    expected = {"single": (2, 1, 1, 0), "passive": (2, 1, 1, 0), "cross": (2, 1, 1, 0),
+                "answer": (1, 0, 1, 1), "both": (2, 0, 2, 2)}
+    require(counts == expected, "different loss or confirmation counts")
+    print("7–13 confirmed by participant, sent/lost/accepted CONFIRM and lost ROUTE", counts,
+          flush=True)
     return trials
 
 
