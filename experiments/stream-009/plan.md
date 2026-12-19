@@ -57,3 +57,13 @@ controller's decision, with no wire allocation or distributed update
 protocol. A passing result says nothing about a worker already holding
 a frame, network delays, malicious issuers, registry finality, elapsed
 time or an independently operated network.
+
+## Preflight regression
+
+Before the six-case measurement, the expiry test rejected the old grant
+at its deadline but accepted it again after moving the simulated clock
+back by one microsecond. The first implementation compared the time
+only with the last incoming frame. No frame had arrived at expiry.
+Track the latest checked controller time as well. Require the same
+grant to stay unusable and reject renewal at the earlier time.
+The [regression test](test_revision.py) preserves that sequence.
