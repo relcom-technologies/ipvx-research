@@ -522,6 +522,34 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual((frames, octets), (links["frames"], links["octets"]))
         return documents, captures
 
+    def check_path_pairs(self, z):
+        root = "experiments/stream-013/"
+        manual, inputs = root+"plan.md", root+"cases.json"
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)},
+                         {manual, inputs})
+        self.assertEqual(z.read(manual), self.read(manual))
+        self.assertIn(b"(cases.json)", z.read(manual))
+        self.assertIn("experiments/route-001/README.md", z.namelist())
+        self.assertIn("experiments/stream-006/opening.md", z.namelist())
+        for guide in ("START.md", "start-ru.md"):
+            for path in (manual, inputs):
+                self.assertIn(f"({path})", z.read(guide).decode())
+        self.assertIn(b"STREAM-013 (unscored)", z.read("evidence.md"))
+        raw = z.read(inputs)
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "1d24f08e6b36c61901a1f857e7c96c0361684f6d4be6c3879e97b6507e6213d1")
+        data = json.loads(raw, object_pairs_hook=unique)
+        self.assertEqual(set(data), {"schema", "cases"})
+        self.assertEqual(data["schema"], "STREAM-013/cases/1")
+        self.assertEqual(len(data["cases"]), 56)
+        for i, row in enumerate(data["cases"], 1):
+            self.assertEqual(set(row), {"id", "bytes"})
+            self.assertIs(type(row["id"]), int)
+            self.assertEqual(row["id"], i)
+            # Some malformed binary documents are intentional, including empty input.
+            self.assertEqual(bytes.fromhex(row["bytes"]).hex(), row["bytes"])
+        self.assertEqual(len({row["bytes"] for row in data["cases"]}), 56)
+
     def check_endpoint_clocks(self, z):
         root = "experiments/stream-012/"
         window = "experiments/stream-008/final-ack.md"
@@ -649,7 +677,8 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 261)
+            self.assertEqual(len(set(z.namelist())), 263)
+            self.check_path_pairs(z)
             opening = "experiments/stream-006/"
             self.assertEqual({name for name in z.namelist() if name.startswith(opening)},
                              {opening+"opening.md", opening+"example.json"})

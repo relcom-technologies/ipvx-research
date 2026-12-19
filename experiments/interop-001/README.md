@@ -34,7 +34,7 @@ are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
-The input ZIP contains 243 files plus the unsigned inventory `SHA256SUMS.txt`.
+The input ZIP contains 262 files plus the unsigned inventory `SHA256SUMS.txt`.
 It includes four captures and a summary for the unscored
 [INTEROP-008 frame replay](../interop-008/ports/replay.md). Reconstruct
 two distinct files of 40,961 bytes from 1,204 complete Ethernet frames.
@@ -79,6 +79,13 @@ six captures and [timelines](../stream-012/evidence/inputs.json) without
 the endpoints' reported decisions. Reconstruct the two deadline checks
 and separate the observer's input delay from the actual retry. Keep the
 first submission separate from the scored comparisons.
+
+The optional [STREAM-013 exercise](../stream-013/plan.md) asks the
+implementer to choose a primary and a backup for IXO3 from local route
+offers. Use the [56 inputs](../stream-013/cases.json) offline. Save
+each exit status and exact output before comparison. Distinguish an
+invalid input from a valid set with no suitable pair. This exercise
+adds no score and cannot establish that the peer has a return route.
 
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
 supplies three independent resets. For each reset it includes the

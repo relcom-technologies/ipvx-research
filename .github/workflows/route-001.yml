@@ -162,3 +162,11 @@ jobs:
               -ffreestanding -fno-builtin -c experiments/wire-001/ipvx.c -o "$RUNNER_TEMP/$target.o"
             file "$RUNNER_TEMP/$target.o"
           done
+      - name: Compile the local path decision for embedded targets
+        working-directory: experiments/stream-013
+        run: |
+          for target in armv6m-none-eabi armv7m-none-eabi riscv32-none-elf aarch64-none-elf; do
+            clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+              -ffreestanding -fno-builtin -include rank.h -c rank.c -o "$RUNNER_TEMP/rank-$target.o"
+            file "$RUNNER_TEMP/rank-$target.o"
+          done

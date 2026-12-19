@@ -225,6 +225,13 @@ on the sender clock. On the receiver clock, check whether the last
 retry fits both the grant and the fixed window. Record the observer's
 queueing interval separately. These checks do not change the scores.
 
+Use the [STREAM-013 rules](experiments/stream-013/plan.md) to choose
+two IXO3 paths in each of the [56 cases](experiments/stream-013/cases.json).
+Decode each `bytes` field from hex and process the resulting document
+in isolation. Save the first exit status and output bytes per ID before
+comparison. A valid input can have no suitable pair. A malformed input
+must produce no bytes. This local exercise is unscored.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.
