@@ -85,6 +85,7 @@ export class ActiveRouter {
     this.#bootUs = bootUs;
   }
 
+  get credit() { return this.#guest.attr(6); }
   get ready() { return flag(this.#guest.attr(0)); }
   get idle() { return flag(this.#guest.attr(1)); }
   get probes() {

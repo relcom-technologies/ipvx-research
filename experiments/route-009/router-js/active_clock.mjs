@@ -19,11 +19,12 @@ function pair(at) {
       hex(Buffer.from(p.publicKey.export({ format: 'jwk' }).x, 'base64url')));
   });
   const registry = new Registry(task, roster);
-  return [7, 13].map(node => {
-    const router = new ActiveRouter(registry, node, keys.get(node), false, at, roster, modulePath);
-    router.event({ node, op: 'boot', peer: 0, us: at, frame: '' });
-    return { router, node };
-  });
+  function launch(node, us, recovering) {
+    const router = new ActiveRouter(registry, node, keys.get(node), recovering, us, roster, modulePath);
+    router.event({ node, op: 'boot', peer: 0, us, frame: '' });
+    return { router, node, restart: boot => launch(node, boot, true) };
+  }
+  return [7, 13].map(node => launch(node, at, false));
 }
 function event({ router, node }, us, frame) {
   return router.event({ node, op: frame ? 'rx' : 'hello', peer: 20 - node, us, frame: frame ?? '' });
@@ -65,6 +66,20 @@ function trial(kind, offset, age, changed) {
     assert.deepEqual(state(target.router), before);
     assert.equal(response.Disposition, changed ? 'reject' : 'superseded');
     assert.equal(response.Code, changed ? 'AUTH_FAILED' : '');
+    // The interval replenished the full burst. One incoming control was charged.
+    assert.equal(target.router.credit, 31000000);
+    // Keep the receiver of the refusal alive. Only an initiator which
+    // already sent CONFIRM needs a restart to re-open discovery.
+    const retry = at + 6400000;
+    const source = kind === 2 ? initiator : initiator.restart(retry - 400000);
+    const fresh = one(event(source, retry), 13, 1);
+    const reply = one(event(responder, retry + 100, fresh), 7, 2);
+    const final = one(event(source, retry + 200, reply), 13, 3);
+    const done = event(responder, retry + 300, final);
+    assert.equal(done.Disposition, '');
+    assert.equal(done.Frames.length, 0);
+    assert(target.router.idle && source.router.idle && responder.router.idle);
+    assert.notEqual(final.slice(612, 676), raw.slice(612, 676));
     return changed ? 'authentication' : 'superseded';
   }
   if (kind === 2) {

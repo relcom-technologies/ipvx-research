@@ -40,6 +40,7 @@ unsigned attr(unsigned index)
     case 2: return ipvx_links_probes(d);
     case 3: return out_length;
     case 4: return out_peer;
+    case 6: return credits;
     default: return 0;
     }
 }
@@ -133,6 +134,31 @@ static int stale_route(unsigned port, size_t length, const struct ipvx_view *v)
                      record + 8 + length - 64);
 }
 
+/* Only distinguish a local deadline after reply() authenticated the
+ * packet and found its predecessor. The fixed absolute expiry is checked
+ * before signature verification, so it must be ruled out explicitly.
+ * step() guarantees monotonic times before epoch + 200 seconds. */
+static int elapsed(unsigned port, const struct ipvx_view *v)
+{
+    const struct ipvx_port_proofs *proofs = &observer.ports[port];
+    const uint8_t *body = record + 8 + 58;
+    unsigned i;
+    if (number(body + 240, 8) != EPOCH + 200)
+        return 0;
+    if (v->kind == IPVX_CHALLENGE) {
+        for (i = 0; i < proofs->hello_count; ++i) {
+            const struct ipvx_hello_proof *h = &proofs->hellos[i];
+            if (h->initiator == observer.node && same(h->nonce, body + 80, 32))
+                return clock_us >= h->us && clock_us - h->us > WINDOW_US;
+        }
+    } else {
+        const struct ipvx_session_proof *s = find_session(proofs, v->session);
+        return s && same(s->transcript, body, 248) && clock_us >= s->us &&
+               clock_us - s->us > WINDOW_US;
+    }
+    return 0;
+}
+
 static unsigned receive_frame(unsigned port, size_t length)
 {
     struct ipvx_view v;
@@ -161,6 +187,12 @@ static unsigned receive_frame(unsigned port, size_t length)
         return POLICY_DENIED;
     }
     status = apply(IPVX_LINK_RX, (uint8_t)port, length);
+    if (kind == IPVX_CHALLENGE || kind == IPVX_CONFIRM) {
+        if (status == IPVX_CHECK_SIGNATURE)
+            return AUTH_FAILED;
+        if (status == IPVX_CHECK_TIME && elapsed(port, &v))
+            return SUPERSEDED;
+    }
     if (status == IPVX_CHECK_PROOF && stale_route(port, length, &v))
         return AUTH_FAILED;
     if (status != IPVX_CHECK_OK)
