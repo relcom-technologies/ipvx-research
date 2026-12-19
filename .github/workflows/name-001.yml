@@ -154,6 +154,21 @@ jobs:
                   sys.exit("Changed two-port archive " + package)
           PY
           python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+      - name: Verify the public evidence for each local frame before session selection
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -B -m unittest discover -s "$lab" -p test_checked.py -v
+          python3 -I -B "$lab/checked_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          export IPVX_CHECKED_TASK="$out/task/task.bin" IPVX_CHECKED_ANSWER="$out/go.bin"
+          IPVX_CHECKED_ID=$(python3 -I -S -c 'import json,sys; print(json.load(open(sys.argv[1]))["exercise"])' "$lab/checked-results.json")
+          export IPVX_CHECKED_ID
+          (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9,checked9 ./... && go test -tags stacklab,links9,checked9 -count=1 -v -run '^TestRouteNineCheckedLinks$' .)
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8

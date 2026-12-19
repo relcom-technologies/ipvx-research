@@ -63,9 +63,9 @@ def join(folder, case, delayed, used):
 
 def steps(events, wires):
     """Distinguish tap arrival from presentation to the session handler."""
-    for i, (_, op, *args) in enumerate(events):
+    for i, (at, op, *args) in enumerate(events):
         if op == "boot":
-            yield args[0], None, b"", None
+            yield at, args[0], None, b"", None
         if op not in ("tx", "rx", "resume"):
             continue
         peer, key = args
@@ -83,7 +83,7 @@ def steps(events, wires):
                 action = 4
             else:
                 check(following[4] == "AUTH_FAILED" and raw[20] == 4, "unexpected refusal")
-        yield action, peer, raw, decision
+        yield at, action, peer, raw, decision
 
 
 class Exercise:
@@ -107,7 +107,7 @@ class Exercise:
         model = None
         actions = Counter()
         first = self.count()
-        for op, peer, raw, action in steps(events, wires):
+        for _, op, peer, raw, action in steps(events, wires):
             if op < 2:
                 check(model is None or model.owed is None, "unfinished generation")
                 model = History(n, op)
