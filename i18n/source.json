@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "b6d8ae0abfc58945",
-      "source": "244 событий по HX-0244; авторы, основания, проверки и ограничения.",
+      "id": "3eca3fdf664a332f",
+      "source": "245 событий по HX-0245; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "cce4bd61a39e13e1",
-      "source": "473.2 КиБ · 12 файлов",
+      "id": "85658ad54a4dce82",
+      "source": "475.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "b326fe3027038b14",
-      "source": "HX-0244 · Повторная доставка решения порта и проверка срока действия после сбоя",
+      "id": "ac121cf78c14d95d",
+      "source": "HX-0245 · Проверка очереди ретранслятора перед отправкой кадра",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "04595ef73bc1f738",
-      "source": "В BOOTSTRAP-006 я проверил на Python и Go по 32 остановки получателя и по две остановки источника. Пока очередь ждала подтверждения, приложение не получало идентификатор. Повтор сохранил отказ при конфликте. В INTEROP-005 обе программы выполнили 256 команд в 24 сценариях и дали заранее заданные ответы. Я добавил пятое задание в комплект без кода.",
+      "id": "7929ac7fbee2db7f",
+      "source": "В STACK-012 я связал приём и отправку DATA с журналом BOOTSTRAP-006. Для каждого обработчика порта, Python и Go, в семи опытах ретранслятор доставил адресату пять кадров по 1027 байт и отбросил пять других из очереди. При отказах в выходной буфер не попало ни одного байта. Отдельная проверка выявила отправку просроченного пакета при действующем разрешении порта. После исправления адресат принял пакет в последнюю допустимую секунду. Секундой позже ретранслятор его отклонил.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "c680d1ee750cf9ee",
-      "source": "Я отделил квитанцию о записи от разрешения использовать состояние. Дополнительные проверки выявили запоздалый ответ, потерю времени при ожидании и расхождения в чтении входных данных. После исправлений повтор дал прежние результаты. Если восстановить только источник из копии до записи ещё не доставленного конфликта, порт по-прежнему может выдать прежний идентификатор.",
+      "id": "492fe0c18a36fc92",
+      "source": "Состояние может измениться между приёмом кадра и отправкой. Я удерживал блокировку источника во время каждой операции и повторно проверял номер записи, идентификатор, байты, срок пакета и исходящий сеанс. Четыре попытки повторно использовать уже удалённые номера не увеличивают число отброшенных кадров.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5017,13 +5017,88 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "7aced97e4427a09b",
-      "source": "experiments/bootstrap-006/README.md",
+      "id": "e005ca26fe56fd86",
+      "source": "experiments/stack-012/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66ba6fe023269952",
+      "source": "experiments/stack-012/gate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "62c933148f6c945a",
+      "source": "experiments/stack-012/relay_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "35a36c1b7051b048",
+      "source": "experiments/stack-012/exercise_relay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2ef155290ba5d3e6",
+      "source": "experiments/stack-012/evidence/results.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fc0a211eb08bc8c9",
+      "source": "experiments/stack-012/evidence/run.log",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9230948648ec8f74",
+      "source": "experiments/stack-012/test_gate.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1b8214877063ff8c",
+      "source": "experiments/stack-012/test_pending.py",
       "context": "history.html:text:ul/li/a"
     },
     {
       "id": "6a849e36bacacf41",
       "source": "experiments/bootstrap-006/outbox.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "a26f9e70e3bcd87c",
+      "source": "План 4ad6ea5685365591a232042eec802e81573b3b22, код 5d7aa1691341299e57bd0af1496806a3f99f6cd9, измерения 761ee563c98829872a91be5458297b29853efb4c, ошибка 38136b8a956a58735989371f3f615f015844f359, исправление 2414b097bc1194d260412c65344c17483db3a869. Прошли 257 тестов Python по стеку и проверки Go. Повтор дал те же счётчики. Один оператор и помощники Codex, один ретранслятор на Python, тестовые ключи и часы, вывод в память. Физическая линия, полный перезапуск ретранслятора и отзыв на следующей высоте здесь не проверялись.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b326fe3027038b14",
+      "source": "HX-0244 · Повторная доставка решения порта и проверка срока действия после сбоя",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "04595ef73bc1f738",
+      "source": "В BOOTSTRAP-006 я проверил на Python и Go по 32 остановки получателя и по две остановки источника. Пока очередь ждала подтверждения, приложение не получало идентификатор. Повтор сохранил отказ при конфликте. В INTEROP-005 обе программы выполнили 256 команд в 24 сценариях и дали заранее заданные ответы. Я добавил пятое задание в комплект без кода.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c680d1ee750cf9ee",
+      "source": "Я отделил квитанцию о записи от разрешения использовать состояние. Дополнительные проверки выявили запоздалый ответ, потерю времени при ожидании и расхождения в чтении входных данных. После исправлений повтор дал прежние результаты. Если восстановить только источник из копии до записи ещё не доставленного конфликта, порт по-прежнему может выдать прежний идентификатор.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "7aced97e4427a09b",
+      "source": "experiments/bootstrap-006/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5087,19 +5162,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "8fe58785c60b9027",
       "source": "Код 5372aa2469a901a0754fec3300147ba660e547b4, измерения ab7543951bf1fcb5aa59ee9a13d910117e2af62a, задания 9285f6db468c2df8c2e9f7ae3e1480448255a689, исправления a07f135ea5b46200407c53de068b175835ba0f1f, комплект 053d6c6457489ee88c71db6f047ac060fd1f9c46. Прошли 246 тестов Python по стеку, проверки Go и две сборки комплекта. Помощники Codex работали у одного оператора. Прямое обращение к порту в обход очереди может показать старое состояние. Применение при пересылке, отключение питания и независимая реализация остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "8bac1ae8a331dd82",
@@ -5180,11 +5245,6 @@
       "id": "c6493c04a4655a35",
       "source": "При проверке двух подписанных назначений Go мог принять первое, а Python при ожидании состояния завершался с ошибкой. После активации оба узла игнорировали второй сертификат. Я исправил обработку конфликта до и после активации и проверил повторы и неверные подписи. Теперь срок установки проверяется по готовому маршруту. Эти проверки отделены от исходных записей.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3b5de0468adf710a",

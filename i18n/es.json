@@ -3886,5 +3886,19 @@
   "93f726880f1f6a0b": "experiments/interop-005/cases.json",
   "22e50f275b942ee0": "experiments/interop-005/oracle.json",
   "bacc842cee167d2b": "experiments/interop-005/check_recovery.py",
-  "8fe58785c60b9027": "Código 5372aa2469a901a0754fec3300147ba660e547b4, mediciones ab7543951bf1fcb5aa59ee9a13d910117e2af62a, ejercicios 9285f6db468c2df8c2e9f7ae3e1480448255a689, correcciones a07f135ea5b46200407c53de068b175835ba0f1f, paquete 053d6c6457489ee88c71db6f047ac060fd1f9c46. Pasaron las 246 pruebas de la pila en Python, las comprobaciones de Go y dos compilaciones del paquete. Los asistentes de Codex trabajaron bajo un único operador. Consultar el puerto directamente sin pasar por la cola puede exponer el estado anterior. Quedan pendientes el reenvío de paquetes, los cortes de alimentación y una implementación independiente."
+  "8fe58785c60b9027": "Código 5372aa2469a901a0754fec3300147ba660e547b4, mediciones ab7543951bf1fcb5aa59ee9a13d910117e2af62a, ejercicios 9285f6db468c2df8c2e9f7ae3e1480448255a689, correcciones a07f135ea5b46200407c53de068b175835ba0f1f, paquete 053d6c6457489ee88c71db6f047ac060fd1f9c46. Pasaron las 246 pruebas de la pila en Python, las comprobaciones de Go y dos compilaciones del paquete. Los asistentes de Codex trabajaron bajo un único operador. Consultar el puerto directamente sin pasar por la cola puede exponer el estado anterior. Quedan pendientes el reenvío de paquetes, los cortes de alimentación y una implementación independiente.",
+  "3eca3fdf664a332f": "245 entradas hasta HX-0245 con autores, motivos, comprobaciones y límites.",
+  "85658ad54a4dce82": "475.4 KiB · 12 archivos",
+  "ac121cf78c14d95d": "HX-0245 · Comprobación de la cola del repetidor antes de enviar una trama",
+  "7929ac7fbee2db7f": "En STACK-012 vinculé la recepción y el envío de DATA al registro de BOOTSTRAP-006. En siete ensayos por cada proceso de puerto, en Python y Go, el repetidor entregó cinco tramas de 1027 bytes cada una y descartó otras cinco de la cola. En los rechazos ningún byte llegó al búfer de salida. Una prueba adicional detectó el envío de un paquete caducado con autorización de puerto vigente. Tras la corrección el destino aceptó un paquete en el último segundo permitido. Un segundo después el repetidor lo rechazó.",
+  "492fe0c18a36fc92": "El estado puede cambiar entre la recepción y el envío. Mantuve el bloqueo del origen durante cada operación y volví a comprobar la secuencia, el identificador, los bytes, la vigencia del paquete y la sesión de salida. Los cuatro intentos de reutilizar números ya eliminados no aumentan el total de tramas descartadas.",
+  "e005ca26fe56fd86": "experiments/stack-012/README.md",
+  "66ba6fe023269952": "experiments/stack-012/gate.py",
+  "62c933148f6c945a": "experiments/stack-012/relay_fixture.py",
+  "35a36c1b7051b048": "experiments/stack-012/exercise_relay.py",
+  "2ef155290ba5d3e6": "experiments/stack-012/evidence/results.json",
+  "fc0a211eb08bc8c9": "experiments/stack-012/evidence/run.log",
+  "9230948648ec8f74": "experiments/stack-012/test_gate.py",
+  "1b8214877063ff8c": "experiments/stack-012/test_pending.py",
+  "a26f9e70e3bcd87c": "Plan 4ad6ea5685365591a232042eec802e81573b3b22, código 5d7aa1691341299e57bd0af1496806a3f99f6cd9, mediciones 761ee563c98829872a91be5458297b29853efb4c, fallo 38136b8a956a58735989371f3f615f015844f359, corrección 2414b097bc1194d260412c65344c17483db3a869. Pasaron las 257 pruebas de la pila en Python y las comprobaciones en Go. La repetición dio las mismas cifras. Un operador y asistentes de Codex, un repetidor en Python, claves y reloj de prueba, salida en memoria. No se probaron enlaces físicos, un reinicio completo del repetidor ni la revocación en la siguiente altura."
 }

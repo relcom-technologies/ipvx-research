@@ -3886,5 +3886,19 @@
   "93f726880f1f6a0b": "experiments/interop-005/cases.json",
   "22e50f275b942ee0": "experiments/interop-005/oracle.json",
   "bacc842cee167d2b": "experiments/interop-005/check_recovery.py",
-  "8fe58785c60b9027": "Code 5372aa2469a901a0754fec3300147ba660e547b4, measurements ab7543951bf1fcb5aa59ee9a13d910117e2af62a, exercises 9285f6db468c2df8c2e9f7ae3e1480448255a689, fixes a07f135ea5b46200407c53de068b175835ba0f1f, kit 053d6c6457489ee88c71db6f047ac060fd1f9c46. All 246 Python stack tests, Go checks and two kit builds passed. Codex assistants worked under one operator. Querying the port directly outside the queue can reveal old state. Forwarding, power loss and independent implementation remain open."
+  "8fe58785c60b9027": "Code 5372aa2469a901a0754fec3300147ba660e547b4, measurements ab7543951bf1fcb5aa59ee9a13d910117e2af62a, exercises 9285f6db468c2df8c2e9f7ae3e1480448255a689, fixes a07f135ea5b46200407c53de068b175835ba0f1f, kit 053d6c6457489ee88c71db6f047ac060fd1f9c46. All 246 Python stack tests, Go checks and two kit builds passed. Codex assistants worked under one operator. Querying the port directly outside the queue can reveal old state. Forwarding, power loss and independent implementation remain open.",
+  "3eca3fdf664a332f": "245 events through HX-0245 with authors, rationale, checks and limitations.",
+  "85658ad54a4dce82": "475.4 KiB · 12 files",
+  "ac121cf78c14d95d": "HX-0245 · Checking the relay queue before transmitting a frame",
+  "7929ac7fbee2db7f": "In STACK-012 I connected DATA admission and transmission to the BOOTSTRAP-006 journal. In seven trials per port worker, Python and Go, the relay delivered five frames of 1,027 bytes each and dropped five others from its queue. No bytes reached the output buffer during refusals. A separate check found an expired packet sent while the port was still authorized. After the fix the destination accepted a packet at the inclusive deadline. One second later the relay refused it.",
+  "492fe0c18a36fc92": "State can change between receipt and transmission. I held the source lock during each operation and rechecked the sequence, identity, bytes, packet lifetime and outgoing session. Four attempts to reuse discarded ticket numbers do not add to the count of dropped frames.",
+  "e005ca26fe56fd86": "experiments/stack-012/README.md",
+  "66ba6fe023269952": "experiments/stack-012/gate.py",
+  "62c933148f6c945a": "experiments/stack-012/relay_fixture.py",
+  "35a36c1b7051b048": "experiments/stack-012/exercise_relay.py",
+  "2ef155290ba5d3e6": "experiments/stack-012/evidence/results.json",
+  "fc0a211eb08bc8c9": "experiments/stack-012/evidence/run.log",
+  "9230948648ec8f74": "experiments/stack-012/test_gate.py",
+  "1b8214877063ff8c": "experiments/stack-012/test_pending.py",
+  "a26f9e70e3bcd87c": "Plan 4ad6ea5685365591a232042eec802e81573b3b22, code 5d7aa1691341299e57bd0af1496806a3f99f6cd9, measurements 761ee563c98829872a91be5458297b29853efb4c, failure 38136b8a956a58735989371f3f615f015844f359, fix 2414b097bc1194d260412c65344c17483db3a869. All 257 Python stack tests and the Go checks passed. A repeat produced the same counts. One operator and Codex assistants, one Python relay, test keys and clock, in-memory output. Physical links, a full relay restart and revocation at the following height were outside this test."
 }

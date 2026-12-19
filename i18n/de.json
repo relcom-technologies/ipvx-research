@@ -3886,5 +3886,19 @@
   "93f726880f1f6a0b": "experiments/interop-005/cases.json",
   "22e50f275b942ee0": "experiments/interop-005/oracle.json",
   "bacc842cee167d2b": "experiments/interop-005/check_recovery.py",
-  "8fe58785c60b9027": "Code 5372aa2469a901a0754fec3300147ba660e547b4, Messungen ab7543951bf1fcb5aa59ee9a13d910117e2af62a, Aufgaben 9285f6db468c2df8c2e9f7ae3e1480448255a689, Korrekturen a07f135ea5b46200407c53de068b175835ba0f1f, Paket 053d6c6457489ee88c71db6f047ac060fd1f9c46. Alle 246 Python-Tests des Protokollstapels, die Go-Prüfungen und zwei Paketerstellungen waren erfolgreich. Die Codex-Assistenten arbeiteten unter einem Betreiber. Direkte Portabfragen unter Umgehung der Warteschlange können alten Zustand anzeigen. Weiterleitung, Stromausfall und unabhängige Implementierung bleiben offen."
+  "8fe58785c60b9027": "Code 5372aa2469a901a0754fec3300147ba660e547b4, Messungen ab7543951bf1fcb5aa59ee9a13d910117e2af62a, Aufgaben 9285f6db468c2df8c2e9f7ae3e1480448255a689, Korrekturen a07f135ea5b46200407c53de068b175835ba0f1f, Paket 053d6c6457489ee88c71db6f047ac060fd1f9c46. Alle 246 Python-Tests des Protokollstapels, die Go-Prüfungen und zwei Paketerstellungen waren erfolgreich. Die Codex-Assistenten arbeiteten unter einem Betreiber. Direkte Portabfragen unter Umgehung der Warteschlange können alten Zustand anzeigen. Weiterleitung, Stromausfall und unabhängige Implementierung bleiben offen.",
+  "3eca3fdf664a332f": "245 Einträge bis HX-0245 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "85658ad54a4dce82": "475.4 KiB · 12 Dateien",
+  "ac121cf78c14d95d": "HX-0245 · Prüfung der Warteschlange vor der Weiterleitung eines Frames",
+  "7929ac7fbee2db7f": "In STACK-012 verknüpfte ich Empfang und Versand von DATA mit dem Journal von BOOTSTRAP-006. In sieben Versuchen je Portprozess in Python und Go stellte der Router fünf Frames zu je 1.027 Byte zu und verwarf fünf weitere aus der Warteschlange. Bei Ablehnungen erreichte kein Byte den Ausgabepuffer. Eine zusätzliche Prüfung zeigte, dass ein abgelaufenes Paket trotz gültiger Portfreigabe gesendet wurde. Nach der Korrektur nahm das Ziel ein Paket in der letzten zulässigen Sekunde an. Eine Sekunde später lehnte der Router es ab.",
+  "492fe0c18a36fc92": "Zwischen Empfang und Versand kann sich der Zustand ändern. Bei jedem Vorgang hielt ich die Sperre der Quelle und prüfte Sequenznummer, Kennung, Bytes, Paketgültigkeit und ausgehende Sitzung erneut. Vier erneute Versuche mit bereits gelöschten Nummern erhöhen die Zahl verworfener Frames nicht.",
+  "e005ca26fe56fd86": "experiments/stack-012/README.md",
+  "66ba6fe023269952": "experiments/stack-012/gate.py",
+  "62c933148f6c945a": "experiments/stack-012/relay_fixture.py",
+  "35a36c1b7051b048": "experiments/stack-012/exercise_relay.py",
+  "2ef155290ba5d3e6": "experiments/stack-012/evidence/results.json",
+  "fc0a211eb08bc8c9": "experiments/stack-012/evidence/run.log",
+  "9230948648ec8f74": "experiments/stack-012/test_gate.py",
+  "1b8214877063ff8c": "experiments/stack-012/test_pending.py",
+  "a26f9e70e3bcd87c": "Plan 4ad6ea5685365591a232042eec802e81573b3b22, Code 5d7aa1691341299e57bd0af1496806a3f99f6cd9, Messungen 761ee563c98829872a91be5458297b29853efb4c, Fehler 38136b8a956a58735989371f3f615f015844f359, Korrektur 2414b097bc1194d260412c65344c17483db3a869. Alle 257 Python-Tests des Protokollstapels und die Go-Prüfungen waren erfolgreich. Die Wiederholung lieferte dieselben Zählerstände. Ein Betreiber mit Codex-Assistenten, ein Python-Router, Testschlüssel und Testuhr, Ausgabe im Speicher. Physische Verbindungen, vollständiger Neustart des Routers und Widerruf auf der nächsten Höhe blieben ungeprüft."
 }
