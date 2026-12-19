@@ -45,3 +45,35 @@ all three variants to compile, then check the predictions above.
 The four separate host input checks on the first adapter already passed.
 A modified task, premature end, a changed final signature and an extra
 byte each yielded failure with empty standard output.
+
+## Separated counters and archive replay
+
+At `89502790278ebee4e825ef10987828202fb4dfd7` the three builds passed.
+In the paired C run each changed reply added one SHA-256 call, with
+zero successful verifications on copies. All other pairs added no
+hashes. This accounts for exactly 721 additional hashes. The original
+metrics again matched the host report byte for byte. The original
+answer and the answer after both refusals matched the reviewer on all
+3,989 rows. The extracted example reproduced these results in a fresh
+directory and rejected all four incomplete or altered inputs.
+
+| Kind | Original frames | Changed signature | Changed port | Changed source |
+| --- | ---: | ---: | ---: | ---: |
+| HELLO | 447 | 447 | 217 | 230 |
+| CHALLENGE | 380 | 380 | 380 | 0 |
+| CONFIRM | 341 | 341 | 341 | 0 |
+| ROUTE | 1,373 | 1,373 | 1,373 | 0 |
+| DATA | 656 | 656 | 656 | 0 |
+| RECEIPT | 656 | 656 | 656 | 0 |
+
+All 7,706 edits failed at public verification in each of C and Python.
+The C harness compared the entire observer and output before and after
+each failure. Python compared the two evidence maps and successful
+signature count. Only the native C and Python runs include the pairs.
+The emulators ran the original records. No failed copies were sent.
+
+The native host used Apple Clang 21.0.0, macOS ARM64 and OpenSSL 4.1.1.
+Cross builds used Clang 22.1.8, the linker in ziglang 0.14.1, Unicorn
+2.1.4 and pyelftools 0.32. The emulator provider used cryptography
+50.0.2 and hashlib. All digest counts here refer only to observer
+calls. They exclude task identification and registry construction.

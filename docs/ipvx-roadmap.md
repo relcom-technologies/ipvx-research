@@ -524,6 +524,10 @@ without changing the status of an earlier experiment.
    share an operator. The [signed local task](../experiments/route-009/README.md#public-verification-of-both-ports)
    adds the public registrations and event times. Go matched all 3,989
    recorded rows after checking the frames against this evidence.
+   The [signed C observer and paired edits](../experiments/route-009/README.md#signed-c-observer-and-paired-edits)
+   add host and emulated C comparisons with host cryptography. Each of C
+   and Python refused 7,706 edited copies across all six observed kinds.
+   The separate supplier supplement contains only data and instructions.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

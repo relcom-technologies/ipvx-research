@@ -1056,6 +1056,85 @@ python3 -I -S -B "$out/review/check.py" "$out/js/answer.bin"
 python3 -I -B "$lab/checked_delivery.py" "$out/material" "$out/delivery"
 ```
 
+## Signed C observer and paired edits
+
+The [procedure](evidence-method.md) adds a public verification boundary
+to the [C two-port controller](link.h). The [host compiler](evidence_fixture.py)
+pins the exact exercise and validates the fixed policy. It rebuilds the
+checkpoint using both public keys per node. The [observer](evidence.h)
+receives a static local view of the policy, checkpoint and signing keys.
+It depends on this trusted provisioning step and serialized input.
+A caller has to supply its own trusted registration path for live use.
+
+The [C code](evidence.c) checks identity, direction, time, policy, message
+bindings and signatures before requesting a device decision. It keeps
+up to 16 HELLO and 16 CHALLENGE proofs per port and history, refusing
+overflow. The observed peaks were five and three. These bounds apply to
+offline histories. The observer retains public proofs across resets to
+check late frames. The controller clears both ports on each boot.
+A verified but obsolete frame can still receive decision 2 or 3.
+
+The host and each emulated CPU matched all 3,989 recorded decisions
+and both port states. Each run checked 10,113 signatures and used 3,345
+SHA-256 calls. The [host controls](test_evidence.c) accepted both replies
+at exactly 5,000,000 microseconds from their respective predecessors and
+rejected them one microsecond later. They also checked two consecutive
+recovery boots, capacity and failed public checks. No active Go timer
+or previous exercise was changed.
+
+| Emulated target | Linked code bytes | Constant bytes | Observed stack write span in bytes |
+| --- | ---: | ---: | ---: |
+| ARMv7-M | 17,232 | 100 | 1,936 |
+| RV32 | 11,172 | 84 | 1,872 |
+| AArch64 | 16,664 | 204 | 2,132 |
+
+The [measurements](evidence-results.json) include 10,632 bytes per
+observer, including 248 for the device and 10,376 for both proof tables.
+The read-only policy and public registry take 4,761 and 1,488 bytes.
+Stack writes were measured using a fill pattern in a 32 KiB reserve.
+They give no guaranteed stack bound. Linked code includes the harness
+entry and callbacks. The [CPU harness](evidence_cpu.py) delegates
+Ed25519 and SHA-256 to a host provider. These sizes exclude that provider,
+input and output buffers, host preparation and answer collection.
+A physical implementation must budget those separately.
+
+### Manufacturer supplement
+
+After the original [signed task](#public-verification-of-both-ports)
+and its first answer, give a developer the separate edits archive with
+[English](evidence-edits-en.md) and [Russian](evidence-edits-ru.md)
+instructions. It contains offsets and digests for every frame and
+no implementation or original answers. The [paired procedure](evidence-pairs.md)
+includes a broadcast exception for 230 outbound HELLO frames.
+The C and Python observers each refused all 7,706 changed copies.
+The native C result after these refusals matched every original answer
+byte. See the [first counter mismatch and corrected measurements](evidence-observations.md).
+Keep the [optional C example](evidence-example.md) separate until the
+developer has submitted the independent work. All current implementations
+were evaluated under one operator.
+
+Run from the checkout root in the existing BCP environment with Bash,
+a C99 compiler, pkg-config and OpenSSL libcrypto. Use a fresh directory.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+python3 -IB "$lab/checked_kit.py" "$out/material"
+python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -ISB -m zipfile -e "$out/material/review.zip" "$out/review"
+bash "$lab/evidence_run.sh" "$out"
+cmp "$out/c.bin" "$out/review/expected.bin"
+python3 -ISB "$out/review/check.py" "$out/retry.bin"
+python3 -IB "$lab/evidence_cross.py" "$out/task" > "$out/python.json"
+python3 -ISB "$lab/evidence_check.py" "$out"
+python3 -IB "$lab/evidence_kit.py" "$out/task" "$out/supplement"
+```
+
+The example instructions include optional CPU replay. The project CI
+runs the native builds and compares the original C answer with Go and
+the reviewer. The Python cross-check uses the project registry view.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

@@ -178,6 +178,12 @@ jobs:
           cmp "$lab/checked-supplier.json" "$out/js/first.json"
           python3 -I -S -B "$out/review/check.py" "$out/js/answer.bin"
           python3 -I -B "$lab/checked_delivery.py" "$out/material" "$out/delivery"
+          bash "$lab/evidence_run.sh" "$out"
+          cmp "$out/c.bin" "$out/go.bin"
+          python3 -ISB "$out/review/check.py" "$out/retry.bin"
+          python3 -IB "$lab/evidence_cross.py" "$out/task" > "$out/python.json"
+          python3 -ISB "$lab/evidence_check.py" "$out"
+          python3 -IB "$lab/evidence_kit.py" "$out/task" "$out/supplement"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8
