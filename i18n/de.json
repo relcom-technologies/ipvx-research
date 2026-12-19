@@ -4312,5 +4312,19 @@
   "f3f5ff41b5f24d74": "HX-0276 · Einheitliche Bestätigungsfristen in Go und Python",
   "fbc7305e08ca41e7": "Die bisherige Go-Implementierung und zwei Prüfprogramme konnten eine Bestätigung genau bei Fristablauf akzeptieren. Nach der Inhaltsprüfung prüft der Sender nun die Bestätigungsfrist und den Ablauf der Freigabe. Beide Grenzen sind exklusiv. Alle 28 aufgezeichneten Wiederherstellungen bestanden die erneute Prüfung. Der kleinste Zeitpuffer betrug 986.317 µs.",
   "08fe511a70562941": "In drei Kontrollfällen akzeptierten die alten Prüfprogramme genau den Zeitpunkt des Fristablaufs. Die korrigierten Versionen akzeptieren die letzte zulässige Mikrosekunde und lehnen die nächste ab. Fünf Tests stoppten vor der Übertragung wegen knappen Speicherplatzes. Nach dem Entfernen temporärer Kopien bestanden 197 Tests, die Go-Prüfungen und vier Tests unter Linux ARM64.",
-  "627db7844316cd38": "Korrektur bd26d7e9269abc063c8b89d6533e02b3a19c7574. In den früheren Protokollen fehlen die Annahmezeiten für reguläre Bestätigungen. Geprüft wurden Programmentscheidungen und gespeicherte Aufzeichnungen. Es gab keine neue Gigabyte-Übertragung über Ethernet."
+  "627db7844316cd38": "Korrektur bd26d7e9269abc063c8b89d6533e02b3a19c7574. In den früheren Protokollen fehlen die Annahmezeiten für reguläre Bestätigungen. Geprüft wurden Programmentscheidungen und gespeicherte Aufzeichnungen. Es gab keine neue Gigabyte-Übertragung über Ethernet.",
+  "a526ec2d8bba4cdc": "277 Ereignisse bis HX-0277 mit Mitwirkenden, Begründungen, Prüfungen und Grenzen.",
+  "b5a80c5848631579": "526,1 KiB · 12 Dateien",
+  "90c31d7abf2a4d34": "HX-0277 · Abstimmung der Metadaten beliebiger Dateien über zwei Pfade",
+  "c83b39cd7570e4bd": "Wir schlugen ein eigenes Format IXO3 vor. Die Knoten stimmten Dateilänge und Hashwert mit 320 BCP-Frames pro Richtung im Speicher ab. Go und Python akzeptierten beide Bestätigungspaare und wiesen 24 veränderte Eingaben zurück. Der lokale Empfänger prüfte Dateien mit 40.961 und 10.241 Byte und lehnte beide Kopien mit geändertem letzten Byte ab.",
+  "e8497fb0820027b3": "Die erste Bestätigung belegt die Zustellung der Anfrage. Zum Abschluss verknüpft der Empfänger beide Pfade in der zweiten Bestätigung. Bei mehrfacher Verwendung eines Schlüssels endete der Austausch vor dieser Bestätigung. Das Herstellerpaket enthält eine Beschreibung und ein Beispiel mit 660 Byte. Die Wiederholung lieferte beide Ergebniszeilen erneut.",
+  "cfbad65d1ba76710": "experiments/stream-006/plan.md",
+  "f86342647cb3330d": "experiments/stream-006/opening.md",
+  "86af44ddeb4d1867": "experiments/stream-006/example.json",
+  "84aff923615ba8ef": "experiments/stream-006/README.md",
+  "d26c6567ce9b74c3": "experiments/stream-006/exchange.py",
+  "1dbb8c5151ef4e3d": "experiments/stream-006/opening.go",
+  "7df1a4e18778b96b": "experiments/stream-006/opening.py",
+  "f74f259257afaeec": "experiments/stream-006/results.jsonl",
+  "50fbf1372935b3bf": "Lauf e31eeb727fd5bab751c4a713eddf1eaad8c1ba2d. Ein Team, Testidentitäten und eine simulierte Uhr. BCP übertrug nur Metadaten und Bestätigungen. Die Dateibytes wurden lokal übergeben. Die Interoperabilität mit einer unabhängigen Implementierung wurde noch nicht geprüft."
 }

@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "25fba117550a688e",
-      "source": "276 событий по HX-0276; авторы, основания, проверки и ограничения.",
+      "id": "a526ec2d8bba4cdc",
+      "source": "277 событий по HX-0277; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "2c2c03165d109f34",
-      "source": "524.7 КиБ · 12 файлов",
+      "id": "b5a80c5848631579",
+      "source": "526.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "f3f5ff41b5f24d74",
-      "source": "HX-0276 · Единая граница срока приёма квитанций в Go и Python",
+      "id": "90c31d7abf2a4d34",
+      "source": "HX-0277 · Согласование параметров произвольного файла по двум путям",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "fbc7305e08ca41e7",
-      "source": "В старой реализации Go и двух программах проверки квитанция ровно на границе срока могла считаться своевременной. Теперь после проверки содержимого квитанции отправитель сверяет время со сроком ожидания и сроком разрешения. Оба ограничения строгие. Все 28 прежних записей восстановления прошли повторную проверку. Минимальный запас составил 986 317 мкс.",
+      "id": "c83b39cd7570e4bd",
+      "source": "Предложен отдельный формат IXO3. В обоих направлениях узлы согласовали длину и хеш файла через 320 кадров BCP в памяти. Go и Python приняли обе пары квитанций и отклонили 24 изменённых варианта. Локальный получатель проверил файлы на 40 961 и 10 241 байт и отклонил обе копии с изменённым последним байтом.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,84 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "08fe511a70562941",
-      "source": "В трёх контрольных примерах старые программы приняли граничное время. Исправленные версии принимают последнюю допустимую микросекунду и отклоняют следующую. При нехватке места пять тестов остановились до передачи. После очистки временных копий прошли 197 тестов, проверки Go и четыре теста Linux ARM64.",
+      "id": "e8497fb0820027b3",
+      "source": "Первая квитанция подтверждает доставку запроса. Для завершения получатель связывает оба пути во второй квитанции. Проверили отказ при повторном ключе до отправки этой квитанции. В комплект для производителей добавили описание и пример из 660 байтов. Повторный запуск воспроизвёл обе строки результата.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "cfbad65d1ba76710",
+      "source": "experiments/stream-006/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f86342647cb3330d",
+      "source": "experiments/stream-006/opening.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "86af44ddeb4d1867",
+      "source": "experiments/stream-006/example.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "84aff923615ba8ef",
+      "source": "experiments/stream-006/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d26c6567ce9b74c3",
+      "source": "experiments/stream-006/exchange.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1dbb8c5151ef4e3d",
+      "source": "experiments/stream-006/opening.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7df1a4e18778b96b",
+      "source": "experiments/stream-006/opening.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f74f259257afaeec",
+      "source": "experiments/stream-006/results.jsonl",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "50fbf1372935b3bf",
+      "source": "Запуск e31eeb727fd5bab751c4a713eddf1eaad8c1ba2d. Одна команда, тестовые удостоверения и условные часы. По BCP переданы только параметры и квитанции. Байты файла переданы локально. Совместимость с независимой реализацией не проверена.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f3f5ff41b5f24d74",
+      "source": "HX-0276 · Единая граница срока приёма квитанций в Go и Python",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "fbc7305e08ca41e7",
+      "source": "В старой реализации Go и двух программах проверки квитанция ровно на границе срока могла считаться своевременной. Теперь после проверки содержимого квитанции отправитель сверяет время со сроком ожидания и сроком разрешения. Оба ограничения строгие. Все 28 прежних записей восстановления прошли повторную проверку. Минимальный запас составил 986 317 мкс.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "08fe511a70562941",
+      "source": "В трёх контрольных примерах старые программы приняли граничное время. Исправленные версии принимают последнюю допустимую микросекунду и отклоняют следующую. При нехватке места пять тестов остановились до передачи. После очистки временных копий прошли 197 тестов, проверки Go и четыре теста Linux ARM64.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "87245722e17ba6ad",
@@ -5032,19 +5102,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "627db7844316cd38",
       "source": "Исправление bd26d7e9269abc063c8b89d6533e02b3a19c7574. Прежние журналы не содержат времени принятия каждой обычной квитанции. Проверили решения программ и сохранённые записи. Новую передачу гигабайта через Ethernet не запускали.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6ae3898c83b3843c",
