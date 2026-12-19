@@ -67,6 +67,12 @@ and a split between two trust groups. The four IXP3 files are public
 test configurations. The captures contain no private keys or plaintext
 files. Keep the results separate from the three scored exercises.
 
+The [handover exercise](experiments/stack-011/README.md#equipment-exercise)
+includes two transfers with a change of witnesses. Pin local.bin and
+policy.bin separately before reading each capture. Report which updates
+would be admitted in their recorded order. The old and new signatures
+cover identical checkpoint bodies.
+
 The [optional readiness proposal](experiments/compact-003/README.md)
 includes [seven signed examples](experiments/compact-003/examples.json).
 Use these to test the transition from full frames to compact records.

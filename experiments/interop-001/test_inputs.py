@@ -26,15 +26,23 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 56)
+            self.assertEqual(len(set(z.namelist())), 65)
             captures = {"experiments/stack-010/"+case+"/"+name
                         for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
                         for name in ("local.bin", "boot.pcap", "transfer.pcap")}
             captures.add("experiments/stack-010/split/relays.bin")
+            captures.update("experiments/stack-011/evidence/"+case+"/"+name
+                            for case in ("a-r-carrier-8193", "b-s-silent-8193")
+                            for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))
             self.assertEqual({name for name in z.namelist() if name.endswith((".bin",".pcap"))}, captures)
             for name in captures:
                 self.assertEqual(z.read(name), self.read(name))
-                if name.endswith(".bin"):
+                if name.endswith("/policy.bin"):
+                    raw = z.read(name)
+                    local = z.read(name.removesuffix("policy.bin")+"local.bin")
+                    self.assertEqual(len(raw), 116)
+                    self.assertEqual(raw[:36], b"IXP4"+sha256(local).digest())
+                elif name.endswith(".bin"):
                     self.assertEqual(len(z.read(name)), 312)
                     self.assertTrue(z.read(name).startswith(b"IXP3"))
             self.assertFalse(any(name.endswith("/report.json") for name in z.namelist()))

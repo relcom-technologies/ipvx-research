@@ -197,10 +197,10 @@ func changeClock(t *testing.T, r liveReport, m changeTelemetry, boot []observati
 	ready := int64(r.Actors[sender].ReadyUS)
 	active := m.Actors["4"].Rotation["activated"]
 	if relay.Rotation != nil || relay.Stopped <= 0 || source.Resumed <= relay.Stopped ||
-		source.Resumed-relay.Stopped > 2000000 || source.Resumed > m.Times["ack_us"] || m.Times["ack_us"] > cut ||
+		source.Resumed-relay.Stopped > 2000000 || source.Resumed > m.Times["ack_us"] || m.Times["ack_us"] >= cut ||
 		tick(12) < cut+350000-1 || tick(20) > refresh+1 || refresh < cut || refresh >= cut+2000000 ||
 		tick(21) < refresh-1 || tick(23) < cut+1200000-1 || active < cut+1200000 || active > ready ||
-		source.Complete < ready || source.Complete > tick(24)+1 || withdraw < tick(26)-1 ||
+		ready > cut+3000000 || source.Complete < ready || source.Complete > tick(24)+1 || withdraw < tick(26)-1 ||
 		withdraw > tick(27)+1 || withdraw >= 60000000 {
 		t.Fatal("handover schedule")
 	}

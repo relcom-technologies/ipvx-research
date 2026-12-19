@@ -70,7 +70,7 @@ With the same four device keys but different founding witnesses, eight
 signed HELLOs produced eight profile refusals and no response frames.
 With matching local settings six isolated Ethernet transfers completed,
 including 1 MB in both directions. The original controller still selected
-all trust groups. Cross-operator policy and live rotation remain untested.
+all trust groups. Cross-operator policy remains untested.
 
 [BOOTSTRAP-004](../experiments/bootstrap-004/README.md) exercises one
 planned replacement of all four witness keys while preserving the original
@@ -79,6 +79,14 @@ the four ports of a fresh deployment. A local Python journal stopped use
 of the old head at the scheduled time, even without the new certificate.
 This assumes trusted time, local policy and storage. It does not cover
 emergency recovery, repeated rotation or a live transition between owners.
+
+[STACK-011](../experiments/stack-011/README.md) switched witness groups
+during six transfers over isolated Ethernet links, including 1 MB in
+both directions. The three surviving devices refused all nine retiring-key
+controls per trial. After a scheduled delay at the backup relay, the
+sender reported a usable new route 1.210 to 1.231 seconds after the switch
+time. The sender had already recovered all outstanding requests and was
+paused. Handover under load and independent operators remain open.
 
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can

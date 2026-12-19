@@ -53,7 +53,9 @@ def timing(r, stamps, refresh, withdrawal, switch):
             need(ticks[i-1]-1 <= v <= ticks[i+1]+1 and abs(v-ticks[i]) <= 350001,
                  "rotation tap order")
     relay = actors[str(S)]["rotation"]["activated"]
-    need(t+1200000 <= relay <= source["ready_us"]
+    # Activation is logged before install. Require a usable renewed
+    # route through all three survivors by the installation deadline.
+    need(type(source["ready_us"]) is int and t+1200000 <= relay <= source["ready_us"] <= t+3000000
          and all(actors[str(n)]["rotation"]["activated"] <= relay for n in refresh if n != S),
          "relay delay")
 
@@ -91,7 +93,8 @@ def issuer(raw_local, policy, r, boot, stages, duration, *, local):
              bundle["registry"] == registry(rows, revoked), "unexpected registry")
         for i, n in enumerate(members):
             frame = frames[base+i]
-            need(len(frame) == 939 and frame[190] == 7 and frame == encode(n, bundle),
+            need(len(frame) == 939 and frame[190] == 7 and frame[383:] == frames[8][383:]
+                 and frame == encode(n, bundle),
                  "checkpoint capture")
     for frame, n in zip(frames[8:], initial+refresh*4+withdrawal*2, strict=True):
         traffic[n][2] += 1

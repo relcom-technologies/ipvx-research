@@ -39,6 +39,10 @@ NOTES = (
       for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
       for name in ("local.bin", "boot.pcap", "transfer.pcap")),
     "experiments/stack-010/split/relays.bin",
+    "experiments/stack-011/README.md",
+    *("experiments/stack-011/evidence/"+case+"/"+name
+      for case in ("a-r-carrier-8193", "b-s-silent-8193")
+      for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap")),
 )
 TEMPLATES = ("START.md", "start-ru.md", "evidence.md")
 

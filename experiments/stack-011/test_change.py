@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature
 
-from verify_change import digest, review, verify
+from verify_change import EPOCH, digest, review, timing, verify
 from verify_timed import CASES, records, timeline
 
 ROOT = Path(__file__).resolve().parent/"evidence"
@@ -107,6 +107,16 @@ class ChangeEvidence(unittest.TestCase):
                 self.reject_capture({current+i: self.frames[previous+i] for i in range(3)}, r)
 
     def test_event_claims_and_counters(self):
+        r = deepcopy(self.report)
+        src = r["source_nft"]
+        _, stamps = records(self.boot, 30)
+        def check_deadline():
+            timing(r, stamps, [3-src, src, 4], [4, 3-src, src], EPOCH+9)
+        r["actors"][str(src)]["ready_us"] = 12000000
+        check_deadline()
+        r["actors"][str(src)]["ready_us"] += 1
+        with self.assertRaisesRegex(ValueError, "relay delay"):
+            check_deadline()
         for event, when in (("closed", 8999999), ("closed", 9350001), ("unproved", 9000000),
                             ("buffered", 9300000), ("retired", 11000000),
                             ("activated", 10199999), ("activated", 12000001),
