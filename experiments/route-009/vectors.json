@@ -1,0 +1,58 @@
+{
+  "schema": "ROUTE-009/attempts/1",
+  "ports": ["left", "right"],
+  "cases": [
+    {
+      "name": "completed initiator exchange",
+      "steps": [
+        {"op": "check", "port": "left", "reply": "challenge", "binding": "hello-1", "ok": false},
+        {"op": "start", "port": "left", "reply": "challenge", "binding": "hello-1", "ok": true},
+        {"op": "check", "port": "left", "reply": "challenge", "binding": "hello-1", "ok": true},
+        {"op": "complete", "port": "left", "reply": "challenge", "binding": "hello-1", "ok": true},
+        {"op": "check", "port": "left", "reply": "challenge", "binding": "hello-1", "ok": false}
+      ]
+    },
+    {
+      "name": "new local attempt preserves other link",
+      "steps": [
+        {"op": "start", "port": "left", "reply": "confirm", "binding": "session-1", "ok": true},
+        {"op": "start", "port": "right", "reply": "confirm", "binding": "session-1", "ok": true},
+        {"op": "start", "port": "left", "reply": "confirm", "binding": "session-2", "ok": true},
+        {"op": "complete", "port": "left", "reply": "confirm", "binding": "session-1", "ok": false},
+        {"op": "check", "port": "left", "reply": "confirm", "binding": "session-2", "ok": true},
+        {"op": "complete", "port": "right", "reply": "confirm", "binding": "session-1", "ok": true},
+        {"op": "complete", "port": "left", "reply": "confirm", "binding": "session-2", "ok": true}
+      ]
+    },
+    {
+      "name": "role can change on an unused link",
+      "steps": [
+        {"op": "start", "port": "left", "reply": "challenge", "binding": "same", "ok": true},
+        {"op": "start", "port": "left", "reply": "confirm", "binding": "same", "ok": true},
+        {"op": "complete", "port": "left", "reply": "challenge", "binding": "same", "ok": false},
+        {"op": "check", "port": "left", "reply": "confirm", "binding": "same", "ok": true},
+        {"op": "complete", "port": "left", "reply": "confirm", "binding": "same", "ok": true},
+        {"op": "complete", "port": "left", "reply": "confirm", "binding": "same", "ok": false}
+      ]
+    },
+    {
+      "name": "wrong port cannot consume an attempt",
+      "steps": [
+        {"op": "start", "port": "left", "reply": "challenge", "binding": "hello-2", "ok": true},
+        {"op": "check", "port": "right", "reply": "challenge", "binding": "hello-2", "ok": false},
+        {"op": "complete", "port": "right", "reply": "challenge", "binding": "hello-2", "ok": false},
+        {"op": "complete", "port": "left", "reply": "challenge", "binding": "hello-2", "ok": true}
+      ]
+    },
+    {
+      "name": "unknown port does not allocate state",
+      "steps": [
+        {"op": "start", "port": "other", "reply": "confirm", "binding": "session-3", "ok": false},
+        {"op": "check", "port": "other", "reply": "confirm", "binding": "session-3", "ok": false},
+        {"op": "complete", "port": "other", "reply": "confirm", "binding": "session-3", "ok": false},
+        {"op": "start", "port": "left", "reply": "confirm", "binding": "session-3", "ok": true},
+        {"op": "complete", "port": "left", "reply": "confirm", "binding": "session-3", "ok": true}
+      ]
+    }
+  ]
+}

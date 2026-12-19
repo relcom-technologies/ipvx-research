@@ -10,6 +10,7 @@ on:
       - 'experiments/route-006/**'
       - 'experiments/route-007/**'
       - 'experiments/route-008/**'
+      - 'experiments/route-009/**'
       - 'experiments/compact-001/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
@@ -76,6 +77,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/route-006 -v
       - run: python3 -B -m unittest discover -s experiments/route-007 -v
       - run: python3 -B -m unittest discover -s experiments/route-008 -v
+      - run: python3 -B -m unittest discover -s experiments/route-009 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-002 -v
