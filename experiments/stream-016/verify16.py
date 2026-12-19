@@ -136,6 +136,11 @@ def audit(row, paths, lanes, cores, raw, renew, cuts, waves):
                   "second refusal time")
         check(seen <= row["timing"]["events"][-1]["seen"], "decision after timeout")
 
+    # With no completed retry the observer waits for the sender's exit
+    # before reading the receiver's autonomous close. These are observer
+    # samples, independent of when the receiver sampled its own expiry.
+    if refused and hold != "ack":
+        check(row["timing"]["finished"] <= row["receiver"][-2][1], "close read before sender exit")
     states = note["states"]
     check(type(states) is list and len(states) == 8, "missing participant")
     grants = {n: grant for n, _, _, grant, _ in actions if grant is not None}

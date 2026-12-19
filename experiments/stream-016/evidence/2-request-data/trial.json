@@ -1,0 +1,756 @@
+{
+  "exit_us": 4031600,
+  "fault": "final",
+  "hold": "request",
+  "lost": "02000000000302000000000188b649584232020000022ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a129399447740000000000000a000000000000000aa0000000000000000053ab1c06cb3bede69d3591fbb8679c86dc46b3b858fdeca026ba336edf7d4b3a2edd3b10b6702bc8fd3e063c4bdff2d1bd9879d821d78d77426010329236c22d9d307862329cc4742561173d9b8b3e120cbfc8ca39d05b194c99087d8",
+  "mode": "data",
+  "notice": {
+    "base": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400022ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a129399447740d1ddec80daaa6adbfff8a5e17c1692467d4041667e362c5664f533a401e86b3400000000000000010000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000001017cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c30000000000000001011699b41ef7884eb845813a828f21af944fbe077235ffe10b0f3001a7ee0e3c85894f40b6c05f164c5d13c093ce8c19690f293352ba45f807edbfdd49daf18600",
+    "begin": 2530073,
+    "decision": {
+      "at": 2530608,
+      "decision": "POLICY_DENIED",
+      "event": "decision",
+      "input": "38ea6635926a9f3b97fd0cb7f22d3e51412087d6873097a6c18b960f7b649d40",
+      "node": 29,
+      "observed": 2528508,
+      "projection": "2be43338771d92750802ea58ebfb3493607eab0aaf6554bbb6c7db8edb8f2304",
+      "revision": 2,
+      "rights": [
+        false,
+        true
+      ],
+      "signature": "d7d294a5f0aa311e9e2b18e5c137e80eca88cd86cabef7981528343e6a1a11e97de9b059f3e352ee84844f228753d9511076ec393fa3a059f5dba03732fb0d03"
+    },
+    "dispatch": 2532268,
+    "issued": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400022ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a129399447740d1ddec80daaa6adbfff8a5e17c1692467d4041667e362c5664f533a401e86b3400000000000000020000000000000002a28fac4f6feffbfe05af801590f0c466f7b8bbe58329e986cfcee60e3b8dc246a1d93507ad25ee6c151c0a178846ace1a73a99ade68f07e4a9beeb888c649c800000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000002027cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c3000000000000000101d814f0e1c3116b82f08a186eb584c3a327cc165b35f7354ae1f7b458a7a856e5d3a181036a3d74a9e05fb8490641cfeeb06450f9140c5be59e410b30dbb32e0b",
+    "observed": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400022ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a129399447740d1ddec80daaa6adbfff8a5e17c1692467d4041667e362c5664f533a401e86b3400000000000000020000000000000002a28fac4f6feffbfe05af801590f0c466f7b8bbe58329e986cfcee60e3b8dc246a1d93507ad25ee6c151c0a178846ace1a73a99ade68f07e4a9beeb888c649c800000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000002027cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c3000000000000000101d814f0e1c3116b82f08a186eb584c3a327cc165b35f7354ae1f7b458a7a856e5d3a181036a3d74a9e05fb8490641cfeeb06450f9140c5be59e410b30dbb32e0b",
+    "ready": {
+      "at": 2526015,
+      "candidate": null,
+      "event": "hold",
+      "input": "38ea6635926a9f3b97fd0cb7f22d3e51412087d6873097a6c18b960f7b649d40",
+      "node": 29,
+      "signature": "e1d1a3b093b7aba198446356ace42052bd91b4af792a2fd9b36c2d0a41fde7f95050344cf63551e51806bdc38c9770d0c10a922aefe21ced65f784db95307e08"
+    },
+    "seen": 2534627,
+    "sent": 2527647,
+    "states": [
+      [
+        4031616,
+        4031976,
+        {
+          "at": 4027936,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 2,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "e6507af7d4bbfe5e3d06e9aab4e1e517c22403297ba5af017a1afef27a33ea3b01e87c2c927338ad11b9647bc5b1c0ca8db121350d29332f55e3da8dffe21f08"
+        }
+      ],
+      [
+        4054589,
+        4054928,
+        {
+          "at": 4050917,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 42,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "6f914ed47582a28d40338815ecbc33bbbc6a0cccb7849393c31c964a6462784c70b6ae48e66581fabdb82b47c295891c8e4c62dda0fa95c019fe834ddaef0804"
+        }
+      ],
+      [
+        4077535,
+        4077828,
+        {
+          "at": 4073838,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 40,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "2599b015062fe2a9ce9244d75d27d5990955dba8e46e501c68077fde171fd238b16275ac2cb5a5490860f2e681cf5cdc71fb72730d8bc537f80d0abf9478cd05"
+        }
+      ],
+      [
+        4099513,
+        4099820,
+        {
+          "at": 4095763,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 35,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "c17597d2c261f1941cf3062636732c7a91caaf39ac31dc52547147501582e4662f62fc28dce8e57a13b53fe3841486d80601e430ecd404f64855999612bcec04"
+        }
+      ],
+      [
+        4121217,
+        4121508,
+        {
+          "at": 4117469,
+          "event": "stop",
+          "grant": null,
+          "held": true,
+          "node": 29,
+          "projection": "2be43338771d92750802ea58ebfb3493607eab0aaf6554bbb6c7db8edb8f2304",
+          "revision": 2,
+          "signature": "b19945b9ccc6bf8c69e043dbb2e4da9a7674cd1d9d2fcd254c2f4a9e2d9ea791458df2ad9c91a4c88777c22d1397164acc37034a568cde8b98e9818a8c336700"
+        }
+      ],
+      [
+        4144091,
+        4144377,
+        {
+          "at": 4140355,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 25,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "acb9b32d648a6af402bd3aa2b6a339e69eb0314baf8b8e7580621a56d96d142a1d30e0c28b25248ca2efac59d91b5ef8277fc8a17a5149c946445cfa02f9bd00"
+        }
+      ],
+      [
+        4154929,
+        4155144,
+        {
+          "at": 4151147,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 23,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "7b5763b9a2c18272a7266809a15b8cce715c2a45fb90662cb55fa72649b670f04e9772b3156ac8de3d17c87bc8558afaa8bafb90c2977c9606437143a1bc1a06"
+        }
+      ],
+      [
+        4165708,
+        4165944,
+        {
+          "at": 4162015,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 1,
+          "projection": "b2e6dd1b3d85be68eeeef2c728b0c3d89c438bf95e6394b942b6e6899aa42207",
+          "revision": 1,
+          "signature": "71aef42b2c561d02c67dae305141750c747afb25c2eaf364e6e3829c8dbc7e8d568e3d4a3b57f92fa08adfbb1020daa906250c8229462edf8de1ef5ce31edb0b"
+        }
+      ]
+    ]
+  },
+  "receiver": [
+    [
+      4744,
+      4921,
+      {
+        "ack": "",
+        "at": 764,
+        "f": 1280,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 1280
+      }
+    ],
+    [
+      5004,
+      5067,
+      {
+        "ack": "",
+        "at": 925,
+        "f": 2560,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 2560
+      }
+    ],
+    [
+      5153,
+      5218,
+      {
+        "ack": "",
+        "at": 1077,
+        "f": 3840,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 3840
+      }
+    ],
+    [
+      5298,
+      5368,
+      {
+        "ack": "",
+        "at": 1227,
+        "f": 5120,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 5120
+      }
+    ],
+    [
+      5437,
+      5522,
+      {
+        "ack": "",
+        "at": 1374,
+        "f": 6400,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 6400
+      }
+    ],
+    [
+      5607,
+      5674,
+      {
+        "ack": "",
+        "at": 1532,
+        "f": 7680,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 7680
+      }
+    ],
+    [
+      5752,
+      5822,
+      {
+        "ack": "",
+        "at": 1678,
+        "f": 8960,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 8960
+      }
+    ],
+    [
+      5895,
+      5976,
+      {
+        "ack": "02000000000302000000000188b649584232020000082ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a1293994477400000000000000000000000000000280000000000000000016e6d2f2dfbb616ca071e054d1c652fc2f52f6aa04af568f5cc44a841d0b9b0355ab75a841ff1dce0007771470ff0473bfae963b2b8bd65266bb98b6f",
+        "at": 1833,
+        "f": 10240,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 10240
+      }
+    ],
+    [
+      6369,
+      6453,
+      {
+        "ack": "",
+        "at": 2308,
+        "f": 11520,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 11520
+      }
+    ],
+    [
+      6533,
+      6617,
+      {
+        "ack": "",
+        "at": 2474,
+        "f": 12800,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 12800
+      }
+    ],
+    [
+      6696,
+      6770,
+      {
+        "ack": "",
+        "at": 2628,
+        "f": 14080,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 14080
+      }
+    ],
+    [
+      6833,
+      6894,
+      {
+        "ack": "",
+        "at": 2753,
+        "f": 15360,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 15360
+      }
+    ],
+    [
+      6962,
+      7038,
+      {
+        "ack": "",
+        "at": 2898,
+        "f": 16640,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 16640
+      }
+    ],
+    [
+      7099,
+      7164,
+      {
+        "ack": "",
+        "at": 3020,
+        "f": 17920,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 17920
+      }
+    ],
+    [
+      7229,
+      7291,
+      {
+        "ack": "",
+        "at": 3150,
+        "f": 19200,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 19200
+      }
+    ],
+    [
+      7351,
+      7413,
+      {
+        "ack": "02000000000302000000000188b649584232020000082ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a12939944774000000000000028000000000000005000000000000000000220e90562d91e2032e42c260872e8a613a2ceb5412c939c98684e1e2ddfa337e7e9d76d04373325c0189237d820254c0a90d0466d3fdf0487a36948d7",
+        "at": 3271,
+        "f": 20480,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 20480
+      }
+    ],
+    [
+      7741,
+      7819,
+      {
+        "ack": "",
+        "at": 3677,
+        "f": 21760,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 21760
+      }
+    ],
+    [
+      7883,
+      7947,
+      {
+        "ack": "",
+        "at": 3806,
+        "f": 23040,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 23040
+      }
+    ],
+    [
+      8013,
+      8080,
+      {
+        "ack": "",
+        "at": 3939,
+        "f": 24320,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 24320
+      }
+    ],
+    [
+      8142,
+      8211,
+      {
+        "ack": "",
+        "at": 4070,
+        "f": 25600,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 25600
+      }
+    ],
+    [
+      8271,
+      8334,
+      {
+        "ack": "",
+        "at": 4193,
+        "f": 26880,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 26880
+      }
+    ],
+    [
+      8402,
+      8469,
+      {
+        "ack": "",
+        "at": 4329,
+        "f": 28160,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 28160
+      }
+    ],
+    [
+      8529,
+      8596,
+      {
+        "ack": "",
+        "at": 4455,
+        "f": 29440,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 29440
+      }
+    ],
+    [
+      8660,
+      8725,
+      {
+        "ack": "02000000000302000000000188b649584232020000082ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a12939944774000000000000050000000000000007800000000000000000307d880081dbcf56e098bd3922623cadbf7408c64ae6948b58c4d34b99a8fb4a8b4f7d0632f65797b7c5566e4567a038a6781612d072bced89e7746b7",
+        "at": 4583,
+        "f": 30720,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 30720
+      }
+    ],
+    [
+      9015,
+      9083,
+      {
+        "ack": "",
+        "at": 4942,
+        "f": 32000,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 32000
+      }
+    ],
+    [
+      9146,
+      9215,
+      {
+        "ack": "",
+        "at": 5075,
+        "f": 33280,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 33280
+      }
+    ],
+    [
+      9277,
+      9339,
+      {
+        "ack": "",
+        "at": 5199,
+        "f": 34560,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 34560
+      }
+    ],
+    [
+      9404,
+      9465,
+      {
+        "ack": "",
+        "at": 5325,
+        "f": 35840,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 35840
+      }
+    ],
+    [
+      9524,
+      9592,
+      {
+        "ack": "",
+        "at": 5450,
+        "f": 37120,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 37120
+      }
+    ],
+    [
+      9655,
+      9715,
+      {
+        "ack": "",
+        "at": 5575,
+        "f": 38400,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 38400
+      }
+    ],
+    [
+      9775,
+      9843,
+      {
+        "ack": "",
+        "at": 5701,
+        "f": 39680,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 39680
+      }
+    ],
+    [
+      9906,
+      9969,
+      {
+        "ack": "02000000000302000000000188b649584232020000082ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a1293994477400000000000007800000000000000a0000000000000000004ae099ebea6227e5e94b531dc6e5f4b1c6866bf73ac868767e27e1a5ff4f9dbc2d52fb83f3f17d33fdb0687d66c77b0f93db5401b81568c923e53a114",
+        "at": 5827,
+        "f": 40960,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 40960
+      }
+    ],
+    [
+      10200,
+      10278,
+      {
+        "ack": "",
+        "at": 6137,
+        "f": 42240,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 42240
+      }
+    ],
+    [
+      10347,
+      19140,
+      {
+        "ack": "02000000000302000000000188b649584232020000022ff2bd03200a5c1bf47f5ecd4cc9acfcb04f69254ca601bdbd7a129399447740000000000000a000000000000000aa0000000000000000053ab1c06cb3bede69d3591fbb8679c86dc46b3b858fdeca026ba336edf7d4b3a2edd3b10b6702bc8fd3e063c4bdff2d1bd9879d821d78d77426010329236c22d9d307862329cc4742561173d9b8b3e120cbfc8ca39d05b194c99087d8",
+        "at": 14984,
+        "f": 43520,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 43520
+      }
+    ],
+    [
+      null,
+      19144,
+      {
+        "at": 14989,
+        "limit": 7014989,
+        "op": "sealed"
+      }
+    ],
+    [
+      null,
+      4031571,
+      {
+        "at": 4002059,
+        "op": "closed",
+        "partial": false,
+        "reason": "grant"
+      }
+    ],
+    [
+      null,
+      4031579,
+      {
+        "done": true
+      }
+    ]
+  ],
+  "sha256": "7d21469392099bc6c2f0b2f891c734fd0df47f3cb7eb91ce02adb58ff8f02c3c",
+  "source": 2,
+  "timing": {
+    "events": [
+      {
+        "at": 3,
+        "deadline": 1000003,
+        "first": 0,
+        "lane": 0,
+        "op": "batch",
+        "seen": 4568
+      },
+      {
+        "at": 1896,
+        "digest": "",
+        "end": 10240,
+        "op": "accepted",
+        "seen": 6120
+      },
+      {
+        "at": 1909,
+        "deadline": 1001909,
+        "first": 10240,
+        "lane": 0,
+        "op": "batch",
+        "seen": 6267
+      },
+      {
+        "at": 3307,
+        "digest": "",
+        "end": 20480,
+        "op": "accepted",
+        "seen": 7533
+      },
+      {
+        "at": 3320,
+        "deadline": 1003320,
+        "first": 20480,
+        "lane": 0,
+        "op": "batch",
+        "seen": 7670
+      },
+      {
+        "at": 4601,
+        "digest": "",
+        "end": 30720,
+        "op": "accepted",
+        "seen": 8823
+      },
+      {
+        "at": 4608,
+        "deadline": 1004608,
+        "first": 30720,
+        "lane": 0,
+        "op": "batch",
+        "seen": 8944
+      },
+      {
+        "at": 5853,
+        "digest": "",
+        "end": 40960,
+        "op": "accepted",
+        "seen": 10078
+      },
+      {
+        "at": 5865,
+        "deadline": 5005865,
+        "first": 40960,
+        "lane": 0,
+        "op": "batch",
+        "seen": 10135
+      },
+      {
+        "at": 2510061,
+        "lane": 1,
+        "op": "renew",
+        "seen": 2514461,
+        "until": 6700000
+      },
+      {
+        "at": 4007205,
+        "lane": 1,
+        "op": "expired",
+        "seen": 4011685
+      }
+    ],
+    "finished": 4031514,
+    "renewed": null,
+    "stopped": 19154
+  },
+  "variant": "outbound",
+  "waves": {
+    "actions": [
+      [
+        2,
+        2514495,
+        2513512,
+        null,
+        2517467
+      ],
+      [
+        42,
+        2517522,
+        2516695,
+        null,
+        2520639
+      ],
+      [
+        40,
+        2520672,
+        2520107,
+        null,
+        2524020
+      ],
+      [
+        35,
+        2524042,
+        2523652,
+        null,
+        2527622
+      ]
+    ],
+    "origins": [
+      3807,
+      3808,
+      3814,
+      3874,
+      3863,
+      3864,
+      3861,
+      3809
+    ]
+  }
+}

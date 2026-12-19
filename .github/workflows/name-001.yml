@@ -154,6 +154,8 @@ jobs:
         run: |
           python3 -I -B build16.py "$RUNNER_TEMP/stream-016-tools"
           python3 -B -m unittest discover -s . -v
+          python3 -I -B verify16.py "$PWD/evidence" > "$RUNNER_TEMP/replay16.json"
+          cmp observed.json "$RUNNER_TEMP/replay16.json"
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
         run: python3 -B -m unittest -v
