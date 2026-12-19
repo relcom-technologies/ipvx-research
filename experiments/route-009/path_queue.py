@@ -11,6 +11,7 @@ from profile8 import canonical, check, connection, elapsed, message, path, paylo
 from bcp import build
 from bcp.wire import digest, uint
 from retry import Flow, response
+from select_path import choose
 
 
 SCHEMA = "IPvX/ROUTE-009/paths/1"
@@ -108,6 +109,11 @@ class TwoPaths(Transit):
             self.block(src, 0, 2000000)
         origin = 1 + (i+j) % 2
         self.block(origin, 1, 2250000, loss=mode)
+        # Observe ordinary selection independently of the flow's single retry.
+        n = origin
+        preferred = choose(self.core[n], destination=3-n, connection=(connection(n, 3-n), 1),
+                           up=self.up(n), traffic=0, size=224, **elapsed(3250000))
+        self.choices = [preferred.nodes]
         # Drive the timer from pending work only. The failure label does
         # not enter the flow, route cache, registry or first-hop status.
         if self.flows[origin].pending is not None:
@@ -127,6 +133,11 @@ class TwoPaths(Transit):
             deliveries = other.execute("SELECT source,message,request FROM deliveries").fetchall()
             check(set(deliveries) == {(uint(src, 32), message(src, k), digest(payload(src, k)))
                                      for k in range(count)}, "delivery journal")
+        # No packet is sent by these last three local selection calls.
+        for us in (5249999, 5250000, 5250001):
+            pick = self.flows[origin].initial(us, 224, now=elapsed(us)["now"],
+                                              clock_trusted=True, up=self.up(origin))
+            self.choices.append(pick.nodes)
         return dict(schema=SCHEMA, primary=i, backup=j, mode=mode, roster=self.roster, frames=self.frames)
 
 
@@ -142,7 +153,7 @@ def run(i, j, mode, dest):
             stream.write(raw)
         port.send_value(dict(done=True, mode=mode, frames=len(trial.frames), exchanges=trial.completed,
                              duplicates=trial.duplicates, size=len(content), content=digest(content).hex(),
-                             evidence=digest(raw).hex()))
+                             evidence=digest(raw).hex(), choices=trial.choices))
 
 
 if __name__ == "__main__":

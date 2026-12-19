@@ -28,7 +28,11 @@ initiates discovery. For equal counts the lower ID initiates.
 Use the same build at every position your implementation fills.
 For a mixed run with WebAssembly, JavaScript and Go numbered 0, 1
 and 2 respectively, the four assignments use `[j, i+j, i, i+2*j]`
-modulo 3. Keep assignments fixed across modes.
+modulo 3. Keep assignments fixed across modes. In two further
+series add the same rotation, first 1 then 2, to all four indices
+before reducing modulo 3. This changes every process implementation
+while keeping each path and mode fixed. For a single implementation
+use all four positions with that implementation.
 
 ## Run the queue
 
@@ -100,7 +104,11 @@ restart, `halt` or subsequent event for that child.
 ## Keep the evidence
 
 The final object contains `done` set to true, `mode`, `frames`,
-`exchanges`, `duplicates`, `size`, `content` and `evidence`. Frames
+`exchanges`, `duplicates`, `size`, `content`, `evidence` and `choices`.
+The four `choices` are ordered node arrays from the origin. They
+record an ordinary selection at 3250000 and the next request's
+route at 5249999, 5250000 and 5250001, without sending it.
+These local observations are outside the Ethernet recording. Frames
 count transmissions, including an omitted delivery. Exchanges count
 logical requests with receipts. Duplicates count repeated request
 deliveries at the receiving endpoint. Check the mode and object

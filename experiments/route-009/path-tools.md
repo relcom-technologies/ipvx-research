@@ -42,3 +42,22 @@ delivery. The schedule, timestamps, roster and omission are fixture
 inputs. The file cannot prove that a particular process ran, stopped
 or decrypted a packet. Keep the controller and application observations
 separate. Fresh trials have distinct raw hashes.
+
+## Project comparison series
+
+The supplied project baseline is for comparison after implementations
+are frozen. For a fresh project run, pass its rotation (0, 1 or 2)
+and the directory with 108 public files and measured.json. The
+original project series predates the local choice observations.
+Use `first` for that exact set of files. To replay all three archived
+series together, use the parent of `first`, `one` and `two`.
+
+```sh
+python3 -IB experiments/route-009/path_verify.py all ../recordings
+```
+
+This checks unique test keys across trials, normalized histories,
+the local claims in the summary against the published comparison
+and eight control copies of public data per series. Only the live
+observers can establish the local claims. For a vendor's own cases
+use the single-record procedure above.
