@@ -72,3 +72,21 @@ rows, 328 receipt rows, 176 pending requests and 48,888 sends including
 3,360 DATA and 2,520 RECEIPT. The synthetic schedules are deliberately
 balanced around decision times. These counts cannot estimate live
 frequencies, chain finality or an upper bound on real revocation delay.
+
+## First execution and test preparation
+
+Source `6db89205a22ee492530d3e056f52c3b4284d1aa4`, repeated locally
+with the base branch at `254471610f9493c2d1dd3b26e005f3fa81e815aa`.
+The first 512 signed runs and the repeat matched the frozen C99 answer.
+Their public and local normalized histories also agreed. The old
+32-trial contract comparison produced the same effective.json and
+observed.json on the combined tree.
+
+The first run of the 80 older ROUTE-009 tests on that temporary export
+had one error. `test_capture_handoff_is_separate` stopped at
+`mixed_kit.sources` with `ValueError: expected regular file`.
+The reduced export omitted `experiments/stack-002/ethernet.Dockerfile`.
+The combined tree `1ba0654afa8e1a2db80353d02e027682811d910e`
+has that file at blob `57a41688b755a98b8e8f76cd024ba04fe20c0c3e`.
+Check whether restoring just this input from the same tree is sufficient
+to run the original suite unchanged. Keep both signed series intact.
