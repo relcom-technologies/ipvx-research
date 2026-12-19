@@ -113,3 +113,29 @@ across both peers, input before output. Compare the arrays directly
 and report SHA-256 of their compact JSON for repeatability. Do not
 compare fresh signatures or random bytes for equality across runs.
 Both implementations and test drivers belong to the same operator.
+
+## First comparison, then a reader with the task alone
+
+At `3c1f91676abdbf7b2f86ae34e08cd2132b59eb59` the four placements
+[agreed](active-window-results.json) at every one of 3,075 event
+positions. The test counted 1,344 distinct public keys. At
+`6e97f8e767df0d17bad45e4d438b324ebb189f04` an additional internal
+agent received only the extracted component task. Its input ZIP
+had SHA-256 `20276a9e62aa92de521540522a30b1b93ae81dfbd0962060eceba5aa3ae4e3f1`.
+It wrote a [Python exercise implementation](window_supplier.py)
+with SHA-256 `bf2eb513dc98829c38e05ef204d9078b358c3eb4b44bdd8b868a4aeac4271f87`
+before the first trial. The four answer files matched directly,
+including the byte lengths 9,307, 56,993, 97,222 and 46,423 in
+case order. This program builds and verifies the scheduled frames
+using Python 3.13 and cryptography 50.0.2 with checks enabled.
+Keep it as a frozen example limited to its self-generated cases.
+It does not cover both-port readiness, general refusal handling,
+DATA, RECEIPT, process or disk persistence. This is a separate
+reading of the task under the same operator.
+
+The implementer interpreted `prefer` as an admitted HELLO for
+spacing and `hold` as applicable on first boot too. Clarify both
+in the task and repeat with the original Python bytes, WebAssembly
+and JavaScript. Expect no change in any answer or comparison digest.
+Repeat in the isolated PR job. Do not mix the supplemental exercise
+with the original port-v1 queue or the signed observer task.

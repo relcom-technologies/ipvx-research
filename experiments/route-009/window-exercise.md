@@ -36,6 +36,12 @@ path 13–19–22–2. One received by 13 uses 7–4–3–1. Use the specified
 session and sequence, fresh nonce, issue time in whole seconds at
 creation and lifetime 30 seconds. Only the 7–13 link carries replies.
 
+Two clarifications apply throughout. An admitted HELLO counts for
+the node-wide spacing rule even when the response is `prefer`.
+An ordinary announcement admitted while the other link is empty
+yields `hold` even on the first boot. Each decision produces no
+outgoing frame.
+
 ## discovery
 
 For i from 0 to 62 let T = 100000 + 3200000 × i. Fire a timer on
