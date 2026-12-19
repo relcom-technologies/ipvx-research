@@ -1,0 +1,61 @@
+{
+  "date_utc": "2026-12-19",
+  "scope": "One separately authorized read-only readiness series on the designated BCP VM",
+  "outcome": "STOPPED_BEFORE_SYNC",
+  "observer_revision": "fba00b2178e90cd78619f7ec8af35d0b5f8cfe3d",
+  "wrapper_sha256": "5bb2f05f157046820d2f97df6364627f40c7791e9a994e2e8e66fc3fb7514364",
+  "manifest_sha256": "2ec3d495a768f0b75c8824c54d987c6f2721fc350aefb0f71263cbc461676f2e",
+  "events": [
+    {
+      "stage": "executable_checked",
+      "utc": 1797709037,
+      "version": "helios-cli 0.12.0",
+      "binary_sha256": "a7f777b430c04f030b1f337c157a13a368aea11c14315b7be79095026f619180"
+    },
+    {
+      "stage": "checkpoint_lookup",
+      "utc": 1797709037
+    },
+    {
+      "stage": "checkpoint_disagreement",
+      "utc": 1797709037
+    }
+  ],
+  "stderr_bytes": 0,
+  "reason_detail": null,
+  "possible_failed_conditions": [
+    "header root format",
+    "different roots",
+    "slot != 32 * epoch",
+    "same root as REG-001-LC"
+  ],
+  "helios_version_probe": true,
+  "helios_sync_started": false,
+  "observer_started": false,
+  "verified_windows": 0,
+  "closed_windows": 0,
+  "contract_reads": 0,
+  "automatic_retries": 0,
+  "state_refresh_rule": "open",
+  "net_001_l": "NOT_RUN",
+  "sepolia_transactions": 0,
+  "wallets_used": false,
+  "network_rules_changed": false,
+  "service": {
+    "exit_code": 2,
+    "runtime_us": 1075367,
+    "memory_max_bytes": 536870912,
+    "cpu_quota_percent": 50,
+    "runtime_limit_seconds": 2300,
+    "memory_peak_bytes": 17776640,
+    "cpu_usage_ns": 187771000,
+    "swap_peak_bytes": 0
+  },
+  "cleanup": {
+    "unit_inactive": true,
+    "runtime_removed": true,
+    "temporary_source_removed": true,
+    "helios_process_absent": true,
+    "port_free": true
+  }
+}
