@@ -62,3 +62,33 @@ An unexplained divergence fails the trial. Preserve failures and state
 a revised hypothesis before repeating them. A data file cannot establish
 internal state, live plaintext, authorship, process death or physical timing.
 These finite schedules do not establish convergence for arbitrary delivery.
+
+## First observation and revised hypothesis
+
+With the original Go and JavaScript workers from
+`1d07534b4af3b811194e5a4d02085fb3a6b6bfa8`, run `single` with a
+delivery at 23,700,950 microseconds for each reply type and both placements.
+Python and JavaScript reported `superseded`. Go reported `reject` and
+`AUTH_FAILED` for both reply types. All four mixed trials had matching
+readiness and probe samples with Python, 12 endpoint deliveries and the
+second session on all four subsequent 7–13 DATA and RECEIPT hops. No
+rollback was observed. The two Go dispositions failed the criterion.
+These are the initial file digests, before correcting any worker.
+
+| Delayed frame | JavaScript node | SHA-256 |
+| --- | ---: | --- |
+| CONFIRM | 7 | `47d5ac02e66a11ca115b2ff293eeb35ef2fa1d0c3869fd1db42d05c79aef704e` |
+| CONFIRM | 13 | `b2bfd1065dba9ab9fc55401c270920ec40670148ccedd6fee872e972a8a974ec` |
+| CHALLENGE | 7 | `03b5051a69bb8a4f2df87b674aa005c0c4f52c9a25a959d9a6ff68167fae43b1` |
+| CHALLENGE | 13 | `72d7dbe9e572e98debd6aa19318e16b3d32f29921fa5063edc9a07eba13da15d` |
+
+The ordinary Go receiver checks the stored HELLO immediately after
+signature verification. Its empty or replaced HELLO causes the general
+refusal before ROUTE-009 can classify the reply. Predict that separating
+the existing signature and envelope checks from the stored-attempt check
+will allow the lab router to report an authenticated obsolete reply
+consistently. Check signer and port, time, checkpoint, membership and
+policy before reporting the diagnostic. A mismatched attempt must
+never reach installation. Keep the entire ordinary validation path for
+matching input and the original behaviour for all other profiles. Test
+that an invalid signature still fails authentication.
