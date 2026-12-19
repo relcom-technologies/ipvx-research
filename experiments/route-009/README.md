@@ -1295,6 +1295,123 @@ The example ZIP SHA-256 at
 Reusing the sources tests one implementation under one operator.
 The package changes no wire rules, admission rights or release status.
 
+## Active two-port WebAssembly router
+
+[Queue procedure](active-method.md) · [Clock procedure and first stop](active-clock.md) ·
+[First omissions](active-results.json) · [First delays](active-delay-results.json) ·
+[Corrected series](active-repeat.json)
+
+A worker now takes a timer or an incoming frame on the
+[public port](port-exercise.md). The [C router](active.c) checks
+ingress, controls the two sessions and decides whether and where to send.
+The [frame builder](active_frames.c) constructs HELLO, CHALLENGE,
+CONFIRM, immediate and extended ROUTE, DATA and RECEIPT. The guest
+signs with [Zig's Ed25519 implementation](active.zig), checks the
+candidate with the existing observer and commits the send before it
+leaves the instance. It preserves the immutable packet bytes. No
+decryption or chain access is required at the relay.
+
+The [host](router-js/active_router.mjs) supplies entropy, isolated
+test identities, a public roster, clock events and local pipes. It
+compares the checkpoint independently. The [worker](router-js/worker.mjs)
+stores the two test keys and checkpoint for restart in a temporary
+directory. Each new process checks these values and starts with empty
+ports. The host can access linear memory. Use only disposable test keys
+and trusted locally built modules. Clearing the transfer slot gives
+no assurance of erasure of host or process copies.
+
+### Results on 2026-12-19
+
+Node.js 22.20.0, Go 1.26.4, Python 3.13.1 and Zig 0.14.1 on macOS
+ARM64. Both builds passed the same 69 schedules with fresh keys.
+The table reports one complete series on the corrected build. All
+other 40 devices used Python. The three placements are WebAssembly
+at both 7 and 13, WebAssembly at 7 with Go at 13, and the reverse.
+
+| Cases | Trials | Frames sent | Events | Samples | Process replacements | Clean exits | Completed exchanges |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five omission schedules per placement | 15 | 16,356 | 35,163 | 840 | 18 | 30 | 90 |
+| Eighteen delays per placement | 54 | 58,815 | 126,504 | 3,105 | 72 | 108 | 324 |
+| Total | 69 | 75,171 | 161,667 | 3,945 | 90 | 138 | 414 |
+
+One exchange includes a request and its receipt. On link 7–13, per
+placement across five omission cases, nine confirmations were sent
+after restart, three were omitted and six were accepted. Three ROUTE
+frames were omitted separately. The reviewer correlated the four
+subsequent transit packets in each case with the latest completed
+exchange of handshake messages.
+
+In all 54 delay cases a genuine older reply was reported as
+`superseded`. WebAssembly was the designated receiver in 36 and Go
+in 18. The two sides finished with matching sessions. The reviewer
+checked readiness, probes, post-restart traffic and the complete
+normalized history against the Python baseline. The controller
+observed the OS exits separately. The two measured series used 11,592
+distinct public keys in total. Both sets of records remain available
+by digest. These are separate repeats of the same schedules under
+one operator.
+
+### Exact reply lifetime
+
+The first active image stopped on the 16 elapsed and 16 signature
+controls outside the queue schedules. It used the observer's terminal
+reporting rule. The original observation and byte digest are retained
+in the [clock record](active-clock.md). The corrected image keeps the
+active port usable and leaves the offline reader's rules unchanged.
+It checks the fixed absolute expiry separately from the local deadline.
+
+The [direct controls](router-js/active_clock.mjs) on the corrected
+image observed 16 timely installations, 16 `superseded` results,
+16 `AUTH_FAILED` results and zero terminal stops. Each refusal charged
+one control credit and left the observed readiness, pending status
+and probe set unchanged. The same receiver then completed a fresh
+handshake. After each of the 16 on-time replies and 32 retries a signed
+sequence-one announcement on the selected session returned `hold`.
+That decision requires a valid session on this port. The other port
+was intentionally empty. These checks do not compare all internal
+memory. The active clock and credit balance advance on a refusal.
+An authenticated, in-time but superseded attempt can still supply
+public evidence to the observer.
+
+### Reproduce the active series
+
+Use the [compiler setup](portable-example.md#preparation), Node.js 22,
+Go 1.26, Python 3.13 and the locked BCP environment. Start at the
+repository root. The signed exercise supplies the pinned static
+policy only. The queue creates fresh registrations and live local
+events for every run. Do not execute supplier binaries or replace the
+module with an untrusted file.
+
+```sh
+set -eu
+umask 077
+ulimit -c 0
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -IB "$lab/checked_kit.py" "$out/material"
+python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+bash "$lab/active_build.sh" "$out/task" "$out/active"
+wasm="$out/active/router.wasm"
+node "$lab/router-js/active_clock.mjs" "$out/task" "$wasm" > "$out/clock.json"
+python3 -IB "$lab/active_trial.py" "$wasm" "$out/normal"
+python3 -IB "$lab/active_delays.py" "$wasm" "$out/delays"
+python3 -ISB "$lab/active_check.py" "$wasm" "$out/clock.json" "$out/normal" "$out/delays"
+```
+
+The corrected module from
+`3b470bff8c477411f19764a0e06d370bdd931298` was 243,684 bytes on disk with SHA-256
+`e8d0e9b793ff814c2b2aca5e70bf3fb80f3d0f031106e5678d58533118aad43b`.
+Its linear memory limit was 256 KiB including 128 KiB reserved for
+the stack. The first image was 242,564 bytes. Neither image imports
+host functions. Both use a fixed two-port path, static policy, a
+200-second test session horizon and bounded history storage for up
+to 16 HELLO and 16 session proofs per port. They support the specified
+schedules only. A stale ROUTE without a surviving transcript can
+receive a refusal after peer and outer signature checks. It cannot
+establish a route. No general path ranking, physical resource limit,
+long-running operation or independent implementation is established.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

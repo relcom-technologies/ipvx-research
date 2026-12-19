@@ -532,6 +532,11 @@ without changing the status of an earlier experiment.
    checks signatures and constructs registry checkpoints inside the target.
    WebAssembly and three emulated CPU targets each reproduced all 3,989
    original rows from the same public task under one operator.
+   The [active WebAssembly router](../experiments/route-009/README.md#active-two-port-webassembly-router)
+   then generated and signed its own output on the public port. Two
+   WebAssembly routers and both placements with Go completed 414 exchanges
+   in 69 simulated schedules on the corrected build. The clock observations
+   retain the earlier terminal responses separately.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
