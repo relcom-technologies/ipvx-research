@@ -76,15 +76,15 @@ ARM_HELPERS(8)
 """
 
 
-def build(target, machine):
-    """Compile only repository sources plus the fixed memory helpers."""
+def build(target, machine, *, extra=(), helpers="", entry=ENTRY, inspect=None):
+    """Compile repository sources plus trusted harness adapters."""
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         helper, script, image = root / "memory.c", root / "layout.ld", root / "links.elf"
-        helper.write_text(HELPERS, encoding="ascii")
+        helper.write_text(HELPERS + helpers, encoding="ascii")
         script.write_text(SCRIPT, encoding="ascii")
         objects = []
-        for source in (HERE / "link.c", HERE / "attempt.c", HERE.parent / "wire-001/ipvx.c", helper):
+        for source in (HERE / "link.c", HERE / "attempt.c", HERE.parent / "wire-001/ipvx.c", *extra, helper):
             obj = root / (source.stem + ".o")
             subprocess.run(["clang", "--target=" + target, "-std=c99", "-O2", "-Wall",
                             "-Wextra", "-Werror", "-pedantic", "-ffreestanding", "-fno-builtin",
@@ -92,10 +92,13 @@ def build(target, machine):
                            check=True)
             objects.append(obj)
         subprocess.run([sys.executable, "-I", "-B", "-m", "ziglang", "ld.lld",
-                        "--gc-sections", "--no-undefined", "-T", script, "-e", ENTRY,
+                        "--gc-sections", "--no-undefined", "-T", script, "-e", entry,
                         *objects, "-o", image], check=True)
         with image.open("rb") as stream:
-            return load(machine, ELFFile(stream))
+            elf = ELFFile(stream)
+            if inspect is not None:
+                inspect(elf)
+            return load(machine, elf)
 
 
 def load(machine, elf):
