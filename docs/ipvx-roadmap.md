@@ -508,6 +508,10 @@ without changing the status of an earlier experiment.
    the specification and sample registry from the local queue and data-only
    review. Project Go routers completed all 15 trials. A separate replay
    matched 560 readiness and discovery observations across 90 exchanges.
+   A [JavaScript router](../experiments/route-009/README.md#specification-only-javascript-router)
+   built from the task alone passed the same 15 trials. In ten more trials
+   Go and JavaScript exchanged signed frames as neighbours in both placements,
+   completing 60 exchanges. The author and reviewer shared one operator.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

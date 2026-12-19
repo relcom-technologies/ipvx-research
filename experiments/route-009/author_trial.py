@@ -1,6 +1,7 @@
 """Local ROUTE-009 regression using project routers. Never run supplier submissions here."""
 from collections import Counter
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +12,7 @@ from zipfile import ZipFile
 HERE = Path(__file__).resolve().parent
 TASK = "cf7b8fab3828b4ce8f0ac8725bce6e3f4c97b0d94e962aff3bd3cafc70124145"
 REVIEW = "266ed839587d19d7577d900572bc3db38cc1f4e145f4716729ab24756cd51ddc"
+FIRST = "5df4e7a10abc602bd4dd55b5a9c22de8e3db0587943ea9ba1266d4f778017c66"
 MODES = ("single", "passive", "cross", "answer", "both")
 LAYOUTS = {"node7": [7], "node13": [13], "pair": [7, 13]}
 STOPS = {"single": [7], "passive": [13], "cross": [7, 13], "answer": [13], "both": [7]}
@@ -33,30 +35,43 @@ def unpack(work):
 
 
 def link_observations(data):
-    """Count both directions on the tested link after restart. Run after BCP review."""
-    frames = {}
-    for value in data["frames"]:
-        raw = bytes.fromhex(value)
-        frames[sha256(raw).hexdigest()] = raw[20]
-    transfers, handshake = [], Counter()
-    for sender in (7, 13):
-        receiver = 20-sender
-        counts = Counter()
+    """Match the actual link session to its last delivered handshake, after BCP review."""
+    frames = {sha256(raw).hexdigest(): raw for raw in map(bytes.fromhex, data["frames"])}
+    traffic = []
+    for sender, receiver in ((7, 13), (13, 7)):
         for event in data["events"][sender-1]:
             if event[0] < 20_100_500 or event[1:3] != ["tx", receiver]:
                 continue
             key = event[3]
-            kind = frames[key]
-            if kind in (1, 2, 3):
-                handshake[kind] += 1
-            if kind in (5, 6):
-                counterpart = [event[0]+100, "rx", sender, key]
-                require(data["events"][receiver-1].count(counterpart) == 1, "missing data receipt")
-                counts[kind] += 1
-        require(counts == {5: 1, 6: 1}, "post-recovery traffic on link 7–13")
-        transfers.append([sender, receiver, counts[5], counts[6]])
-    require(set(handshake) == {1, 2, 3}, "incomplete recovery traffic")
-    return transfers
+            raw = frames[key]
+            if raw[20] == 4:
+                continue  # Some ROUTEs are intentionally omitted by the queue.
+            counterpart = [event[0]+100, "rx", sender, key]
+            require(data["events"][receiver-1].count(counterpart) == 1, "undelivered link frame")
+            traffic.append((event[0], sender, receiver, raw[20], raw[58:]))
+
+    greetings, challenges, sessions = {}, {}, []
+    counts = Counter()
+    for at, sender, receiver, kind, body in sorted(traffic):
+        if kind == 1:
+            greetings[sender] = (at, body[40:72])
+        elif kind == 2:
+            sent, nonce = greetings[receiver]
+            require(sent+100 <= at and nonce == body[80:112], "challenge did not answer HELLO")
+            challenges[receiver] = (at, body[:280])
+        elif kind == 3:
+            sent, transcript = challenges[sender]
+            require(sent+100 <= at and transcript == body[:280], "confirmation mismatch")
+            sessions.append((at+100, body[248:280]))
+        else:
+            require(kind in (5, 6) and sessions, "missing handshake")
+            installed, current = sessions[-1]
+            # Both packet types end with the 208-byte hop record.
+            require(installed <= at and body[-208:-176] == current, "different transit session")
+            counts[sender, kind] += 1
+    require(counts == {(n, k): 1 for n in (7, 13) for k in (5, 6)}, "post-recovery traffic")
+    require(len({sid for _, sid in sessions}) == len(sessions), "session reused")
+    return len(sessions)
 
 
 def observe(report, mode, layout, path, seen):
@@ -88,9 +103,49 @@ def review(queue, directory, live, *, pair_only=False):
         replay = run("series", directory)
         require(replay["keys"] == 1260, "series keys")
         trials = replay["trials"]
-    require(trials == live, "offline summary mismatch")
-    for mode in MODES:
-        link_observations(json.loads((directory/f"pair-{mode}.json").read_bytes()))
+    if live is not None:
+        require(trials == live, "offline summary mismatch")
+    counts = {mode: link_observations(json.loads((directory/f"pair-{mode}.json").read_bytes()))
+              for mode in MODES}
+    print("delivered handshake triples on 7–13", counts, flush=True)
+    return trials
+
+
+def review_first(queue, source, work):
+    """Only accept the exact, operator-produced 25-file archive. No supplier code."""
+    expected = json.loads((HERE/"author-results.json").read_bytes())
+    require((expected["task_sha256"], expected["review_sha256"]) == (TASK, REVIEW), "input digests")
+    require(source.stat().st_size == 7534174, "archive size")
+    with source.open("rb") as stream:
+        raw = stream.read(7534175)
+    require(sha256(raw).hexdigest() == FIRST, "archive digest")
+    seen, exchanges = set(), 0
+    with ZipFile(BytesIO(raw)) as z:
+        names = {team+"/"+label.replace("/", "-")+".json"
+                 for team, results in expected["trials"].items() for label in results}
+        require(len(names) == len(z.namelist()) == 25 and set(z.namelist()) == names, "inventory")
+        for team, results in expected["trials"].items():
+            folder = work/team
+            folder.mkdir(mode=0o700)
+            for label, recorded in results.items():
+                path = folder/(label.replace("/", "-")+".json")
+                data = z.read(team+"/"+path.name)
+                require(sha256(data).hexdigest() == recorded["evidence"], "wrong original recording")
+                path.write_bytes(data)
+            trials = review(queue, folder, None, pair_only=team != "javascript")
+            require(trials.keys() == results.keys(), "missing trial")
+            for label, result in trials.items():
+                layout, mode = label.split("/")
+                path = folder/(layout+"-"+mode+".json")
+                exchanges += observe(result, mode, layout, path, seen)
+                for key, value in results[label].items():
+                    if key not in ("stops", "clean_exits"):
+                        require(result[key] == value, "replay differs from first trial")
+            print("reviewed", team, len(trials), flush=True)
+    require(len(seen) == expected["distinct_public_keys"] == 2100 and exchanges == 150, "coverage")
+    print("verified 25 original data files, 150 exchanges and 2100 distinct public keys")
+
+
 
 def participant(task, queue, mode, layout, path):
     controller = HERE/"router-js/run.mjs"
@@ -140,10 +195,13 @@ def exercise(task, queue, folder, seen, *, js=None, binary=None):
 
 
 def main(action, output):
-    require(action in ("javascript", "mixed"), "expected javascript or mixed")
-    output.mkdir(mode=0o700)
+    require(action in ("javascript", "mixed", "review-first"), "unknown action")
+    if action != "review-first":
+        output.mkdir(mode=0o700)
     with tempfile.TemporaryDirectory() as work:
         task, queue = unpack(Path(work))
+        if action == "review-first":
+            return review_first(queue, output, Path(work))
         seen = set()
         if action == "javascript":
             subprocess.run(["node", HERE/"router-js/check.mjs", task], check=True, timeout=30)
@@ -160,5 +218,5 @@ def main(action, output):
 
 
 if __name__ == "__main__":
-    require(len(sys.argv) == 3, "usage: author_trial.py javascript|mixed NEW_DIRECTORY")
+    require(len(sys.argv) == 3, "usage: author_trial.py javascript|mixed NEW_DIRECTORY or review-first FIRST_TRIALS_ZIP")
     main(sys.argv[1], Path(sys.argv[2]).resolve())

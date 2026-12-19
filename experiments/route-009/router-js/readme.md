@@ -1,7 +1,10 @@
 # ROUTE-009 port v1 offline implementation
 
-This source revision was written by an agent of the operator using the five
-supplied input files. Its authorship does not establish vendor independence.
+The [first version](https://github.com/relcom-technologies/ipvx-research/tree/8bea01ec56e38d25692b5c49406bb5c2b7d710e5/experiments/route-009/router-js)
+was written by an agent of the operator using the five supplied input files.
+After recording the [initial measurements](../author-results.json), the
+project compared boundary conditions to its queue and added checks for
+inclusive deadlines, direct replies and exact route lifetimes. Its authorship does not establish vendor independence.
 It covers assigned transit nodes 7 and 13, the fixed registry, and HELLO,
 CHALLENGE, CONFIRM, ROUTE, DATA and RECEIPT. No endpoint processing is included.
 
@@ -12,11 +15,13 @@ is needed. The first local checks used Node.js 22.20.0 on Darwin arm64,
 V8 12.4.254.21-node.33 and OpenSSL 3.5.2. Run from this directory.
 
 ```sh
-node check.mjs ../input
+node check.mjs /absolute/path/to/unpacked/exercise
 ```
 
 The check uses the sample only for the public checkpoint calculation.
-It starts both workers with fresh test keys, supplies signed fixtures and
+It checks the five-second deadline at equality and one microsecond later,
+the first observed ordinary route at sequence two and the scope and lifetime
+of a direct reply. It starts both workers with fresh test keys, supplies signed fixtures and
 checks the handshake, rate limit, announcement, bidirectional opaque transit,
 forced stop, same-key restart, stale input, crossing, hold, retry and clean
 shutdown. Its generated opaque bytes exercise transit validation only.

@@ -347,6 +347,96 @@ participant's acknowledgement and evidence file cannot establish OS
 process death, authorship, internal validation or a live physical link.
 The next independent measurement needs an outside implementation.
 
+## Specification-only JavaScript router
+
+We tested whether the [exercise](port-exercise.md) supplies enough information
+to implement the two transit roles. The [method](author-method.md) was
+committed before the test. A separate assistant context received only the
+original task as project input. It wrote a router, a controller and local
+self-tests using the Node.js standard library. The author inferred that
+the IPX fields contain the endpoint owners and the final frame and event
+fields are counts. We froze the [first source](https://github.com/relcom-technologies/ipvx-research/tree/8bea01ec56e38d25692b5c49406bb5c2b7d710e5/experiments/route-009/router-js)
+and [its inventory](author-sha256.txt) before connecting to the queue.
+The two contexts shared a host and operator. The separation was procedural.
+No independent manufacturer participated.
+
+### First observations on 2026-12-19
+
+Node.js 22.20.0, Go 1.26.4 and Python 3.13.1 on Darwin arm64. Every
+scheduled run succeeded on the first revision. We started with node 7 in
+`single`. In the first row the new controller supplied node 7, node 13
+and then both. For the other rows [a local adapter](mixed_pair.py) sent
+each worker its own boot inputs and events, with the checkpoint derived
+from the public roster. It did not synthesize or translate BCP frames.
+The other 40 or 41 nodes, including both endpoints, ran in Python.
+
+| Transit placement | Trials | Readiness samples | Frames | Events | Replacements | Clean exits | Exchanges |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| JavaScript, three assignments | 15 | 560 | 16,356 | 35,163 | 12 | 20 | 90 |
+| JavaScript 7 and Go 13 | 5 | 280 | 5,452 | 11,721 | 6 | 10 | 30 |
+| Go 7 and JavaScript 13 | 5 | 280 | 5,452 | 11,721 | 6 | 10 | 30 |
+
+All 25 files passed the unchanged reviewer after process exit. The
+[initial results](author-results.json) retain the original file digests,
+normalized trace and readiness digests and local controller counts.
+All 2,100 public keys were distinct. Each exchange counted one completed
+request and its receipt. A retransmission does not add an exchange.
+
+In the ten mixed trials the direct link carried 18 complete handshakes
+after restart. In each orientation the counts in schedule order were
+2, 2, 2, 1 and 2. After ordinary replay, the additional check matched
+transmitted and received frames, the initiating nonce, the challenge and
+confirmation transcript and the session in each hop. Both directions
+carried one DATA and one RECEIPT per trial after recovery, all on the
+last confirmed session. This measures those ten schedules on local pipes.
+It gives no general guarantee under different loss or reordering.
+
+### Changes after the first recording
+
+Review against the Python rules found that the original JavaScript
+version retired attempts and cached routes one microsecond too early at
+the five-second boundary. It also accepted a broader range of route
+lifetimes and direct returns than this exercise specifies. None of the
+five schedules distinguished these cases. We aligned the checks, added
+local tests at the deadline and one microsecond later, and covered the
+first visible ordinary announcement with sequence 2 when the short
+return is omitted. All 25 trials passed again with fresh keys.
+
+The [implementation notes](port-notes.md) describe owner fields, policy
+checks, counters, return scope and deadlines. The optional clarified
+archive adds only these notes and updates the inventory. Both builds
+use the same reviewer. The task used for the first trial stays unchanged.
+
+### Repeating the comparison
+
+Use the locked BCP environment, Node.js 22, Go 1.26 and a Unix host.
+The commands below start only trusted project programs. The runner checks
+the two original input archive digests before extraction. It records
+fresh results in new directories, runs the data reviewer after exit and
+removes temporary router storage. Keep the output directory private.
+
+```sh
+lab=experiments/route-009
+out=$(mktemp -d)
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -I -B "$lab/author_trial.py" javascript "$out/js"
+python3 -I -B "$lab/author_trial.py" mixed "$out/mixed"
+python3 -I -B "$lab/port_kit.py" --clarified "$out/clarified"
+```
+
+To review the first recordings supplied separately to the operator,
+use the following command on the trusted checkout. This requires only
+Python and the locked BCP dependencies. It accepts exactly the original
+`first-trials.zip` with SHA-256
+`5df4e7a10abc602bd4dd55b5a9c22de8e3db0587943ea9ba1266d4f778017c66`.
+The reviewer reads the 25 public data files. Exit counts come exclusively
+from the controller. An outside implementation should use the
+[public procedure](port-review.md) and its own recordings.
+
+```sh
+python3 -I -B experiments/route-009/author_trial.py review-first first-trials.zip
+```
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)

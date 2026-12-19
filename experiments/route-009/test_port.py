@@ -97,6 +97,18 @@ class PublicPort(unittest.TestCase):
                     port.trial("review", self.mode, self.layout, f)
 
 class PortPackages(unittest.TestCase):
+    def test_implementation_notes_only(self):
+        from author_trial import REVIEW, TASK
+        from port_kit import build, shared
+        task, review = build()
+        self.assertEqual((sha256(task).hexdigest(), sha256(review).hexdigest()), (TASK, REVIEW))
+        extended, same_review = build(clarified=True)
+        self.assertEqual(same_review, review)
+        with ZipFile(BytesIO(task)) as z:
+            contents = {name: z.read(name) for name in z.namelist() if name != "SHA256SUMS.txt"}
+        contents["NOTES.md"] = (Path(__file__).parent / "port-notes.md").read_bytes()
+        self.assertEqual(extended, shared.archive(contents))
+
     def test_inventory_and_checkpoint(self):
         from port_kit import build, shared
         material = build()

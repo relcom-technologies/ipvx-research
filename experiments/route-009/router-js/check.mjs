@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { tmpdir } from 'node:os';
+import { Router } from './router.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -34,7 +36,7 @@ const dirs = new Map(), workers = new Map();
 let reg, us, resumed = false;
 
 async function start(id) {
-  if (!resumed) dirs.set(id, mkdtempSync(join(here, '.check-')));
+  if (!resumed) dirs.set(id, mkdtempSync(join(tmpdir(), 'route-nine-')));
   const child = spawn(process.execPath, [join(here, 'worker.mjs'), task, String(id), resumed ? 'resume' : 'initial'],
     { cwd: dirs.get(id), env: {}, stdio: ['pipe', 'pipe', 'ignore'] });
   const reader = lines(child.stdout);
@@ -90,8 +92,8 @@ async function inbound(id, peer) {
   assert.equal((await rx(id, peer, hello)).Code, 'POLICY_DENIED');
 }
 
-function advertisement(dest, ids, sequence) {
-  const common = cat(reg.checkpoint, randomBytes(32), u64(now()), u64(now() + (ids.length === 1 ? 2 : 30)));
+function advertisement(dest, ids, sequence, lifetime = ids.length === 1 ? 2 : 30) {
+  const common = cat(reg.checkpoint, randomBytes(32), u64(now()), u64(now() + lifetime));
   const nodes = cat(...ids.map(i => reg.node(i).entry));
   const edges = cat(...ids.slice(1).map((id, i) => reg.edge(ids[i], id).entry));
   const sigs = ids.map((id, i) => signature(keys[id], 'route-node',
@@ -129,7 +131,63 @@ async function relay(ids, kind, sequence) {
   assert.throws(() => validatePacket(reg, now(), corrupt));
 }
 
+// Exercise boundaries outside the five schedules before the workers replace
+// their public registrations. All fixture signatures use fresh local keys.
+function boundaries() {
+  reg = new Registry(task, roster);
+  const boot = 20100500;
+  const receive = (router, peer, packet) =>
+    router.event({ node: 7, op: 'rx', peer, us, frame: packet.Frame });
+
+  function recovering(delay = 0) {
+    us = boot + 400000;
+    const router = new Router(reg, 7, keys[7], true, boot);
+    for (const peer of [13, 4]) {
+      const probe = one(router.event({ node: 7, op: 'hello', peer, us, frame: '' }));
+      const nonce = decoded(7, probe).b.subarray(40, 72);
+      const t = transcript(reg, 7, peer, nonce, randomBytes(32));
+      ext[peer] = sessionId(reg, t);
+      if (peer === 4) us += delay;
+      const reply = receive(router, peer, link(peer, 7, CHALLENGE, t));
+      if (delay > 5000000 && peer === 4) {
+        assert.equal(reply.Disposition, 'superseded');
+        assert.equal(reply.Frames.length, 0);
+        assert.equal(router.links[0].active, undefined);
+      } else {
+        assert.equal(decoded(7, one(reply)).kind, CONFIRM);
+      }
+    }
+    return router;
+  }
+
+  recovering(5000001);
+  const router = recovering(5000000);
+  assert.equal(receive(router, 13, advertisement(7, [13], 1)).Ready, false);
+  // The omitted short return used sequence one. A normal advertisement
+  // with sequence two must both release this last link and be exported.
+  const reply = receive(router, 4, advertisement(7, [4, 3, 1], 2));
+  assert.equal(reply.Ready, true);
+  assert.deepEqual(reply.Probes, []);
+  assert.deepEqual(decoded(7, one(reply)).path, [7, 4, 3, 1]);
+  router.advance(us + 5000000);
+  assert.ok(router.routes.has(1));
+  router.advance(us + 5000001);
+  assert.ok(!router.routes.has(1));
+
+  const wrongNumber = recovering();
+  assert.throws(() => receive(wrongNumber, 4, advertisement(7, [4], 2)), /return scope/);
+  assert.equal(wrongNumber.links[0].active.floor, 0n);
+  assert.ok(wrongNumber.links[0].active.provisional);
+  const ordinary = recovering();
+  assert.throws(() => receive(ordinary, 4, advertisement(7, [4, 3, 1], 1, 29)), /route lifetime/);
+  assert.ok(ordinary.links[0].active.provisional);
+  const established = recovering();
+  established.links[0].active.provisional = false;
+  assert.throws(() => receive(established, 4, advertisement(7, [4], 1)), /return scope/);
+}
+
 async function exercise() {
+  boundaries();
   await start(7);
   await start(13);
   reg = new Registry(task, roster);

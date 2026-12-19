@@ -65,6 +65,25 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  route-009-js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Check JavaScript transit and two placements next to Go
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B experiments/route-009/author_trial.py javascript "$out/js"
+          python3 -I -B experiments/route-009/author_trial.py mixed "$out/mixed"
   route-009-port:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -6,7 +6,11 @@ import {
   validatePacket, validateRoute, validateState
 } from './wire.mjs';
 
-const fresh = () => randomBytes(32);
+function fresh() {
+  const nonce = randomBytes(32);
+  check(!nonce.equals(zero(32)), 'empty nonce');
+  return nonce;
+}
 const send = f => ({ Frames: [f] });
 const reject = Code => ({ Disposition: 'reject', Code });
 
@@ -45,11 +49,11 @@ export class Router {
     this.credits = Math.min(p.control_burst * 1000000, this.credits + (us - this.us) * p.control_frames_per_second);
     this.us = us;
     for (const l of this.links) {
-      if (l.pending && us >= l.pending.until) l.pending = undefined;
+      if (l.pending && us > l.pending.until) l.pending = undefined;
       if (l.active && this.now > EXPIRY) l.active = undefined;
     }
     for (const [origin, route] of this.routes) {
-      if (this.now > route.expiry || us >= route.until) this.routes.delete(origin);
+      if (this.now > route.expiry || us > route.until) this.routes.delete(origin);
     }
   }
 
@@ -166,8 +170,9 @@ export class Router {
     const seq = stale ? undefined : this.incoming(l, b);
     authenticate(this.reg.node(l.peer).key, b.subarray(-64), 'route-link', h, b.subarray(0, -64));
     if (stale) return reject('AUTH_FAILED');
-    l.active.floor = seq;
     const r = validateRoute(this.reg, this.now, packet);
+    if (path.length === 1) check(l.active.provisional && seq === 1n, 'return scope');
+    l.active.floor = seq;
     l.active.provisional = false;
     if (path.length === 1) return {};
     if (!this.ready) return { Disposition: 'hold' };

@@ -112,7 +112,9 @@ export function validateRoute(reg, now, { b, path }) {
   const expiry = validateClock(reg, now, common.subarray(112), reg.params.route_signature_lifetime_seconds);
   validateState(reg, now, common.subarray(0, 80));
   const short = p === 1;
-  if (short) check(expiry - Number(common.readBigUInt64BE(112)) === 2, 'invalid return lifetime');
+  const issued = Number(common.readBigUInt64BE(112));
+  check(expiry - issued === (short ? 2 : 30), 'route lifetime');
+  if (short) check(now - 1 <= issued && issued <= now, 'return time');
   else check([1, 2].includes(path.at(-1)), 'unsupported origin');
   let cost = 0n;
   for (let i = 0; i < p; i++) {

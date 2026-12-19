@@ -25,7 +25,7 @@ REVIEW = {
 }
 
 
-def build():
+def build(*, clarified=False):
     common = document(bounded(HERE.parent/"route-003/evidence/inputs.json", 2 << 20))
     fixed = {name: common[name] for name in ("interfaces", "edges", "connections", "profile", "utc")}
     fixed["nodes"] = [{k: row[k] for k in ("nft", "epoch", "roles", "status", "owner")}
@@ -44,6 +44,8 @@ def build():
         "parameters.json": shared.encoded({key: profile[key] for key in ("constants", "crypto")}),
         "wire-format.json": bounded(spec/"wire-format.json", 65536),
     }
+    if clarified:
+        task["NOTES.md"] = bounded(HERE/"port-notes.md", 16384)
     review = {"START.md": bounded(HERE/"port-review.md", 16384)}
     for folder, stems in REVIEW.items():
         for stem in stems.split():
@@ -56,4 +58,8 @@ def build():
 
 
 if __name__ == "__main__":
-    shared.write(build)
+    if sys.argv[1:2] == ["--clarified"]:
+        sys.argv.pop(1)
+        shared.write(lambda: build(clarified=True))
+    else:
+        shared.write(build)
