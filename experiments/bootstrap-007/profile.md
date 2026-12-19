@@ -36,13 +36,13 @@ without prefix or separators. Braces below indicate file contents,
 `||` means concatenation and `H` denotes SHA-256.
 
 1. At each device run `init device SLOT SOURCE NEW_PRIVATE_DIR` with
-   empty input. Retain the directory locally. Publish the 64-byte
-   Ed25519 public signing key followed by the X25519 public encryption
-   key (32 bytes each). At each witness use `init witness SLOT SOURCE
+   empty input. Retain the directory locally. Publish a 64-byte pair
+   consisting of the Ed25519 signing public key followed by the X25519
+   encryption public key (32 bytes each). At each witness use `init witness SLOT SOURCE
    NEW_PRIVATE_DIR` and publish its 32-byte Ed25519 public key. Use fresh,
    independently generated keys. No private storage format is a wire
    requirement. The local example expects private Unix directories,
-   ordinary files and a filesystem supporting hard links.
+   ordinary files, exclusive creation and directory synchronization.
 2. Concatenate the four witness records, then the four device records,
    each group in increasing slot order, to form `roster.bin` (384 bytes).
    All twelve public keys must be distinct and nonzero. On each participant
@@ -53,7 +53,11 @@ without prefix or separators. Braces below indicate file contents,
 3. At each participant run `bind PRIVATE_DIR APPROVED_LOCAL_SHA256` on
    its own `local.bin`. Require an exact match to the independently
    chosen digest and the participant's slot. Binding has empty output
-   and cannot be overwritten. These files depend on the integrity of
+   and cannot be overwritten. The private directory must be owned by
+   the calling user with mode 0700. Its single mode-0600 file changes
+   from `seed.bin` to `bound.bin` after the binding is written and
+   synchronized. An interrupted store containing both files must be
+   discarded. These files depend on the integrity of
    local storage. Copying, replacing or rolling back private directories
    is outside the exercise.
 4. The coordinator runs `questions` on `local.bin`. Split its 332 bytes
