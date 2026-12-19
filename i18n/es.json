@@ -3966,5 +3966,19 @@
   "7f7b2df212c1fdba": "experiments/interop-006/port.mjs",
   "74cf68308e08f568": "experiments/interop-006/test_manual.py",
   "539ba035f22329f9": "experiments/name-001/rotation_manual_test.go",
-  "3ced63f6351ec09a": "Primera versión a62266c482263ba878d852180898f41fbf498c29, correcciones 7d691c3d163bd058857bb63e434c0301c167fe6f. Un operador controló todas las sesiones. JavaScript simuló el reinicio en memoria. Siguen pendientes la participación de un fabricante independiente, la prueba NET-001-L y la adopción del estándar."
+  "3ced63f6351ec09a": "Primera versión a62266c482263ba878d852180898f41fbf498c29, correcciones 7d691c3d163bd058857bb63e434c0301c167fe6f. Un operador controló todas las sesiones. JavaScript simuló el reinicio en memoria. Siguen pendientes la participación de un fabricante independiente, la prueba NET-001-L y la adopción del estándar.",
+  "acebe983df50f1a2": "251 entradas hasta HX-0251 con autores, motivos, comprobaciones y límites.",
+  "8e7b81cbbf25ca62": "485.8 KiB · 12 archivos",
+  "afe97d31e1ad5cfd": "HX-0251 · Doce rutas entre 42 nodos y rechazo tras revocar los permisos",
+  "4e62622103e17ade": "Probé ambos sentidos en 52 enlaces Ethernet virtuales. Los nodos aprendieron doce rutas de siete saltos. Tras confirmarse el corte de dos enlaces, los emisores eligieron la ruta de reserva en 1558 y 1447 µs. Los acuses llegaron en 7437 y 7080 µs. El reintento no duplicó la ejecución. Seis cambios en el registro de prueba cerraron las rutas restantes. Con los permisos originales la reserva seguía disponible en el mismo instante.",
+  "437a37f97f7f3122": "Un error al comprobar los nombres de las interfaces detuvo el primer intento. Después, un problema de reloj interrumpió la captura tras 170 tramas. Conservé esa parte y usé un reloj monotónico como referencia para la captura. Python y Go comprobaron 766 tramas en los dos ensayos completos. Pasaron las 309 pruebas de Python. El paquete de 87 archivos contiene ambas capturas, el registro y el calendario.",
+  "33a1f0342fa92a1e": "experiments/route-003/README.md",
+  "65dc2ea03211892f": "experiments/route-003/evidence/incomplete.pcap",
+  "b288b7a9bdd91c17": "experiments/route-003/evidence/a/report.json",
+  "f5f3c790b1e2ba13": "experiments/route-003/evidence/b/report.json",
+  "a2737c0e120ddcb8": "experiments/route-003/evidence/inputs.json",
+  "9b3f15926a3e6b45": "experiments/route-003/evidence/bounds.json",
+  "9fd9e4789cf25942": "experiments/route-003/verify_mesh.py",
+  "d41292840b2ff1b8": "experiments/interop-001/goreceiver/mesh_capture_test.go",
+  "f59fa2a5fee04097": "Ejecución 73035a91d0c6e27a0dae93ceb6412852911e9e6b, verificación 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Un operador y un proceso para los nodos. Rutas aprendidas de antemano y cambios simulados de permisos. Quedan por probar redes independientes, la demora de revocación en un registro real y 1 GB por la red."
 }
