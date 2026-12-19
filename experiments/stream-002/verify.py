@@ -24,8 +24,9 @@ def numbers(obj, names, limit=1 << 52):
         check(type(obj[k]) is int and 0 <= obj[k] < limit, f"invalid {k}")
 
 
-def records(case, source, total, checksum):
+def records(case, source, total, checksum, *, mode=None, compared=0):
     check(type(source) is int and source in (1, 2), "source")
+    experiment = "STREAM-002" if mode is None else "STREAM-003"
     nodes = set(a for a, _ in assigned(source))
     limits = {"control.json": 1 << 20, "control.pcap": 8_000_000, "run.json": 65536,
               **{f"node-{n}.json": 262144 for n in nodes}}
@@ -33,14 +34,15 @@ def records(case, source, total, checksum):
     fields(report, "schema source total all_carrier no_ip links_removed files links "
                    "elapsed_us user_us system_us peak_child_kib")
     numbers(report, "elapsed_us user_us system_us peak_child_kib source total")
-    check(report["schema"] == "STREAM-002/supervisor/1" and report["source"] == source and
+    check(report["schema"] == experiment+"/supervisor/1" and report["source"] == source and
           report["total"] == total and report["elapsed_us"] < 220_000_000 and
           all(report[k] is True for k in ("all_carrier", "no_ip", "links_removed")), "supervision")
     files = {name: bounded(case/name, cap) for name, cap in limits.items()}
     equal(report["files"], {p: sha256(v).hexdigest() for p, v in files.items()}, "file hashes")
     run = document(files["run.json"])
     numbers(run, "done_us killed_us")
-    equal(run, dict(schema="STREAM-002/run/1", source=source, total=total, complete=True,
+    role = {} if mode is None else dict(python=2, go=1, mode=mode)
+    equal(run, dict(schema=experiment+"/run/1", source=source, total=total, complete=True, **role,
                     reopened=checksum.hex(), size=total, done_us=run["done_us"],
                     killed_us=run["killed_us"], killed=7, signal="SIGKILL"), "completion")
     check(run["killed_us"] < run["done_us"] <= report["elapsed_us"], "run time")
@@ -51,9 +53,12 @@ def records(case, source, total, checksum):
         numbers(r, "node start_us end_us bytes duplicates user_us system_us rss_kib")
         status = {source: "sent", 3-source: "received", 7: "held"}.get(n, "stopped")
         check(r["node"] == n and r["status"] == status and r["end_us"] <= run["done_us"] and
-              r["duplicates"] == 0 and r["bytes"] == (total if n <= 2 else 0) and
+              r["duplicates"] == (compared if n == 3-source else 0) and
+              r["bytes"] == (total if n <= 2 else 0) and
               (n > 2 or r["digest"] == checksum.hex()), "worker result")
         keys = {source: "attempt offset retry recovered", 7: "hold held"}.get(n, "")
+        if mode is not None and n == 3-source:
+            keys = "switch_us frontier first"
         fields(r["events"], keys)
         numbers(r["events"], keys)
     return report, run, rows
@@ -67,6 +72,11 @@ def timing(rows, lanes, control, run, cut):
     check(event["offset"] == cut and src["start_us"] <= start <= halt["hold"] <=
           halt["held"] <= rows[7]["end_us"] <= killed <= retry <= recovered <= src["end_us"]
           and retry-start >= 1_000_000 and recovered-start <= 2_000_000, "fault timing")
+    ready, deadlines = check_grants(control, rows, killed)
+    return primary_trace(rows, lanes, source, event, halt, cut, ready, deadlines)
+
+
+def check_grants(control, rows, killed):
     grants = control["renewals"]
     deadlines = {}
     ready = {}
@@ -84,6 +94,11 @@ def timing(rows, lanes, control, run, cut):
     check(set(deadlines) == {0, 1} and grants[-1]["index"] == 1 and
           killed < deadlines[0] and max(rows[n]["end_us"] for n in (1, 2)) < deadlines[1],
           "missing or expired grant")
+    return ready, deadlines
+
+
+def primary_trace(rows, lanes, source, event, halt, cut, ready, deadlines):
+    start, retry, recovered = (event[k] for k in ("attempt", "retry", "recovered"))
     by_context = {lane["context"]: i for i, lane in enumerate(lanes)}
     hashes = {p: sha256() for p in assigned(source)}
     for n, r in rows.items():

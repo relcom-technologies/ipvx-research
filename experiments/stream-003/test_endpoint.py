@@ -1,0 +1,265 @@
+"""Offline STREAM-003 endpoint tests. No network devices or external files."""
+
+import hashlib
+import hmac
+import io
+import unittest
+from unittest.mock import Mock, patch
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+import endpoint as ep
+
+
+def config(source=1, node=2):
+    paths = [[1, 3, 4, 7, 13, 19, 22, 2], [1, 23, 24, 27, 33, 39, 42, 2]]
+    lanes = []
+    for i, path in enumerate(paths):
+        peer = path[1] if node == 1 else path[-2]
+        port = dict(Peer=peer, FD=i + 3, Send="fe" * 32, Read="ff" * 32)
+        lanes.append(dict(ID=i, Nodes=path if source == 1 else path[::-1], Ports=[port],
+                          Context=f"3{i}" * 32, Data=f"4{i}" * 32, Ack=f"5{i}" * 32))
+    return dict(Node=node, Source=source, Lanes=lanes, Origin=100, Total=40961,
+                Hash=ep.source_digest(40961).hex())
+
+
+class Wire(unittest.TestCase):
+    def test_digest(self):
+        self.assertEqual(ep.source_digest(40961),
+                         hashlib.sha256((bytes(range(251)) * 164)[:40961]).digest())
+
+    def test_config(self):
+        for source in (1, 2):
+            for node in (1, 2):
+                primary, alternate = ep.config_lanes(config(source, node))
+                self.assertEqual(primary.rx.kind, ep.ACK if node == source else ep.DATA)
+                self.assertEqual(alternate.rx.hop, 6)
+                self.assertEqual((primary.peer, alternate.peer), (3, 23) if node == 1 else (22, 42))
+        for field in ("Context", "Data", "Ack"):
+            cfg = config()
+            cfg["Lanes"][0][field] = cfg["Lanes"][1][field]
+            with self.assertRaises(ValueError):
+                ep.config_lanes(cfg)
+        cfg = config()
+        cfg["Lanes"][1]["Nodes"][3] = 7
+        with self.assertRaises(ValueError):
+            ep.config_lanes(cfg)
+
+    def test_grants(self):
+        lane = ep.config_lanes(config())[0]
+        lane.grant(4_500_000, 0)
+        lane.grant(5_000_000, 1_000_000)
+        for until, now in [(5_000_000, 2_000_000), (9_000_001, 4_500_000),
+                           (5_000_001, 5_000_000), (False, 1)]:
+            with self.assertRaises(ValueError):
+                lane.grant(until, now)
+        with self.assertRaises(ValueError):
+            ep.config_lanes(config())[1].grant(190_000_001, 189_000_000)
+
+    def test_actual_frame(self):
+        chan = ep.config_lanes(config())[0].rx
+        data = bytes(range(251)) * 5 + bytes(range(25))
+        raw = chan.seal(40961, 0, 0, data)
+        self.assertEqual(len(raw), 1418)
+        self.assertEqual(raw[:22], bytes.fromhex("02000000000202000000001688b64958423201060008"))
+        self.assertEqual(raw[22:54], b"\x30" * 32)
+        self.assertEqual(raw[54:78], b"\0" * 23 + b"\1")
+        self.assertEqual(AESGCM(b"\x40" * 32).decrypt(raw[78:90], raw[90:-32],
+                                                     raw[14:19] + raw[20:70]), data)
+        self.assertEqual(raw[-32:], hmac.digest(b"\xff" * 32, raw[:-32], "sha256"))
+        self.assertEqual(chan.unseal(40961, raw), (0, 0, data))
+        chan.record(raw)
+        self.assertEqual(chan.digest.digest(), hashlib.sha256(b"\x05\x8a" + raw).digest())
+        with self.assertRaises(ValueError):
+            chan.unseal(40961, raw)
+
+    def test_reject_even_with_valid_hop_mac(self):
+        chan = ep.config_lanes(config())[0].rx
+        raw = chan.seal(40961, 0, 0, ep.pattern(0, 1280))
+        for i in [0, 11, 12, 14, 18, 19, 21, 22, 61, 69, 77, 78, 91, len(raw) - 33]:
+            with self.subTest(index=i):
+                body = raw[:i] + bytes([raw[i] ^ 1]) + raw[i + 1:-32]
+                bad = body + hmac.digest(chan.link_key, body, "sha256")
+                with self.assertRaises((ValueError, InvalidTag)):
+                    chan.unseal(40961, bad)
+        for bad in (b"", raw[:-1], raw + b"x", raw[:-32] + bytes(32)):
+            with self.assertRaises(ValueError):
+                chan.unseal(40961, bad)
+
+    def test_trailing_chunk_and_ack(self):
+        data, ack = ep.config_lanes(config())[0].rx, ep.config_lanes(config())[0].tx
+        for chan, first, pos, body in [(data, 40960, 40960, b"x"), (ack, 0, 10240, b""),
+                                        (ack, 40960, 40961, bytes(32))]:
+            self.assertEqual(chan.unseal(40961, chan.seal(40961, first, pos, body)),
+                             (first, pos, body))
+        self.assertEqual(ep.shape(1_000_000_000, ep.DATA, 999997440, 999998720), (2, 1280))
+        for chan, first, pos, body in [(ack, 0, 10240, b"x"), (ack, 40960, 40961, b""),
+                                        (ack, 0, 10239, b""), (data, 40960, 40961, b""),
+                                        (data, 40960, 40960, b"xx"), (data, 1, 1, bytes(1280))]:
+            with self.assertRaises(ValueError):
+                chan.seal(40961, first, pos, body)
+
+
+class MemoryFile(io.BytesIO):
+    name = "test-object"
+
+    def fileno(self):
+        return 81
+
+
+def deliver(state, lane, first, count=8):
+    result = []
+    for pos in range(first, min(first + count * ep.CHUNK, state.total), ep.CHUNK):
+        result.append(state.accept(lane, 50, first, pos,
+                                   ep.pattern(pos, min(ep.CHUNK, state.total - pos))))
+    return result
+
+
+class Recovery(unittest.TestCase):
+    def test_backup_renewals_during_final_timeout(self):
+        worker = ep.Endpoint.__new__(ep.Endpoint)
+        worker.lanes = ep.config_lanes(config())
+        worker.total, worker.samples = 40961, []
+        primary, alternate = worker.lanes
+        for lane in worker.lanes:
+            lane.sock = Mock()
+            lane.grant(4_500_000, 0)
+        worker.controls = iter([[dict(ID=1, Until=at + 4_500_000)]
+                                for at in (1_500_000, 3_000_000, 4_600_000)])
+        alternate.sock.recv.return_value = alternate.rx.seal(
+            worker.total, 40960, 40960, ep.pattern(40960, 1)
+        )
+        clock = 0
+        worker.now = lambda: clock
+        timeline = iter([(1_500_000, 0), (3_000_000, 0), (4_600_000, 0),
+                         (5_000_200, alternate.fd)])
+
+        def wait(read, write, error, timeout):
+            nonlocal clock
+            self.assertEqual(primary.fd in read, clock < 4_500_000)
+            self.assertIn(alternate.fd, read)
+            self.assertAlmostEqual(timeout, (6_000_000 - clock) / 1e6)
+            clock, fd = next(timeline)
+            return [fd], [], []
+
+        with patch("endpoint.select.select", side_effect=wait):
+            packet = worker.receive(6_000_000)
+        self.assertEqual(packet, (1, 5_000_200, 40960, 40960, ep.pattern(40960, 1)))
+        self.assertEqual(alternate.until, 9_100_000)
+        primary.sock.recv.assert_not_called()
+        with self.assertRaises(ValueError):
+            worker.send(0, 40960, 40961, bytes(32))
+        primary.sock.send.assert_not_called()
+
+    def test_every_prefix(self):
+        for lost_after in range(9):
+            with self.subTest(prefix=lost_after):
+                state = ep.Receiver(MemoryFile(), 40961, b"")
+                deliver(state, 0, 0)
+                deliver(state, 0, 10240, lost_after)
+                self.assertEqual(deliver(state, 1, 10240), [None] * 7 + [b""])
+                self.assertEqual(state.events,
+                                 dict(switch_us=50, first=10240, frontier=10240 + lost_after * 1280))
+                self.assertEqual(state.duplicates, lost_after)
+                self.assertEqual(state.file.getvalue(), (bytes(range(251)) * 82)[:20480])
+                self.assertEqual(deliver(state, 1, 20480)[-1], b"")
+
+    def test_final_receipt_loss(self):
+        for total in (1, 1280, 1281, 10240, 10241):
+            with self.subTest(total=total):
+                file = MemoryFile()
+                digest = ep.source_digest(total)
+                state = ep.Receiver(file, total, digest)
+                with patch("endpoint.os.fsync") as sync, patch(
+                    "builtins.open", side_effect=lambda *a: io.BytesIO(file.getvalue())
+                ) as reopen:
+                    for first in range(0, total, 10240):
+                        answer = deliver(state, 0, first)
+                    self.assertEqual(answer[-1], digest)
+                    self.assertEqual(deliver(state, 1, first), answer)
+                    self.assertEqual(state.duplicates, len(answer))
+                    self.assertEqual(file.getvalue(), (bytes(range(251)) * 42)[:total])
+                    sync.assert_called_once_with(81)
+                    reopen.assert_called_once_with("test-object", "rb")
+
+    def test_wrong_reopened_file(self):
+        state = ep.Receiver(MemoryFile(), 1, ep.source_digest(1))
+        with patch("endpoint.os.fsync"), patch("builtins.open", return_value=io.BytesIO(b"x")):
+            with self.assertRaises(ValueError):
+                deliver(state, 0, 0)
+        self.assertFalse(state.verified)
+
+    def test_reject_invalid_transitions(self):
+        for lane, first, pos in [(0, 10240, 10240), (1, 0, 0), (1, 10240, 11520),
+                                 (1, 20480, 20480), (0, 10240, 12800)]:
+            state = ep.Receiver(MemoryFile(), 40961, b"")
+            deliver(state, 0, 0)
+            deliver(state, 0, 10240, 1)
+            with self.assertRaises(ValueError):
+                state.accept(lane, 1, first, pos, ep.pattern(pos, 1280))
+        state = ep.Receiver(MemoryFile(), 40961, b"")
+        deliver(state, 0, 0)
+        deliver(state, 0, 10240)
+        with self.assertRaises(ValueError):
+            deliver(state, 1, 0)
+        deliver(state, 1, 10240, 1)
+        with self.assertRaises(ValueError):
+            state.accept(0, 2, 10240, 11520, ep.pattern(11520, 1280))
+
+    def test_changed_duplicate(self):
+        state = ep.Receiver(MemoryFile(), 40961, b"")
+        deliver(state, 0, 0, 2)
+        with self.assertRaises(ValueError):
+            state.accept(1, 42, 0, 0, bytes(1280))
+        self.assertEqual(state.duplicates, 0)
+        self.assertEqual(state.file.getvalue(), ep.pattern(0, 2560))
+
+
+class ClockedSender(ep.Endpoint):
+    def __init__(self, losses):
+        self.losses = losses
+        self.clock = 10
+        self.events = {}
+        self.log = []
+        self.total = 40961
+        self.digest = ep.source_digest(self.total)
+
+    def now(self):
+        return self.clock
+
+    def send(self, index, first, position, data):
+        self.log.append((index, first, position))
+
+    def receive(self, deadline):
+        index, first, pos = self.log[-1]
+        if (index, first) in self.losses:
+            self.clock = deadline
+            return None
+        self.clock += 12
+        end = min(pos + 1280, self.total)
+        return index, self.clock, first, end, self.digest if end == self.total else b""
+
+
+class Sender(unittest.TestCase):
+    def test_timers(self):
+        for lost in (0, 10240, 20480, 30720, 40960):
+            sender = ClockedSender({(0, lost)})
+            sender.transmit()
+            event = sender.events
+            self.assertEqual(event["offset"], lost)
+            self.assertEqual(event["retry"] - event["attempt"], 5000000 if lost == 40960 else 1000000)
+            self.assertEqual(event["recovered"] - event["retry"], 12)
+            self.assertEqual([p for i, _, p in sender.log if i == 1], list(range(lost, 40961, 1280)))
+        sender = ClockedSender(set())
+        sender.transmit()
+        self.assertEqual(sender.events, {})
+
+    def test_second_timeout(self):
+        for lost in (0, 20480, 40960):
+            with self.assertRaises(ValueError):
+                ClockedSender({(0, 0), (1, lost)}).transmit()
+
+
+if __name__ == "__main__":
+    unittest.main()

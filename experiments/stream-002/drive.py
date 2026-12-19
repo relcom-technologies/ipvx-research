@@ -1,4 +1,4 @@
-"""Private STREAM-002 lab driver and privileged veth supervisor."""
+"""Private STREAM-002 and STREAM-003 lab driver and veth supervisor."""
 from contextlib import ExitStack
 from hashlib import file_digest, sha256
 import json
@@ -40,11 +40,22 @@ def cleanup(p):
     p.stdout.close()
 
 
+def worker(n, config, mode):
+    if mode:
+        if n == 7:
+            config["Fault"] = mode
+        elif n == 1:
+            config["Profile"] = "STREAM-003"
+        elif n == 2:
+            return [sys.executable, "-I", "-B", str(HERE.parent/"stream-003"/"endpoint.py")]
+    return ["/opt/stream/worker"]
+
+
 def workers(lab, lanes, ports, total, checksum, stack, log):
     tasks = {}
     for n in sorted(set().union(*(lane["nodes"] for lane in lanes))):
         config, fds = configuration(n, lab.source, lanes, ports, total, checksum, lab.start//1000)
-        p = subprocess.Popen(["/opt/stream/worker"], pass_fds=fds, stdin=subprocess.PIPE,
+        p = subprocess.Popen(worker(n, config, log.get("mode")), pass_fds=fds, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, env={"GOMAXPROCS": "1", "GOMEMLIMIT": "32MiB"})
         stack.callback(cleanup, p)
         tasks[n] = p
@@ -108,10 +119,12 @@ def workers(lab, lanes, ports, total, checksum, stack, log):
     log.update(reopened=digest.hex(), size=total, done_us=lab.us())
 
 
-def drive(source, total, fds):
+def drive(source, total, fds, mode=""):
     drop()
     check(len(fds) == 2*len(PAIRS)+28, "socket descriptors")
     log = dict(schema="STREAM-002/run/1", source=source, total=total)
+    if mode:
+        log.update(schema="STREAM-003/run/1", mode=mode, python=2, go=1)
     with ExitStack() as stack:
         circuit = Circuit(fds[:208], stack)
         lab = Control(source, circuit, stack)
@@ -126,10 +139,12 @@ def drive(source, total, fds):
             store("run.json", log)
 
 
-def supervise(source, total):
+def supervise(source, total, mode=""):
     check(Path.cwd() == Path("/tmp") and total in (40961, 1000000000), "lab scope")
     start = time.monotonic_ns()
     report = dict(schema="STREAM-002/supervisor/1", source=source, total=total)
+    if mode:
+        report["schema"] = "STREAM-003/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
         for proto, ports in [(0x88b5, PAIRS), (0x88b5, PAIRS), (0x88b6, assigned(source))]:
@@ -140,7 +155,7 @@ def supervise(source, total):
                 sock.setblocking(proto != 0x88b6)
                 fds.append(sock.fileno())
         before = fabric.counters()
-        cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), *map(str, fds)]
+        cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), mode, *map(str, fds)]
         with subprocess.Popen(cmd, pass_fds=fds, env={}, stdin=subprocess.DEVNULL,
                               stdout=subprocess.DEVNULL) as runner:
             try:
@@ -167,10 +182,12 @@ def supervise(source, total):
 
 
 if __name__ == "__main__":
-    check(len(sys.argv) in (3, 239) and sys.argv[1] in ("1", "2") and
+    check(len(sys.argv) in (3, 4, 240) and sys.argv[1] in ("1", "2") and
           sys.argv[2] in ("40961", "1000000000"), "lab arguments")
     args = int(sys.argv[1]), int(sys.argv[2])
-    if len(sys.argv) == 3:
-        supervise(*args)
+    mode = sys.argv[3] if len(sys.argv) > 3 else ""
+    check(mode in ("", "prefix1", "prefix4", "prefix7", "ack", "final"), "unknown loss mode")
+    if len(sys.argv) <= 4:
+        supervise(*args, mode)
     else:
-        drive(*args, list(map(int, sys.argv[3:])))
+        drive(*args, list(map(int, sys.argv[4:])), mode)

@@ -29,6 +29,10 @@ type config struct {
 	Total, Origin uint64
 	Hash          string
 	Lanes         []*lane
+	// Only the lab relay receives a fault injection instruction.
+	Fault string
+	// Endpoint behavior profile, independent of the chosen fault.
+	Profile string
 }
 
 type renewal struct {
@@ -93,6 +97,8 @@ func (a *actor) now() uint64 {
 }
 
 func (a *actor) setup() {
+	demand(a.Fault == "" || a.Node == 7, "unexpected fault instruction")
+	demand(a.Profile == "" || a.Profile == "STREAM-003" && a.Node == 1, "unexpected endpoint profile")
 	demand(a.Total >= 40961 && a.Total <= wireLimit && a.Source >= 1 && a.Source <= 2 && a.Node >= 1 && a.Node <= 42, "config")
 	a.checksum = readKey(a.Hash)
 	a.log.Node = a.Node
@@ -228,15 +234,14 @@ func (a *actor) relay() string {
 			kind, hop, out = 2, byte(6-l.index), l.Ports[0]
 		}
 		r, raw := a.read(l, p, kind, hop)
-		if a.Node == 7 && kind == 1 && r.First == a.cut() {
-			// The harness reaps this worker with the entire batch held on
-			// ingress. No frame from that batch may leave this process.
-			demand(r.Offset == r.First && r.Count == 8, "fault position")
+		if a.Node == 7 && a.inject(r) {
+			// Reap this worker after it has consumed the remaining DATA
+			// or the complete reverse ACK. No held frame is forwarded.
 			a.log.Events["hold"] = a.now()
-			for i := uint64(1); i < 8; i++ {
+			for i := (r.Offset-r.First)/Chunk + 1; kind == 1 && i < uint64(r.Count); i++ {
 				demand(a.wait([]*Port{p}, a.now()+500000) == p, "partial hold")
 				part, _ := a.read(l, p, kind, hop)
-				demand(part.First == r.First && part.Offset == r.First+i*Chunk && part.Count == 8, "hold order")
+				demand(part.First == r.First && part.Offset == r.First+i*Chunk && part.Count == r.Count, "hold order")
 			}
 			a.log.Events["held"] = a.now()
 			return "held"
@@ -258,6 +263,9 @@ func (a *actor) source() string {
 			due := start + uint64(attempt+1)*1000000
 			if end == a.Total {
 				due = start + 5000000
+				if attempt == 1 {
+					due += 2000000
+				}
 			}
 			for at := pos; at < end; at += Chunk {
 				plain := page[:min(Chunk, end-at)]
@@ -268,9 +276,13 @@ func (a *actor) source() string {
 				a.write(l, p, raw)
 			}
 			if a.wait([]*Port{p}, due) == nil {
-				demand(attempt == 0 && l.ID == 0 && end < a.Total, "receipt timeout")
+				demand(attempt == 0 && l.ID == 0 && (end < a.Total || a.Profile == "STREAM-003"), "receipt timeout")
 				now := a.now()
-				demand(now >= start+1000000 && now < start+2000000, "timeout boundary")
+				margin := uint64(1000000)
+				if end == a.Total {
+					margin = 2000000
+				}
+				demand(now >= due && now < due+margin, "timeout boundary")
 				a.log.Events["attempt"] = start
 				a.log.Events["retry"] = now
 				a.log.Events["offset"] = pos
@@ -296,11 +308,14 @@ func (a *actor) source() string {
 			break
 		}
 	}
-	demand(l.ID == 1, "missing failure")
+	demand(l.ID == 1 || a.Profile == "STREAM-003", "missing failure")
 	return "sent"
 }
 
 func (a *actor) destination() string {
+	if a.Profile == "STREAM-003" {
+		return a.resumable()
+	}
 	seenBackup := false
 	for a.sink.Next() < a.Total {
 		p := a.wait(a.ports, a.now()+5000000)
