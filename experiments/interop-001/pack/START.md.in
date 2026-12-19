@@ -55,8 +55,9 @@ and three supplemental comparisons for the port, relay and file receiver.
    interruptions. Never expose a process stop command on the network.
 
 Keep the input digest, field set and order of each response. Record all
-initial answer digests and complete [evidence.md](evidence.md) before
-comparison. Preserve the first failure and record later fixes separately.
+initial answer digests and trial conditions in [evidence.md](evidence.md)
+before comparison. Add scores and discrepancies after comparison.
+Preserve the first failure and record later fixes separately.
 Keep the five scores separate. Document who wrote the implementation.
 
 ## Further experiments
@@ -160,6 +161,14 @@ bytes. The file contents need no predefined pattern. Record each of the
 456 steps, including duplicate comparisons, acknowledgements and stops.
 Save a copy of [client-answer-template.json](client-answer-template.json)
 as `client-answer.json`. Record its first digest and score separately.
+
+Then follow the [frame replay](experiments/interop-008/ports/replay.md)
+using the [trial labels and summary](experiments/interop-008/ports/evidence/results.json).
+Read all 1,204 Ethernet frames across four captures. Check the switch
+between the two paths after a missing chunk and after a lost final ACK.
+Reconstruct both distinct 40,961-byte files. Record your observations
+separately from claims about delivery and storage by the workers.
+This replay adds no score.
 
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets

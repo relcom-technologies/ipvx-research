@@ -325,14 +325,61 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual({name for name in z.namelist() if name.startswith(root)}, files | captures)
         return captures
 
+    def check_framed_inputs(self, z):
+        root = "experiments/interop-008/"
+        replay = root + "ports/replay.md"
+        folder = root + "ports/evidence/"
+        index = folder + "results.json"
+        rows = z.read(index)
+        self.assertEqual(sha256(rows).hexdigest(),
+                         "a27a4f203cbb3b2f4864eef2d7bccaef1c41e1ccf5a9c8d574947da5f122185d")
+        for guide in ("START.md", "start-ru.md"):
+            notes = z.read(guide).decode()
+            self.assertIn(f"({replay})", notes)
+            self.assertIn(f"({index})", notes)
+        instructions = z.read(replay).decode()
+        self.assertIn("(evidence/results.json)", instructions)
+        self.assertIn(b"INTEROP-008 frame replay (unscored)", z.read("evidence.md"))
+        cases = [(s, f) for s in ("python", "go") for f in ("prefix7", "final")]
+        captures, digests = set(), {}
+        edges = 0
+        for (sender, fault), row in zip(cases, json.loads(rows, object_pairs_hook=unique), strict=True):
+            self.assertEqual((row["sender"], row["fault"]), (sender, fault))
+            name = folder + f"{sender}-{fault}.pcap"
+            self.assertIn(f"(evidence/{sender}-{fault}.pcap)", instructions)
+            captures.add(name)
+            raw, trace = z.read(name), row["trace"]
+            self.assertEqual(sha256(raw).hexdigest(), trace["pcap_sha256"])
+            self.assertEqual(trace["sha256"], row["file_sha256"])
+            self.assertEqual(digests.setdefault(sender, trace["sha256"]), trace["sha256"])
+            self.assertEqual(unpack_from("<IHHIIII", raw), (0xa1b2c3d4, 2, 4, 0, 0, 1514, 1))
+            counts, pos, octets = Counter(), 24, 0
+            while pos < len(raw):
+                _, _, size, original = unpack_from("<IIII", raw, pos)
+                self.assertTrue(138 <= size == original <= 1418)
+                frame = raw[pos+16:pos+16+size]
+                self.assertEqual(len(frame), size)
+                self.assertEqual(frame[12:18], b"\x88\xb6IXB2")
+                counts[frame[18], frame[19]] += 1
+                octets += size
+                pos += 16 + size
+            data, acks = (41, 5) if fault == "prefix7" else (34, 6)
+            self.assertEqual(counts, {(kind, hop): n for kind, n in ((1, data), (2, acks))
+                                      for hop in range(7)})
+            self.assertEqual((trace["data"], trace["acks"], trace["edges"], trace["octets"]),
+                             (data, acks, sum(counts.values()), octets))
+            edges += sum(counts.values())
+        self.assertEqual((edges, len(set(digests.values()))), (1204, 2))
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)},
+                         {root + "client.md", CLIENT, replay, index} | captures)
+        return captures
+
     def test_exact_inputs_and_empty_forms(self):
         blob = package(self.sha, self.read, self.raw)
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 209)
-            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-008/")},
-                             {"experiments/interop-008/client.md", CLIENT})
+            self.assertEqual(len(set(z.namelist())), 215)
             self.assertEqual(sha256(z.read(CLIENT)).hexdigest(), CLIENT_DIGEST)
             client = json.loads(z.read(CLIENT))["cases"]
             self.assertEqual((len(client), sum(len(x["records"]) for x in client)), (32, 456))
@@ -406,6 +453,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertEqual(len(trial["observed_us"]), count)
                 captures.add(name)
             captures.update(self.check_route_inputs(z, schedules))
+            captures.update(self.check_framed_inputs(z))
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
             captures.update(self.check_withdrawal_inputs(z, schedules))

@@ -96,6 +96,11 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/interop-004 -v
       - uses: actions/setup-node@v4
         with: {node-version: '22.x'}
+      - name: Reconstruct the four framed transfers from public evidence
+        working-directory: experiments/interop-008/ports
+        run: |
+          node replay.cjs evidence > "$RUNNER_TEMP/port-replay.json"
+          cmp first-result.json "$RUNNER_TEMP/port-replay.json"
       - name: Replay the fixed Node client in an offline container
         run: |
           trial=experiments/interop-008/trial/test_trial.py

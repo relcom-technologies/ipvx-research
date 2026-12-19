@@ -82,3 +82,6 @@ No licensing or standardization decision follows from the score.
 - [Two-process exchange](transfer/README.md) compares both directions
   with partial delivery and dropped acknowledgements. The [plan](transfer-plan.md)
   fixes the two 1,000,000,000-byte cases and their expected contents.
+- [Framed transfer](ports/README.md) runs both endpoints with twelve C relay
+  instances. [Replay instructions](ports/replay.md) cover every captured
+  Ethernet frame and the limits of the four scripted trials.

@@ -29,6 +29,10 @@ CLIENT = "experiments/interop-008/cases.json"
 CLIENT_DIGEST = "7ca410886cab0d5d5f2ad3ce4a6d0b2a19b0ea841e8add22729cb4d16801b3f1"
 NOTES = (
     "experiments/interop-008/client.md",
+    "experiments/interop-008/ports/replay.md",
+    "experiments/interop-008/ports/evidence/results.json",
+    *(f"experiments/interop-008/ports/evidence/{sender}-{fault}.pcap"
+      for sender in ("python", "go") for fault in ("prefix7", "final")),
     "experiments/interop-007/relay.md",
     "experiments/stream-005/README.md",
     *(f"experiments/stream-005/evidence/inputs-{who}-{lane}.json"

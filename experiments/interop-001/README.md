@@ -33,8 +33,15 @@ are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
-The 209 files include an unscored [ROUTE-005](../route-005/README.md)
-exercise. For each of three independent resets the kit supplies the
+The 215 files include four captures and a summary for the unscored
+[INTEROP-008 frame replay](../interop-008/ports/replay.md). Reconstruct
+two distinct files of 40,961 bytes from 1,204 complete Ethernet frames.
+Check both loss cases in each direction and keep the observations
+separate from the eight comparisons. The trace alone cannot establish
+storage on the receiving device.
+
+For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
+supplies three independent resets. For each reset it includes the
 public roster, a capture and the transmission and reception times.
 Reconstruct routing from signed frames and record the first predictions
 before consulting the full worker reports. Captures alone cannot prove

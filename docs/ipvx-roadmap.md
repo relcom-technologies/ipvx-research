@@ -412,6 +412,15 @@ last acknowledgement. Both reopened files matched the digest fixed
 before the test. Local pipes and scripted losses exercise the client
 interface only. No live relay failed in these runs.
 
+The [framed exchange](../experiments/interop-008/ports/README.md) carried
+two distinct 40,961-byte files in IXB2 records. Both directions recovered
+from each of the two scripted losses. Six C relay instances per path
+forwarded DATA and ACK records. A team member working from the public
+inputs alone reconstructed both files from 1,204 Ethernet frames in four
+captures. The supervisor supplied time, grants and metadata locally.
+The IXO2 opening still assumes patterned content. An interoperable opening
+for arbitrary files and a test across independent devices remain open.
+
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
 managed its own neighbour sessions, advertisements and route cache.

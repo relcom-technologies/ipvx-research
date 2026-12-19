@@ -94,6 +94,8 @@ jobs:
           python3 -B -m unittest -v
           test -z "$(gofmt -l transfer/*.go)"
           python3 -B -m unittest discover -s transfer -v
+          test -z "$(gofmt -l ports/peer.go)"
+          python3 -B -m unittest discover -s ports -v
       - name: Reopen both local port journals after process replacement
         run: |
           set -eu
