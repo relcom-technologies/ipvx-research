@@ -33,3 +33,14 @@ Keep historical binaries and recordings identified by source and digest.
 Build the old worker from the pinned revision and compare its digest
 with the recorded one. Report the new digest separately. No fresh
 Ethernet measurement or changed interpretation of earlier records.
+
+## Clarification before running the timer cases
+
+The prediction above calls an elapsed attempt EXPIRED. The public
+[port output contract](port-exercise.md#events-and-replies) reserves
+`reject` for specific refusals and identifies an authenticated reply
+outside the current attempt as `superseded`. The JavaScript port
+already reports that result after local expiry. Use this existing
+disposition and an empty code for the 16 elapsed attempts. Do not add a
+new public result. A bad signature still yields `reject` with
+`AUTH_FAILED`. The timing, state and credit criteria are unchanged.
