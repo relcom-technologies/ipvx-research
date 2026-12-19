@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "a5db874579590b6c",
-      "source": "297 событий по HX-0297; авторы, основания, проверки и ограничения.",
+      "id": "2f3eac2d4f296214",
+      "source": "299 событий по HX-0299; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "39b140c602298254",
-      "source": "556.4 КиБ · 12 файлов",
+      "id": "65e158286cf0e731",
+      "source": "559.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "3ccd9c22dca015b7",
-      "source": "HX-0297 · Две программы согласились по 176 примерам решения посредника",
+      "id": "daba4b943e125720",
+      "source": "HX-0299 · Исправлена погрешность пятисекундного таймера маршрута в BOOTSTRAP-011",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "ea9826a7ee9cf26f",
-      "source": "Внутренний агент написал программу на Go по двум описаниям. Другая программа использовала библиотеки проекта на Python. С первой попытки обе выдали ожидаемые решения по 80 записям и отклонили ещё 96 примеров. Проверены неопределённость времени, смена состава подписавших, противоречащие записи и восстановление после потери части подтверждения.",
+      "id": "e2fd84aab9470f9d",
+      "source": "При переводе миллисекунд в секунды делением на 1000 программа на Python преждевременно исключила маршрут ровно на границе срока в 120 случаях из 1000. После изменения пересчёта все 3000 проверок дали ожидаемый результат. Отдельная проверка на Go с целочисленным временем дала те же решения.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,164 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "78f36c13526e0475",
-      "source": "Срок проверялся по самой поздней возможной отметке времени. Подготовлены отдельные архивы для разработчика и проверяющего. Прошли 19 тестов, открытая проверка записей и сравнение ответов из архивов.",
+      "id": "fb2ae639668ad7f8",
+      "source": "В новой лабораторной программе используется двоичная сетка времени. Пакеты дошли в обе стороны на отметке 9310 мс, остановились при 9311 мс и снова прошли после обновления. Повтор с новыми ключами воспроизвёл все 712 решений. Прошли 23 теста Python, отдельная проверка Go и повторный разбор открытых кадров.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "38eb138627b2321d",
+      "source": "experiments/bootstrap-011/clock-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b8d6c1e6fa15eb16",
+      "source": "experiments/bootstrap-011/ticks11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "db69c7d8d047ace0",
+      "source": "experiments/bootstrap-011/clock11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93a6b432f08b80cf",
+      "source": "experiments/bootstrap-011/clock.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f415b5bd39334206",
+      "source": "experiments/bootstrap-011/test_edge11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "90796a335ce6af05",
+      "source": "experiments/bootstrap-011/test_ticks11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f659bfc6de3f89c",
+      "source": "experiments/bootstrap-011/repeat11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c7db0e48651d4c58",
+      "source": "experiments/bootstrap-011/repeat.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d44dbc3158d0f57",
+      "source": "experiments/interop-001/goreceiver/renewal_clock_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "4d03d95d47b67a08",
+      "source": "Сравнение f896377e0b8b7ea616a9c79ce45c834ca59c4e0e, исправление 3e7faa8fab87fd2efca1622596e679542c42789f. Изменения не затрагивают ядро BCP. Для повтора сохранена сводка. Точность физических часов не измерялась.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "9680172072d84515",
+      "source": "HX-0298 · Продление разрешений и восстановление нескольких пропущенных записей",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "7928840d56d91db8",
+      "source": "Две последовательности по восемь записей проверены на 12 путях. Из 712 новых отправок 360 дошли, 120 остановлены по сроку и 88 по правилу связи. При 12 восстановлениях все 144 попытки до получения полных данных остановлены. Когда отзыв ещё не дошёл до посредника, по прежнему разрешению прошли восемь пакетов.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b28b0b863c6ae597",
+      "source": "Внутренние агенты подготовили выпуск записей, открытую копию, обмен и проверку кадров. Посредник раздельно учитывал самую новую подписанную запись, непрерывную цепочку и установленное состояние. После 24 повторных открытий хранилища сведения о пропусках сохранились.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "faab53c630e567db",
+      "source": "experiments/bootstrap-011/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf803864451695ed",
+      "source": "experiments/bootstrap-011/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6c523fdf78312872",
+      "source": "experiments/bootstrap-011/issuer11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a4d05a622e4fbefe",
+      "source": "experiments/bootstrap-011/link11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "16c1b00c44bcdd8e",
+      "source": "experiments/bootstrap-011/archive11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b198cd8a85eec2a5",
+      "source": "experiments/bootstrap-011/path11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2a835795cd580b93",
+      "source": "experiments/bootstrap-011/run11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bfd6909322f86848",
+      "source": "experiments/bootstrap-011/verify11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b58466010282cf55",
+      "source": "experiments/bootstrap-011/frames11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c7cf6c6ec18005c",
+      "source": "experiments/bootstrap-011/test_verify11.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "21e320f2d8e5138a",
+      "source": "experiments/bootstrap-011/review.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "68e567dd0a098b1e",
+      "source": "План 3dbb484f2606db4fc209c81e14b76e747979562b, код 234423014fe07bd8a7e21e1409ee48443aff1d83, результаты 23b8dc0f0991e839147485c7c2eca1c833f30a11. Один оператор заранее утвердил расписание. Время модельное, обмен в памяти. Сбой питания и работа с действующим реестром не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "3ccd9c22dca015b7",
+      "source": "HX-0297 · Две программы согласились по 176 примерам решения посредника",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "ea9826a7ee9cf26f",
+      "source": "Внутренний агент написал программу на Go по двум описаниям. Другая программа использовала библиотеки проекта на Python. С первой попытки обе выдали ожидаемые решения по 80 записям и отклонили ещё 96 примеров. Проверены неопределённость времени, смена состава подписавших, противоречащие записи и восстановление после потери части подтверждения.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "78f36c13526e0475",
+      "source": "Срок проверялся по самой поздней возможной отметке времени. Подготовлены отдельные архивы для разработчика и проверяющего. Прошли 19 тестов, открытая проверка записей и сравнение ответов из архивов.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1a1ea8d171d2b523",
@@ -5047,19 +5197,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "c8d0376111939cab",
       "source": "Описание b1abbbb0983bd07bd9f93cb296a133a0e81cd789, код 933866ba099ecdf15341d01a2462aa1db58e5423, архивы 5302cd201a688529e1fcbd3341ab2023a15be512. Обе программы созданы одной командой. Участие внешнего производителя и точность часов устройств не установлены.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "301037441520c5bf",

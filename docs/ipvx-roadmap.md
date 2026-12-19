@@ -123,7 +123,19 @@ deadline. Four other relays saw the change and four had incomplete
 support. All eight stopped. In 24 trials a public copy restored the
 permitted direction without another signature. No duplicate extended
 the deadline. The time limit is local to this synthetic experiment.
-Sustained renewal, real clock bounds and propagation remain open.
+Real clock bounds and propagation remain open.
+
+[BOOTSTRAP-011](../experiments/bootstrap-011/README.md) issued eight
+successive statements per deployment. Timely renewals kept both
+directions open through the initial deadline. Across twelve recoveries,
+all 144 probes during catch-up stopped, including those made under a
+fresh intermediate permission while a later withdrawal was known.
+Eight packets still passed when the relay had no notice at all.
+In a separate route test, 120 of 1000 equality checks differed under
+direct conversion to seconds. The local binary clock adapter and Go
+integer checks agreed at all three tested ages. A fresh run reproduced
+the 712 scheduled outcomes. Unscheduled renewal, a trusted clock after
+restart and physical delivery under independent authority remain open.
 
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
