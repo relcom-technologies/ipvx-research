@@ -1,4 +1,4 @@
-"""Same-team replay across three machines, including duplicate controls."""
+"""Same-team replay across four machines, including duplicate controls."""
 import json
 from pathlib import Path
 import tempfile
@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 PORT = HERE/"portability"
 FRESH = PORT/"linux-amd64"
 SECOND = PORT/"second-linux"
+THIRD = PORT/"third-linux"
 
 
 class Review(unittest.TestCase):
@@ -43,6 +44,20 @@ class Review(unittest.TestCase):
         self.assertFalse(report["measures_latency"])
         with self.assertRaises(ValueError):
             compare(None, [SECOND, FRESH, SECOND])
+
+    def test_three_guests(self):
+        report = compare(None, [FRESH, SECOND, THIRD])
+        self.assertEqual(self.calls.call_count, 8)
+        self.assertEqual(encode(report), regular(PORT/"four-hosts.json", 16384))
+        self.assertEqual(report["distinct_including_reference"], dict(
+            profiles=8, keys=144, nonces=144, sessions=96, packets=48, streams=48))
+        earlier = json.loads(regular(PORT/"three-hosts.json", 16384))
+        self.assertEqual(report["submissions"][:2], earlier["submissions"])
+        self.assertEqual(report["totals_per_collection"], earlier["totals_per_collection"])
+        self.assertFalse(report["establishes_independent_operators"])
+        self.assertFalse(report["establishes_origin"])
+        with self.assertRaises(ValueError):
+            compare(None, [FRESH, SECOND, THIRD, THIRD])
 
     def test_repeated_or_mixed_collections(self):
         for inputs in ([], [FRESH]*17, [HERE/"evidence"], [FRESH, FRESH]):

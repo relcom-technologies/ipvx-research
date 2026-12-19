@@ -1,10 +1,11 @@
 # Cross-host replay of relay recovery
 
-Two Linux x86-64 VMs under the same administration each reproduced the ten
-[BOOTSTRAP-016 trials](../README.md). Both the [first](linux-amd64/) and
-[second](second-linux/) public collections can be checked offline.
-The [initial comparison](compared.json) and [three-host comparison](three-hosts.json)
-contain digests, counts and limits. They do not authenticate the environments.
+Three Linux x86-64 VMs under the same administration each reproduced the ten
+[BOOTSTRAP-016 trials](../README.md). The [first](linux-amd64/),
+[second](second-linux/) and [third](third-linux/) public collections can be
+checked offline. The [initial](compared.json), [three-host](three-hosts.json)
+and [four-host](four-hosts.json) comparisons contain digests, counts and
+limits. They do not authenticate the environments.
 
 ## First Linux guest
 
@@ -49,6 +50,24 @@ The reviewer kept all twelve public records and checked both guest
 collections together with the original using the comparison code at
 `bd86a6366842ac8ed24cac4a889eff6310ff4d09`.
 
+## Third Linux guest
+
+On 2026-12-19 UTC a Debian 13 (trixie) x86-64 VM reported Python 3.13.5
+and SQLite 3.46.1. It used the same trial sources and Go binaries as the
+first two guests. The [three wheel hashes](wheels313.json) cover the
+Python 3.13 build of cffi 2.1.1 and the unchanged cryptography 50.0.2
+and pycparser 3.12 wheels.
+
+The initial proposal to run setup with elevated privileges was rejected
+before execution. A user-mode systemd probe could not reach the user bus.
+Neither attempt ran the trials. The approved procedure used elevated
+privileges only to launch a transient system service with `systemd-run`.
+The service unpacked the files and ran the trials under a dynamic user.
+Startup checks confirmed a non-root identity, no effective capabilities,
+only loopback, at most 512 MiB of memory and at most 0.5 CPU. The service
+had a 180-second limit. Its temporary directory was removed. The reviewer
+retained all twelve public files and checked the four collections together.
+
 ## What matched
 
 Each run recorded 156 events including 18 restarts. Two of 22 reservations
@@ -61,10 +80,11 @@ produced identical comparison reports on macOS.
 | Collections | Profiles | Public keys | Clock challenges | Sessions | Packet IDs | Stream IDs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Original and first guest | 4 | 72 | 72 | 48 | 24 | 24 |
-| Original and both guests | 6 | 108 | 108 | 72 | 36 | 36 |
+| Original and first two guests | 6 | 108 | 108 | 72 | 36 | 36 |
+| Original and all three guests | 8 | 144 | 144 | 96 | 48 | 48 |
 
-These are distinct values within each comparison. The first row is a
-subset of the second. No IPvX traffic passed between hosts.
+These are distinct values within each comparison. Each row includes the
+preceding collections. No IPvX traffic passed between hosts.
 
 A directory containing the same run twice is insufficient. The comparison
 replays each file, checks the complete schedule and refuses identity reuse.
@@ -93,6 +113,10 @@ python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/s
 python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux > "$out/three-c.json"
 cmp portability/three-hosts.json "$out/three.json"
 cmp "$out/three.json" "$out/three-c.json"
+python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux portability/third-linux > "$out/four.json"
+python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux portability/third-linux > "$out/four-c.json"
+cmp portability/four-hosts.json "$out/four.json"
+cmp "$out/four.json" "$out/four-c.json"
 ```
 
 For another run use a new directory outside the source tree. Exchange only
@@ -102,5 +126,5 @@ reuse between them. The program accepts one to sixteen additional runs.
 
 ```sh
 python3 -I -B run16.py "$out/new" "$out/fourth16" "$out/query15"
-python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux "$out/new"
+python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux portability/third-linux "$out/new"
 ```
