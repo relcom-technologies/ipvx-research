@@ -14,6 +14,7 @@ on:
       - 'experiments/interop-004/**'
       - 'experiments/interop-005/**'
       - 'experiments/interop-006/**'
+      - 'experiments/interop-007/**'
       - 'experiments/bootstrap-006/**'
       - 'experiments/stream-001/**'
       - 'experiments/stream-002/**'
@@ -87,6 +88,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22.x'}
       - run: python3 -B -m unittest discover -s experiments/interop-006 -v
+      - name: Replay C relay decisions and complete mixed transit captures
+        run: |
+          export IPVX_RELAY="$RUNNER_TEMP/relay.so"
+          export IPVX_RELAY_SHA=de3e88b68fe016b6a92a9d65979490323dbfc31418ce49a571d1414d3e7e9784
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fPIC -shared \
+            experiments/interop-007/relay.c -lcrypto -o "$IPVX_RELAY"
+          python3 -B -m unittest discover -s experiments/interop-007 -v
+          python3 -I -S -B experiments/interop-007/answer.py "$IPVX_RELAY" \
+            experiments/interop-007/cases.json > "$RUNNER_TEMP/transit-answer.json"
+          python3 -I -S -B experiments/interop-007/check_transit.py "$RUNNER_TEMP/transit-answer.json"
       - run: python3 -B -m unittest discover -s experiments/stack-001 -v
       - run: python3 -B -m unittest discover -s experiments/stack-002 -v
       - run: python3 -B -m unittest discover -s experiments/stack-003 -v

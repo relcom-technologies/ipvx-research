@@ -1,4 +1,4 @@
-"""Export five exercises, supplemental port checks and notes from HEAD."""
+"""Export five exercises, supplemental port and transit checks and notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -23,7 +23,10 @@ RECOVERY = "experiments/interop-005/cases.json"
 RECOVERY_DIGEST = "68cea2a357de6a943b041836b50476c0c3274a41e5fe1e09ccbc263eec9da0d2"
 EXTRA = "experiments/interop-006/cases.json"
 EXTRA_DIGEST = "91c26b044d7c6f746105947fa96cd418b9064765e242cba2b79b4f85e657d91e"
+TRANSIT = "experiments/interop-007/cases.json"
+TRANSIT_DIGEST = "97ad82c1b33758328903dc1ab7d0c99a1f5287d8226f571157c4803aa3cb3d02"
 NOTES = (
+    "experiments/interop-007/relay.md",
     "experiments/stream-005/README.md",
     *(f"experiments/stream-005/evidence/inputs-{who}-{lane}.json"
       for who in ("a", "b") for lane in (0, 1)),
@@ -104,6 +107,9 @@ def blank(raw, digest, count):
     for i, case in enumerate(cases, 1):
         if type(case["id"]) is not int or case["id"] != i:
             raise ValueError("case order")
+        if digest == TRANSIT_DIGEST:
+            rows.append(dict(id=i, created=None, results=[None]*len(case["ops"])))
+            continue
         if digest == RECOVERY_DIGEST:
             sessions = [[dict(exit=0) if step["stop"] else
                          dict(code="", head="", seq=0, tail="", decision="")
@@ -125,7 +131,9 @@ def blank(raw, digest, count):
         else:
             raise ValueError("case kind")
         rows.append(dict(id=i, code="", **dict.fromkeys(fields, "")))
-    return (json.dumps(dict(request_sha256=digest, answers=rows), indent=2)+"\n").encode()
+    answer = (dict(schema="INTEROP-007/answers/1", cases_sha256=digest, answers=rows)
+              if digest == TRANSIT_DIGEST else dict(request_sha256=digest, answers=rows))
+    return (json.dumps(answer, indent=2)+"\n").encode()
 
 
 def package(revision, read, request):
@@ -149,6 +157,8 @@ def package(revision, read, request):
     files["recovery-answer-template.json"] = blank(files[RECOVERY], RECOVERY_DIGEST, 24)
     files[EXTRA] = read(EXTRA)
     files["extra-answer-template.json"] = blank(files[EXTRA], EXTRA_DIGEST, 96)
+    files[TRANSIT] = read(TRANSIT)
+    files["transit-answer-template.json"] = blank(files[TRANSIT], TRANSIT_DIGEST, 198)
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()

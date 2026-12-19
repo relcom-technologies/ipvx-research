@@ -367,6 +367,16 @@ Closing a dedicated context removed its three tabs and both subsequent
 visits received 403 for each withdrawal. Native integration, first-frame
 visibility, persisted history, downloads and mobile restore remain open.
 
+[INTEROP-007](../experiments/interop-007/README.md) replaced bulk
+forwarding at two routers, one on each path, using C99 written from
+the input kit and a relay interface. The first core matched both sets
+of 198 histories and 2,602 observable forwards in ten earlier short
+captures. All ten new short transfers and both 1,000,000,000-byte
+transfers finished after injected relay loss. The long cases recovered
+in 1.004935 and 5.008242 seconds, including the deliberate waits.
+Only boundary samples survive for the long transfers. One team still
+controls both implementations, the Python adapters and the BCP authority.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly
@@ -414,7 +424,7 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates five public exercises and supplementary port checks from
+   separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.

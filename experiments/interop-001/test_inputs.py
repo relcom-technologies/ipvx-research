@@ -9,7 +9,8 @@ from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
 from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, EXTRA, EXTRA_DIGEST, LINK, LINK_DIGEST, PORT,
-                           PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, package, write_new)
+                           PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, TRANSIT, TRANSIT_DIGEST,
+                           package, write_new)
 from kit import ROOT, encode, materials, unique
 
 
@@ -267,7 +268,16 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 193)
+            self.assertEqual(len(set(z.namelist())), 196)
+            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-007/")},
+                             {"experiments/interop-007/relay.md", TRANSIT})
+            self.assertEqual(sha256(z.read(TRANSIT)).hexdigest(), TRANSIT_DIGEST)
+            transit = json.loads(z.read(TRANSIT))["cases"]
+            self.assertEqual((len(transit), sum(len(x["ops"]) for x in transit)), (198, 978))
+            self.assertEqual(json.loads(z.read("transit-answer-template.json")),
+                             dict(schema="INTEROP-007/answers/1", cases_sha256=TRANSIT_DIGEST,
+                                  answers=[dict(id=x["id"], created=None, results=[None]*len(x["ops"]))
+                                           for x in transit]))
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -395,6 +405,8 @@ class PublicInputs(unittest.TestCase):
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
+        with self.assertRaises(ValueError):
+            package(self.sha, lambda p:self.read(p)+(b" " if p==TRANSIT else b""), self.raw)
         with self.assertRaises(ValueError):
             package(self.sha, lambda p:self.read(p)+(b" " if p==RECOVERY else b""), self.raw)
         with self.assertRaises(ValueError):

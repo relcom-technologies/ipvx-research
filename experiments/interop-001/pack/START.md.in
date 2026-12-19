@@ -118,6 +118,12 @@ Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of
 Preserve all 364 steps. Failed commissioning rejects every step. Parse
 large integer times exactly. Keep this regression result separate.
 
+Use the [transit interface](experiments/interop-007/relay.md) to implement
+one interior hop from [198 histories](experiments/interop-007/cases.json).
+Fill a copy of [transit-answer-template.json](transit-answer-template.json)
+as `transit-answer.json`. Compare the first response separately. Record
+all 978 results, including rejections and each successful output digest.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

@@ -73,3 +73,33 @@ int ix_frame(ix_relay *r, unsigned side, uint64_t now,
   Only addresses, hop, sequence and link HMAC may change. The relay
   cannot establish the validity of the end-to-end tag or digest.
   No decryption, IPC, endpoint storage or payload keys in this API.
+
+## Portable exercise in any language
+
+Read [cases.json](cases.json) as UTF-8. Its SHA-256 including the last
+LF is `97ad82c1b33758328903dc1ab7d0c99a1f5287d8226f571157c4803aa3cb3d02`.
+Use an independent relay for each of the 198 numbered histories. The
+case fields match the creation arguments above. Read `context` and
+`keys` as lowercase hex. Integers in JSON are exact in 53 bits. Byte
+positions in binary can exceed this range. Preserve unsigned values.
+No clock, service or private credential is needed.
+
+Fill the kit's transit answer template with schema
+`INTEROP-007/answers/1`, the exact input digest in `cases_sha256` and
+the ordered `answers` array. Use each original `id`, integer `created`
+(1 on successful creation, otherwise 0) and one entry in `results`
+per operation in `ops`. A history can contain zero operations.
+
+| Operation | Return |
+| --- | --- |
+| `["grant",now,until]` | 1 if accepted, otherwise 0 |
+| `["current",now]` | 1 if live at this time, otherwise 0 |
+| `["frame",now,side,base64,capacity]` | On success return lowercase SHA-256 hex of the exact output frame. On failure return integer 0. |
+
+Use standard padded Base64 including the Ethernet header and no FCS.
+Capacity is in bytes. Use the same state throughout each history, even
+after a failure. The sealed regions in these examples are opaque
+synthetic bytes. Link MACs can be valid on inconsistent geometry.
+Use integers for decisions, never booleans. Return no additional fields.
+Keep the first response even when it fails. Results apply only to this
+local relay interface and are separate from the five scored exercises.
