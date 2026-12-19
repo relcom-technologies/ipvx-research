@@ -20,7 +20,7 @@ TIMES = ((1_736_001_239, 1, 1801), (2_599_960_001, 120, 121),
 DEFAULT = "manual-port-v1"
 
 
-def series(label, slot):
+def series(label, slot, *, boundary=False, invalid=False):
     """Choose one deployment per slot. Every key here is public test material."""
     def seed(role, index=0):
         return digest(b"INTEROP-006\0"+label.encode("ascii")+b"\0"+bytes([slot, role, index]))
@@ -37,6 +37,16 @@ def series(label, slot):
     base = parse(local)
     rows = registry([[a.hex(), b.hex()] for a, b in devices])
     commissioned, delay, lifetime = TIMES[slot-1]
+    stamp_delta = 0
+    if boundary:
+        # Isolate a zero IXB1 timestamp from the clock and name start.
+        if slot <= 2:
+            commissioned, delay = 1, (1 if slot == 1 else 119)
+            stamp_delta = -1 if invalid else 0
+        else:
+            # Last possible T allowing T+120. Names can expire before
+            # this deadline. The initial switch and T+1 remain usable.
+            commissioned, delay, lifetime = 2**64-123, 2+int(invalid), 119
     switch = commissioned + delay
 
     def frame(height, previous, signers, *, mask=15, serial=3, wrong=False, dt=0):
@@ -54,7 +64,7 @@ def series(label, slot):
         wire = encode(slot, dict(registry=rows, record=record.hex(), proofs=proofs))
         return wire, digest(message)
 
-    old, d1 = frame(1, base.start, retiring)
+    old, d1 = frame(1, base.start, retiring, dt=stamp_delta)
     new, d2 = frame(2, d1, incoming)
     retry, same = frame(2, d1, incoming, mask=13)
     assert d2 == same and new != retry
@@ -85,6 +95,10 @@ def series(label, slot):
         case.update(replace)
         return ({k: v.hex() if isinstance(v, bytes) else v for k, v in case.items()},
                 [dict(code=codes[c], head=heads.get(c, "")) for c in sequence])
+
+    if boundary:
+        yield row("RRR" if invalid else "IAA", e(-1), e(0, approval, new), e(1))
+        return
 
     # The expiry of either the name or the signed statement ends all use.
     stop = min(1801, lifetime)
@@ -119,10 +133,14 @@ def series(label, slot):
         yield row("RRR", e(-1), e(0, approval, new), e(1), **change)
 
 
-def matrix(label=DEFAULT):
+def matrix(label=DEFAULT, *, original=False):
     inputs, answers = [], []
-    for slot in PEERS:
-        for case, steps in series(label, slot):
+    rows = [series(label, slot) for slot in PEERS]
+    if not original:
+        rows.extend(series(label+"-bounds", slot, boundary=True, invalid=invalid)
+                    for slot in PEERS for invalid in (False, True))
+    for group in rows:
+        for case, steps in group:
             i = len(inputs)+1
             inputs.append(dict(id=i, **case))
             answers.append(dict(id=i, steps=steps))
