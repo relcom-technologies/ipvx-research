@@ -8,18 +8,20 @@ import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {digest, endpoint, hash, missing, origin, refused} from './endpoint.mjs';
+import {digest, endpoint, hash, missing, origin, refused, untrusted} from './endpoint.mjs';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
 const invoke = promisify(execFile);
 const tool = fileURLToPath(new URL('dispatch.py', import.meta.url));
-const [destination, image] = process.argv.slice(2);
-assert(process.argv.length === 4 && destination && /^sha256:[a-f0-9]{64}$/.test(image));
+const [destination, image, mode] = process.argv.slice(2);
+const cold = mode === '--cold';
+assert(process.argv.length === (cold ? 5 : 4) && destination && /^sha256:[a-f0-9]{64}$/.test(image));
 const root = resolve(destination);
 const visits = [
     ['first', origin, 200],
     ['interrupted', origin, 409],
     ['reopened', origin, 200],
+    ...(cold ? [['untrusted', origin, 503]] : []),
     ['name', 'http://missing.lab.invalid/', 404],
     ['path', origin + 'other', 404]
 ];
@@ -45,10 +47,11 @@ async function run(worker) {
     const key = randomBytes(32).toString('hex');
     const bridge = endpoint(key, async (step, request, resource) => {
         console.log(worker, step, 'starting local transfer');
-        const {stdout} = await invoke('python3', ['-I', '-B', tool, root, worker, image, step, request, resource],
+        const {stdout} = await invoke('python3', ['-I', '-B', tool, root, worker, image, step, request, resource,
+            ...(cold ? ['--cold'] : [])],
             {encoding: 'buffer', timeout: 135000, maxBuffer: 8192});
         return stdout;
-    });
+    }, cold);
     const {server, history} = bridge;
     const seen = [], outcomes = [];
     let browser, version;
@@ -73,7 +76,7 @@ async function run(worker) {
         const page = await context.newPage();
         page.setDefaultNavigationTimeout(145000);
         for (const [step, url, status] of visits) {
-            const response = step === 'interrupted' || step === 'reopened'
+            const response = step !== 'first' && url === origin
                 ? await page.reload() : await page.goto(url);
             bridge.check();
             assert.equal(response.status(), status, step);
@@ -89,7 +92,7 @@ async function run(worker) {
             assert.equal(headers['content-type'], type);
             const request = headers['x-ipvx-request'] ?? null;
             assert.equal(request, status === 404 ? null : history.at(-1).request);
-            assert.equal(history.length, Math.min(3, outcomes.length+1));
+            assert.equal(history.length, Math.min(cold ? 4 : 3, outcomes.length+1));
             const raw = await response.body();
             const count = await page.locator('article').count();
             assert.equal(count, status === 200 ? 3 : 0);
@@ -99,7 +102,7 @@ async function run(worker) {
                 assert.equal(await page.locator('h1').innerText(), 'Как имя находит узел');
                 screenshot = hash(await page.screenshot({fullPage:true, path:join(root, worker+'-'+step+'.png')}));
             } else {
-                const expected = status === 409 ? refused : missing;
+                const expected = status === 409 ? refused : status === 503 ? untrusted : missing;
                 assert(raw.equals(Buffer.from(expected)));
                 assert.equal(await page.locator('h1').count(), 0);
                 assert.equal((await page.locator('body').innerText()).trim(), expected.trim());

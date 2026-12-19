@@ -11,18 +11,24 @@ test ! -e "$out/$worker.tar"
 args=("$worker")
 case "${4:-relay}" in
   relay) [[ $# -le 4 ]] || exit 2; program=experiments/stack-013/wire_lab.py; set -- ;;
-  content|navigate)
-    if [[ "$4" == navigate ]]; then
+  content|navigate|cold)
+    if [[ "$4" == navigate || "$4" == cold ]]; then
       [[ $# == 7 ]] || exit 2
-      [[ "$5" == page || "$5" == cut ]] || exit 2
+      [[ "$5" == page || "$5" == cut || ( "$4" == cold && "$5" == bad ) ]] || exit 2
       [[ "$6" =~ ^[0-9a-f]{32}$ && "$6" != 00000000000000000000000000000000 ]] || exit 2
       [[ "$7" == one.lab/ ]] || exit 2
       args+=("$5" "$6" "$7")
     else
       [[ $# == 4 ]] || exit 2
     fi
-    program=experiments/content-001/page_lab.py
-    set -- experiments/content-001/{page_peer.py,page_lab.py,page.html} ;;
+    if [[ "$4" == cold ]]; then
+      program=experiments/content-003/cold_lab.py
+      set -- experiments/content-001/{page_peer.py,page.html} \
+             experiments/content-003/{cold_peer.py,cold_lab.py,issuer.py,provision.json}
+    else
+      program=experiments/content-001/page_lab.py
+      set -- experiments/content-001/{page_peer.py,page_lab.py,page.html}
+    fi ;;
   *) exit 2 ;;
 esac
 COPYFILE_DISABLE=1 tar -cf - \

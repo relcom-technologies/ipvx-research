@@ -7,7 +7,7 @@ export const digest = '19fa8e0887596976fd5aa94216171aa2a42754756fe85a5f309352ab1
 export const origin = 'http://one.lab.invalid/';
 export const refused = 'IPvX: conflict. Incomplete document withheld.\n';
 export const missing = 'IPvX: unknown name or path.\n';
-const steps = ['first', 'interrupted', 'reopened'];
+export const untrusted = 'IPvX: registry proof refused. No data session.\n';
 
 function result(status, body, request = null) {
     return {status, body: Buffer.from(body), request};
@@ -27,7 +27,9 @@ function respond(res, {status, body, request}) {
     res.end(body);
 }
 
-export function endpoint(key, transfer) {
+export function endpoint(key, transfer, cold = false) {
+    const steps = ['first', 'interrupted', 'reopened'];
+    if (cold) steps.push('untrusted');
     if (!/^[0-9a-f]{64}$/.test(key)) throw Error('expected a temporary local key');
     const history = [];
     let busy = false, fault = null;
@@ -50,10 +52,11 @@ export function endpoint(key, transfer) {
                 throw Error('invalid or reused request ID');
             const received = await transfer(step, request, resource);
             if (!Buffer.isBuffer(received)) throw Error('expected verified bytes');
-            const cut = step === 'interrupted';
-            if (cut ? received.length !== 0 : hash(received) !== digest)
+            const cut = step === 'interrupted', bad = step === 'untrusted';
+            if ((cut || bad) ? received.length !== 0 : hash(received) !== digest)
                 throw Error('response does not match the test case');
-            const answer = cut ? result(409, refused, request) : result(200, received, request);
+            const answer = bad ? result(503, untrusted, request)
+                : cut ? result(409, refused, request) : result(200, received, request);
             history.push({step, request, resource, status: answer.status, bytes: received.length});
             return answer;
         } catch (error) {

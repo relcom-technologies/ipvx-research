@@ -53,13 +53,17 @@ def _records(data, limits):
     return files
 
 
-def unpack(path: Path, folder: Path, case: str) -> None:
+def unpack(path: Path, folder: Path, case: str, *, cold=False) -> None:
     """The caller controls the private parent and validates the payloads."""
-    if case not in ("page", "cut"):
+    if case not in ("page", "cut") and not (cold and case == "bad"):
         raise ValueError("unexpected capture case")
     if os.path.lexists(folder):
         raise FileExistsError(folder)
-    limits = {"report.json": 65536, "progress.jsonl": 65536, case+".pcap": 262144}
+    limits = {"report.json": 65536, "progress.jsonl": 65536}
+    if cold:
+        limits["boot.pcap"] = 32768
+    if case != "bad":
+        limits[case+".pcap"] = 262144
     if case == "page":
         limits["received.html"] = 8192
     files = _records(_read(path), limits)

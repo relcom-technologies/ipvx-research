@@ -43,7 +43,7 @@ class RelayFixture:
         self.directory, self.row, self.relay_type = Path(directory), row, relay_type
         self.sent, self.records = [], {}
 
-    def __enter__(self):
+    def checkpoint(self):
         rot = self.row
         local, policy, old = (bytes.fromhex(rot[k]) for k in ("local", "policy", "old"))
         proof = bytes.fromhex(rot["events"][1]["proof"])
@@ -53,6 +53,11 @@ class RelayFixture:
         change = certificate(p, first, proof)
         now = p.switch+1
         successor_view(p, first, change, update, now)
+        return p, old, change, {S: update}
+
+    def __enter__(self):
+        p, old, change, updates = self.checkpoint()
+        now = p.switch+1
         pins = Pins(p.local.profile, 1, p.initial, change.witnesses)
         keys = signing(b"device")
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -73,8 +78,11 @@ class RelayFixture:
                 actor.namespace, actor.compact = p.local.namespace, False
                 actor.name = {A: "two.lab", B: "one.lab"}.get(actor.n)
             self.set_time(now)
-            bundle = accept(s.port, S, update, now=now, trusted=True, namespace=s.namespace)
+            shared = accept(s.port, S, updates[S], now=now, trusted=True, namespace=s.namespace)
             for actor in (s, self.a, self.b):
+                # With a per-slot bootstrap, each endpoint checks its own received envelope.
+                bundle = shared if actor is s or actor.n not in updates else accept(
+                    actor.port, actor.n, updates[actor.n], now=now, trusted=True, namespace=actor.namespace)
                 result = Peer.install(actor, bundle)
                 check(result["digest"] == change.final.hex(), "D2")
             # Establish both sessions and propagate B's signed route to A.

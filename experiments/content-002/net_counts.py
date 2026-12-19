@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 
-def count(log):
+def count(log, *, cold=False):
     types, events = log["constants"]["logEventTypes"], log["events"]
     if len(set(types.values())) != len(types):
         raise ValueError("ambiguous NetLog event types")
@@ -13,7 +13,8 @@ def count(log):
         if type(types[key]) is not int:
             raise ValueError("missing event type")
     labels = {v: k for k, v in types.items()}
-    names = ["http://one.lab.invalid/"]*3+["http://missing.lab.invalid/", "http://one.lab.invalid/other"]
+    names = ["http://one.lab.invalid/"]*(4 if cold else 3)+[
+        "http://missing.lab.invalid/", "http://one.lab.invalid/other"]
     visits, tcp, udp = [], [], []
     dns = named = sent = 0
     for event in events:
@@ -29,7 +30,7 @@ def count(log):
             udp.append(params["address"])
         if kind == "UDP_BYTES_SENT":
             sent += 1
-    if visits != names or len(tcp) < 5:
+    if visits != names or len(tcp) < len(names):
         raise ValueError("incomplete browser record")
     return dict(navigations=len(visits), dns_transaction_events=dns,
                 named_dns_events=named, tcp_attempts=len(tcp),
@@ -39,6 +40,7 @@ def count(log):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("expected a private net log from navigate.mjs")
-    print(json.dumps(count(json.loads(Path(sys.argv[1]).read_bytes())), sort_keys=True))
+    cold = len(sys.argv) == 3 and sys.argv[-1] == "--cold"
+    if len(sys.argv) != 2 and not cold:
+        sys.exit("expected a private net log from navigate.mjs [--cold]")
+    print(json.dumps(count(json.loads(Path(sys.argv[1]).read_bytes()), cold=cold), sort_keys=True))
