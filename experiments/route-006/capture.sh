@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Run from the checkout root. A failed trial keeps the files recovered by the supervisor.
+set -euo pipefail
+set -C
+umask 077
+[[ $# == 3 ]] || exit 2
+image=$1
+out=$2
+mode=$3
+[[ "$image" =~ ^sha256:[0-9a-f]{64}$ && -d "$out" && ! -L "$out" ]] || exit 2
+case "$mode" in
+  steady|left|right|split) ;;
+  *) exit 2 ;;
+esac
+archive="$out/$mode.tar"
+[[ ! -e "$archive" && ! -L "$archive" ]] || exit 2
+[[ "$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image")" == "$image linux/arm64" ]] || exit 2
+
+COPYFILE_DISABLE=1 tar -cf - \
+ bcp/{__init__,build,core,journal,state,wire}.py runners/bcp02/routes.py \
+ experiments/route-001/select_path.py experiments/route-003/{topology,mesh,fabric}.py \
+ experiments/route-005/{profile5,worker,run}.py \
+ experiments/route-006/{profile6,node6,supervisor6}.py |
+docker run --platform linux/arm64 --pull=never --rm \
+ --network none --read-only --cap-drop=ALL --cap-add=NET_ADMIN --cap-add=NET_RAW \
+ --security-opt no-new-privileges --pids-limit 192 --memory 2560m --cpus 4 \
+ --tmpfs /tmp:rw,noexec,nosuid,nodev,size=96m -i "$image" /bin/sh -eu -c '
+cd /tmp
+umask 077
+tar xf -
+rv=0
+timeout -k 2 88 /opt/lab/bin/python -I -B experiments/route-006/supervisor6.py "$1" >&2 || rv=$?
+set --
+for p in report.json bootstrap.json frames.pcap node-*.json partial.bin; do
+  if test -f "$p" && ! test -L "$p"; then set -- "$@" "$p"; fi
+done
+if test "$#" -gt 0; then tar cf - "$@"; fi
+exit "$rv"' lab "$mode" > "$archive"
