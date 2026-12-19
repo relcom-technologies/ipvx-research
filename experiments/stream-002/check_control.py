@@ -124,8 +124,10 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None, 
     if pairing is not None:
         check(ixo3 is not None and stream10 is None and d["schema"] == "STREAM-014/control/1",
               "incompatible path exercise")
-    cores, up, receive, fresh = restore_setup(d, wires, stack,
-                                            view=pairing.view if pairing is not None else None)
+        setup = restore_setup(d, wires, stack, view=pairing.view)
+    else:
+        setup = restore_setup(d, wires, stack)
+    cores, up, receive, fresh = setup
 
     # Exact BCP ciphertext sizes by lane, then DATA or RECEIPT. The same
     # authorization must still be available at every route renewal.
