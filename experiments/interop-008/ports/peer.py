@@ -132,7 +132,7 @@ class Sender:
     def batch(self, first):
         return shake_256(self.seed + first.to_bytes(4, "big")).digest(min(BATCH, TOTAL-first))
 
-    def process(self, op, now, ports, message):
+    def process(self, op, now, ports, message, *, clock=None):
         final = self.first + BATCH >= TOTAL
         if op == "timeout":
             require(self.lane == 0 and self.waiting and now >= self.deadline)
@@ -157,11 +157,23 @@ class Sender:
             return dict(lane=self.lane, frames=frames)
 
         require(op == "ack" and self.waiting and now < self.deadline and message["lane"] == self.lane)
-        first, end, body = port.unseal(message["frame"])
+        if clock is None:
+            first, end, body = port.unseal(message["frame"])
+        else:
+            # Defer even the receive sequence update until the decision.
+            raw = decode(message["frame"])
+            first, end, body = port.rx.unseal(port.total, raw)
         require(first == self.first and end == min(first+BATCH, TOTAL))
         require(body == (self.digest if end == TOTAL else b""))
+        accepted = dict(end=end, digest=body.hex())
+        if clock is not None:
+            # Time spent authenticating and checking the digest counts.
+            at = clock()
+            require(now <= at < min(self.deadline, port.until))
+            accepted["at"] = at
+            port.rx.record(raw)
         self.first, self.waiting, self.deadline = end, False, None
-        return dict(end=end, digest=body.hex())
+        return accepted
 
     def finish(self):
         require(self.first == TOTAL and not self.waiting)
@@ -190,8 +202,8 @@ def auto_send(sender, ports, control):
                 ports[lane].grant(at, message["until"])
                 reply(dict(op="granted", lane=lane, until=message["until"], at=at))
                 continue
-            accepted = sender.process("ack", at, ports, message)
-            reply(dict(op="accepted", at=at, **accepted))
+            accepted = sender.process("ack", at, ports, message, clock=control.now)
+            reply(dict(op="accepted", **accepted))
             break
     sender.finish()
     reply(dict(done=True))

@@ -12,10 +12,10 @@ SOURCES = [HERE.parent/"interop-008"/"ports"/"peer.go",
            *(HERE.parent/"stream-002"/name for name in ("grant.go", "object.go", "switch.go", "wire.go"))]
 
 
-def build(output=None):
+def build(output=None, *, extra_tests=()):
     with tempfile.TemporaryDirectory() as work:
         sources = []
-        for path in [*SOURCES, HERE/"receiver_test.go"]:
+        for path in [*SOURCES, HERE/"receiver_test.go", *extra_tests]:
             shutil.copyfile(path, Path(work)/path.name)
             sources.append(path.name)
         opts = dict(env=ENV, cwd=work, timeout=100, check=True)
@@ -26,7 +26,7 @@ def build(output=None):
         subprocess.run(["go", "test", "-count=1", "-v", *sources], **opts)
         if output is not None:
             subprocess.run(["go", "build", "-buildvcs=false", "-trimpath", "-o", "peer",
-                            *sources[:-1]], **opts)
+                            *sources[:len(SOURCES)]], **opts)
             with (Path(work)/"peer").open("rb") as src, output.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
             output.chmod(0o500)

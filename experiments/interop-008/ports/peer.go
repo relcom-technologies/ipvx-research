@@ -235,6 +235,25 @@ func (s *session) ack(m fields) (reply, error) {
 	return reply{"end": end, "digest": hex.EncodeToString(body)}, nil
 }
 
+// Authentication and the digest check can consume the rest of the window.
+// Stage the ACK on a sender copy so even the lane sequence stays unchanged
+// until both bounds have been checked again at the actual acceptance time.
+func (s *session) autoAck(m fields, origin time.Time) (reply, error) {
+	pending := *s
+	result, err := pending.ack(m)
+	if err != nil {
+		return nil, err
+	}
+	at := uint64(time.Since(origin).Microseconds())
+	if at < s.now || !senderAllowed(at, s.deadline, s.lanes[s.active].until) {
+		return nil, errWire
+	}
+	pending.now = at
+	*s = pending
+	result["op"], result["at"] = "accepted", at
+	return result, nil
+}
+
 func (s *session) timeout() (reply, error) {
 	if !s.waiting || s.active != 0 || s.now < s.deadline || s.now >= s.lanes[1].until {
 		return nil, errWire
@@ -402,11 +421,10 @@ func (s *session) wait(origin time.Time, commands <-chan fields, out *json.Encod
 					return err
 				}
 			case "ack":
-				result, err := s.ack(m)
+				result, err := s.autoAck(m, origin)
 				if err != nil {
 					return err
 				}
-				result["op"], result["at"] = "accepted", s.now
 				return out.Encode(result)
 			default:
 				return errWire

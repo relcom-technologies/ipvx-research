@@ -73,17 +73,26 @@ class Observer:
             self.timing["stopped"] = self.now()
             return None
 
-    def exchange(self, pair, capture, relay, source):
-        first = frontier = compared = accepted = 0
+    def start(self, pair):
         self.origin = time.monotonic_ns()
         pair.tx.write(op="start")
+
+    def receive(self, pair, lane, frame):
+        return pair.rx.request(op="data", lane=lane, now=self.now(), frames=[frame])
+
+    def receiver_finished(self, pair):
+        pair.rx.finish(self.now())
+
+    def exchange(self, pair, capture, relay, source):
+        first = frontier = compared = accepted = 0
+        self.start(pair)
         for _ in range(13):
             event = self.event(pair)
             if "done" in event:
                 require(first == TOTAL and accepted == 5, "incomplete transfer")
                 self.timing["finished"] = self.now()
                 pair.tx.exited()
-                pair.rx.finish(self.now())
+                self.receiver_finished(pair)
                 return accepted, compared
             if event["op"] == "granted":
                 require(self.timing["renewed"] is not None, "unsolicited grant")
@@ -105,7 +114,7 @@ class Observer:
                 if data is None:
                     require(pos == 29_440 and frontier == pos, "unexpected partial batch")
                     break
-                result = pair.rx.request(op="data", lane=lane, now=self.now(), frames=[data])
+                result = self.receive(pair, lane, data)
                 cursor = min(pos+CHUNK, end)
                 duplicate = pos < frontier
                 if duplicate:
