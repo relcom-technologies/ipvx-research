@@ -17,6 +17,7 @@ on:
       - 'experiments/bootstrap-009/**'
       - 'experiments/bootstrap-010/**'
       - 'experiments/bootstrap-011/**'
+      - 'experiments/bootstrap-012/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -88,6 +89,45 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  bootstrap-012-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-012
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Replay signed runtime decisions, restore expired routes and check both IXR2 readers
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l reader12.go)"
+          go vet reader12.go
+          go build -trimpath -o "$out/reader12" reader12.go
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B repeat12.py "$out/repeat" "$out/reader12"
+          python3 -I -B matrix12.py > "$out/matrix.json"
+          cmp matrix.json "$out/matrix.json"
+          python3 -I -B restore12.py --check
+          python3 -I -B restore12.py "$out/restore" "$out/reader12" > "$out/restore.json"
+          python3 -I -S -B export12.py "$out/kits"
+          for role in inputs review; do
+            unzip -q "$out/kits/bootstrap-012-$role.zip" -d "$out/$role"
+            (cd "$out/$role" && sha256sum -c SHA256SUMS.txt)
+          done
+          python3 -I -S -B "$out/inputs/collect12.py" "$out/reader12" "$out/go.json"
+          python3 -I -S -B "$out/inputs/collect12.py" "$PWD/manual/reader12.mjs" "$out/js.json"
+          cmp manual/first.json "$out/js.json"
+          cmp "$out/go.json" "$out/js.json"
+          python3 -I -S -B "$out/review/check12.py" "$out/js.json"
   bootstrap-007-offline:
     runs-on: ubuntu-latest
     timeout-minutes: 5
