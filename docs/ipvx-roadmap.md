@@ -521,8 +521,10 @@ without changing the status of an earlier experiment.
    also covers recovery, route readiness, counters and full Ethernet inputs
    after caller verification. Native C, Go, Rust and C on three emulated CPUs
    matched 3,989 projected events and 51 control rows. All implementations
-   share an operator. Physical and independently authored implementations
-   remain open.
+   share an operator. The [signed local task](../experiments/route-009/README.md#public-verification-of-both-ports)
+   adds the public registrations and event times. Go matched all 3,989
+   recorded rows after checking the frames against this evidence.
+   Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

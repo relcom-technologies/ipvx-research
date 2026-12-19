@@ -953,6 +953,86 @@ for file in "$out/cpu/"*.bin; do
 done
 ```
 
+## Public verification of both ports
+
+The [signed local task](checked-exercise.md) adds each trial's public
+registration keys and the local processing time of every event. A
+supplier can now check the origin of delayed and superseded frames
+before making a device decision. The [procedure](checked-method.md)
+requires verification from one local history at a time. Each device
+starts fresh. The replay observer keeps the public handshake records
+through a recovery to check earlier traffic, even when the device
+has correctly discarded that session. A signed CHALLENGE can establish
+the transcript for this check even if a CONFIRM was missed.
+
+### Observations on 2026-12-19
+
+On macOS ARM64, Python 3.13.1 and Go 1.26.4 checked each local frame
+against the synthetic registry and clock. The [Python observer](link_verify.py)
+executed 10,113 successful Ed25519 signature verifications, including
+the route suffixes, source and link signatures. This counts local checks
+of the same frame at both ends where applicable. It excludes the separate
+verification of signed histories. The [Go reader](../interop-001/goreceiver/route_nine_checked_test.go)
+reconstructed each registry from the registration table. Both used the
+project's existing BCP checks in their respective languages.
+
+| Input | Local events |
+| --- | ---: |
+| Initial and recovery boots | 136 |
+| HELLO | 447 |
+| CHALLENGE | 380 |
+| CONFIRM | 341 |
+| ROUTE | 1,373 |
+| DATA | 656 |
+| RECEIPT | 656 |
+| Total | 3,989 |
+
+All 3,853 frame presentations passed the public evidence checks.
+The 36 delayed replies still returned decision 2 because they no longer
+matched the outstanding attempt. Another 26 inputs returned decision 3
+because the session did not match the installed one. Go matched all
+3,989 answer rows in the first comparison. The exporter reproduced
+the earlier device input and answer digests including the copied
+controls before releasing only the observed prefix with a new identifier.
+See the [counts and digests](checked-results.json).
+
+On separate local copies, both readers refused a changed signature and
+an inconsistent ingress port. Python exercised all six frame kinds for
+the signature check. The Go control checked an incoming HELLO, then
+accepted the unchanged one. The final adapter also recomputed the task
+identifier. A different expected identifier stopped it before output.
+The original results and supplier task stayed unchanged.
+
+### Recreate the signed local task
+
+From the repository root with the BCP dependencies, Python 3.13 and
+Go 1.26 installed, run the following. Give the implementer only
+`exercise.zip` and the exercise identifier in the results. Keep the
+[review](checked-review.md) and first answer separate.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -B -m unittest discover -s "$lab" -p test_checked.py -v
+python3 -I -B "$lab/checked_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+export IPVX_CHECKED_TASK="$out/task/task.bin" IPVX_CHECKED_ANSWER="$out/go.bin"
+IPVX_CHECKED_ID=$(python3 -I -S -c 'import json,sys; print(json.load(open(sys.argv[1]))["exercise"])' "$lab/checked-results.json")
+export IPVX_CHECKED_ID
+(cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9,checked9 ./... && go test -tags stacklab,links9,checked9 -count=1 -v -run '^TestRouteNineCheckedLinks$' .)
+python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+```
+
+The registration view is synthetic and fixed. These are retained local
+observations under one operator. Neither matching answers nor signature
+counts establish how an external implementation works. Device CPU and
+memory measurements above exclude this verification layer. Independent
+operators, real-time resource budgets and live authorization changes
+remain separate requirements.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original
