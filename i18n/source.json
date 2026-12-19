@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "0fe3b72bb8b4e7ee",
-      "source": "243 событий по HX-0243; авторы, основания, проверки и ограничения.",
+      "id": "b6d8ae0abfc58945",
+      "source": "244 событий по HX-0244; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "5ff38f5779c9024e",
-      "source": "471.3 КиБ · 12 файлов",
+      "id": "cce4bd61a39e13e1",
+      "source": "473.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "8bac1ae8a331dd82",
-      "source": "HX-0243 · Восстановление решения порта с диска после остановки процесса",
+      "id": "b326fe3027038b14",
+      "source": "HX-0244 · Повторная доставка решения порта и проверка срока действия после сбоя",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "2240545fe4258e13",
-      "source": "В BOOTSTRAP-005 я повторил 40 сценариев INTEROP-004 с дисковыми журналами Python и Go. В каждом случае обе программы дали ожидаемые ответы. На каждую программу пришлось 232 шага, 92 принудительных перезапуска, восемь прерываний записи и пять проверок отказа при проблемах с хранилищем. При остановке до сохранения конфликта прежний идентификатор D2 оставался доступным. После сохранения конфликта и остановки до ответа порт при повторном открытии отказывал.",
+      "id": "04595ef73bc1f738",
+      "source": "В BOOTSTRAP-006 я проверил на Python и Go по 32 остановки получателя и по две остановки источника. Пока очередь ждала подтверждения, приложение не получало идентификатор. Повтор сохранил отказ при конфликте. В INTEROP-005 обе программы выполнили 256 команд в 24 сценариях и дали заранее заданные ответы. Я добавил пятое задание в комплект без кода.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,114 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "80af1457e983c7e2",
-      "source": "Сравнение в памяти не показывало, что увидит новый процесс. Я разделил получение сообщения, запись на диск и ответ. Для защиты от потери ещё не сохранённого решения нужно проверить повторную доставку и запрет использования устаревшего состояния до сверки.",
+      "id": "c680d1ee750cf9ee",
+      "source": "Я отделил квитанцию о записи от разрешения использовать состояние. Дополнительные проверки выявили запоздалый ответ, потерю времени при ожидании и расхождения в чтении входных данных. После исправлений повтор дал прежние результаты. Если восстановить только источник из копии до записи ещё не доставленного конфликта, порт по-прежнему может выдать прежний идентификатор.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7aced97e4427a09b",
+      "source": "experiments/bootstrap-006/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6a849e36bacacf41",
+      "source": "experiments/bootstrap-006/outbox.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ab93bdaf7dc6d930",
+      "source": "experiments/bootstrap-006/recover.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0afd983f01cdfe96",
+      "source": "experiments/bootstrap-006/test_channel.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "51cd08a81de86df4",
+      "source": "experiments/bootstrap-006/test_framing.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6d3858222acb849f",
+      "source": "experiments/bootstrap-006/evidence/results.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a4519866e613ba00",
+      "source": "experiments/bootstrap-006/evidence/run.log",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cbb505dd5288f059",
+      "source": "experiments/bootstrap-006/recovery_worker.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6fc6936efc887dab",
+      "source": "experiments/name-001/rotation_recovery_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea79f6df16331347",
+      "source": "experiments/interop-005/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93f726880f1f6a0b",
+      "source": "experiments/interop-005/cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "22e50f275b942ee0",
+      "source": "experiments/interop-005/oracle.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bacc842cee167d2b",
+      "source": "experiments/interop-005/check_recovery.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "8fe58785c60b9027",
+      "source": "Код 5372aa2469a901a0754fec3300147ba660e547b4, измерения ab7543951bf1fcb5aa59ee9a13d910117e2af62a, задания 9285f6db468c2df8c2e9f7ae3e1480448255a689, исправления a07f135ea5b46200407c53de068b175835ba0f1f, комплект 053d6c6457489ee88c71db6f047ac060fd1f9c46. Прошли 246 тестов Python по стеку, проверки Go и две сборки комплекта. Помощники Codex работали у одного оператора. Прямое обращение к порту в обход очереди может показать старое состояние. Применение при пересылке, отключение питания и независимая реализация остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "8bac1ae8a331dd82",
+      "source": "HX-0243 · Восстановление решения порта с диска после остановки процесса",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2240545fe4258e13",
+      "source": "В BOOTSTRAP-005 я повторил 40 сценариев INTEROP-004 с дисковыми журналами Python и Go. В каждом случае обе программы дали ожидаемые ответы. На каждую программу пришлось 232 шага, 92 принудительных перезапуска, восемь прерываний записи и пять проверок отказа при проблемах с хранилищем. При остановке до сохранения конфликта прежний идентификатор D2 оставался доступным. После сохранения конфликта и остановки до ответа порт при повторном открытии отказывал.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "80af1457e983c7e2",
+      "source": "Сравнение в памяти не показывало, что увидит новый процесс. Я разделил получение сообщения, запись на диск и ответ. Для защиты от потери ещё не сохранённого решения нужно проверить повторную доставку и запрет использования устаревшего состояния до сверки.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ebbbd633cdff245f",
@@ -5062,19 +5162,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "3fc8c7469f1f2ff5",
       "source": "План 52cd0c214658148068df03e40be136b0e0fc1839, код 9eaf0ee04ea93cbc94e2e0427d41cc1fddd5eed3, результаты 9a3b1bed9a3278557b63f7e44a88a01b5d1b7d45. Повтор на macOS ARM64 дал те же файлы. Прошли 229 тестов Python по стеку, проверки Go и две сборки комплекта. Помощники Codex работали у того же оператора. На диске работали отдельные тестовые процессы. Доставка по сети, потеря питания и откат всего хранилища не проверялись. В сетевом узле Go состояние по-прежнему хранится в памяти.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b42215900e542e5d",
@@ -5154,11 +5244,6 @@
     {
       "id": "9e3fa88bdad4a992",
       "source": "experiments/interop-004/cases.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
       "context": "history.html:text:ul/li/a"
     },
     {
