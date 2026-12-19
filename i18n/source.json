@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "2f3eac2d4f296214",
-      "source": "299 событий по HX-0299; авторы, основания, проверки и ограничения.",
+      "id": "9f309b489a974da9",
+      "source": "302 событий по HX-0302; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "65e158286cf0e731",
-      "source": "559.5 КиБ · 12 файлов",
+      "id": "ee822ec1e470d157",
+      "source": "562.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "daba4b943e125720",
-      "source": "HX-0299 · Исправлена погрешность пятисекундного таймера маршрута в BOOTSTRAP-011",
+      "id": "6f7d5ebf1c546a63",
+      "source": "HX-0302 · Чтение IXR2 по документации из комплекта разработчика",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "e2fd84aab9470f9d",
-      "source": "При переводе миллисекунд в секунды делением на 1000 программа на Python преждевременно исключила маршрут ровно на границе срока в 120 случаях из 1000. После изменения пересчёта все 3000 проверок дали ожидаемый результат. Отдельная проверка на Go с целочисленным временем дала те же решения.",
+      "id": "73f9822e8b94b532",
+      "source": "Внутренний агент получил комплект без эталонной программы и ответов. Первая версия на JavaScript и программа на Go дали ожидаемые ответы на все 164 примера.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,234 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "fb2ae639668ad7f8",
-      "source": "В новой лабораторной программе используется двоичная сетка времени. Пакеты дошли в обе стороны на отметке 9310 мс, остановились при 9311 мс и снова прошли после обновления. Повтор с новыми ключами воспроизвёл все 712 решений. Прошли 23 теста Python, отдельная проверка Go и повторный разбор открытых кадров.",
+      "id": "844fb2a7ca5cac63",
+      "source": "Входные данные и проверка ответов поставляются отдельно. Из 38 принятых записей восемь не содержали запросов. Остальные 126 примеров отклонены.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9220bc580cfde9d7",
+      "source": "experiments/bootstrap-012/reader.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "82d0f22d080cc003",
+      "source": "experiments/bootstrap-012/cases12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f4eacbf8808c921",
+      "source": "experiments/bootstrap-012/reader12.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "25f1519f8a8267d1",
+      "source": "experiments/bootstrap-012/manual/reader12.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "62c806c3afd8ef97",
+      "source": "experiments/bootstrap-012/manual/first.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "93cef086db5e34f1",
+      "source": "experiments/bootstrap-012/manual/checked.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7d05386c0e6da189",
+      "source": "experiments/bootstrap-012/collect12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "91a28a280dd44009",
+      "source": "experiments/bootstrap-012/check12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "82339d7c6620e24e",
+      "source": "experiments/bootstrap-012/export12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bbe7964ffc907aa5",
+      "source": "experiments/bootstrap-012/test_kit12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "a14866f45d948a64",
+      "source": "Комплект bd1c2161a2dec559a3662dc86874a1b56e1fbba3, первая проверка 94e81983297169cd63abf1e37aeebb3e985be76c. Обе программы созданы в одной команде. Испытание внешнего производителя остаётся открытым.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "94e93f10ce51b73a",
+      "source": "HX-0301 · Обновление просроченного маршрута при восстановлении прав",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "d4d37c332f6cdb30",
+      "source": "После установки полной записи повторное объявление маршрута восстановило четыре разрешённые передачи. Четыре отправки достигли посредника и получили отказ по правилу. Число поздних доставок осталось равным 18.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e9018d33cfca20c9",
+      "source": "Обновление сразу после проверки устранило ожидание очередного опроса. В отдельной модели из 5400 сочетаний изменились 492. Все они включали пропуск записи.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "54354355c6f1515b",
+      "source": "experiments/bootstrap-012/restore-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8bc4023555478d2d",
+      "source": "experiments/bootstrap-012/restore12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "63329dab278d18c4",
+      "source": "experiments/bootstrap-012/restore.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "16fdce94b76a1fd2",
+      "source": "experiments/bootstrap-012/restored/2-3-gap.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0cbd2f58311c35b6",
+      "source": "experiments/bootstrap-012/restored/2-4-gap.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7c47b8fd69a4b320",
+      "source": "experiments/bootstrap-012/matrix12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d1f678e0bcfb8d7c",
+      "source": "experiments/bootstrap-012/matrix.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3858ef056df86207",
+      "source": "experiments/bootstrap-012/test_restore12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "660f4f9a401db67f",
+      "source": "План d00b5a55fb6f0deede85997921af3add5248014b, код edc21cc557d8cd64d7011c6b8ef72ce22f30ad6e, результаты 94e81983297169cd63abf1e37aeebb3e985be76c. Сохранены полные кадры двух изменившихся путей. Реальная задержка не измерялась.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "a5e42b0aa5203fa7",
+      "source": "HX-0300 · Продление прав по одному решению за раз в BOOTSTRAP-012",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "587a5d5dd2a71c9c",
+      "source": "В 12 опытах из 816 попыток отправки 528 завершились доставкой. До получения отзыва прошли 18 пакетов. Ещё в 20 случаях пакет не дошёл до посредника из-за отсутствия маршрута.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "41738f4888d49227",
+      "source": "Четыре местных процесса проверяли подписанную историю при каждом новом решении. Внутренние агенты подготовили выпуск, проверку цепочки и тесты. Повтор с новыми ключами воспроизвёл все решения.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "1f4cd29770bc9d56",
+      "source": "experiments/bootstrap-012/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "371cf4d4e0edf711",
+      "source": "experiments/bootstrap-012/issuer12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9a31d30bc4dc5262",
+      "source": "experiments/bootstrap-012/chain12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "26876c7dfc68e00b",
+      "source": "experiments/bootstrap-012/run12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "163b6521caec5f1a",
+      "source": "experiments/bootstrap-012/verify12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b6eee90fa37846b4",
+      "source": "experiments/bootstrap-012/test_issuer12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "65adbedde1948eed",
+      "source": "experiments/bootstrap-012/test_chain12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8b50397a18e9ead7",
+      "source": "experiments/bootstrap-012/test_verify12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5664e627400eb535",
+      "source": "experiments/bootstrap-012/review.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "15be8f8939bf1317",
+      "source": "experiments/bootstrap-012/repeat12.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5b446cb10cc07b81",
+      "source": "experiments/bootstrap-012/repeat.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf82f9d6582c3144",
+      "source": "experiments/bootstrap-012/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df4c3bfa8b9fe5dc",
+      "source": "План 9d360d1df9e1aba3f908d1b90fd3f9fde8e8d7ab, код edb3bcc1eeed5d35dd6924f3bc9489ef496e11f0, результаты bd1c2161a2dec559a3662dc86874a1b56e1fbba3. Один оператор и модельное время. Подписи не подтверждают момент случайного выбора.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "daba4b943e125720",
+      "source": "HX-0299 · Исправлена погрешность пятисекундного таймера маршрута в BOOTSTRAP-011",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e2fd84aab9470f9d",
+      "source": "При переводе миллисекунд в секунды делением на 1000 программа на Python преждевременно исключила маршрут ровно на границе срока в 120 случаях из 1000. После изменения пересчёта все 3000 проверок дали ожидаемый результат. Отдельная проверка на Go с целочисленным временем дала те же решения.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "fb2ae639668ad7f8",
+      "source": "В новой лабораторной программе используется двоичная сетка времени. Пакеты дошли в обе стороны на отметке 9310 мс, остановились при 9311 мс и снова прошли после обновления. Повтор с новыми ключами воспроизвёл все 712 решений. Прошли 23 теста Python, отдельная проверка Go и повторный разбор открытых кадров.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "38eb138627b2321d",
@@ -5037,19 +5257,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "4d03d95d47b67a08",
       "source": "Сравнение f896377e0b8b7ea616a9c79ce45c834ca59c4e0e, исправление 3e7faa8fab87fd2efca1622596e679542c42789f. Изменения не затрагивают ядро BCP. Для повтора сохранена сводка. Точность физических часов не измерялась.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9680172072d84515",

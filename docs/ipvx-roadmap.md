@@ -137,6 +137,16 @@ integer checks agreed at all three tested ages. A fresh run reproduced
 the 712 scheduled outcomes. Unscheduled renewal, a trusted clock after
 restart and physical delivery under independent authority remain open.
 
+[BOOTSTRAP-012](../experiments/bootstrap-012/README.md) replaced that
+preapproved schedule with one local decision at a time. Two deployments
+and twelve paths recorded 816 attempts. Of 528 delivered packets, 18
+passed after withdrawal while the relay had no notice. Twenty attempts
+never reached a relay because the sender's route had expired. In paired
+repeats an immediate signed refresh on recovery restored four deliveries
+and four correct policy refusals. The number of late sends stayed the
+same. This used one operator, an exact synthetic clock and eight heights.
+Sustained issuance, time after reboot and external authority remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -717,6 +727,10 @@ without changing the status of an earlier experiment.
    The [relay reader exercise](../experiments/bootstrap-010/README.md#portable-exercise-for-implementers)
    covers 176 signed-state and clock cases with separate developer and
    reviewer packages. Both readers belong to the same team.
+   The [IXR2 exercise](../experiments/bootstrap-012/README.md#exercise-for-an-implementer)
+   extends the reader to gaps, variable times and multiple queries.
+   A same-team implementation written from the input kit matched all
+   164 transcripts. An external implementation is still required.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
