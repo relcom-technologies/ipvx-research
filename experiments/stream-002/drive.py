@@ -1,4 +1,4 @@
-"""Private STREAM-002 and STREAM-003 lab driver and veth supervisor."""
+"""Private stream trial driver and veth supervisor."""
 from contextlib import ExitStack
 from hashlib import file_digest, sha256
 import json
@@ -139,12 +139,14 @@ def drive(source, total, fds, mode=""):
             store("run.json", log)
 
 
-def supervise(source, total, mode=""):
+def supervise(source, total, mode="", *, withdrawal=None):
     check(Path.cwd() == Path("/tmp") and total in (40961, 1000000000), "lab scope")
     start = time.monotonic_ns()
     report = dict(schema="STREAM-002/supervisor/1", source=source, total=total)
     if mode:
         report["schema"] = "STREAM-003/supervisor/1"
+    if withdrawal:
+        report["schema"] = "STREAM-004/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
         for proto, ports in [(0x88b5, PAIRS), (0x88b5, PAIRS), (0x88b6, assigned(source))]:
@@ -156,12 +158,15 @@ def supervise(source, total, mode=""):
                 fds.append(sock.fileno())
         before = fabric.counters()
         cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), mode, *map(str, fds)]
+        if withdrawal:
+            cmd = [sys.executable, "-I", "-B", str(HERE.parent/"stream-004"/"run.py"),
+                   *map(str, withdrawal), *map(str, fds)]
         with subprocess.Popen(cmd, pass_fds=fds, env={}, stdin=subprocess.DEVNULL,
                               stdout=subprocess.DEVNULL) as runner:
             try:
                 # The supervisor keeps no transport or tap descriptor.
                 stack.close()
-                check(runner.wait(timeout=205) == 0, "stream driver stopped")
+                check(runner.wait(timeout=65 if withdrawal else 205) == 0, "stream driver stopped")
             except BaseException:
                 runner.kill()
                 raise
@@ -170,7 +175,10 @@ def supervise(source, total, mode=""):
         report["links"] = {k: [y-x for x, y in zip(v, after[k], strict=True)] for k, v in before.items()}
         check(all(min(v)>=0 and v[-2:] == [0, 0] for v in report["links"].values()), "kernel loss")
         Path("transfer.pcap").rename("control.pcap")
-        check(Path("received.bin").stat().st_size == total, "object missing")
+        expected_size = total
+        if withdrawal and withdrawal[3] != "keep":
+            expected_size = 20480 if withdrawal[2] == "data" else 30720
+        check(Path("received.bin").stat().st_size == expected_size, "object missing")
         report.update(no_ip=True, all_carrier=True)
     stats = resource.getrusage(resource.RUSAGE_CHILDREN)
     report.update(links_removed=True, elapsed_us=(time.monotonic_ns()-start)//1000,
