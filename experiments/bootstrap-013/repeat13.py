@@ -26,19 +26,26 @@ def check_fresh(original, trial, field):
         raise ValueError("repeated value in " + field)
 
 
-def repeat(binary):
+def repeat(binary, *, delayed=False):
+    if delayed:
+        from delay13 import run as collect
+        from verify_delay13 import verify as check
+        directory_name, summary = "delayed", "delay-review.json"
+    else:
+        collect, check = run, verify
+        directory_name, summary = "evidence", "review.json"
     if not binary.is_absolute():
         raise ValueError("absolute path to the Go evaluator required")
     keys, nonces = set(), set()
-    original = verify(HERE / "evidence", binary, keys=keys, nonces=nonces)
+    original = check(HERE / directory_name, binary, keys=keys, nonces=nonces)
     retained = encode(original)
-    if (HERE / "review.json").read_bytes() != retained:
+    if (HERE / summary).read_bytes() != retained:
         raise ValueError("retained review differs from verified evidence")
     first_counts = len(keys), len(nonces)
     with TemporaryDirectory(prefix="bootstrap-013-") as directory:
         root = Path(directory).resolve() / "evidence"
-        run(root)
-        trial = verify(root, binary, keys=keys, nonces=nonces)
+        collect(root)
+        trial = check(root, binary, keys=keys, nonces=nonces)
 
     if not all(first_counts) or (len(keys), len(nonces)) != tuple(2*n for n in first_counts):
         raise ValueError("unexpected key or nonce coverage across trials")
@@ -55,6 +62,6 @@ def repeat(binary):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: repeat13.py ABS_GO_BINARY")
-    sys.stdout.buffer.write(encode(repeat(Path(sys.argv[1]))))
+    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--delayed"]):
+        sys.exit("usage: repeat13.py ABS_GO_BINARY [--delayed]")
+    sys.stdout.buffer.write(encode(repeat(Path(sys.argv[1]), delayed=len(sys.argv) == 3)))
