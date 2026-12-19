@@ -114,9 +114,15 @@ def path(doc, source, relay, mode, heads, frames):
     probes, renewals = log.get("probes"), log.get("renewals")
     require(type(probes) is list and len(probes) == len(ticks)*2
             and type(renewals) is list and len(renewals) == len(refresh)*2, "event count")
+    renewal_heights = []
     for event, (ms, src) in zip(renewals, ((t, s) for t in refresh for s in (source, 3-source))):
         require(type(event) is dict and (event["ms"], event["src"], event["before"])
                 == (ms, src, 2*sum(t < ms for t in ticks)), "route refresh")
+        state = next(e for e in reversed(expected) if e["ms"] <= ms)
+        h = state["installed"]
+        require(h == state["target"] == state["contiguous"] and
+                0 <= ms-1000*(heads[h].checkpoint.timestamp-EPOCH) < 4500, "inactive refresh")
+        renewal_heights.append(h)
     heights, counts, exposed = [], Counter(), []
     for i, ms in enumerate(ticks):
         state = next(e for e in reversed(expected) if e["ms"] <= ms)
@@ -138,7 +144,7 @@ def path(doc, source, relay, mode, heads, frames):
             if ms >= 15000 and src == source and verdict == "SENT":
                 exposed.append(ms)
             heights.append(h)
-    checked = frames11.audit(log, heads, heights)
+    checked = frames11.audit(log, heads, heights, renewal_heights=renewal_heights)
     return dict(source=source, relay=relay, mode=mode, outcomes=dict(counts),
                 unseen_withdrawal_ms=exposed, repairs=len(MODES[mode]), **checked)
 

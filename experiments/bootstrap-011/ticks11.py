@@ -12,3 +12,7 @@ def seconds(ms):
     if type(ms) is not int or not 0 <= ms < 1000*(1 << 32):
         raise ValueError("elapsed milliseconds")
     return ((ms << 20)//1000)/(1 << 20)
+
+
+def sample(epoch, ms):
+    return dict(now=epoch+ms//1000, monotonic=seconds(ms), clock_trusted=True)

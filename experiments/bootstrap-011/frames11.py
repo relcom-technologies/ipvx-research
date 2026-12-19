@@ -21,10 +21,11 @@ from transfer import Sender, datagram, message_id
 from bcp.core import Core
 from bcp.journal import Journal
 from bcp.wire import Reject, decode_ethernet, digest
+from ticks11 import sample
 
 
 def _clock(ms):
-    return dict(now=EPOCH+ms//1000, monotonic=ms/1000, clock_trusted=True)
+    return sample(EPOCH, ms)
 
 
 def _receive(core, raw, ms, expected):
@@ -127,7 +128,7 @@ class Replay:
         return raw
 
 
-def audit(log, heads, heights):
+def audit(log, heads, heights, *, renewal_heights=None):
     """Report DATA egress only. Excludes route updates and the unsent candidate."""
     require(type(log) is dict and log.keys() == {
         "source", "relay", "initial", "initial_update", "setup", "queued_at", "stream_id",
@@ -154,6 +155,8 @@ def audit(log, heads, heights):
     require(type(probes) is list and 0 < len(probes) <= 76
             and type(heights) is list and len(probes) == len(heights)
             and type(renewals) is list and len(renewals) <= 12, "event count")
+    if renewal_heights is not None:
+        require(len(renewal_heights) == len(renewals), "renewal state count")
     for event in renewals:
         require(type(event) is dict and event.keys() == {"ms", "src", "ingress", "output", "before"}
                 and type(event["before"]) is int and type(event["ms"]) is int
@@ -176,6 +179,8 @@ def audit(log, heads, heights):
             while j < len(renewals) and renewals[j]["before"] == i:
                 event = renewals[j]
                 require(last <= event["ms"] <= ms and event["ms"] != prior, "renewal order")
+                if renewal_heights is not None:
+                    replay.relay.state = view(initial, heads[renewal_heights[j]])
                 replay.refresh(event)
                 last = event["ms"]
                 j += 1

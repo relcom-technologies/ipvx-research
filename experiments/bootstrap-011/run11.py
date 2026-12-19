@@ -108,10 +108,10 @@ def run(root):
         with tempfile.TemporaryDirectory() as home, ExitStack() as stack:
             deployment(root, source, Path(home), stack)
         require(not Path(home).exists(), "private directory remains")
-    print("Both deployments finished. Replay with verify11.py.")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("usage: run11.py NEW_ABSOLUTE_PUBLIC_DIRECTORY")
     run(Path(sys.argv[1]))
+    print("Both deployments finished. Replay with verify11.py.")

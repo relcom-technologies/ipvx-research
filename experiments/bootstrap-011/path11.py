@@ -12,9 +12,17 @@ from bootstrap import require
 from peer import Peer
 from transfer import datagram, message_id
 from bcp.wire import Reject, decode_ethernet
+from network import EPOCH
+from ticks11 import sample
 
 
 class PathLab(Lab):
+    def _install(self, actor, raw, expected):
+        # All three test actors use the same local millisecond conversion.
+        # Only the clock on the new instance changes, never the base class.
+        actor.clock = lambda: sample(EPOCH, actor.ms)
+        super()._install(actor, raw, expected)
+
     def __enter__(self):
         self.reader = None
         self.log.update(probes=[], renewals=[])

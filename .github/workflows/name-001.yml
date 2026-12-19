@@ -16,6 +16,7 @@ on:
       - 'experiments/bootstrap-008/**'
       - 'experiments/bootstrap-009/**'
       - 'experiments/bootstrap-010/**'
+      - 'experiments/bootstrap-011/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -149,6 +150,11 @@ jobs:
            done
            python3 -I -S -B "$out/inputs-10/collect10.py" "$out/reader10" "$out/answers10.json"
            python3 -I -S -B "$out/review-10/check10.py" "$out/answers10.json")
+          (cd ../bootstrap-011
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B clock11.py > "$out/clock11.json"
+           cmp clock.json "$out/clock11.json"
+           python3 -I -B repeat11.py "$out/repeat11")
       - name: Check the manual, the separate reviewer and the portable source kit
         run: |
           set -eu
