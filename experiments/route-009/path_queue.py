@@ -52,26 +52,29 @@ class TwoPaths(Transit):
         # The flow sees both local sessions regardless of an interior loss.
         return {peer: {sid} for (local, peer), sid in self.sessions.items() if local == n}
 
+    def omit(self, node, at):
+        check(node in self.channel.public and self.stopped is None, "stop target")
+        port.send_value(dict(op="stop", node=node, us=at))
+        check(port.line(64) == b"true\n", "controller did not confirm stop")
+        self.stopped = node
+
     def forward(self, selected, kind, msg, request, plain, at, omit):
         packet = self.emit(selected, kind, msg, request, plain, at)
         for index, (a, b) in enumerate(zip(selected.nodes, selected.nodes[1:])):
             if index and a in self.core:
                 check(packet.action == "FORWARD" and packet.plaintext is None, "relay decision")
                 packet = build.rewrap(packet.frame, *self.counter(a, b), index, self.sign[a])
-            stop = omit and index == 3
+            stop = (omit and index == 3) or b == self.stopped
             raw = self.send(a, b, packet, at, -1 if stop else None)
             if stop:
-                check(b in self.channel.public and self.stopped is None, "stop target")
-                port.send_value(dict(op="stop", node=b, us=at))
-                check(port.line(64) == b"true\n", "controller did not confirm stop")
-                self.stopped = b
+                if b != self.stopped:
+                    self.omit(b, at)
                 return None
-            check(b != self.stopped, "delivery after stop")
             packet = self.receive(a, b, raw, at)
         check(packet.action == "DELIVER" and packet.plaintext == plain, "endpoint content")
         return packet
 
-    def block(self, n, index, at, *, loss=None, retry=False):
+    def block(self, n, index, at, *, loss=None, retry=False, expected=None):
         flow = self.flows[n]
         body, msg = payload(n, index), message(n, index)
         request = digest(body)
@@ -83,7 +86,8 @@ class TwoPaths(Transit):
             selected = flow.initial(at, len(body)+16, **context)
             flow.start(at, selected.nodes, msg, body)
         check(flow.pending.message == msg and flow.pending.digest == request, "logical request")
-        expected = self.backup if retry or flow.avoid else self.primary
+        if expected is None:
+            expected = self.backup if retry or flow.avoid else self.primary
         check(selected.nodes == (expected if n == 1 else expected[::-1]), "endpoint route")
         received = self.forward(selected, 5, msg, request, body, at, loss == "data")
         if received is None:
