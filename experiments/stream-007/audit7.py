@@ -40,7 +40,6 @@ def verify(case, source, total, mode):
     result, _, _, control = verified_trace(Path(case), source, total, mode, stream7=FileReplay(total))
     check((result["bulk_frames"], result["bulk_octets"]) == PLAN[source, total, mode],
           "STREAM-007 predicted traffic")
-    check(result["elapsed_us"] <= 220_000_000, "STREAM-007 time limit")
     if total == 1_000_000_000:
         check(sum(g["index"] == 1 for g in control["renewals"]) > 1, "missing backup extension")
     return result

@@ -229,6 +229,7 @@ def messages():
 class Endpoint:
     seed = None
     receiver = Receiver
+    initial_wait = 5
 
     def __init__(self, config, controls):
         self.lanes = config_lanes(config)
@@ -243,6 +244,8 @@ class Endpoint:
             else:
                 require("Seed" not in config)
                 self.receiver = OpaqueReceiver
+                # The other endpoint may hash the entire object before READY.
+                self.initial_wait = 12
         else:
             require(config.get("Profile", "") in ("", "STREAM-003") and "Seed" not in config)
             self.digest = key(config["Hash"])
@@ -269,7 +272,7 @@ class Endpoint:
     def start(self):
         print("READY", flush=True)
         while not self.lanes[1].until:
-            require(select.select([0], [], [], 5)[0])
+            require(select.select([0], [], [], self.initial_wait)[0])
             self.control()
         self.start_us = self.now()
         require(all(0 <= self.start_us < lane.until for lane in self.lanes))

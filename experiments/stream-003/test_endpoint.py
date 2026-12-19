@@ -284,6 +284,8 @@ class FileProfile(unittest.TestCase):
     def test_role_inputs(self):
         cfg = dict(config(), Profile="STREAM-007", Hash="00" * 32)
         self.assertIs(self.endpoint(cfg).receiver, ep.OpaqueReceiver)
+        self.assertEqual(self.endpoint(cfg).initial_wait, 12)
+        self.assertEqual(self.endpoint(config()).initial_wait, 5)
         self.assertIs(self.endpoint(config()).receiver, ep.Receiver)
         for bad in (dict(cfg, Seed=self.seed.hex()), dict(cfg, Seed=None), dict(cfg, Fault="final"),
                     dict(cfg, Hash="00"), dict(config(), Seed=self.seed.hex())):

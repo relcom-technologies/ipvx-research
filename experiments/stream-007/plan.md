@@ -82,7 +82,7 @@ large sample batch starts 0, 499,988,480, 499,998,720 and 999,997,440.
 Recheck every retained hop, authorization, file range, sequence and ACK.
 Verify all 104 Linux interface deltas for the combined traffic, no
 drops, matching per-direction hashes and lengths, and link removal.
-Require sender, final ACK, receiver and supervisor post-exit readback
+Require sender, final ACK, receiver and driver post-exit readback
 to agree on the file digest. Require five or 97,657 acknowledged
 batches, one switch, no reissued write over retained bytes and a
 successful alternate ACK before the original recovery deadline.
@@ -92,3 +92,13 @@ frame. The control process owns all identities and provisions the
 bulk endpoints. This is a local data-path trial. It does not measure
 independent control planes, physical links, live registry withdrawal
 or an independent implementation. It cannot satisfy IPvX 1.0 alone.
+
+## Preflight clarification
+
+Before any transfer, separate two checks performed after the endpoints
+exit. The unprivileged driver reopens and hashes the complete file.
+The supervisor checks its length after the driver exits. While waiting
+for the first grants, allow the Python receiver 12 seconds to cover the
+driver's 10-second READY wait during sender hashing. All transfer,
+renewal and recovery deadlines stay unchanged. Reject unplanned large
+final-ACK cases before creating the lab.

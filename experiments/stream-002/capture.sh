@@ -17,6 +17,7 @@ case "$mode" in
 esac
 if [[ $# == 6 ]]; then
   [[ "$6" == --ixo3 && ( "$mode" == prefix7 || "$mode" == final ) ]] || exit 2
+  [[ "$mode" != final || "$size" == 40961 ]] || exit 2
   variant=--ixo3
   extra+=(experiments/stream-006/{opening,exchange}.py experiments/stream-007/{objects,native}.py)
 fi

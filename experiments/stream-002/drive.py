@@ -139,7 +139,7 @@ def drive(source, total, fds, mode="", *, transit=False, ixo3=False):
         sys.path.insert(0, str(HERE.parent/"stream-007"))
         from native import NativeControl
         import objects
-        check(not transit and mode in ("prefix7", "final"), "IXO3 mode")
+        check(not transit and (mode == "prefix7" or (mode == "final" and total == 40961)), "IXO3 mode")
         check(shutil.disk_usage("/tmp").free > total+128*1024**2, "insufficient private storage")
         controller, expected, configure = NativeControl, objects.checksum_for, objects.configure
         log["schema"] = "STREAM-007/run/1"
@@ -175,7 +175,8 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False, ixo3=Fa
     if withdrawal:
         report["schema"] = ("STREAM-005" if len(withdrawal) == 5 else "STREAM-004")+"/supervisor/1"
     if ixo3:
-        check(not transit and not withdrawal and mode in ("prefix7", "final"), "IXO3 scope")
+        check(not transit and not withdrawal and
+              (mode == "prefix7" or (mode == "final" and total == 40961)), "IXO3 scope")
         report["schema"] = "STREAM-007/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
