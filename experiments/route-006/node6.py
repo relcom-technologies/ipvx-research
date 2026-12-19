@@ -19,6 +19,16 @@ from mesh import drop
 
 
 class Router(worker.Speaker):
+    schema = "ROUTE-006/node/1"
+    domain = REPORT_DOMAIN
+    failures = FAIL
+
+    def discover(self, peer):
+        return initiates(self.n, peer)
+
+    def first_probe(self):
+        return self.started+HELLO
+
     def __init__(self, n, keys, ports, config, journal):
         super().__init__(n, keys, ports, dict(roster=config["roster"],
                                             origin=config["origin"], quiet=False), journal)
@@ -57,13 +67,13 @@ class Router(worker.Speaker):
         crash = self.restart and generation == 0
         stop = HALT if crash else END
         by_port = {s: peer for peer, s in self.ports.items()}
-        probe = self.started+HELLO
+        probe = self.first_probe()
         timers = []
         if self.n in (1, 2):
             timers = sorted([(self.started+t, "send", j) for j, t in enumerate(ATTEMPTS)] +
                             [(self.started+t, "export", j) for j, t in enumerate(REFRESH)])
         while (now := self.us()) < stop:
-            pending = [peer for peer in self.ports if initiates(self.n, peer)
+            pending = [peer for peer in self.ports if self.discover(peer)
                        and peer not in self.sessions]
             if pending and now >= probe:
                 check(now-probe <= SLACK, "late discovery")
@@ -100,10 +110,10 @@ def while_absent(n, ports, origin, until, log):
             check(len(log) <= 1024, "offline event bound")
 
 
-def child(n, keys, ports, config, generation, segment):
+def child(n, keys, ports, config, generation, segment, router=Router):
     # Only this child instantiates Core. The watchdog never opens its journal.
     with closing(Journal(f"/tmp/local-{n}.sqlite")) as journal:
-        actor = Router(n, keys, ports, config, journal)
+        actor = router(n, keys, ports, config, journal)
         if generation:
             saved = journal.db.execute("SELECT value FROM meta WHERE key='checkpoint'").fetchone()
             check(saved == (actor.point.encode(),), "missing checkpoint at restart")
@@ -114,15 +124,15 @@ def child(n, keys, ports, config, generation, segment):
             os.kill(os.getpid(), signal.SIGKILL)
 
 
-def supervise(n, keys, ports, config):
+def supervise(n, keys, ports, config, router=Router):
     origin, restart = config["origin"], config["restart"]
     check(set(config) == {"origin", "roster", "restart"} and type(origin) is int
-          and type(restart) is bool and (not restart or any(n in f for f in FAIL.values())),
+          and type(restart) is bool and (not restart or any(n in f for f in router.failures.values())),
           "bad setup")
     state = view(config["roster"])
     check(config["roster"][n-1] == worker.public_keys(*keys), "unbound local keys")
     events = []
-    report = dict(schema="ROUTE-006/node/1", node=n, restart=restart,
+    report = dict(schema=router.schema, node=n, restart=restart,
                   checkpoint=state.packet.checkpoint.encode().hex(), events=events)
     check(worker.clock() < origin, "late wrapper")
     print("READY", flush=True)
@@ -135,7 +145,7 @@ def supervise(n, keys, ports, config):
             pid = os.fork()
             if pid == 0:
                 try:
-                    child(n, keys, ports, config, generation, segment)
+                    child(n, keys, ports, config, generation, segment, router)
                 except BaseException:
                     traceback.print_exc()
                     os._exit(1)
@@ -153,12 +163,12 @@ def supervise(n, keys, ports, config):
                 due = observed+GAP
         check(len(events) <= 1024, "local event bound")
     finally:
-        report["signature"] = keys[0].sign(REPORT_DOMAIN+canonical(report)).hex()
+        report["signature"] = keys[0].sign(router.domain+canonical(report)).hex()
         with Path(f"/tmp/node-{n}.json").open("xb") as file:
             file.write(canonical(report)+b"\n")
 
 
-def main():
+def main(router=Router):
     drop()
     n = int(sys.argv[1])
     check(n in PEERS, "unknown node")
@@ -175,7 +185,7 @@ def main():
         setup = sys.stdin.buffer.readline(16_384)
         check(setup.endswith(b"\n") and not sys.stdin.buffer.read(1), "extra startup input")
         sys.stdin.close()
-        supervise(n, keys, ports, json.loads(setup))
+        supervise(n, keys, ports, json.loads(setup), router)
 
 
 if __name__ == "__main__":

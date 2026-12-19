@@ -10,6 +10,7 @@ import socket
 from struct import pack
 import subprocess
 import sys
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -32,13 +33,22 @@ def stop(wrapper):
     cleanup(wrapper)
 
 
-def launch(mode, sockets, stack, report):
+class Exercise(NamedTuple):
+    schema: str
+    program: Path
+    failures: dict
+
+
+DEFAULT = Exercise("ROUTE-006", HERE/"node6.py", FAIL)
+
+
+def launch(mode, sockets, stack, report, exercise=DEFAULT):
     wrappers = {}
     deadline = us() + 20_000_000
     for n in PEERS:
         selected = [sockets[n, peer] for peer in PEER_LINKS[n]]
         fds = tuple(sock.fileno() for sock in selected)
-        cmd = [sys.executable, "-I", "-B", str(HERE/"node6.py"), str(n), *map(str, fds)]
+        cmd = [sys.executable, "-I", "-B", str(exercise.program), str(n), *map(str, fds)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                              env={}, pass_fds=fds, start_new_session=True)
         stack.callback(stop, p)
@@ -49,11 +59,12 @@ def launch(mode, sockets, stack, report):
     check(count == 42 and all(s.fileno() == -1 for s in sockets.values()), "wrapper isolation")
     roster = [json.loads(line(p.stdout, deadline)) for p in wrappers.values()]
     checkpoint = view(roster).packet.checkpoint.encode().hex()
-    store(SETUP, dict(schema="ROUTE-006/setup/1", mode=mode, roster=roster))
+    store(SETUP, dict(schema=exercise.schema+"/setup/1", mode=mode, roster=roster))
 
     origin = us() + 3_000_000
     for n, p in wrappers.items():
-        data = canonical(dict(roster=roster, origin=origin, restart=n in FAIL[mode])) + b"\n"
+        restart = n in exercise.failures[mode]
+        data = canonical(dict(roster=roster, origin=origin, restart=restart)) + b"\n"
         check(p.stdin.write(data) == len(data), "short bootstrap write")
         p.stdin.close()
     ready = []
@@ -100,14 +111,14 @@ def collect(wrappers, origin, taps, report):
     return wires
 
 
-def reconstruct(mode, checkpoint, wires):
+def reconstruct(mode, checkpoint, wires, exercise=DEFAULT):
     tx, rx = ({pair: [] for pair in PAIRS} for _ in range(2))
     for n, path in LOGS.items():
         check(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 1 << 20,
               "wrapper file")
         row = json.loads(path.read_bytes())
-        check(row["schema"] == "ROUTE-006/node/1" and row["node"] == n
-              and row["restart"] is (n in FAIL[mode]) and row["checkpoint"] == checkpoint,
+        check(row["schema"] == exercise.schema+"/node/1" and row["node"] == n
+              and row["restart"] is (n in exercise.failures[mode]) and row["checkpoint"] == checkpoint,
               "wrapper binding")
         last = 0
         # Include every ingress, even frames discarded during boot or a restart.
@@ -136,10 +147,10 @@ def reconstruct(mode, checkpoint, wires):
     return rows
 
 
-def run(mode):
+def run(mode, exercise=DEFAULT):
     check(not any(p.exists() or p.is_symlink() for p in (SETUP, PCAP, PARTIAL, REPORT, *LOGS.values())),
           "existing trial output")
-    report = dict(schema="ROUTE-006/supervisor/1", mode=mode)
+    report = dict(schema=exercise.schema+"/supervisor/1", mode=mode)
     with fabric.fabric(), ExitStack() as stack:
         ports, taps = {}, {}
         for passive in (False, True):
@@ -154,7 +165,7 @@ def run(mode):
         check(len(ports) == len(taps) == 104, "interface count")
         fabric.quiet([*ports.values(), *taps])
         before, local = fabric.counters(), loopback()
-        wrappers, origin, checkpoint = launch(mode, ports, stack, report)
+        wrappers, origin, checkpoint = launch(mode, ports, stack, report, exercise)
         wires = collect(wrappers, origin, taps, report)
         fabric.quiet(list(taps))
         fabric.verify_links()
@@ -162,7 +173,7 @@ def run(mode):
         delta = [y-x for x, y in zip(local, loopback(), strict=True)]
         check(delta == [0]*6, "loopback activity")
         report["loopback_delta"] = delta
-    rows = reconstruct(mode, checkpoint, wires)
+    rows = reconstruct(mode, checkpoint, wires, exercise)
     report.update(audit(rows, wires, before, after))
     report.update(no_ip=True, all_carrier=True, links_removed=True,
                   files={p.name: sha256(p.read_bytes()).hexdigest() for p in (SETUP, PCAP, *LOGS.values())})
