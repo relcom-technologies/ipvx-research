@@ -65,6 +65,124 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  interop-001-go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/interop-001/goreceiver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Check the leased bulk worker offline
+        working-directory: experiments/stream-002
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off
+          test -z "$(gofmt -l *.go)"
+          go test -count=1 .
+          go vet .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
+      - name: Reopen both local port journals after process replacement
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-005
+          (cd ../../name-001 && GOPROXY=off GOTOOLCHAIN=local go vet -tags portlab ./...)
+          python3 -I -B "$lab/exercise.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
+            cmp "$out/results/$worker-answer.json" ../../interop-004/oracle.json
+          done
+      - name: Replay outstanding deliveries after port and source exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-006
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/recover.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+          done
+      - name: Check the portable receiver histories in separate processes
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../interop-005
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/replay.py" "$out/answers"
+          for worker in python go; do
+            cmp "$out/answers/$worker.json" "$lab/oracle.json"
+          done
+      - name: Verify the relay queue and port under interruptions
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../stack-012
+          python3 -I -B "$lab/exercise_relay.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+          done
+      - name: Compare Go slot responses to the ROUTE-009 device exercise
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l routeattempt)"
+          python3 -I -B ../../route-009/device_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          go test -count=1 ./routeattempt/...
+          go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/answer.bin"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
+      - name: Compare all 91 cases, replay and exchange fresh packets
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          python3 -I -B ../../bootstrap-003/make_lab.py "$out/fresh"
+          (cd ../../name-001 && go build -trimpath -o "$out/provision" ./cmd/provision)
+          for n in 1 2; do
+            set -- "$out/fresh/local.bin" "$out/fresh/$n.pcap" "$n" 2000000004 --trusted-test-clock
+            python3 -I -B ../../bootstrap-003/provision.py "$@" > "$out/$n.python"
+            "$out/provision" "$@" > "$out/$n.go"
+            cmp "$out/$n.python" "$out/$n.go"
+          done
+          python3 -I -B ../../bootstrap-004/fresh.py "$out/rotation"
+          for n in 1 2 3 4; do
+            set -- "$out/rotation/local.bin" "$out/rotation/policy.bin" "$out/rotation/old-$n.bin" "$out/rotation/next-$n.bin" "$out/rotation/certificate.bin" "$n" 2000000060 --trusted-test-clock
+            python3 -I -B ../../bootstrap-004/rotate.py "$@" > "$out/rotate-$n.python"
+            "$out/provision" rotate "$@" > "$out/rotate-$n.go"
+            cmp "$out/rotate-$n.python" "$out/rotate-$n.go"
+            cmp "$out/rotate-1.go" "$out/rotate-$n.go"
+          done
+          python3 -I -S -B ../export_inputs.py "$out/inputs.zip"
+          python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
+          cmp "$out/inputs.zip" "$out/rebuilt.zip"
+          python3 -I -S -B -m zipfile -e "$out/inputs.zip" "$out/inputs"
+          (cd ../../stream-002 && IPVX_INPUTS="$out/inputs" go test -count=1 -run '^Test(Notice|Repair)Replay$' .)
+          export IPVX_REQUEST="$out/request.json"
+          python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
+          test -z "$(gofmt -l *.go)"
+          go vet -tags exchange ./...
+          go vet -tags stacklab ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet -tags stacklab ./...
+          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture|^TestRouteNineMixed(Session|Mesh)$' ./...
+          python3 -I -B ../../compact-003/replay_ready.py "$out/ready.jsonl"
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
+          go build -trimpath -o "$out/read" .
+          "$out/read" < "$IPVX_REQUEST" > "$out/answer.json"
+          python3 -I -S -B ../kit.py check "$out/answer.json"
+          python3 -B -m unittest -v test_exchange
+          IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
+          python3 -I -B exchange.py replay "$out/trace.json"
   route-009-late:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -251,121 +369,3 @@ jobs:
           cat "$out/process.log"
           python3 -I -S -B "$lab/process_results.py" "$out/process.log" > "$out/process.json"
           cmp "$out/process.json" "$lab/process-results.json"
-  interop-001-go:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: experiments/interop-001/goreceiver
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.13'}
-      - uses: actions/setup-go@v5
-        with: {go-version: '1.26.x', cache: false}
-      - run: python3 -m pip install -r ../../../bcp/requirements.lock
-      - name: Check the leased bulk worker offline
-        working-directory: experiments/stream-002
-        run: |
-          set -eu
-          export GOTOOLCHAIN=local GOPROXY=off
-          test -z "$(gofmt -l *.go)"
-          go test -count=1 .
-          go vet .
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
-      - name: Reopen both local port journals after process replacement
-        run: |
-          set -eu
-          out=$(mktemp -d)
-          lab=../../bootstrap-005
-          (cd ../../name-001 && GOPROXY=off GOTOOLCHAIN=local go vet -tags portlab ./...)
-          python3 -I -B "$lab/exercise.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
-          cmp "$out/run.log" "$lab/evidence/run.log"
-          for worker in python go; do
-            cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
-            cmp "$out/results/$worker-answer.json" ../../interop-004/oracle.json
-          done
-      - name: Replay outstanding deliveries after port and source exits
-        run: |
-          set -eu
-          out=$(mktemp -d)
-          lab=../../bootstrap-006
-          python3 -B -m unittest discover -s "$lab" -v
-          python3 -I -B "$lab/recover.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
-          cmp "$out/run.log" "$lab/evidence/run.log"
-          for worker in python go; do
-            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
-          done
-      - name: Check the portable receiver histories in separate processes
-        run: |
-          set -eu
-          out=$(mktemp -d)
-          lab=../../interop-005
-          python3 -B -m unittest discover -s "$lab" -v
-          python3 -I -B "$lab/replay.py" "$out/answers"
-          for worker in python go; do
-            cmp "$out/answers/$worker.json" "$lab/oracle.json"
-          done
-      - name: Verify the relay queue and port under interruptions
-        run: |
-          set -eu
-          out=$(mktemp -d)
-          lab=../../stack-012
-          python3 -I -B "$lab/exercise_relay.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
-          cmp "$out/run.log" "$lab/evidence/run.log"
-          for worker in python go; do
-            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
-          done
-      - name: Compare Go slot responses to the ROUTE-009 device exercise
-        run: |
-          set -eC
-          export GOTOOLCHAIN=local GOPROXY=off
-          out=$(mktemp -d)
-          test -z "$(gofmt -l routeattempt)"
-          python3 -I -B ../../route-009/device_kit.py "$out/material"
-          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
-          go test -count=1 ./routeattempt/...
-          go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/answer.bin"
-          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
-          python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
-      - name: Compare all 91 cases, replay and exchange fresh packets
-        run: |
-          set -eC
-          export GOTOOLCHAIN=local GOPROXY=off
-          out=$(mktemp -d)
-          python3 -I -B ../../bootstrap-003/make_lab.py "$out/fresh"
-          (cd ../../name-001 && go build -trimpath -o "$out/provision" ./cmd/provision)
-          for n in 1 2; do
-            set -- "$out/fresh/local.bin" "$out/fresh/$n.pcap" "$n" 2000000004 --trusted-test-clock
-            python3 -I -B ../../bootstrap-003/provision.py "$@" > "$out/$n.python"
-            "$out/provision" "$@" > "$out/$n.go"
-            cmp "$out/$n.python" "$out/$n.go"
-          done
-          python3 -I -B ../../bootstrap-004/fresh.py "$out/rotation"
-          for n in 1 2 3 4; do
-            set -- "$out/rotation/local.bin" "$out/rotation/policy.bin" "$out/rotation/old-$n.bin" "$out/rotation/next-$n.bin" "$out/rotation/certificate.bin" "$n" 2000000060 --trusted-test-clock
-            python3 -I -B ../../bootstrap-004/rotate.py "$@" > "$out/rotate-$n.python"
-            "$out/provision" rotate "$@" > "$out/rotate-$n.go"
-            cmp "$out/rotate-$n.python" "$out/rotate-$n.go"
-            cmp "$out/rotate-1.go" "$out/rotate-$n.go"
-          done
-          python3 -I -S -B ../export_inputs.py "$out/inputs.zip"
-          python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
-          cmp "$out/inputs.zip" "$out/rebuilt.zip"
-          python3 -I -S -B -m zipfile -e "$out/inputs.zip" "$out/inputs"
-          (cd ../../stream-002 && IPVX_INPUTS="$out/inputs" go test -count=1 -run '^Test(Notice|Repair)Replay$' .)
-          export IPVX_REQUEST="$out/request.json"
-          python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
-          test -z "$(gofmt -l *.go)"
-          go vet -tags exchange ./...
-          go vet -tags stacklab ./...
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet -tags stacklab ./...
-          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture|^TestRouteNineMixed(Session|Mesh)$' ./...
-          python3 -I -B ../../compact-003/replay_ready.py "$out/ready.jsonl"
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
-          go build -trimpath -o "$out/read" .
-          "$out/read" < "$IPVX_REQUEST" > "$out/answer.json"
-          python3 -I -S -B ../kit.py check "$out/answer.json"
-          python3 -B -m unittest -v test_exchange
-          IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
-          python3 -I -B exchange.py replay "$out/trace.json"
