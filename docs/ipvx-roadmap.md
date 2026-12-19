@@ -584,6 +584,13 @@ without changing the status of an earlier experiment.
    These are offline sender experiments under assumed trusted updates.
    Delayed publication across participants and independent implementation
    of this candidate remain open.
+   In [512 staggered updates](../experiments/route-009/propagation-method.md)
+   the 14 active participants installed the new state at distinct times.
+   Among 176 unconfirmed starts, 120 had a write at the recipient and
+   56 had none. The [device exercise](../experiments/route-009/README.md#per-node-registry-updates)
+   matched the signed trials on all 512 rows in C99. The first attempt
+   used only the description and timing table. This is still one operator.
+   Live state distribution delays and external implementation remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

@@ -2019,6 +2019,70 @@ See the [PR check](../../.github/workflows/route-009-grants.yml) for
 the clean build. The candidate remains experimental. The existing
 C99 assignment still specifies the original policy.
 
+## Per-node registry updates
+
+A sender can have a pending request even after the receiver has
+written the block. When each participant observed the registry change
+on its own schedule, [512 signed trials](propagation-method.md) gave
+504 starts, 448 writes and 328 confirmations. Of 176 unconfirmed starts,
+120 had a write and 56 had none. The group counts use both endpoint
+journals. The sender saw no remote diagnostic. All trials used a
+simulated clock and trusted updates under one operator.
+
+### Implement from the instructions
+
+Give the implementer only `exercise.zip` from the [builder](propagation_kit.py).
+It contains the [schedule and output format](propagation-exercise.md),
+512 inputs and their inventory. The implementer needs no project
+implementation, test accounts, network or comparison software. Preserve
+their first output before opening `review.zip`. A separate assistant
+context used this process to produce a [C99 decision](propagation.c).
+The result agreed with all the signed runs. See the [limits and
+comparison commands](propagation-tools.md).
+
+| Archive | SHA-256 at `c82f8a70` |
+| --- | --- |
+| exercise.zip | `0a79015c7fcd631d291362ef2ae7b23c03f3191243ad618c7d325b48463bfda5` |
+| review.zip | `eef2456199cd4871316665c7c255e06c0564bb67427e983eda1d25f1765e7c42` |
+| reader.zip | `1604e0d8ff00009fe62d4054f6ac5c1522c00b03161a37b83099e775fe1abc36` |
+
+With base `254471610f9493c2d1dd3b26e005f3fa81e815aa` the first
+two archives were unchanged and the recording reader was
+`5e045f3223455cd00acb50007401c0b111900898de76dd46d29c334d9889b868`.
+The reader includes shared BCP and route source.
+
+### Reproduce the per-node comparison
+
+Use a fresh checkout with Python 3.13, the locked BCP dependencies
+and Node.js 22. Install the contract dependencies during preparation.
+The remaining steps run offline. The C program consumes only well-formed
+exercise inputs. The recording reader consumes the public frames and
+the separately recorded local observations.
+
+```sh
+set -eu
+umask 077
+ulimit -c 0
+out=$(mktemp -d)
+lab=experiments/route-009
+(cd contracts/bcp02 && npm ci --ignore-scripts --no-audit --no-fund)
+python3 -B -m unittest discover -s "$lab" -p test_propagation.py -v
+python3 -IB "$lab/propagation_kit.py" "$out/material"
+for part in exercise review reader; do
+  python3 -ISB -m zipfile -e "$out/material/$part.zip" "$out/$part"
+  (cd "$out/$part" && shasum -a 256 -c SHA256SUMS.txt)
+done
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/propagation.c" -o "$out/device"
+"$out/device" < "$out/exercise/cases.txt" > "$out/device.txt"
+cmp "$out/device.txt" "$out/review/expected.txt"
+python3 -IB "$lab/grant_evm.py" "$out/evm"
+cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
+python3 -IB "$lab/propagation_run.py" "$out/evm/effective.json" "$out/records"
+cmp "$out/device.txt" "$out/records/answer.txt"
+python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
+python3 -IB "$lab/propagation_controls.py" "$out/records"
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

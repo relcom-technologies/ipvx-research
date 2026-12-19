@@ -90,3 +90,102 @@ The combined tree `1ba0654afa8e1a2db80353d02e027682811d910e`
 has that file at blob `57a41688b755a98b8e8f76cd024ba04fe20c0c3e`.
 Check whether restoring just this input from the same tree is sufficient
 to run the original suite unchanged. Keep both signed series intact.
+
+## Recorded results
+
+Restoring the missing Dockerfile alone was sufficient. The same 80
+tests passed. The [four new checks](test_propagation.py) cover all
+publication boundaries, assembly of the separate materials, each
+position at which processing ends and the corresponding journal counts.
+
+The [timed BCP runner](propagation_run.py) used the original pinned
+effective reads for the first run. For the repeat, the combined source
+regenerated those bytes in MemoryEVM. Both runs used Darwin arm64,
+Python 3.13.1 and cryptography 50.0.2. The [public reader](propagation_wire.py)
+and [complete comparison](propagation_review.py) at
+`c82f8a70a2341df3fd511d1df3ad538b425402d0` reproduced the
+[first normalized report](propagation-first.json) in a separate archive.
+The four changes, both directions, both propagation orders, 16 ticks
+and two offsets occurred once each in the Cartesian product.
+
+### What the endpoints recorded
+
+These are counts **per series**. Direction refers to the request, so
+the same permission can carry either DATA or RECEIPT depending on origin.
+
+| Change | Trials | Started | Written | Confirmed | Pending at sender |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Register an unrelated node | 128 | 128 | 128 | 128 | 0 |
+| Withdraw an unlisted edge | 128 | 128 | 128 | 128 | 0 |
+| Withdraw the DATA permission | 128 | 124 | 68 | 68 | 56 |
+| Withdraw the RECEIPT permission | 128 | 124 | 124 | 4 | 120 |
+| Total | 512 | 504 | 448 | 328 | 176 |
+
+All five predicted outcome counts matched. Each series recorded 7,168
+checkpoint installations, 6,840 application decisions and 48,888 sends
+(34,439,328 Ethernet bytes). Of the 176 requests pending at the sender,
+56 had no write and 120 had one write. In 64 of the latter cases the
+receiver could no longer start a receipt. In the remaining 56 a receipt
+started and a subsequent participant declined it. The receiver's prior
+write survived both outcomes. The run did not attempt a retry.
+
+For example, cases 79 and 80 put the publication at the last DATA
+decision or one microsecond later. In 79 seven sends led to no delivery.
+In 80 a single write and a receipt completed. The separate return
+boundary in cases 113 and 114 changed the number of receipts sent,
+while both cases retained a single write. These are model timestamps
+under a prescribed ordering. They are not measured live scheduling
+precision.
+
+**Application interpretation.** Keep "not started", "awaiting
+confirmation" and "confirmed" distinct. The local request journal alone
+cannot attest a remote write. Do not infer the remote outcome from
+silence. The breakdown above uses observations on both sides. A signed
+frame confirms the signed fields and the encrypted bytes checked by
+the replay. The controller supplies times and publication order. The
+recipient's private processing and the actual journal entries were
+observed during the trial. The reader models those effects using known
+test inputs. It cannot independently attest them.
+
+### First implementation from the exercise
+
+A separate context of the same assistant received only the exercise
+and the [generated inputs](propagation_cases.py). Its first [C99
+implementation](propagation.c) built with Apple Clang 21.0.0 on Darwin
+arm64 and produced 13,772 bytes. The [original output](propagation-first.txt)
+was frozen before comparison. All 512 rows matched the BCP participants
+byte for byte, including terminal tick, node, send counts and delivery
+and confirmation flags. No ambiguity was reported. The C program
+expects well-formed exercise inputs and only models application decisions.
+It uses no BCP implementation and has no access to the actual journals.
+This is one project team on one host. Third-party implementation,
+device tests, independent operators and live publication delays are open.
+
+### Evidence identifiers
+
+The raw manifest for each series hashes 512 lines in ascending case
+order. Each line contains the lowercase SHA-256 of exactly one JSON
+record, two spaces, its three-digit filename with .json and LF. The
+effective.json and answer.txt inputs have their own digests. Public
+and local digests each hash a canonical JSON list of the corresponding
+per-case digests. Public traces retain the event order, simulated times,
+node identifiers, packet metadata, paths and lengths. Local observations
+contain installation times and checkpoints, decisions and final counts.
+The manifests differ as expected with new random packet and session
+identifiers. The synthetic node registrations are fixed.
+
+| SHA-256 input | Value |
+| --- | --- |
+| First manifest | `e0a17de11f2bcaa7cbcf84380aa261e71e329f68f26bdeabf42d76eb699544de` |
+| Repeat manifest | `cd494079b73c0afc70b7125c568f02cba7ad53161ca676c789ff6e47d4463c3f` |
+| Public trace summary | `405e90efe7d1b004c01a61670e1cb4ad8abff422160c3c66d4cffc23721064d8` |
+| Local observation summary | `2f639826909c2167b53038be24773111a3eafd7ee8dbcb7338be4c4b80b90e05` |
+| First answer | `65f9d5b10180ed3182bdc423428fbc8b95672f2c9dcbd07a48aec8f5a993bf6e` |
+| Assignment input | `77ff1fe90dbba9fbd11a22d82184a5e4de88b68b04e6bdb8199bcd1176b60e21` |
+
+[Six consistency checks](propagation_controls.py) on copies of case 1
+detected a changed installation time, local height, write count, arrival
+time, omitted frame and extra field. The reader requires the pinned
+effective reads and complete local declarations. It cannot authenticate
+local claims simply by matching a digest. See the [reproduction
+instructions](README.md#per-node-registry-updates).
