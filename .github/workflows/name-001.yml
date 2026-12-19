@@ -234,6 +234,40 @@ jobs:
           export IPVX_NINE_RECORDINGS="$out/inner"
           python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
           (cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
+  route-009-active:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+      - name: Check the active router clock and port replacements with fresh test keys
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          bash "$lab/active_build.sh" "$out/task" "$out/active"
+          wasm="$out/active/router.wasm"
+          node "$lab/router-js/active_clock.mjs" "$out/task" "$wasm" > "$out/clock.json"
+          python3 -IB "$lab/active_trial.py" "$wasm" "$out/normal"
+          python3 -IB "$lab/active_delays.py" "$wasm" "$out/delays"
+          python3 -ISB "$lab/active_check.py" "$wasm" "$out/clock.json" "$out/normal" "$out/delays"
   route-009-links:
     runs-on: ubuntu-latest
     timeout-minutes: 10
