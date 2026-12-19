@@ -41,3 +41,23 @@ exit. Require 15 accepted trials, 90 completed request/receipt exchanges,
 observations and 1,260 distinct public keys. Verify the queue's reference
 counts and dispositions. Report limits of what the trial establishes.
 The evidence itself contains no proof of process death or authorship.
+
+## Additional direct neighbour comparison
+
+After the specification-only trial, retain the first source separately.
+Run the five schedules once with JavaScript at 7 and Go at 13, then once
+with the roles reversed. Use the original `pair` interface and the same
+release of the queue. The 40 remaining nodes, including both endpoints,
+use the existing Python implementation. Keep the two participant keys
+and processes separate. No participant should be told the other language,
+future schedule or expected answers. If an adapter is needed, document it
+and keep it out of the frozen implementation.
+
+Require ten new recordings, 60 exchanges, 12 confirmed process
+replacements and 20 clean final exits. In each orientation expect 280
+readiness samples, 5,452 frames and 11,721 events. Check the two directions
+of the 7–13 link using its actual signed transmissions. Require DATA and
+RECEIPT from both sides after recovery as well as a verified handshake.
+Replay each recording with the original data reviewer. Check fresh public
+registrations across the extra trials and keep failures. Do not treat
+success as independent external participation.
