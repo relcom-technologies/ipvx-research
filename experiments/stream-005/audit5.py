@@ -108,6 +108,7 @@ def replay(args, control, lanes, run, rows):
         if op in ("probe", "collect") or (op == "send" and not gate.allowed):
             check(0 <= after-origin <= 500_000, "decision bound")
             times["challenges_us"] = after-origin
+        last = after
     check(last <= run["done_us"] and position[3-source] == run["size"] and
           position[source] == (TOTAL if run["size"] == TOTAL else 2*BATCH), "completion")
     observed = [r["events"]["observed"]-origin for r in rows.values() if "observed" in r["events"]]

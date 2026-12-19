@@ -57,6 +57,7 @@ def trial(source, active, hold, mode, loss):
                           for row in control["renewals"]],
                 issued_us=run["issued_us"], ready_us=run["ready_us"], deadline_us=run["deadline"],
                 calls=calls, installed_us=installed, queued_us=workers[holder]["events"]["queued"],
+                settled_us=run["settled_us"],
                 samples={str(n): [dict(raw=s["raw"], us=s["us"]) for s in row["samples"]]
                          for n, row in workers.items()})
 

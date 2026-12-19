@@ -75,3 +75,33 @@ queue and this schedule. Other workers are scheduled, the holder has
 an explicit requirement to refresh, the two copy omissions are
 injected, and all privileges and keys are managed by one operator.
 There is no claim of general packet loss tolerance or cross-site timing.
+
+## Stop and amendment before resumption
+
+The [initial run](https://github.com/relcom-technologies/ipvx-research/tree/e1097dad74067c0fa44271d7b06988e69a183711/experiments/stream-005)
+produced both `a-0-data-keep` cases. The original checker failed to
+advance its preceding-command timestamp. Its per-command deadline
+checks still applied, but the inter-command order check was incomplete
+and the reported remaining grant used the second refresh's end.
+Retain the [first](stopped/prior-one.json) and
+[second](stopped/prior-both.json) superseded summaries. Replay every
+command sequentially before accepting either capture. With the last
+command finish as reference, 4,405,771 and 4,193,016 microseconds
+remained. No other metric changed. Do not rerun these two cases.
+
+The running series stopped independently at `a-0-data-data-one` before
+the first worker grant. The [control ledger](stopped/control.json) and
+[348 frames](stopped/control.pcap) show two refreshes from 2,565,858
+to 3,075,479 microseconds. The span of 509,621 microseconds exceeded
+the strict 500,000 microsecond setup window. The
+[partial record](stopped/run.json) contains the initial projection.
+No queue or revocation measurement exists for that attempt. The
+failure archive used the name `transfer.pcap` before the supervisor's
+normal rename. Preserve those same bytes as `control.pcap` for replay.
+The cause of the scheduling delay is unknown.
+
+After committing the correction, resume in a new private directory
+at the stopped case with fresh sessions. Retain the same worker,
+setup limit, queue cutoff, challenge bound and ordering. Allow the
+host to settle between trials. Check each trace before advancing,
+stop on any further discrepancy and preserve all partial records.
