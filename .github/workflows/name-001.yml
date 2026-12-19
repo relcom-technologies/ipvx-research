@@ -101,6 +101,20 @@ jobs:
           (cd experiments/interop-001/goreceiver && go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/go.bin")
           cmp "$out/c.bin" "$out/go.bin"
           python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+      - name: Review mixed Go and Python Ethernet evidence offline with both readers
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B "$lab/mixed_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          digest=$(python3 -I -S -c 'import json,sys; print(json.load(open(sys.argv[1]))["executable_sha256"])' "$lab/mixed-ethernet-results.json")
+          python3 -I -B "$out/review/$lab/mixed_review.py" "$lab/mixed-ethernet" "$digest" > "$out/replay.json"
+          cmp "$out/replay.json" "$lab/mixed-ethernet-results.json"
+          export IPVX_NINE_RECORDINGS="$out/inner"
+          python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
+          (cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8

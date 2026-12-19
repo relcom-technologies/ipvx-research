@@ -670,6 +670,121 @@ on those CPUs. The Ethernet trials used one Python implementation under
 one administration. Physical devices, separate operators, arbitrary
 delivery schedules and a manufacturer implementation remain open.
 
+## Go and Python on isolated Ethernet
+
+One Go transit process replaced Python at node 7 in twelve trials,
+then at node 13 in twelve more. Each trial ran 41 Python routers and
+one Go router on the same 52 private Linux Ethernet pairs. Both
+implementations sent and received delayed replies. No wire field
+changed. The [method](mixed-ethernet-method.md) was fixed at
+`f2164db0dd19147b89b201686248fdd8012d1710` before capture.
+The [worker](../interop-001/goreceiver/route_nine_ethernet_linux_test.go),
+[watchdog adapter](mixed_ethernet.py), [build](mixed-build.sh) and
+[launcher](mixed-capture.sh) ran from
+`8b73c9e1fa18176d08912de44e3db07709bac72d`.
+
+| Go position | Trials | Frames | Receiver delay (ms) | Late replies rejected by Go | Exchanges |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 | 12 | 13,070 | 3195.558–3209.839 | 6 | 72 |
+| 13 | 12 | 13,070 | 3183.005–3213.698 | 6 | 72 |
+
+The [index](mixed-ethernet-results.json) binds the [24 recordings](mixed-ethernet/)
+and 2,016 fresh public keys. Across 26,140 frames the endpoints completed
+144 exchanges and made 48 expected initial refusals. Request to receipt
+took 12.827–62.103 ms. Each trial had one recovery retry on 7–13.
+Both ends agreed on all 52 final sessions in every replay. All 24 delayed
+replies were authenticated and classified as superseded, twelve on each
+implementation. All 96 final DATA and RECEIPT hops across 7–13 used the
+second session. There were no intentional losses or kernel drops. The
+watchdogs separately accounted for 96 advertisements during downtime.
+
+Watchdog histories show 32 child replacements, 16 of them at the Go
+position. The last required return reached a restarted child
+3.592486–3.629406 s after its new boot. The Go worker signed
+40 generation receipts. Recounting its transmissions and transitions
+gave 94 local installations, including 14 replacements within a generation,
+and 12 locally transmitted short return advertisements.
+
+One additional capture of go7/single-challenge-installed was incomplete.
+Several workers reported an event bound and the output writer ran out
+of space. The [retained prefix](incomplete/go7-single-challenge-installed.tar.part)
+is a rejection control outside the series. The [incident record](mixed-ethernet-first.md)
+describes the recovery and repeat. The completed repeat used the same
+binary and image. No session conclusion is drawn from the failed capture.
+
+### Reproduce the offline check
+
+Use Python 3.13 with the dependencies in bcp/requirements.lock and
+Go 1.26. Run from the checkout root. The [artifact builder](mixed_kit.py)
+generates three separate packages with SHA-256 inventories. Give the
+[exercise](mixed-ethernet-exercise.md) alone to the implementer first.
+It includes the prior wire and registry rules, a checkpoint example and
+the local Linux worker contract. It contains no implementation or trial
+answers. After freezing their source, an operator can use the separate
+[lab instructions](mixed-ethernet-lab.md) on their own equipment. Give
+the [reviewer](mixed-ethernet-review.md) only recordings, digests and
+sanitized notes. Never ask a reviewer to run a submitted executable.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+digest=f4e9d180ff135067019eaab7d58ce3081731a33a4a63eefacee259cbd5d8abe6
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -I -B "$lab/mixed_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+python3 -I -B "$out/review/$lab/mixed_review.py" "$lab/mixed-ethernet" "$digest" > "$out/replay.json"
+cmp "$out/replay.json" "$lab/mixed-ethernet-results.json"
+export IPVX_NINE_RECORDINGS="$out/inner"
+python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
+(cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
+```
+
+The [Python reader](mixed_review.py) checks the observations against
+the all-Python controls and [recounts the worker events](mixed_observations.py)
+from signed histories and wire bytes. A signed receipt binds the segment
+from boot to halt or finish. The watchdog's downtime log is outside that
+segment. The [exporter](mixed_export.py) checks both archive digests
+against the locally recomputed result before passing only the original
+45 inner files per case to the
+[Go reader](../interop-001/goreceiver/route_nine_capture_test.go).
+The [second check](mixed-crosscheck.md) was designed while capture was
+in progress. Its development run covered the first placement. Its full
+run checks both placements without the Python decisions or generation
+receipts. The conditional replay9 source stays out of the lab binary.
+
+### Recreate this project's lab
+
+For a fresh experiment with the project worker, run the following in
+Bash from the checkout root in a disposable ARM64 lab. Then use the
+[recording loop](mixed-ethernet-lab.md#capture) with the resulting
+variables. Use the new digest and recordings in the Python review.
+Fresh identities and clock readings will change the result bytes.
+Only replay the published data when comparing with the retained index.
+
+```bash
+set -euo pipefail
+out=$(mktemp -d)
+bash experiments/route-009/mixed-build.sh "$out"
+image=$(cat "$out/image.txt")
+digest=$(cat "$out/executable.sha256")
+```
+
+The recorded Go 1.26.4 binary was reproduced byte for byte with the
+same toolchain after adding the offline Go reader. The original image
+ID was `sha256:b9fc9f650fcd47b40d6f0d25c82f222cb71aae10f45e629482940809e090f48f`.
+The Alpine package set can change on subsequent builds. The lab and
+reviewer packages also contain shared code from their checkout, including
+the route selector. Retain the source revision with their hashes.
+
+The watchdog and worker share a synthetic test identity. Signatures
+support data consistency checks. They do not prove which process ran,
+which executable was loaded or how the OS terminated it. The Go reader
+shares protocol code with the project worker. Go expiry checks use
+elapsed milliseconds. These trials cannot establish microsecond expiry
+behaviour, arbitrary network reordering, hardware timing, implementation
+by an outside manufacturer or agreement between independent operators.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)

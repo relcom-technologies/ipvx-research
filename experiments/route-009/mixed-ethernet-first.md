@@ -44,3 +44,15 @@ image ID was available and the host reported 5.2 GiB free before resuming.
 Repeat the outstanding schedules under the original limits and check
 that the previously successful sample still verifies. No change in
 system settings, test clocks, router code or admission rules is needed.
+
+## Outcome after recovery
+
+The previously incomplete go7/single-challenge-installed case completed
+on repeat with 1,088 frames, six exchanges and a 3,201,581 us hold.
+All 24 complete trials including the earlier go7/single-challenge-pending
+sample passed the Python review. The extra Go check first replayed the
+twelve go7 cases using a temporary test selection. The unmodified full
+reader then verified all 24 inner recordings. Neither reader counted
+the incomplete prefix as a trial. The local kit comparison initially
+stopped when a shell loop reused zsh's path variable. Rerunning the
+file comparison with a different variable matched all 25 fixture inputs.

@@ -62,6 +62,52 @@ class Counters(unittest.TestCase):
 
 
 class Captures(unittest.TestCase):
+    def test_recorded_restart_and_observed_decision(self):
+        manifest = json.loads((HERE/"mixed-ethernet-results.json").read_bytes())
+        case = "cross-confirm-installed"
+        trial, = [r for r in manifest["trials"] if r["placement"] == 13 and r["case"] == case]
+        path = HERE/"mixed-ethernet"/"go13"/(case+".tar")
+        used, expected = controls()
+        result = one(path, case, 13, manifest["executable_sha256"], used, expected[case])
+        self.assertEqual(result, trial)
+        self.assertEqual(len(used), 1008+84)
+        self.assertEqual(result["router"]["superseded"], 1)
+        self.assertEqual(result["router"]["restarts"], 1)
+        self.assertEqual(len(result["router"]["receipt_sha256"]), 2)
+        with self.assertRaisesRegex(ValueError, "generation receipt mismatch"):
+            one(path, case, 13, "00"*32, set(), expected[case])
+
+    def test_envelope_requires_exact_generations(self):
+        root = HERE/"mixed-ethernet"/"go7"
+        pair = (root/"single-challenge-pending.tar").read_bytes()
+        single = (root/"passive-confirm-installed.tar").read_bytes()
+        self.assertEqual(set(envelope(pair, 2)), {"ethernet.tar", "go-0.json", "go-1.json"})
+        self.assertEqual(set(envelope(single, 1)), {"ethernet.tar", "go-0.json"})
+        for raw, count in ((pair, 1), (single, 2), (pair+b"extra", 2),
+                           (pair.replace(b"go-1.json", b"go-0.json", 1), 2)):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                envelope(raw, count)
+
+    def test_capture_handoff_is_separate(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from mixed_kit import build, shared
+        material = build()
+        self.assertEqual(set(material), {"exercise.zip", "review.zip", "lab.zip"})
+        for name, raw in material.items():
+            with ZipFile(BytesIO(raw)) as archive:
+                files = {f: archive.read(f) for f in archive.namelist() if f != "SHA256SUMS.txt"}
+                self.assertEqual(shared.manifest(files), archive.read("SHA256SUMS.txt"))
+                if name == "exercise.zip":
+                    self.assertEqual(set(files), {"START.md", "TRANSIT.md", "NOTES.md", "registry.json",
+                                                  "checkpoint-example.json", "parameters.json",
+                                                  "wire-format.json"})
+                else:
+                    self.assertEqual(sum(f.endswith(".tar") for f in files),
+                                     12 if name == "review.zip" else 0)
+                    self.assertEqual("experiments/route-009/mixed_review.py" in files, name == "review.zip")
+                    self.assertEqual("experiments/route-009/mixed-capture.sh" in files, name == "lab.zip")
+
     def test_reject_incomplete_observation(self):
         prefix = (HERE/"incomplete"/"go7-single-challenge-installed.tar.part").read_bytes()
         self.assertEqual(sha256(prefix).hexdigest(),
