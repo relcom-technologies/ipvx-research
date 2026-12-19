@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "dc30c9992607bc46",
-      "source": "258 событий по HX-0258; авторы, основания, проверки и ограничения.",
+      "id": "9d0b63644033ff27",
+      "source": "259 событий по HX-0259; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ff4bb5e8e042e12b",
-      "source": "498.3 КиБ · 12 файлов",
+      "id": "46860e315c9f7077",
+      "source": "500.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "6cda89faf31364e6",
-      "source": "HX-0258 · Замена двух маршрутизаторов в INTEROP-007",
+      "id": "971d239db279008b",
+      "source": "HX-0259 · Самостоятельный выбор маршрута на 42 узлах в ROUTE-005",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "2d60eec464e6086c",
-      "source": "Я заменил пересылку на узлах 4 и 27 модулем на C99, написанным по открытому комплекту и описанию интерфейса. Первая версия совпала с эталоном в двух наборах по 198 сценариев и воспроизвела 2 602 пересылки из прежних записей. Десять коротких передач и обе передачи по 1 ГБ завершились после остановки узла 7. Подтверждение по другому пути пришло за 1,004935 и 5,008242 секунды с учётом ожидания.",
+      "id": "050417788f7a0fe5",
+      "source": "В трёх опытах 42 процесса сами создавали ключи, устанавливали 52 соседских сеанса и обменивались объявлениями. При пропуске обновлений основной ветви обе стороны выбрали запасную из шести доступных путей. Когда устарели все пути, отправители остановились. Свежие объявления восстановили основной маршрут. На 1 799 кадрах проверки на Python и Go подтвердили 16 обменов и восемь отказов по подписанным журналам.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,119 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "6b5e06cd31dc951d",
-      "source": "Смена промежуточного узла проверяет, сможет ли производитель пересылать кадры без ключей содержимого. Когда пропало последнее подтверждение, получатель уже имел весь файл. Он повторно проверил 2 560 байт и подтвердил результат без второй записи. В комплект вошли отдельное задание на пересылку и пустая форма для 978 операций.",
+      "id": "dc194a40f8afe6ce",
+      "source": "После запуска наблюдатель не указывал узлам пути. В контрольной копии продление только местного срока хранения снова давало 12 путей. Это отделяет устаревание маршрута от отзыва разрешения. В комплекте для разработчиков есть открытые ключи, кадры и время каждого перехода. Решения узлов оставлены у проверяющего.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f10087874df8669f",
+      "source": "experiments/route-005/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b108f606a9ea994f",
+      "source": "experiments/route-005/profile5.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "af1f1339923b12ed",
+      "source": "experiments/route-005/worker.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "91373b6d78bb87ab",
+      "source": "experiments/route-005/run.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "03a5106cc800ba55",
+      "source": "experiments/route-005/results.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b8cdbaccb86183a6",
+      "source": "experiments/route-005/evidence/full/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aa98fccf1c4e488a",
+      "source": "experiments/route-005/evidence/primary/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6577dee3f52a2042",
+      "source": "experiments/route-005/evidence/both/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ba150b38bf85d921",
+      "source": "experiments/route-005/audit_routes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ee0e4487effacbf0",
+      "source": "experiments/route-005/protocol.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ffd447e4f9be51de",
+      "source": "experiments/route-005/test_workers.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5305e1cfaf3454c3",
+      "source": "experiments/route-005/test_captures.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "56278a4f09dffd9d",
+      "source": "experiments/interop-001/goreceiver/route_five_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "18a8c0269a01e5f8",
+      "source": "Запуск 56d889c58a6f5adebf595396fe376482d530426b, проверка c5be390f7e4073d53e22edff8d691ef1dc94a7a2. Одна команда разработала стенд и обе проверки. Один оператор задал начальный реестр, часы и схему связей. Получение содержимого подтверждают подписи конечных узлов. Опыт с сообщениями по 208 байт не проверял самостоятельное продление больших передач и совместимость между операторами.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6cda89faf31364e6",
+      "source": "HX-0258 · Замена двух маршрутизаторов в INTEROP-007",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2d60eec464e6086c",
+      "source": "Я заменил пересылку на узлах 4 и 27 модулем на C99, написанным по открытому комплекту и описанию интерфейса. Первая версия совпала с эталоном в двух наборах по 198 сценариев и воспроизвела 2 602 пересылки из прежних записей. Десять коротких передач и обе передачи по 1 ГБ завершились после остановки узла 7. Подтверждение по другому пути пришло за 1,004935 и 5,008242 секунды с учётом ожидания.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6b5e06cd31dc951d",
+      "source": "Смена промежуточного узла проверяет, сможет ли производитель пересылать кадры без ключей содержимого. Когда пропало последнее подтверждение, получатель уже имел весь файл. Он повторно проверил 2 560 байт и подтвердил результат без второй записи. В комплект вошли отдельное задание на пересылку и пустая форма для 978 операций.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2ff9be379c9b83ad",
@@ -5072,29 +5177,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "d97cb3af25f2b2fa",
       "source": "Первая версия 40c166ab57a679c472ebfc6070993f773f761c98, запуск f56f1dde566cd3a1189c617bbdb7c02d210089c8, проверка ff614a6a746b755c190e5045bd152fd0655dc0ca. Одна команда, один оператор, общий контроллер и тестовый реестр. Для больших файлов сохранены отдельные кадры, счётчики и контрольные суммы. Опыт не доказывает независимость разработчиков или готовность IPvX 1.0.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "da961760042460f6",
