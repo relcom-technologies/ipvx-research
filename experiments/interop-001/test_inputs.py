@@ -106,8 +106,9 @@ class PublicInputs(unittest.TestCase):
             self.assertTrue(sender["attempt"] <= item["kill_confirmed_us"] <= sender["retry"])
             self.assertGreaterEqual(sender["retry"]-sender["attempt"],
                                     5000000 if mode == "final" else 1000000)
-            self.assertLessEqual(sender["recovered"]-sender["attempt"],
-                                 7000000 if mode == "final" else 2000000)
+            self.assertLessEqual(sender["retry"], sender["recovered"])
+            self.assertLess(sender["recovered"]-sender["attempt"],
+                            7000000 if mode == "final" else 2000000)
             frames = [r for samples in item["samples"].values() for r in samples]
             self.assertEqual(len(frames), count)
             self.assertTrue(all(set(r) == {"us", "raw"} for r in frames))

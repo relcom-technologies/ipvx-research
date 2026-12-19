@@ -251,13 +251,14 @@ class ClockedSender(ep.Endpoint):
         self.clock = 10
         self.events = {}
         self.log = []
+        self.lanes = [Mock(until=10_000_000), Mock(until=10_000_000)]
         self.total = 40961
         self.digest = ep.source_digest(self.total)
 
     def now(self):
         return self.clock
 
-    def send(self, index, first, position, data):
+    def send(self, index, first, position, data, *, deadline):
         self.log.append((index, first, position))
 
     def receive(self, deadline):
@@ -271,6 +272,77 @@ class ClockedSender(ep.Endpoint):
 
 
 class Sender(unittest.TestCase):
+    def test_expired_alternate_stops_before_switch(self):
+        sender = ClockedSender({(0, 0)})
+        sender.lanes[1].until = sender.clock + 1_000_000
+        with self.assertRaises(ValueError):
+            sender.transmit()
+        self.assertEqual(sender.events, {})
+        self.assertEqual([lane for lane, _, _ in sender.log], [0]*8)
+
+    def test_data_deadline_after_sealing(self):
+        sender = ep.Endpoint.__new__(ep.Endpoint)
+        sender.total = 40961
+        sender.lanes = ep.config_lanes(config(source=1, node=1))
+        lane = sender.lanes[0]
+        lane.grant(4_000_000, 0)
+        lane.sock = Mock()
+        lane.sock.send.side_effect = len
+        sender.now = Mock(return_value=0)
+        seal = lane.tx.seal
+        times = iter((999_999, 1_000_000))
+
+        def delayed(*args):
+            raw = seal(*args)
+            sender.now.return_value = next(times)
+            return raw
+
+        with patch.object(lane.tx, "seal", side_effect=delayed), self.assertRaises(ValueError):
+            sender.transmit()
+        lane.sock.send.assert_called_once()
+        self.assertEqual(lane.tx.frames, 1)
+
+    def test_ack_acceptance_after_body_check(self):
+        # Exercise the original path, the retry itself and a later batch on lane 1.
+        for lost in (None, 40960, 0):
+            for lease in (False, True):
+                for delta in (-1, 0):
+                    with self.subTest(lost=lost, lease=lease, delta=delta):
+                        self.check_acceptance(lost, lease, delta)
+
+    def check_acceptance(self, lost, lease, delta):
+        sender = ClockedSender(set() if lost is None else {(0, lost)})
+        receive = sender.receive
+        clock = Mock()
+
+        class Body(bytes):
+            def __eq__(self, expected):
+                valid = super().__eq__(expected)
+                sender.now = clock  # Time passes while checking the final digest.
+                return valid
+
+        def delayed(deadline):
+            packet = receive(deadline)
+            if packet is None or packet[3] != sender.total:
+                return packet
+            lane = sender.lanes[packet[0]]
+            if lease:
+                lane.until = sender.clock + 100
+            clock.return_value = min(deadline, lane.until) + delta
+            return (*packet[:-1], Body(packet[-1]))
+
+        sender.receive = delayed
+        if delta == 0:
+            with self.assertRaises(ValueError):
+                sender.transmit()
+            if lost == 40960:
+                self.assertNotIn("recovered", sender.events)
+        else:
+            sender.transmit()
+            if lost == 40960:
+                self.assertEqual(sender.events["recovered"], clock.return_value)
+        clock.assert_called_once_with()
+
     def test_timers(self):
         for lost in (0, 10240, 20480, 30720, 40960):
             sender = ClockedSender({(0, lost)})

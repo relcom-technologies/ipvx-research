@@ -74,6 +74,10 @@ not represent a billion bytes of individual BCP 0.2 DATA messages.
 
 ## Replay contract for a separate implementation
 
+The [sender deadline clarification](../stream-003/README.md#sender-deadline-clarification)
+applies to this replay. The recovery ACK must be accepted strictly
+before two seconds have elapsed since the first attempt.
+
 Use [inputs.json](evidence/inputs.json) and the four control captures it
 names. Check each SHA-256 first. Use the initial public registry, test key
 seeds, clock and Ethernet interface map in [ROUTE-003](../route-003/README.md).

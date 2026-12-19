@@ -107,6 +107,30 @@ inside `experiments/stream-003` for the Python schedule. These are offline tests
 The Ethernet results below retain the original binary identity. They
 do not measure queue delay at individual workers or exercise this fix.
 
+## Sender deadline clarification
+
+The earlier plans used the word “within”. For subsequent work use
+the exclusive limits in the [sender contract](../interop-009/sender.md).
+Measure from the original send, including time spent waiting for a
+renewal or a retry. Require elapsed time below 1,000,000 µs for a
+regular ACK or 5,000,000 µs for a final ACK. The corresponding bounds
+for recovery are 2,000,000 and 7,000,000 µs. A switch may begin at
+the initial deadline only with a live alternate grant.
+
+The Go worker previously allowed equality at ACK acceptance. Both
+offline readers also accepted equality in the recovery timestamp.
+The Go and Python senders now check the deadline and grant together
+before submitting DATA and again after checking the ACK contents.
+The latter sample determines acceptance. These checks cover application
+decisions. They cannot establish when a device physically transmits.
+
+The stricter replay passed all four STREAM-002, twelve STREAM-003 and
+twelve INTEROP-007 records from the original runs. The smallest margin
+before the recovery deadline was 986,317 µs in the
+[INTEROP-007 ACK case](../interop-007/evidence/b-40961-ack/node-2.json).
+Earlier evidence lacks acceptance times for ordinary ACKs and exact
+local grant installation times. The recorded binaries remain unchanged.
+
 ## Replay contract
 
 Use the [portable schedules](evidence/inputs.json) and the associated

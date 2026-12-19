@@ -1,4 +1,5 @@
 """Audit mixed transfers without sockets, including dishonest recomputed metadata."""
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -71,8 +72,8 @@ class Recovery(unittest.TestCase):
                 self.assertEqual(worker(n, legacy, ""), ["/opt/stream/worker"])
                 self.assertEqual(legacy, {})
 
-    def reject(self, mode, change, reason):
-        args = 1, 40961, mode
+    @contextmanager
+    def edited(self, args, change):
         folder = ROOT/name(*args)
         payload = {p.stem: json.loads(p.read_bytes()) for p in folder.glob("*.json")}
         change(payload)
@@ -84,8 +85,34 @@ class Recovery(unittest.TestCase):
                 (case/(key+".json")).write_bytes(json.dumps(row).encode())
             report["files"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in case.iterdir()}
             (case/"report.json").write_bytes(json.dumps(report).encode())
-            with self.assertRaisesRegex(ValueError, reason):
-                verify(case, *args)
+            yield case
+
+    def reject(self, mode, change, reason):
+        args = 1, 40961, mode
+        with self.edited(args, change) as case, self.assertRaisesRegex(ValueError, reason):
+            verify(case, *args)
+
+    def test_recovery_ack_deadlines(self):
+        # The large traces leave room to delay ACK processing without moving
+        # any later retained batch. The final ACK also gates worker shutdown.
+        for args in LARGE:
+            source, _, mode = args
+            limit = 7_000_000 if mode == "final" else 2_000_000
+            for elapsed in (limit-1, limit):
+                def delayed(d):
+                    sender = d[f"node-{source}"]
+                    event = sender["events"]
+                    event["recovered"] = event["attempt"] + elapsed
+                    if mode == "final":
+                        sender["end_us"] = event["recovered"] + 1
+                        d["run"]["done_us"] = sender["end_us"] + 1
+
+                with self.subTest(mode=mode, elapsed=elapsed), self.edited(args, delayed) as case:
+                    if elapsed == limit:
+                        with self.assertRaisesRegex(ValueError, "recovery deadline"):
+                            verify(case, *args)
+                    else:
+                        self.assertEqual(verify(case, *args)["receipt_us"], elapsed)
 
     def test_false_prefix(self):
         self.reject("prefix7", lambda d: d["node-2"]["events"].update(frontier=20480), "inconsistent prefix")

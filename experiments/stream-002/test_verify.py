@@ -1,5 +1,6 @@
 """Audit recorded bulk trials offline and reject edits even after rehashing."""
 from base64 import b64decode, b64encode
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -36,10 +37,11 @@ class StreamReplay(unittest.TestCase):
                 self.assertEqual((r["bulk_frames"], r["bulk_octets"], r["samples"]),
                                  (frames, octets, samples))
                 self.assertGreater(r["control_frames"], 348)
-                self.assertTrue(1_000_000 <= r["receipt_us"] <= 2_000_000)
+                self.assertTrue(1_000_000 <= r["receipt_us"] < 2_000_000)
 
-    def rejected(self, edit):
-        folder = EVIDENCE/"a-40961"
+    @contextmanager
+    def edited(self, edit, total=40961):
+        folder = EVIDENCE/f"a-{total}"
         files = {f.stem: json.loads(f.read_bytes()) for f in folder.glob("*.json")}
         files["pcap"] = bytearray((folder/"control.pcap").read_bytes())
         edit(files)
@@ -49,11 +51,29 @@ class StreamReplay(unittest.TestCase):
             (target/"control.pcap").write_bytes(files.pop("pcap"))
             for key, value in files.items():
                 (target/(key+".json")).write_bytes(json.dumps(value).encode())
-            # Bypass the outer checksums. The replay itself must reject the edit.
+            # Recompute outer checksums so replay evaluates the edited observations.
             report["files"] = {p.name: sha256(p.read_bytes()).hexdigest() for p in target.iterdir()}
             (target/"report.json").write_bytes(json.dumps(report).encode())
-            with self.assertRaises(ValueError):
-                verify(target, 1, 40961)
+            yield target
+
+    def rejected(self, edit):
+        with self.edited(edit) as target, self.assertRaises(ValueError):
+            verify(target, 1, 40961)
+
+    def test_recovery_ack_deadline(self):
+        # In the large trace the next retained batch is well after recovery.
+        total = 1_000_000_000
+        for elapsed in (1_999_999, 2_000_000):
+            def delayed(d):
+                event = d["node-1"]["events"]
+                event["recovered"] = event["attempt"] + elapsed
+
+            with self.subTest(elapsed=elapsed), self.edited(delayed, total) as target:
+                if elapsed == 2_000_000:
+                    with self.assertRaisesRegex(ValueError, "fault timing"):
+                        verify(target, 1, total)
+                else:
+                    self.assertEqual(verify(target, 1, total)["receipt_us"], elapsed)
 
     def test_changed_signed_renewal(self):
         def flip(d):

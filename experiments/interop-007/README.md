@@ -67,6 +67,10 @@ crash durability, a wire allocation, or a release decision.
 
 ## Results on 2026-12-19
 
+The later [deadline clarification](../stream-003/README.md#sender-deadline-clarification)
+requires recovery strictly before the two or seven second limit.
+All twelve recorded recovery times also meet that interpretation.
+
 [Procedure at bc699c7](https://github.com/relcom-technologies/ipvx-research/tree/bc699c767290e7381f6597b469edd8d23d0695c9/experiments/interop-007) ·
 [First source at 40c166a](https://github.com/relcom-technologies/ipvx-research/tree/40c166ab57a679c472ebfc6070993f773f761c98/experiments/interop-007) ·
 [Trial code at f56f1dd](https://github.com/relcom-technologies/ipvx-research/tree/f56f1dde566cd3a1189c617bbdb7c02d210089c8/experiments/interop-007)

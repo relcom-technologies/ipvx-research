@@ -82,7 +82,7 @@ def timing(rows, lanes, control, run, cut):
     start, retry, recovered = (event[k] for k in ("attempt", "retry", "recovered"))
     check(event["offset"] == cut and src["start_us"] <= start <= halt["hold"] <=
           halt["held"] <= rows[7]["end_us"] <= killed <= retry <= recovered <= src["end_us"]
-          and retry-start >= 1_000_000 and recovered-start <= 2_000_000, "fault timing")
+          and retry-start >= 1_000_000 and recovered-start < 2_000_000, "fault timing")
     ready, deadlines = check_grants(control, rows, killed)
     return primary_trace(rows, lanes, source, event, halt, cut, ready, deadlines)
 

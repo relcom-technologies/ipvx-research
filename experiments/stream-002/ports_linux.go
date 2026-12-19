@@ -154,10 +154,18 @@ func portFrame(raw []byte, l Link) bool {
 }
 
 func (p *Port) send(raw []byte) error {
+	return p.sendChecked(raw, nil)
+}
+
+func (p *Port) sendChecked(raw []byte, beforeWrite func()) error {
 	if p == nil || p.index == 0 || !portFrame(raw, p.out) || p.tx == math.MaxUint64 {
 		return errPort
 	}
 	for {
+		// An interrupted write can outlive the sender's previous check.
+		if beforeWrite != nil {
+			beforeWrite()
+		}
 		n, err := syscall.Write(p.FD, raw)
 		if err == syscall.EINTR && n <= 0 {
 			continue

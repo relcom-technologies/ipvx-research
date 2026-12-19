@@ -32,7 +32,7 @@ def timing(rows, lanes, control, run, cut, frontier):
           "inconsistent prefix or switch")
     check(sender["start_us"] <= sent <= halt["hold"] <= halt["held"] <= middle["end_us"]
           <= killed <= retry <= switch["switch_us"] <= ack <= sender["end_us"], "event order")
-    check(timeout <= retry-sent and ack-sent <= max_ack, "recovery deadline")
+    check(timeout <= retry-sent and ack-sent < max_ack, "recovery deadline")
     ready, deadlines = check_grants(control, rows, killed)
     check(deadlines[1] > ack, "retry without fresh backup")
     contexts = {lane["context"]: i for i, lane in enumerate(lanes)}

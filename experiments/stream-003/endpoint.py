@@ -245,10 +245,11 @@ class Endpoint:
         self.start_us = self.now()
         require(all(0 <= self.start_us < lane.until for lane in self.lanes))
 
-    def send(self, index, first, position, data):
+    def send(self, index, first, position, data, *, deadline=None):
         lane = self.lanes[index]
         raw = lane.tx.seal(self.total, first, position, data)
-        require(self.now() < lane.until)
+        now = self.now()
+        require(now < lane.until and (deadline is None or now < deadline))
         require(lane.sock.send(raw) == len(raw))
         lane.tx.record(raw)
 
@@ -284,20 +285,23 @@ class Endpoint:
             deadline = attempt + timeout
             while True:
                 for pos in range(first, end, CHUNK):
-                    self.send(index, first, pos, pattern(pos, min(CHUNK, end - pos)))
+                    self.send(index, first, pos, pattern(pos, min(CHUNK, end - pos)),
+                              deadline=deadline)
                 packet = self.receive(deadline)
                 if packet is not None:
                     lane, _, start, next_byte, body = packet
                     require((index, first, end) == (lane, start, next_byte))
                     require(body == (self.digest if end == self.total else b""))
+                    # Ingress can precede the deadline even when validation does not.
+                    accepted = self.now()
+                    require(accepted < min(deadline, self.lanes[index].until))
                     if self.events.get("offset") == first:
-                        self.events["recovered"] = self.now()
-                        require(self.events["recovered"] < deadline)
+                        self.events["recovered"] = accepted
                     break
                 require(index == 0)
                 retry = self.now()
                 deadline = attempt + timeout + (2_000_000 if end == self.total else 1_000_000)
-                require(attempt + timeout <= retry < deadline)
+                require(attempt + timeout <= retry < min(deadline, self.lanes[1].until))
                 self.events = dict(attempt=attempt, offset=first, retry=retry)
                 index = 1
 

@@ -256,6 +256,14 @@ func (a *actor) relay() string {
 	}
 }
 
+// Sample after sealing DATA or validating an ACK. A frame ready at the
+// socket can still miss the deadline while the sender authenticates it.
+func (a *actor) checkSender(l *lane, due uint64) uint64 {
+	now := a.now()
+	demand(!a.stop.Load() && senderAllowed(now, due, l.until.Load()), "sender deadline, expiry or stop")
+	return now
+}
+
 func (a *actor) source() string {
 	l := a.links[0]
 	var page [Chunk]byte
@@ -263,35 +271,25 @@ func (a *actor) source() string {
 		count := uint16(min(8, (a.Total-pos+Chunk-1)/Chunk))
 		end := min(a.Total, pos+batch)
 		start := a.now()
+		due, recovery := ackDeadlines(start, end == a.Total)
 		for attempt := 0; attempt < 2; attempt++ {
 			p := l.Ports[0]
-			due := start + uint64(attempt+1)*1000000
-			if end == a.Total {
-				due = start + 5000000
-				if attempt == 1 {
-					due += 2000000
-				}
-			}
 			for at := pos; at < end; at += Chunk {
 				plain := page[:min(Chunk, end-at)]
 				Fill(plain, at)
 				r := Record{Kind: 1, Count: count, First: pos, Offset: at, Seq: p.tx + 1, Context: l.ctx}
 				raw, e := Seal(l.enc, p.out, r, plain, a.Total)
 				must(e)
-				a.write(l, p, raw)
+				must(p.sendChecked(raw, func() { a.checkSender(l, due) }))
 			}
 			if a.wait([]*Port{p}, due) == nil {
 				demand(attempt == 0 && l.ID == 0 && (end < a.Total || a.Profile == "STREAM-003"), "receipt timeout")
 				now := a.now()
-				margin := uint64(1000000)
-				if end == a.Total {
-					margin = 2000000
-				}
-				demand(now >= due && now < due+margin, "timeout boundary")
+				demand(now >= due && senderAllowed(now, recovery, a.links[1].until.Load()), "timeout boundary")
 				a.log.Events["attempt"] = start
 				a.log.Events["retry"] = now
 				a.log.Events["offset"] = pos
-				l = a.links[1]
+				l, due = a.links[1], recovery
 				continue
 			}
 			ack, raw := a.read(l, p, 2, 6)
@@ -303,8 +301,7 @@ func (a *actor) source() string {
 			} else {
 				demand(len(body) == 0, "ack content")
 			}
-			now := a.now()
-			demand(now <= due, "late ack")
+			now := a.checkSender(l, due)
 			if attempt == 1 {
 				a.log.Events["recovered"] = now
 			}

@@ -29,6 +29,37 @@ func TestLeaseLimits(t *testing.T) {
 	}
 }
 
+func TestSenderDeadlines(t *testing.T) {
+	const start = 3_120_456
+	for _, v := range []struct {
+		final             bool
+		initial, recovery uint64
+	}{
+		{false, start + 1_000_000, start + 2_000_000},
+		{true, start + 5_000_000, start + 7_000_000},
+	} {
+		due, recovery := ackDeadlines(start, v.final)
+		if due != v.initial || recovery != v.recovery {
+			t.Fatalf("final=%t: deadlines %d, %d", v.final, due, recovery)
+		}
+		for _, limit := range []uint64{due, recovery} {
+			for _, until := range []uint64{limit - 50, limit, limit + 50} {
+				last := min(limit, until) - 1
+				if !senderAllowed(last, limit, until) || senderAllowed(last+1, limit, until) ||
+					senderAllowed(last+2, limit, until) {
+					t.Errorf("final=%t: deadline %d, grant %d, last valid %d", v.final, limit, until, last)
+				}
+			}
+		}
+		// A delayed switch consumes part of the retry window. Even a
+		// renewed alternate grant cannot extend the original deadline.
+		until := recovery + 500_000
+		if !senderAllowed(due+100_000, recovery, until) || senderAllowed(v.recovery, recovery, until) {
+			t.Errorf("final=%t: retry window moved", v.final)
+		}
+	}
+}
+
 // Replay the grant times the controller recorded. Separately model queue
 // delay at each worker with the same grant delivered on either side of expiry.
 func TestLeaseSchedule(t *testing.T) {
