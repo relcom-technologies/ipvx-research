@@ -3980,5 +3980,22 @@
   "9b3f15926a3e6b45": "experiments/route-003/evidence/bounds.json",
   "9fd9e4789cf25942": "experiments/route-003/verify_mesh.py",
   "d41292840b2ff1b8": "experiments/interop-001/goreceiver/mesh_capture_test.go",
-  "f59fa2a5fee04097": "Run 73035a91d0c6e27a0dae93ceb6412852911e9e6b, verification 53ec1cafabd489ea68be263d8f6874bbae06f2f1. One operator and one process for the nodes. Prelearned paths and synthetic permission changes. Independent networks, revocation latency on a live registry and 1 GB over the network remain untested."
+  "f59fa2a5fee04097": "Run 73035a91d0c6e27a0dae93ceb6412852911e9e6b, verification 53ec1cafabd489ea68be263d8f6874bbae06f2f1. One operator and one process for the nodes. Prelearned paths and synthetic permission changes. Independent networks, revocation latency on a live registry and 1 GB over the network remain untested.",
+  "2612b5c647f98781": "252 events through HX-0252 with authors, rationale, checks and limitations.",
+  "a891754379e265c1": "487.6 KiB · 12 files",
+  "e76373b48b8c4d57": "HX-0252 · A transit relay stops while all links stay up",
+  "a42d4c8bfb813076": "I stopped the separate process for node 7 in four trials on 42 nodes. All 52 links stayed up. I tested a lost request and a lost reply in both directions. Ordinary selection still led through the stopped node. After waiting one second the sender retried on a path with no shared transit nodes. Confirmation took 1.029 to 1.033 s from dispatch. The receiver detected a duplicate only when the reply was lost.",
+  "45f04be8cacd08f4": "Changing the first neighbour can lead back to the same segment. I tested a shared segment and separate authorization for the reverse route. I fixed two unsupported rejection codes before the runs. Python and Go verified 1364 frames. All 329 Python tests passed. Go replayed all four trials using the inputs from the extracted 93-file kit.",
+  "b4c33f018e52c116": "experiments/route-004/README.md",
+  "a4ba07b9d3bbb6cb": "experiments/route-004/retry.py",
+  "f26c4895ebf4cce7": "experiments/route-004/silent.py",
+  "addbb2f2ba2278c2": "experiments/route-004/evidence/inputs.json",
+  "59a4ee53e9cd4081": "experiments/route-004/evidence/a-data/report.json",
+  "4e69cf4734092fc9": "experiments/route-004/evidence/b-data/report.json",
+  "e5f0576a70cd4a27": "experiments/route-004/evidence/a-receipt/report.json",
+  "48cafb906a2deafa": "experiments/route-004/evidence/b-receipt/report.json",
+  "82e781f7cc685b3a": "experiments/route-004/verify_silent.py",
+  "08bdd85de5314fd7": "experiments/route-004/test_retry.py",
+  "697959c5ce643cde": "experiments/interop-001/goreceiver/silent_inputs_test.go",
+  "11b343898c1f7f50": "Run bfa82651b11c31e84dceebccf36b82a39ebdb317, verification 63fd20617c5a9680d40f620282469d81fb614320. One operator and one synthetic registry. A single process controlled the other 41 nodes. Only one request was outstanding at a time. Tests under load, independent networks and a 1 GB network transfer remain open."
 }

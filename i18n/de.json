@@ -3980,5 +3980,22 @@
   "9b3f15926a3e6b45": "experiments/route-003/evidence/bounds.json",
   "9fd9e4789cf25942": "experiments/route-003/verify_mesh.py",
   "d41292840b2ff1b8": "experiments/interop-001/goreceiver/mesh_capture_test.go",
-  "f59fa2a5fee04097": "Lauf 73035a91d0c6e27a0dae93ceb6412852911e9e6b, Prüfung 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Ein Betreiber und ein Prozess für die Knoten. Vorab erlernte Wege und simulierte Berechtigungsänderungen. Unabhängige Netze, Widerrufsdauer im realen Register und 1 GB über das Netz bleiben ungeprüft."
+  "f59fa2a5fee04097": "Lauf 73035a91d0c6e27a0dae93ceb6412852911e9e6b, Prüfung 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Ein Betreiber und ein Prozess für die Knoten. Vorab erlernte Wege und simulierte Berechtigungsänderungen. Unabhängige Netze, Widerrufsdauer im realen Register und 1 GB über das Netz bleiben ungeprüft.",
+  "2612b5c647f98781": "252 Einträge bis HX-0252 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "a891754379e265c1": "487,6 KiB · 12 Dateien",
+  "e76373b48b8c4d57": "HX-0252 · Ausfall eines Zwischenknotens bei aktiven Verbindungen",
+  "a42d4c8bfb813076": "In vier Versuchen mit 42 Knoten stoppte ich den eigenen Prozess von Knoten 7. Alle 52 Verbindungen blieben aktiv. Ich prüfte den Verlust einer Anfrage und einer Antwort in beiden Richtungen. Die normale Auswahl führte weiter über den ausgefallenen Knoten. Nach einer Sekunde Wartezeit wiederholte der Sender die Anfrage über einen Weg ohne gemeinsame Zwischenknoten. Die Bestätigung erfolgte 1,029 bis 1,033 s nach Sendebeginn. Nur beim Verlust der Antwort erkannte der Empfänger ein Duplikat.",
+  "45f04be8cacd08f4": "Ein Wechsel des ersten Nachbarn kann wieder zum selben Abschnitt führen. Ich prüfte einen gemeinsamen Abschnitt und die gesonderte Freigabe des Rückwegs. Vor den Versuchen korrigierte ich zwei nicht unterstützte Fehlercodes. Python und Go prüften 1364 Frames. Alle 329 Python-Tests bestanden. Go prüfte alle vier Versuche anhand der Eingaben aus dem entpackten Paket mit 93 Dateien.",
+  "b4c33f018e52c116": "experiments/route-004/README.md",
+  "a4ba07b9d3bbb6cb": "experiments/route-004/retry.py",
+  "f26c4895ebf4cce7": "experiments/route-004/silent.py",
+  "addbb2f2ba2278c2": "experiments/route-004/evidence/inputs.json",
+  "59a4ee53e9cd4081": "experiments/route-004/evidence/a-data/report.json",
+  "4e69cf4734092fc9": "experiments/route-004/evidence/b-data/report.json",
+  "e5f0576a70cd4a27": "experiments/route-004/evidence/a-receipt/report.json",
+  "48cafb906a2deafa": "experiments/route-004/evidence/b-receipt/report.json",
+  "82e781f7cc685b3a": "experiments/route-004/verify_silent.py",
+  "08bdd85de5314fd7": "experiments/route-004/test_retry.py",
+  "697959c5ce643cde": "experiments/interop-001/goreceiver/silent_inputs_test.go",
+  "11b343898c1f7f50": "Lauf bfa82651b11c31e84dceebccf36b82a39ebdb317, Prüfung 63fd20617c5a9680d40f620282469d81fb614320. Ein Betreiber und ein Testregister. Ein Prozess steuerte die übrigen 41 Knoten. Jeweils nur eine Anfrage war offen. Lasttests, unabhängige Netze und eine Übertragung von 1 GB über das Netz stehen noch aus."
 }

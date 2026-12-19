@@ -3980,5 +3980,22 @@
   "9b3f15926a3e6b45": "experiments/route-003/evidence/bounds.json",
   "9fd9e4789cf25942": "experiments/route-003/verify_mesh.py",
   "d41292840b2ff1b8": "experiments/interop-001/goreceiver/mesh_capture_test.go",
-  "f59fa2a5fee04097": "Ejecución 73035a91d0c6e27a0dae93ceb6412852911e9e6b, verificación 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Un operador y un proceso para los nodos. Rutas aprendidas de antemano y cambios simulados de permisos. Quedan por probar redes independientes, la demora de revocación en un registro real y 1 GB por la red."
+  "f59fa2a5fee04097": "Ejecución 73035a91d0c6e27a0dae93ceb6412852911e9e6b, verificación 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Un operador y un proceso para los nodos. Rutas aprendidas de antemano y cambios simulados de permisos. Quedan por probar redes independientes, la demora de revocación en un registro real y 1 GB por la red.",
+  "2612b5c647f98781": "252 entradas hasta HX-0252 con autores, motivos, comprobaciones y límites.",
+  "a891754379e265c1": "487,6 KiB · 12 archivos",
+  "e76373b48b8c4d57": "HX-0252 · Fallo de un nodo intermedio con todos los enlaces activos",
+  "a42d4c8bfb813076": "Detuve el proceso del nodo 7 en cuatro pruebas con 42 nodos. Los 52 enlaces siguieron activos. Probé la pérdida de una solicitud y de una respuesta en ambos sentidos. La selección normal aún pasaba por el nodo detenido. Tras esperar un segundo, el emisor repitió la solicitud por una ruta sin nodos intermedios en común. La confirmación llegó entre 1,029 y 1,033 s desde el inicio del envío. El receptor solo detectó un duplicado al perderse la respuesta.",
+  "45f04be8cacd08f4": "Cambiar el primer vecino puede llevar de vuelta al mismo tramo. Probé un tramo compartido y la autorización por separado del camino de vuelta. Antes de las pruebas corregí dos códigos de rechazo no admitidos. Python y Go verificaron 1364 tramas. Pasaron las 329 pruebas de Python. Go reprodujo los cuatro ensayos con los datos del paquete descomprimido de 93 archivos.",
+  "b4c33f018e52c116": "experiments/route-004/README.md",
+  "a4ba07b9d3bbb6cb": "experiments/route-004/retry.py",
+  "f26c4895ebf4cce7": "experiments/route-004/silent.py",
+  "addbb2f2ba2278c2": "experiments/route-004/evidence/inputs.json",
+  "59a4ee53e9cd4081": "experiments/route-004/evidence/a-data/report.json",
+  "4e69cf4734092fc9": "experiments/route-004/evidence/b-data/report.json",
+  "e5f0576a70cd4a27": "experiments/route-004/evidence/a-receipt/report.json",
+  "48cafb906a2deafa": "experiments/route-004/evidence/b-receipt/report.json",
+  "82e781f7cc685b3a": "experiments/route-004/verify_silent.py",
+  "08bdd85de5314fd7": "experiments/route-004/test_retry.py",
+  "697959c5ce643cde": "experiments/interop-001/goreceiver/silent_inputs_test.go",
+  "11b343898c1f7f50": "Ejecución bfa82651b11c31e84dceebccf36b82a39ebdb317, verificación 63fd20617c5a9680d40f620282469d81fb614320. Un operador y un registro de prueba. Un solo proceso controlaba los otros 41 nodos. Solo había una solicitud pendiente a la vez. Quedan por probar la operación bajo carga, las redes independientes y la transferencia de 1 GB por la red."
 }

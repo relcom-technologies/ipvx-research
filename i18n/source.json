@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "acebe983df50f1a2",
-      "source": "251 событий по HX-0251; авторы, основания, проверки и ограничения.",
+      "id": "2612b5c647f98781",
+      "source": "252 событий по HX-0252; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "8e7b81cbbf25ca62",
-      "source": "485.8 КиБ · 12 файлов",
+      "id": "a891754379e265c1",
+      "source": "487.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "afe97d31e1ad5cfd",
-      "source": "HX-0251 · Двенадцать путей на 42 узлах и отказ после отзыва прав",
+      "id": "e76373b48b8c4d57",
+      "source": "HX-0252 · Отказ промежуточного узла при работающих линиях",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "4e62622103e17ade",
-      "source": "Я проверил оба направления на 52 виртуальных линиях Ethernet. Узлы узнали двенадцать путей по семь переходов. После подтверждения обрыва двух линий отправители выбрали резерв за 1558 и 1447 мкс. Квитанции пришли за 7437 и 7080 мкс. Повтор не вызвал второй обработки. Шесть изменений тестового реестра закрыли оставшиеся пути. При исходных разрешениях и том же времени запасной путь оставался доступным.",
+      "id": "a42d4c8bfb813076",
+      "source": "Я остановил отдельный процесс узла 7 в четырёх опытах на 42 узлах. Все 52 линии оставались включены. В обоих направлениях я проверил потерю запроса и потерю ответа. Обычный выбор всё ещё вёл через остановленный узел. После секунды ожидания отправитель повторил запрос по пути без общих промежуточных узлов. Подтверждение пришло через 1,029–1,033 с от начала отправки. Только при потере ответа получатель распознал дубликат.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,104 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "437a37f97f7f3122",
-      "source": "Сначала опыт остановила ошибка проверки имён интерфейсов, затем часы помешали записи после 170 кадров. Я сохранил эту часть и привязал время записи к монотонному счётчику. В двух завершённых опытах Python и Go проверили 766 кадров. Прошли 309 тестов Python. В комплекте из 87 файлов есть обе записи, реестр и расписание.",
+      "id": "45f04be8cacd08f4",
+      "source": "Смена первого соседа не исключает возврат на тот же участок. Я проверил общий участок и отдельное разрешение обратного пути. До запуска исправил два неподдерживаемых кода отказа. Python и Go проверили 1364 кадра. Прошли 329 тестов Python. Go повторил четыре опыта по входным данным из распакованного комплекта из 93 файлов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "b4c33f018e52c116",
+      "source": "experiments/route-004/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a4ba07b9d3bbb6cb",
+      "source": "experiments/route-004/retry.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f26c4895ebf4cce7",
+      "source": "experiments/route-004/silent.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "addbb2f2ba2278c2",
+      "source": "experiments/route-004/evidence/inputs.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "59a4ee53e9cd4081",
+      "source": "experiments/route-004/evidence/a-data/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4e69cf4734092fc9",
+      "source": "experiments/route-004/evidence/b-data/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e5f0576a70cd4a27",
+      "source": "experiments/route-004/evidence/a-receipt/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "48cafb906a2deafa",
+      "source": "experiments/route-004/evidence/b-receipt/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "82e781f7cc685b3a",
+      "source": "experiments/route-004/verify_silent.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "08bdd85de5314fd7",
+      "source": "experiments/route-004/test_retry.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "697959c5ce643cde",
+      "source": "experiments/interop-001/goreceiver/silent_inputs_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "11b343898c1f7f50",
+      "source": "Запуск bfa82651b11c31e84dceebccf36b82a39ebdb317, проверка 63fd20617c5a9680d40f620282469d81fb614320. Один оператор и тестовый реестр. Один процесс управлял остальными 41 узлом. Проверен один запрос за раз. Работа под нагрузкой, независимые сети и передача 1 ГБ по сети остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "afe97d31e1ad5cfd",
+      "source": "HX-0251 · Двенадцать путей на 42 узлах и отказ после отзыва прав",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4e62622103e17ade",
+      "source": "Я проверил оба направления на 52 виртуальных линиях Ethernet. Узлы узнали двенадцать путей по семь переходов. После подтверждения обрыва двух линий отправители выбрали резерв за 1558 и 1447 мкс. Квитанции пришли за 7437 и 7080 мкс. Повтор не вызвал второй обработки. Шесть изменений тестового реестра закрыли оставшиеся пути. При исходных разрешениях и том же времени запасной путь оставался доступным.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "437a37f97f7f3122",
+      "source": "Сначала опыт остановила ошибка проверки имён интерфейсов, затем часы помешали записи после 170 кадров. Я сохранил эту часть и привязал время записи к монотонному счётчику. В двух завершённых опытах Python и Go проверили 766 кадров. Прошли 309 тестов Python. В комплекте из 87 файлов есть обе записи, реестр и расписание.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "33a1f0342fa92a1e",
@@ -5057,24 +5147,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f59fa2a5fee04097",
       "source": "Запуск 73035a91d0c6e27a0dae93ceb6412852911e9e6b, проверка 53ec1cafabd489ea68be263d8f6874bbae06f2f1. Один оператор и один процесс для узлов. Заранее известные пути, искусственные изменения прав. Не проверены независимые сети, задержка отзыва в реальном реестре и передача 1 ГБ по сети.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1dc3c5812860f925",
