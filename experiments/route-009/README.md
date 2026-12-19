@@ -1843,6 +1843,50 @@ four local summaries. Use `original` for the pinned first captures
 and `repeat` for new runs. The [coverage tests](test_rejoin.py)
 also check the task boundaries and readiness transitions.
 
+## A block offered while both routes are unavailable
+
+The [outbox](gap.py) holds one unsent block in memory. An application
+using this candidate must serialize it with the flow, route cache,
+state, journal and link view. Call `offer` once with an immutable
+32-byte message ID, 208 bytes of content, monotonic microseconds and an
+absolute start deadline no more than 250,000 µs away. Call `wake` on
+the deadline and on changes of routes, state or clock trust. Supply
+the current first hops, trusted time and clock status on every call.
+Only a returned `Start` authorizes an immediate send under the same
+lock. Handle its receipt and any retry through the existing flow.
+
+An occupied slot rejects another offer. No route means wait only if
+the endpoint and connection remain current. A cancellation removes an
+unsent offer. A rejected wake or deadline at or before dispatch consumes
+it. This experiment drops work on **any** snapshot change, including an
+unrelated advance. Never restore the old offer on a new permission.
+The application must decide whether to make a new request. An in-flight
+request and the previous retry policy are outside this cancellation API.
+
+In the [first series](gap-first.json) 12 blocks started one modeled
+microsecond before their deadlines and received matching confirmations.
+The remaining 60 produced no DATA or application journal writes. In
+a separate 72-trial repeat with the selector from the parallel draft,
+all normalized frame histories and local summaries matched. The
+[procedure and observations](gap-method.md) explain what the
+[standalone reader](gap-tools.md) can establish from the captures.
+This experiment does not set a protocol-wide timer.
+
+### Reproduce the gap series
+
+Use the [rejoin setup](#reproduce-the-rejoin-comparison) through
+extraction of `exercise.zip` into `$out/task`. Then run the
+[endpoint tests](test_gap.py), [controller](gap_trial.py) and
+[extracted reviewer](gap_kit.py).
+
+```sh
+python3 -B -m unittest discover -s "$lab" -p test_gap.py -v
+python3 -IB "$lab/gap_kit.py" "$out/gap-reader.zip"
+python3 -ISB -m zipfile -e "$out/gap-reader.zip" "$out/gap-reader"
+python3 -IB "$lab/gap_trial.py" "$out/task" "$out/guest/router.wasm" "$out/gap"
+python3 -IB "$out/gap-reader/$lab/gap_series.py" repeat "$out/gap"
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

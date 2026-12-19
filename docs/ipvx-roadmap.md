@@ -566,6 +566,12 @@ without changing the status of an earlier experiment.
    restored path. The exercise includes separate supplier and review
    packages. All runs used local processes and synthetic clocks.
    Physical and independently authored implementations remain open.
+   The [unsent block experiment](../experiments/route-009/README.md#a-block-offered-while-both-routes-are-unavailable)
+   added an application request during the gap. In 72 trials, 12 blocks
+   started just before their deadlines and reached the receiver once.
+   The other 60 stayed unsent after expiry, cancellation, a changed
+   snapshot or a clock failure. A fresh repeat matched. This conservative
+   local rule still needs a decision about unrelated registry updates.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.
