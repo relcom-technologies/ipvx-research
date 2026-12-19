@@ -1,0 +1,63 @@
+# ROUTE-009 · In-flight delivery during live link changes
+
+## Procedure before trials
+
+Use the [previous active image](active-window.md) at
+`96edfca4b7c48083e08fd842d4bebe7831fed334`, SHA-256
+`0807f8141cb648c75f820dded1a4491e176e4dbd9bf7d5968423e733d25a1034`.
+Keep the Go event horizon of 27 seconds and the original port-v1
+workers unchanged. This is a new, offline component queue. It uses
+the original static 42 registrations with fresh test keys in every
+trial. Only the eight nodes on 1–3–4–7–13–19–22–2 participate.
+The two middle routers each run in a separate process. Use all nine
+ordered pairs of WebAssembly, JavaScript and Go, in that order.
+Python drives endpoints and four other relays. No network, external
+programs from contributors, service credentials or chain reads.
+
+Each placement first runs a steady control and then a renewal case.
+Open all seven links. Keep the two routers, their central session,
+the edge devices, identities and checkpoint running throughout.
+Only in the renewal case, Python fixtures 4 and 19 proactively start
+fresh, signed negotiations with 7 and 13 once a second. This choice
+of renewal timer is a test stimulus. It does not change discovery,
+introduce a normative timer or simulate a reboot. Both sides retain
+the existing session while waiting. The fixtures finish each new
+handshake when their delayed CHALLENGE arrives. Require the signed
+short return on the new session before using that port again.
+
+Use 24 rounds starting at 2,500,000 microseconds, one second apart.
+Refresh ordinary advertisements from both ends 125,000 microseconds
+before each round. At 125,000 after the start send requests in both
+directions. In even rounds hold both DATA frames on the central link.
+In odd rounds hold both returning RECEIPTs there. At 250,000 and
+375,000 finish the two outer renewals, left first in even rounds,
+right first in odd rounds. At 500,000 release the central frames.
+Finish both round trips. At 625,000 send a second request from each
+end and deliver both receipts immediately. The steady control uses
+identical traffic and central delay with no outer negotiation.
+Use full-size 208-byte requests and phase-two receipts carrying the
+request digest. Compare every plaintext at the live endpoints. The
+offline check can verify only public signatures, bindings, ordering,
+selected sessions, path and immutable bytes.
+
+## Expected observations
+
+For each placement and mode require 96 requests admitted as new,
+96 matching completed receipts, 48 queued frames, 120 consecutive
+sequenced frames per direction on the same 7–13 link, and two clean
+process exits. Expect 1,701 Ethernet transmissions and seven distinct
+sessions in the control. Expect 1,893 transmissions, 55 distinct
+sessions including 48 replacements, and 48 short returns in renewal.
+Each held leg must span an old incoming outer session and a new
+outgoing one during renewal. The first sequenced transmission in each
+direction of each new session must start at one. Both transit routers
+must remain ready even while waiting for confirmation.
+
+Compare the entire normalized frame history and readiness observations
+across placements within each mode. Compare the user data and receipt
+outcomes of both modes. Keep first results, including the first
+failure and last completed stage, before changing code or repeating
+a trial. Preserve build and controller failures separately. Record
+any revised prediction before repeating. The wall-clock limit is
+for the harness only. No path diversity, general loss tolerance,
+performance, physical interfaces or independent operators are claimed.
