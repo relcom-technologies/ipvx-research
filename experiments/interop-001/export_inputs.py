@@ -1,4 +1,4 @@
-"""Export five exercises, supplemental port and transit checks and notes from HEAD."""
+"""Export five exercises, supplemental port, transit and client checks and notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -25,7 +25,10 @@ EXTRA = "experiments/interop-006/cases.json"
 EXTRA_DIGEST = "91c26b044d7c6f746105947fa96cd418b9064765e242cba2b79b4f85e657d91e"
 TRANSIT = "experiments/interop-007/cases.json"
 TRANSIT_DIGEST = "97ad82c1b33758328903dc1ab7d0c99a1f5287d8226f571157c4803aa3cb3d02"
+CLIENT = "experiments/interop-008/cases.json"
+CLIENT_DIGEST = "7ca410886cab0d5d5f2ad3ce4a6d0b2a19b0ea841e8add22729cb4d16801b3f1"
 NOTES = (
+    "experiments/interop-008/client.md",
     "experiments/interop-007/relay.md",
     "experiments/stream-005/README.md",
     *(f"experiments/stream-005/evidence/inputs-{who}-{lane}.json"
@@ -114,6 +117,10 @@ def blank(raw, digest, count):
         if digest == TRANSIT_DIGEST:
             rows.append(dict(id=i, created=None, results=[None]*len(case["ops"])))
             continue
+        if digest == CLIENT_DIGEST:
+            steps = [dict(code="", p=None, f=None, ack=None, digest=None) for _ in case["records"]]
+            rows.append(dict(id=i, steps=steps))
+            continue
         if digest == RECOVERY_DIGEST:
             sessions = [[dict(exit=0) if step["stop"] else
                          dict(code="", head="", seq=0, tail="", decision="")
@@ -135,8 +142,12 @@ def blank(raw, digest, count):
         else:
             raise ValueError("case kind")
         rows.append(dict(id=i, code="", **dict.fromkeys(fields, "")))
-    answer = (dict(schema="INTEROP-007/answers/1", cases_sha256=digest, answers=rows)
-              if digest == TRANSIT_DIGEST else dict(request_sha256=digest, answers=rows))
+    if digest == TRANSIT_DIGEST:
+        answer = dict(schema="INTEROP-007/answers/1", cases_sha256=digest, answers=rows)
+    elif digest == CLIENT_DIGEST:
+        answer = dict(cases_sha256=digest, answers=rows)
+    else:
+        answer = dict(request_sha256=digest, answers=rows)
     return (json.dumps(answer, indent=2)+"\n").encode()
 
 
@@ -163,6 +174,8 @@ def package(revision, read, request):
     files["extra-answer-template.json"] = blank(files[EXTRA], EXTRA_DIGEST, 96)
     files[TRANSIT] = read(TRANSIT)
     files["transit-answer-template.json"] = blank(files[TRANSIT], TRANSIT_DIGEST, 198)
+    files[CLIENT] = read(CLIENT)
+    files["client-answer-template.json"] = blank(files[CLIENT], CLIENT_DIGEST, 32)
     return archive(files)
 
 

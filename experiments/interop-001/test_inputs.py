@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
-from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, EXTRA, EXTRA_DIGEST, LINK, LINK_DIGEST, PORT,
-                           PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, TRANSIT, TRANSIT_DIGEST,
-                           package, write_new)
+from export_inputs import (BOOT, BOOT_DIGEST, CLIENT, CLIENT_DIGEST, DIGEST, EXTRA, EXTRA_DIGEST,
+                           LINK, LINK_DIGEST, PORT, PORT_DIGEST, RECOVERY, RECOVERY_DIGEST,
+                           TRANSIT, TRANSIT_DIGEST, package, write_new)
 from kit import ROOT, encode, materials, unique
 
 
@@ -330,7 +330,22 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 206)
+            self.assertEqual(len(set(z.namelist())), 209)
+            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-008/")},
+                             {"experiments/interop-008/client.md", CLIENT})
+            self.assertEqual(sha256(z.read(CLIENT)).hexdigest(), CLIENT_DIGEST)
+            client = json.loads(z.read(CLIENT))["cases"]
+            self.assertEqual((len(client), sum(len(x["records"]) for x in client)), (32, 456))
+            self.assertEqual(json.loads(z.read("client-answer-template.json")),
+                             dict(cases_sha256=CLIENT_DIGEST, answers=[
+                                 dict(id=case["id"], steps=[dict(code="", p=None, f=None, ack=None, digest=None)
+                                                            for _ in case["records"]]) for case in client]))
+            for guide in ("START.md", "start-ru.md"):
+                notes = z.read(guide).decode()
+                for path in (CLIENT, "experiments/interop-008/client.md", "client-answer-template.json"):
+                    self.assertIn(f"({path})", notes)
+                self.assertIn("client-answer.json", notes)
+            self.assertIn(b"INTEROP-008", z.read("evidence.md"))
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-007/")},
                              {"experiments/interop-007/relay.md", TRANSIT})
             self.assertEqual(sha256(z.read(TRANSIT)).hexdigest(), TRANSIT_DIGEST)
@@ -468,20 +483,12 @@ class PublicInputs(unittest.TestCase):
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
-        with self.assertRaises(ValueError):
-            package(self.sha, lambda p:self.read(p)+(b" " if p==TRANSIT else b""), self.raw)
-        with self.assertRaises(ValueError):
-            package(self.sha, lambda p:self.read(p)+(b" " if p==RECOVERY else b""), self.raw)
-        with self.assertRaises(ValueError):
-            package(self.sha, lambda p:self.read(p)+(b" " if p==PORT else b""), self.raw)
-        def changed(path):
-            return self.read(path) + (b" " if path == BOOT else b"")
-        with self.assertRaises(ValueError):
-            package(self.sha, lambda p:self.read(p)+(b" " if p==LINK else b""), self.raw)
-        for rev, fetch, data in ((self.sha, self.read, self.raw[:-1]),
-                                 (self.sha, changed, self.raw), ("HEAD", self.read, self.raw)):
+        for path in (BOOT, LINK, PORT, RECOVERY, EXTRA, TRANSIT, CLIENT):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "input revision changed"):
+                package(self.sha, lambda p: self.read(p)+(b" " if p == path else b""), self.raw)
+        for rev, data in ((self.sha, self.raw[:-1]), ("HEAD", self.raw)):
             with self.assertRaises(ValueError):
-                package(rev, fetch, data)
+                package(rev, self.read, data)
 
     def test_existing_file_survives(self):
         with tempfile.TemporaryDirectory() as work, patch("builtins.print"):

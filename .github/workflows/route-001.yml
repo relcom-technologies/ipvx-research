@@ -19,6 +19,7 @@ on:
       - 'experiments/interop-005/**'
       - 'experiments/interop-006/**'
       - 'experiments/interop-007/**'
+      - 'experiments/interop-008/**'
       - 'experiments/bootstrap-006/**'
       - 'experiments/stream-001/**'
       - 'experiments/stream-002/**'
@@ -62,7 +63,7 @@ permissions: {contents: read}
 jobs:
   route-001-offline:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

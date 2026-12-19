@@ -24,6 +24,7 @@ COMMANDS = (
     ("check_recovery.py", "recovery-answer.json", 24),
     ("check_manual.py", "extra-answer.json", 96),
     ("check_transit.py", "transit-answer.json", 198),
+    ("check_client.py", "client-answer.json", 32),
 )
 
 
@@ -98,14 +99,15 @@ class Reviewer(unittest.TestCase):
         with ZipFile(BytesIO(reviewer.package("b"*40, read))) as z:
             self.assertNotEqual(json.loads(z.read("review.json"))["inputs_sha256"],
                                 sha256(self.handout).hexdigest())
-        for folder, field in (("interop-002", "request_sha256"), ("interop-007", "cases_sha256")):
+        for folder, field in (("interop-002", "request_sha256"), ("interop-007", "cases_sha256"),
+                              ("interop-008", "cases_sha256")):
             path = f"experiments/{folder}/oracle.json"
             oracle = json.loads(read(path))
             oracle[field] = "0"*64
             with self.assertRaisesRegex(ValueError, "unmatched oracle"):
                 reviewer.package(REVISION, lambda p: encode(oracle) if p == path else read(p))
 
-    def test_seven_documented_commands_in_isolation(self):
+    def test_documented_commands_in_isolation(self):
         with tempfile.TemporaryDirectory() as tmp:
             review, answers = Path(tmp)/"review", Path(tmp)/"answers"
             answers.mkdir()
@@ -139,13 +141,17 @@ class Reviewer(unittest.TestCase):
                         row["sessions"][0][0]["code"] = "wrong"
                     elif index == 7:
                         row["created"] ^= 1
+                    elif index == 8:
+                        row["steps"][0]["code"] = "MATCH"
                     else:
                         row["code"] = "wrong"
                     bad = run()
                     self.assertEqual(bad.returncode, 1, bad.stderr)
                     self.assertEqual(json.loads(bad.stdout)["failed"], [1])
+                    if index == 8:
+                        self.assertEqual(json.loads(bad.stdout)["first_difference"], {"1": 1})
                     reply = correct.copy()
-                    reply["cases_sha256" if index == 7 else "request_sha256"] = "0"*64
+                    reply["cases_sha256" if index in (7, 8) else "request_sha256"] = "0"*64
                     stale = run()
                     self.assertNotEqual(stale.returncode, 0)
                     self.assertEqual(stale.stdout, b"")

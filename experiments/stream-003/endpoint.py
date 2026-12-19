@@ -125,14 +125,22 @@ class Lane:
                     tx_sha256=self.tx.digest.hexdigest(), rx_sha256=self.rx.digest.hexdigest())
 
 
-class Receiver:
-    """At most one lane change. Replayed prefixes are read back, never appended."""
+class OpaqueReceiver:
+    """Store authenticated DATA for a known length and whole-file digest.
+
+    Start with an empty private file. Discard the transfer on any error.
+    The STREAM-003 worker also requires the test pattern in Receiver.
+    """
 
     def __init__(self, file, total, digest):
         self.file, self.total, self.digest = file, total, digest
         self.lane = self.first = self.position = self.frontier = self.duplicates = 0
         self.events = {}
         self.verified = False
+
+    def _append(self, data):
+        require(self.file.write(data) == len(data))
+        self.frontier += len(data)
 
     def accept(self, lane, us, first, position, data):
         _, length = shape(self.total, DATA, first, position)
@@ -150,9 +158,8 @@ class Receiver:
             require(self.file.read(length) == data)
             self.duplicates += 1
         else:
-            require(position == self.frontier and data == pattern(position, length))
-            require(self.file.write(data) == length)
-            self.frontier += length
+            require(position == self.frontier)
+            self._append(data)
         self.position += length
         if self.position != min(first + BATCH, self.total):
             return None
@@ -166,6 +173,14 @@ class Receiver:
                 require(hashlib.file_digest(check, "sha256").digest() == self.digest)
             self.verified = True
         return self.digest
+
+
+class Receiver(OpaqueReceiver):
+    """The lab's IXO2 profile checks each new chunk against its fixed source."""
+
+    def _append(self, data):
+        require(data == pattern(self.frontier, len(data)))
+        super()._append(data)
 
 
 def config_lanes(config):

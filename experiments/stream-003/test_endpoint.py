@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import io
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -117,6 +118,34 @@ def deliver(state, lane, first, count=8):
 
 
 class Recovery(unittest.TestCase):
+    def test_opaque_file_and_lab_pattern_are_separate(self):
+        head, tail = b"\xff" * ep.CHUNK, b"\x00"
+        total = len(head) + len(tail)
+        digest = hashlib.sha256(head + tail).digest()
+        lab = ep.Receiver(MemoryFile(), total, digest)
+        with self.assertRaises(ValueError):
+            lab.accept(0, 0, 0, 0, head)
+        self.assertEqual((lab.file.getvalue(), lab.frontier), (b"", 0))
+
+        with tempfile.NamedTemporaryFile() as file:
+            rx = ep.OpaqueReceiver(file, total, digest)
+            self.assertIsNone(rx.accept(0, 0, 0, 0, head))
+            self.assertEqual(rx.accept(0, 1, 0, ep.CHUNK, tail), digest)
+            self.assertTrue(rx.verified)
+            self.assertIsNone(rx.accept(1, 2, 0, 0, head))
+            self.assertEqual((rx.position, rx.frontier), (ep.CHUNK, total))
+            self.assertEqual(rx.accept(1, 3, 0, ep.CHUNK, tail), digest)
+            self.assertEqual(rx.duplicates, 2)
+            file.seek(0)
+            self.assertEqual(file.read(), head + tail)
+
+    def test_opaque_file_requires_the_declared_digest(self):
+        with tempfile.NamedTemporaryFile() as file:
+            rx = ep.OpaqueReceiver(file, 1, hashlib.sha256(b"a").digest())
+            with self.assertRaises(ValueError):
+                rx.accept(0, 0, 0, 0, b"b")
+            self.assertFalse(rx.verified)
+
     def test_backup_renewals_during_final_timeout(self):
         worker = ep.Endpoint.__new__(ep.Endpoint)
         worker.lanes = ep.config_lanes(config())

@@ -20,7 +20,8 @@ Relcom service is required. Do not send traffic to a public network.
 This extract deliberately omits executable implementations, comparators
 and completed answer files. Some notes discuss expected outcomes and the
 N29 correction. Source links outside the extract and reviewer commands
-are included for provenance. The five inputs below are ready to use.
+are included for provenance. The kit includes five primary comparisons
+and three supplemental comparisons for the port, relay and file receiver.
 
 ## Five separate comparisons
 
@@ -152,6 +153,13 @@ one interior hop from [198 histories](experiments/interop-007/cases.json).
 Fill a copy of [transit-answer-template.json](transit-answer-template.json)
 as `transit-answer.json`. Compare the first response separately. Record
 all 978 results, including rejections and each successful output digest.
+
+Implement the [file receiver](experiments/interop-008/client.md) for
+[32 histories](experiments/interop-008/cases.json) using the supplied
+bytes. The file contents need no predefined pattern. Record each of the
+456 steps, including duplicate comparisons, acknowledgements and stops.
+Save a copy of [client-answer-template.json](client-answer-template.json)
+as `client-answer.json`. Record its first digest and score separately.
 
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets

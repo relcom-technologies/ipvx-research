@@ -394,6 +394,14 @@ in 1.004935 and 5.008242 seconds, including the deliberate waits.
 Only boundary samples survive for the long transfers. One team still
 controls both implementations, the Python adapters and the BCP authority.
 
+[INTEROP-008](../experiments/interop-008/README.md) gives a client the
+object length and digest and supplies arbitrary content one record at
+a time. Go and Python matched the planned results for all 32 offline
+histories. Of 456 steps, 52 compared previously stored bytes. No final
+acknowledgement was issued for a bad digest. This is a proposed interface
+after authentication. It leaves the lab IXO2 opening unchanged. Independent
+implementation and an exchange over real links are still required.
+
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
 managed its own neighbour sessions, advertisements and route cache.
@@ -483,10 +491,10 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates five public exercises and supplementary port and relay checks from
-   implementation code and completed answers.
-   The [separate reviewer archive](../experiments/interop-001/README.md#pack-the-seven-offline-comparisons-for-the-reviewer)
-   binds all seven comparisons to the exact input ZIP and runs offline
+   separates five public exercises and supplementary port, relay and client
+   checks from implementation code and completed answers.
+   The [separate reviewer archive](../experiments/interop-001/README.md#pack-the-offline-comparisons-for-the-reviewer)
+   binds all eight comparisons to the exact input ZIP and runs offline
    with the Python standard library. Keep it with the reviewer until the
    first submissions have been recorded.
    A vendor can run them without an account, access to the project lab, a
