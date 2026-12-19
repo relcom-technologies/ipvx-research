@@ -37,8 +37,12 @@ def command(line=None):
     return value
 
 
-def reply(value):
-    print(json.dumps(value, separators=(",", ":")), flush=True)
+def reply(value, *, control=None, deadline=None):
+    line = json.dumps(value, separators=(",", ":"))
+    if control is not None:
+        # Include serialization in the time budget for submitting an ACK.
+        require(control.now() < deadline)
+    print(line, flush=True)
 
 
 class AutoInput:
@@ -55,6 +59,10 @@ class AutoInput:
         return (time.monotonic_ns() - self.origin) // 1000
 
     def read(self, deadline=None):
+        line = self.line(deadline)
+        return command(line) if line is not None else None
+
+    def line(self, deadline):
         # A readable pipe may contain only part of a line. Recompute the wait
         # after each read, and leave any next command buffered for its turn.
         while (end := self.pending.find(b"\n")) < 0:
@@ -66,11 +74,12 @@ class AutoInput:
                 if not select.select([0], [], [], remaining / 1_000_000)[0]:
                     continue
             chunk = os.read(0, LINE_LIMIT - len(self.pending))
-            require(chunk)
+            if not chunk:
+                return b""
             self.pending.extend(chunk)
         line = self.pending[:end+1]
         del self.pending[:end+1]
-        return command(line)
+        return line
 
 
 def decode(value, size=None):
@@ -202,7 +211,7 @@ class Receiver:
             closed = alternate_done or now >= min(self.repeat_until, ports[1].until)
             require((op == "finish") == closed)
 
-    def process(self, op, now, ports, message):
+    def process(self, op, now, ports, message, *, clock=None):
         require(op == "data")
         require(self.repeat_until is None or now < self.repeat_until)
         lane, frames = message["lane"], message["frames"]
@@ -211,11 +220,15 @@ class Receiver:
         previous = self.rx.duplicates
         for index, frame in enumerate(frames):
             first, pos, data = port.unseal(frame)
+            if clock is not None:
+                # Authentication can consume the rest of the comparison window.
+                now = clock()
+                require(now < port.until and (self.repeat_until is None or now < self.repeat_until))
             body = self.rx.accept(lane, now, first, pos, data)
             # A command cannot cross a batch boundary.
             require(body is None or index == len(frames)-1)
         ack = "" if body is None else port.seal(first, self.rx.position, body)
-        if lane == 0 and self.rx.verified:
+        if clock is None and lane == 0 and self.rx.verified:
             self.repeat_until = now + (7_000_000 if self.receive7 else 6_000_000)
         return dict(p=self.rx.position, f=self.rx.frontier,
                     matches=self.rx.duplicates-previous, ack=ack)
@@ -224,11 +237,61 @@ class Receiver:
         require(self.rx.verified and self.rx.first == self.rx.position == self.rx.frontier == self.rx.total)
 
 
+def auto_receive(worker, ports, control):
+    """Run STREAM-011 with a fixed local cutoff after primary ACK submission."""
+    control.start()
+    rx = worker.rx
+    while True:
+        limit = worker.repeat_until
+        deadline = (max(port.until for port in ports) if limit is None
+                    else min(limit, ports[1].until))
+        line = control.line(deadline)
+        at = control.now()
+        # Give expiry priority even if a whole line was already buffered.
+        if at >= deadline:
+            require(limit is not None)
+            reason = "limit" if deadline == limit else "grant"
+            break
+        require(line is not None)
+        message = command(line)
+        op = message["op"]
+        require(op in ("data", "grant") and message.keys() == {"op"} | FIELDS[op])
+        lane = message["lane"]
+        require(type(lane) is int and lane in (0, 1))
+        at = control.now()
+        require(at < deadline)
+        if op == "grant":
+            require(lane == 1)
+            ports[lane].grant(at, message["until"])
+            reply(dict(op="granted", lane=lane, until=message["until"], at=at))
+            continue
+
+        require(limit is None or lane == 1)
+        require(type(message["frames"]) is list and len(message["frames"]) == 1)
+        result = worker.process(op, at, ports, message, clock=control.now)
+        at = control.now()
+        bound = min(deadline, ports[lane].until)
+        require(at < bound)
+        reply(dict(op="data", lane=lane, at=at, **result), control=control, deadline=bound)
+        if result["ack"] and rx.verified:
+            at = control.now()
+            if lane == 1:
+                reason = "retry"
+                break
+            worker.repeat_until = at + 7_000_000
+            reply(dict(op="sealed", at=at, limit=worker.repeat_until))
+
+    reply(dict(op="closed", reason=reason, at=at, partial=rx.position != rx.total))
+    # finish() rejects a partial comparison even when the file is sealed.
+    worker.finish()
+    reply(dict(done=True))
+
+
 def run():
-    require(sys.argv[1:] in (["send"], ["receive"], ["receive7"], ["auto"]))
+    require(sys.argv[1:] in (["send"], ["receive"], ["receive7"], ["auto"], ["auto7"]))
     sending = sys.argv[1] in ("send", "auto")
-    receive7 = sys.argv[1] == "receive7"
-    control = AutoInput() if sys.argv[1] == "auto" else None
+    receive7 = sys.argv[1] in ("receive7", "auto7")
+    control = AutoInput() if sys.argv[1] in ("auto", "auto7") else None
     init = control.read() if control else command()
     fields = {"op", "source", "total", "sha256", "lanes"}
     require(init["op"] == "init" and init.keys() == (fields | {"seed"} if sending else fields))
@@ -249,6 +312,8 @@ def run():
             worker = Receiver(file, total, digest, receive7=receive7)
         reply(dict(ready=True))
         if control:
+            if receive7:
+                return auto_receive(worker, ports, control)
             return auto_send(worker, ports, control)
         clock = 0
         while True:

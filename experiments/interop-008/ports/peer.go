@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -146,8 +147,9 @@ func (s *session) init(m fields, mode string) error {
 		!m.get("lanes", &config) || len(config) != 2 {
 		return errWire
 	}
-	// Only receive7 can use the two-chunk final batch fixture.
-	if s.total != 40_961 && (mode != "receive7" || s.total != 43_520) {
+	// The two-chunk final batch fixture is for the two STREAM-008 receivers.
+	s.receive7 = mode == "receive7" || mode == "auto7"
+	if s.total != 40_961 && (!s.receive7 || s.total != 43_520) {
 		return errWire
 	}
 	used := make(map[[32]byte]bool)
@@ -169,7 +171,7 @@ func (s *session) init(m fields, mode string) error {
 		}
 		return nil
 	}
-	if (mode != "receive" && mode != "receive7") || source != 2 || len(m) != 5 {
+	if (mode != "receive" && !s.receive7) || source != 2 || len(m) != 5 {
 		return errWire
 	}
 	dir, err := os.Getwd()
@@ -181,7 +183,6 @@ func (s *session) init(m fields, mode string) error {
 		return err
 	}
 	s.rx = NewReceiver(sink)
-	s.receive7 = mode == "receive7"
 	return nil
 }
 
@@ -250,12 +251,17 @@ func (s *session) timeout() (reply, error) {
 	return reply{"lane": 1}, nil
 }
 
-func (s *session) receive(m fields) (reply, error) {
+func (s *session) live(id int, at uint64) bool {
+	return at < s.lanes[id].until && (s.lingerUntil == 0 || at < s.lingerUntil)
+}
+
+// Logical commands evaluate the whole batch at s.now. In auto7 each
+// command carries one frame and authentication may consume the remaining time.
+func (s *session) receive(m fields, clock func() uint64) (reply, error) {
 	var id int
 	var frames []string
 	if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("frames", &frames) ||
-		len(frames) < 1 || len(frames) > 8 || s.now >= s.lanes[id].until ||
-		(s.lingerUntil != 0 && s.now >= s.lingerUntil) {
+		len(frames) < 1 || len(frames) > 8 || (clock != nil && len(frames) != 1) || !s.live(id, s.now) {
 		return nil, errWire
 	}
 	l := &s.lanes[id]
@@ -266,6 +272,9 @@ func (s *session) receive(m fields) (reply, error) {
 		r, body, err := l.open(l.data, 1, frame, s.total)
 		if err != nil {
 			return nil, err
+		}
+		if clock != nil && !s.live(id, clock()) {
+			return nil, errWire
 		}
 		ready, duplicate, err := rx.Accept(id, r, body)
 		if err != nil || (ready && i != len(frames)-1) {
@@ -290,7 +299,7 @@ func (s *session) receive(m fields) (reply, error) {
 		if err != nil {
 			return nil, err
 		}
-		if id == 0 && rx.cursor == s.total {
+		if clock == nil && id == 0 && rx.cursor == s.total {
 			s.lingerUntil = s.now + 6_000_000
 			if s.receive7 {
 				s.lingerUntil = s.now + 7_000_000
@@ -343,7 +352,7 @@ func (s *session) step(m fields) (reply, error) {
 		}
 		return reply{"done": true}, nil
 	case s.rx != nil && op == "data" && len(m) == 4:
-		return s.receive(m)
+		return s.receive(m, nil)
 	case s.rx == nil && op == "send" && len(m) == 2:
 		return s.send()
 	case s.rx == nil && op == "ack" && len(m) == 4:
@@ -406,7 +415,108 @@ func (s *session) wait(origin time.Time, commands <-chan fields, out *json.Encod
 	}
 }
 
-func (s *session) auto(in *bufio.Reader, out *json.Encoder) error {
+func (s *session) receiveDeadline() uint64 {
+	if s.lingerUntil == 0 {
+		return max(s.lanes[0].until, s.lanes[1].until)
+	}
+	return min(s.lingerUntil, s.lanes[1].until)
+}
+
+func (s *session) closeReceiver(out *json.Encoder, at uint64, reason string) error {
+	partial := s.rx.cursor != s.total
+	if !s.rx.sink.sealed || s.rx.sink.Close() != nil {
+		return errWire
+	}
+	if err := out.Encode(reply{"op": "closed", "at": at, "reason": reason, "partial": partial}); err != nil {
+		return err
+	}
+	if partial {
+		return errWire
+	}
+	return out.Encode(reply{"done": true})
+}
+
+// The deadline takes precedence even when a command was ready at wakeup.
+// The bool indicates a successful local close. Any error is terminal.
+func (s *session) receiveEvent(m fields, clock func() uint64, w io.Writer) (bool, error) {
+	out := json.NewEncoder(w)
+	s.now = clock()
+	if s.now >= s.receiveDeadline() {
+		reason := "grant"
+		if s.lingerUntil <= s.lanes[1].until {
+			reason = "limit"
+		}
+		return true, s.closeReceiver(out, s.now, reason)
+	}
+	var op string
+	var id int
+	if len(m) != 3 || !m.get("op", &op) || !m.get("lane", &id) {
+		return false, errWire
+	}
+	if op == "grant" && id == 1 {
+		var until uint64
+		if !m.get("until", &until) {
+			return false, errWire
+		}
+		at := clock()
+		if !s.live(id, at) || !grantAllowed(s.lanes[id].until, at, until) {
+			return false, errWire
+		}
+		s.lanes[id].until = until
+		return false, out.Encode(reply{"op": "granted", "at": at, "lane": id, "until": until})
+	}
+	if op != "data" {
+		return false, errWire
+	}
+	result, err := s.receive(m, clock)
+	if err != nil {
+		return false, err
+	}
+	result["op"], result["lane"], result["at"] = op, id, clock()
+	line, err := json.Marshal(result)
+	if err != nil {
+		return false, err
+	}
+	line = append(line, '\n')
+	// Check after preparing both the authenticated ACK and the JSON reply.
+	// The local driver continuously drains this dedicated output pipe.
+	if !s.live(id, clock()) {
+		return false, errWire
+	}
+	if n, err := w.Write(line); err != nil || n != len(line) {
+		return false, errWire
+	}
+	if s.rx.cursor != s.total {
+		return false, nil
+	}
+	at := clock()
+	if id == 1 {
+		return true, s.closeReceiver(out, at, "retry")
+	}
+	// Only successful submission on the primary arms this fixed window.
+	s.lingerUntil = at + 7_000_000
+	return false, out.Encode(reply{"op": "sealed", "at": at, "limit": s.lingerUntil})
+}
+
+func (s *session) autoReceive(origin time.Time, commands <-chan fields, w io.Writer) error {
+	clock := func() uint64 { return uint64(time.Since(origin).Microseconds()) }
+	for {
+		deadline := origin.Add(time.Duration(s.receiveDeadline()) * time.Microsecond)
+		timer := time.NewTimer(time.Until(deadline))
+		var m fields
+		select {
+		case <-timer.C:
+		case m = <-commands:
+			timer.Stop()
+		}
+		done, err := s.receiveEvent(m, clock, w)
+		if done || err != nil {
+			return err
+		}
+	}
+}
+
+func (s *session) auto(in *bufio.Reader, w io.Writer) error {
 	start := readCommand(in)
 	var op string
 	if len(start) != 1 || !start.get("op", &op) || op != "start" {
@@ -422,6 +532,10 @@ func (s *session) auto(in *bufio.Reader, out *json.Encoder) error {
 			commands <- m
 		}
 	}()
+	if s.rx != nil {
+		return s.autoReceive(origin, commands, w)
+	}
+	out := json.NewEncoder(w)
 	for s.first < s.total {
 		s.now = uint64(time.Since(origin).Microseconds())
 		result, err := s.send()
@@ -457,8 +571,8 @@ func run() error {
 	if err := out.Encode(reply{"ready": true}); err != nil {
 		return err
 	}
-	if mode == "auto" {
-		return s.auto(in, out)
+	if mode == "auto" || mode == "auto7" {
+		return s.auto(in, os.Stdout)
 	}
 	for {
 		m := readCommand(in)
