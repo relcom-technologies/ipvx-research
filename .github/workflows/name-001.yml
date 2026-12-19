@@ -133,7 +133,7 @@ jobs:
           python3 -I -B parity16.py "$out/reader16"
           python3 -I -B verify16.py evidence "$out/reader16" > "$out/replay.json"
           cmp review.json "$out/replay.json"
-python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 > "$out/compared.json"
+          python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 > "$out/compared.json"
           python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 > "$out/compared-c.json"
           cmp portability/compared.json "$out/compared.json"
           cmp "$out/compared.json" "$out/compared-c.json"
