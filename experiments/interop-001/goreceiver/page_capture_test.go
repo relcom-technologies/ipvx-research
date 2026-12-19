@@ -57,7 +57,7 @@ func pageViews(t *testing.T, p names.BootTrust, h names.LinkHead, data []observa
 	return views
 }
 
-func replayPage(t *testing.T, views map[int]*state, data []observation, seen map[id]bool, html []byte, name string, report pageTrial) {
+func replayPage(t *testing.T, views map[int]*state, data []observation, seen map[id]bool, html []byte, name string, report pageTrial) [16]byte {
 	t.Helper()
 	const now = epoch + 10
 	pos := 8
@@ -192,36 +192,96 @@ func replayPage(t *testing.T, views map[int]*state, data []observation, seen map
 		d.Delivered != len(s.completed) || d.Receipts != len(s.completed) {
 		t.Fatal("page or receipt summary")
 	}
+	return token
 }
 
-func TestEthernetPageReplay(t *testing.T) {
-	root := filepath.Join("..", "..", "content-001")
-	html, err := os.ReadFile(filepath.Join(root, "page.html"))
+func pinnedPage(t *testing.T) []byte {
+	t.Helper()
+	html, err := os.ReadFile(filepath.Join("..", "..", "content-001", "page.html"))
 	sum := sha256.Sum256(html)
 	if err != nil || len(html) != 4788 || hx(sum[:]) != pageDigest {
 		t.Fatal("pinned document", err)
 	}
+	return html
+}
+
+func checkPageCapture(t *testing.T, p names.BootTrust, h names.LinkHead, seen map[id]bool, html []byte, dir, name string, row pageTrial) [16]byte {
+	t.Helper()
+	if b, err := hex.DecodeString(row.SHA256); err != nil || len(b) != sha256.Size || hx(b) != row.SHA256 {
+		t.Fatal("capture digest")
+	}
+	count := map[string]int{"cut": 17, "page": 164}[name]
+	data := readObservations(t, filepath.Join(dir, name+".pcap"), row.SHA256, count)
+	views := pageViews(t, p, h, data, seen)
+	return replayPage(t, views, data, seen, html, name, row)
+}
+
+func TestEthernetPageReplay(t *testing.T) {
+	html := pinnedPage(t)
 	p, h := gateCheckpoint(t)
 	seen := map[id]bool{}
 	for _, worker := range []string{"python", "go"} {
-		dir := filepath.Join(root, "evidence", worker)
+		dir := filepath.Join("..", "..", "content-001", "evidence", worker)
 		raw, err := os.ReadFile(filepath.Join(dir, "report.json"))
 		var report struct{ Cases map[string]pageTrial }
 		if err != nil || json.Unmarshal(raw, &report) != nil || len(report.Cases) != 2 {
 			t.Fatal("page report", worker, err)
 		}
-		for _, trial := range []struct {
-			name  string
-			count int
-		}{{"cut", 17}, {"page", 164}} {
-			if !t.Run(worker+"/"+trial.name, func(t *testing.T) {
-				row := report.Cases[trial.name]
-				if b, err := hex.DecodeString(row.SHA256); err != nil || len(b) != sha256.Size || hx(b) != row.SHA256 {
-					t.Fatal("capture digest")
+		for _, name := range []string{"cut", "page"} {
+			if !t.Run(worker+"/"+name, func(t *testing.T) {
+				checkPageCapture(t, p, h, seen, html, dir, name, report.Cases[name])
+			}) {
+				return
+			}
+		}
+	}
+}
+
+// Each CONTENT-002 action has its own capture and delivery directory.
+// Check the request ID decrypted from the wire across all six actions.
+func TestEthernetNavigationReplay(t *testing.T) {
+	html := pinnedPage(t)
+	p, h := gateCheckpoint(t)
+	seen := map[id]bool{}
+	requests := map[[16]byte]bool{}
+	for _, worker := range []string{"python", "go"} {
+		for _, step := range []struct{ action, name string }{
+			{"first", "page"}, {"interrupted", "cut"}, {"reopened", "page"},
+		} {
+			if !t.Run(worker+"/"+step.action, func(t *testing.T) {
+				dir := filepath.Join("..", "..", "content-002", "evidence", worker, step.action)
+				raw, err := os.ReadFile(filepath.Join(dir, "report.json"))
+				var report struct {
+					Worker string
+					Cases  map[string]pageTrial
 				}
-				data := readObservations(t, filepath.Join(dir, trial.name+".pcap"), row.SHA256, trial.count)
-				views := pageViews(t, p, h, data, seen)
-				replayPage(t, views, data, seen, html, trial.name, row)
+				if err != nil || json.Unmarshal(raw, &report) != nil || report.Worker != worker || len(report.Cases) != 1 {
+					t.Fatal("navigation report", err)
+				}
+				files, err := filepath.Glob(filepath.Join(dir, "*.pcap"))
+				if err != nil || len(files) != 1 || files[0] != filepath.Join(dir, step.name+".pcap") {
+					t.Fatal("expected one capture per action", files, err)
+				}
+				token := checkPageCapture(t, p, h, seen, html, dir, step.name, report.Cases[step.name])
+				if requests[token] {
+					t.Fatal("reused navigation request")
+				}
+				requests[token] = true
+
+				path := filepath.Join(dir, "received.html")
+				info, err := os.Lstat(path)
+				if step.name == "cut" {
+					if !os.IsNotExist(err) {
+						t.Fatal("unexpected output after interrupted request", err)
+					}
+					return
+				}
+				if err != nil || !info.Mode().IsRegular() || info.Size() != int64(len(html)) {
+					t.Fatal("missing or invalid page output", err)
+				}
+				if output, err := os.ReadFile(path); err != nil || !bytes.Equal(output, html) {
+					t.Fatal("page output mismatch", err)
+				}
 			}) {
 				return
 			}

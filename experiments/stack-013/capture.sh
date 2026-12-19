@@ -5,14 +5,24 @@ set -C
 image=${1:?expected a local image ID}
 out=${2:?expected an empty directory for archives}
 worker=${3:?expected python or go}
-[[ "$image" =~ ^sha256:[0-9a-f]{64}$ && -d "$out" ]]
-[[ "$worker" == python || "$worker" == go ]]
+[[ "$image" =~ ^sha256:[0-9a-f]{64}$ && -d "$out" ]] || exit 2
+[[ "$worker" == python || "$worker" == go ]] || exit 2
 test ! -e "$out/$worker.tar"
-[[ $# -le 4 ]]
+args=("$worker")
 case "${4:-relay}" in
-  relay) program=experiments/stack-013/wire_lab.py; set -- ;;
-  content) program=experiments/content-001/page_lab.py
-           set -- experiments/content-001/{page_peer.py,page_lab.py,page.html} ;;
+  relay) [[ $# -le 4 ]] || exit 2; program=experiments/stack-013/wire_lab.py; set -- ;;
+  content|navigate)
+    if [[ "$4" == navigate ]]; then
+      [[ $# == 7 ]] || exit 2
+      [[ "$5" == page || "$5" == cut ]] || exit 2
+      [[ "$6" =~ ^[0-9a-f]{32}$ && "$6" != 00000000000000000000000000000000 ]] || exit 2
+      [[ "$7" == one.lab/ ]] || exit 2
+      args+=("$5" "$6" "$7")
+    else
+      [[ $# == 4 ]] || exit 2
+    fi
+    program=experiments/content-001/page_lab.py
+    set -- experiments/content-001/{page_peer.py,page_lab.py,page.html} ;;
   *) exit 2 ;;
 esac
 COPYFILE_DISABLE=1 tar -cf - \
@@ -37,7 +47,9 @@ docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
  -i "$image" /bin/sh -eu -c '
 cd /tmp
 tar xf -
-if timeout 90 /opt/lab/bin/python -I -B "$2" "$1"; then
+program=$1
+shift
+if timeout 90 /opt/lab/bin/python -I -B "$program" "$@"; then
   rv=0
 else
   rv=1
@@ -47,4 +59,4 @@ for p in report.json progress.jsonl *.pcap received.html; do
   if test -f "$p"; then set -- "$@" "$p"; fi
 done
 if test "$#" -gt 0; then tar cf - "$@"; fi
-exit "$rv"' lab "$worker" "$program" > "$out/$worker.tar"
+exit "$rv"' lab "$program" "${args[@]}" > "$out/$worker.tar"

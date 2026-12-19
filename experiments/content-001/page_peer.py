@@ -3,6 +3,7 @@ from contextlib import ExitStack
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 from secrets import token_bytes
 import sys
 import tempfile
@@ -19,6 +20,19 @@ OTHER = {A: B, B: A}
 RESOURCE = b"one.lab/"
 
 
+def navigation(case):
+    record = Path("navigation.txt")
+    check(not record.is_symlink(), "invalid navigation file")
+    if record.exists():
+        match = re.fullmatch(rb"(page|cut)\n([0-9a-f]{32})\n(one\.lab/)\n", record.read_bytes())
+        check(match and match[1] == case.encode("ascii") and match[2] != b"0"*32, "invalid navigation")
+        return bytes.fromhex(match[2].decode("ascii")), match[3]
+    request = token_bytes(16)
+    while not any(request):
+        request = token_bytes(16)
+    return request, RESOURCE
+
+
 class Output:
     def __init__(self, fixture, peer):
         self.f, self.peer = fixture, peer
@@ -30,7 +44,7 @@ class Output:
         return len(actual)
 
 
-def fetch(f, trial, source, send, case):
+def fetch(f, trial, source, send, case, request, resource):
     def admit(raw):
         peer = {mac(A): A, mac(B): B}[raw[6:12]]
         check(raw[:6] == mac(S) and raw[12:14] == b"\x88\xb5", "ingress link")
@@ -64,9 +78,7 @@ def fetch(f, trial, source, send, case):
 
     a, b = f.a, f.b
     equal((b.name, b.target, a.target), ("one.lab", A, B))
-    request = token_bytes(16)
-    while not any(request):
-        request = token_bytes(16)
+    equal(resource, b.name.encode("ascii")+b"/")
 
     # Peer.receive authenticates the resolved source. Bind its first stream
     # manifest to the outstanding request before accepting any response data.
@@ -75,7 +87,7 @@ def fetch(f, trial, source, send, case):
         return Receiver(identity, total, checksum)
 
     b.new_receiver = requested
-    raw = forward(B, b.packet(datagram(request, RESOURCE)), 5)
+    raw = forward(B, b.packet(datagram(request, resource)), 5)
     decision = a.core.receive(raw, **a.clock())
     fields = decision.frame.fields
     check(decision.action == "DELIVER" and decision.disposition == "NEW" and decision.frame.kind == 5
@@ -120,6 +132,7 @@ def run(worker, case, descriptors):
     drop_privileges()
     check(Path.cwd() == Path("/tmp") and worker in ("python", "go") and case in ("page", "cut"),
           "unexpected test context")
+    request, resource = navigation(case)
     program = ([sys.executable, "-I", "-B", HERE.parent/"bootstrap-006"/"recovery_worker.py"]
                if worker == "python" else ["/usr/local/bin/portlab", "-test.run=^TestRecoveryWorker$"])
     rows = load(PORT/"cases.json")["cases"][30:40]
@@ -142,7 +155,7 @@ def run(worker, case, descriptors):
         equal(source.probe(send, T+1), trial.active)
         f = stack.enter_context(Linked(trial.home/"relay", trial.row, circuit))
         f.b.receive(S, f._setup(A, f.a.announce(S)))
-        decisions = fetch(f, trial, source, send, case)
+        decisions = fetch(f, trial, source, send, case, request, resource)
         return dict(profile=f.relay.core.profile.hex(), frames=circuit.frames, decisions=decisions)
 
 
