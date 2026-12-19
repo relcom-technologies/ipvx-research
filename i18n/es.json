@@ -4349,5 +4349,17 @@
   "632c458cc74eb372": "experiments/stream-007/test_evidence.py",
   "b4f5aa50ce061fcb": "experiments/stream-007/evidence/a-1000000000-prefix7/report.json",
   "153cab40732bbf2a": "experiments/stream-007/evidence/b-1000000000-prefix7/report.json",
-  "b683a0ab7d07f30e": "Ejecución 700e12fa9dd105e027ba4f0b1cbe35bbeb31812a. Un equipo controló 42 identidades de prueba. Las muestras cubren 33.280 bytes distintos de cada archivo grande. No se probaron la revocación ni la operación por equipos independientes."
+  "b683a0ab7d07f30e": "Ejecución 700e12fa9dd105e027ba4f0b1cbe35bbeb31812a. Un equipo controló 42 identidades de prueba. Las muestras cubren 33.280 bytes distintos de cada archivo grande. No se probaron la revocación ni la operación por equipos independientes.",
+  "7de7f11827a5475b": "280 eventos hasta HX-0280 con autores, motivos, comprobaciones y límites.",
+  "ef3359884c3086f0": "530,1 KiB · 12 archivos",
+  "29ecd4553de751ab": "HX-0280 · Renovación de permisos IXO3 tras un cambio firmado",
+  "af2bf0177bc772a9": "En seis pruebas con 42 nodos lógicos, los 12 permisos anteriores dejaron de ser válidos antes de caducar. Al mantener ambos derechos se concedieron cuatro permisos nuevos. Tras revocar el derecho a enviar datos o confirmaciones, el controlador rechazó los ocho intentos de renovación por ambas rutas.",
+  "31a82e45e5f49be8": "Vinculamos cada permiso a la versión firmada y verificamos el nuevo estado antes de actualizar los nodos. Una prueba mostró que atrasar el reloj un microsegundo podía reactivar un permiso caducado. Corregimos la comprobación del tiempo. Pasaron las nueve pruebas. Al repetirlas, los seis registros coincidieron byte por byte.",
+  "8222a318d9d5013d": "experiments/stream-009/plan.md",
+  "fb0ba6a91e8939ce": "experiments/stream-009/revision.py",
+  "4d5adab43d8e0a4d": "experiments/stream-009/measure.py",
+  "43b7526f7dd07fc0": "experiments/stream-009/results.jsonl",
+  "fe90755add40d4d3": "experiments/stream-009/test_revision.py",
+  "9bfc264c1bddf00a": "experiments/stream-009/README.md",
+  "8cc0c43715b9248f": "Ejecución 580cd550343381218c42841e9fb7addc0f4cbda2. Un controlador, un modelo de registro en memoria y tiempo simulado. Falta medir la entrega a procesos activos, el rechazo de tramas en cola y la demora del registro real."
 }

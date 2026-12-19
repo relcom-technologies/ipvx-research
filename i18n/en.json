@@ -4349,5 +4349,17 @@
   "632c458cc74eb372": "experiments/stream-007/test_evidence.py",
   "b4f5aa50ce061fcb": "experiments/stream-007/evidence/a-1000000000-prefix7/report.json",
   "153cab40732bbf2a": "experiments/stream-007/evidence/b-1000000000-prefix7/report.json",
-  "b683a0ab7d07f30e": "Run 700e12fa9dd105e027ba4f0b1cbe35bbeb31812a. One team controlled 42 test identities. Samples cover 33,280 distinct bytes of each large file. This experiment did not test revocation or independent operators."
+  "b683a0ab7d07f30e": "Run 700e12fa9dd105e027ba4f0b1cbe35bbeb31812a. One team controlled 42 test identities. Samples cover 33,280 distinct bytes of each large file. This experiment did not test revocation or independent operators.",
+  "7de7f11827a5475b": "280 events through HX-0280 with authors, rationale, checks and limits.",
+  "ef3359884c3086f0": "530.1 KiB · 12 files",
+  "29ecd4553de751ab": "HX-0280 · IXO3 grant renewal after a signed change",
+  "af2bf0177bc772a9": "In six trials with 42 logical nodes, all 12 old grants became unusable before expiry. Preserving both rights allowed four fresh grants. After withdrawal of either DATA or ACK rights the controller refused all eight renewal attempts across the two paths.",
+  "31a82e45e5f49be8": "We bound each grant to the signed revision and verified the new state before updating the nodes. A test revealed that moving the clock back one microsecond could revive an expired grant. We corrected the time check. All nine tests passed. A repeat produced six byte-identical records.",
+  "8222a318d9d5013d": "experiments/stream-009/plan.md",
+  "fb0ba6a91e8939ce": "experiments/stream-009/revision.py",
+  "4d5adab43d8e0a4d": "experiments/stream-009/measure.py",
+  "43b7526f7dd07fc0": "experiments/stream-009/results.jsonl",
+  "fe90755add40d4d3": "experiments/stream-009/test_revision.py",
+  "9bfc264c1bddf00a": "experiments/stream-009/README.md",
+  "8cc0c43715b9248f": "Run 580cd550343381218c42841e9fb7addc0f4cbda2. One controller, an in-memory registry model and simulated time. Delivery to running workers, refusal of queued frames and live registry delays remain unmeasured."
 }
