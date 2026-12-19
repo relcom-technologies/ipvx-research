@@ -17,12 +17,12 @@ import (
 // registry and configured links. Its keys never leave this Go process.
 type nineRouter struct {
 	*nineLinks
-	left, right                []int
-	counts                     [7]int
-	checkpoint                 []byte
-	transitions                nineTransitions
-	us, lastControl, lastHello uint64
-	credit                     uint64
+	left, right            []int
+	counts                 [7]int
+	checkpoint             []byte
+	transitions            nineTransitions
+	lastControl, lastHello uint64
+	credit                 uint64
 }
 
 type nineTransitions struct {
@@ -151,7 +151,7 @@ type nineSnapshot struct {
 	current          nineActive
 	slot             routeattempt.Slot
 	hello, challenge string
-	since            uint64
+	since, startedUS uint64
 	provisional      id
 	answered         bool
 }
@@ -164,7 +164,7 @@ func (a *nineRouter) snapshot() map[int]nineSnapshot {
 		links[peer] = nineSnapshot{
 			current: nineActive{link.id, a.view.sessions[link.id], link.sent, floor, ok},
 			slot:    p.attempt, hello: string(p.next.hello), challenge: string(p.next.challenge),
-			since: p.next.since, provisional: p.provisional, answered: p.answered,
+			since: p.next.since, startedUS: p.startedUS, provisional: p.provisional, answered: p.answered,
 		}
 	}
 	return links
@@ -189,7 +189,7 @@ func (a *nineRouter) checkChange(peer int, before map[int]nineSnapshot, result *
 		if prior.current.sid != (id{}) {
 			a.transitions.Replacements++
 		}
-		demand(now.slot == (routeattempt.Slot{}) && now.hello == "" && now.challenge == "" && now.since == 0, "pending reply after install")
+		demand(now.slot == (routeattempt.Slot{}) && now.hello == "" && now.challenge == "" && now.since == 0 && now.startedUS == 0, "pending reply after install")
 		demand(!now.current.hasFloor && now.current.sent <= 1, "fresh sequence")
 	}
 }

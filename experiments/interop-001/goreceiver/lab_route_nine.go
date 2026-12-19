@@ -13,12 +13,14 @@ import (
 type ninePort struct {
 	attempt             routeattempt.Slot
 	next                sessionLink
+	startedUS           uint64 // Queue time of the send that opened this attempt.
 	provisional         id
 	preferred, answered bool
 }
 
 type nineLinks struct {
 	*actor
+	us         uint64
 	ports      map[int]*ninePort
 	recovering bool
 }
@@ -48,7 +50,7 @@ func (a *nineLinks) probe(peer int) meta {
 	demand(a.probeDue(peer), denied)
 	var next sessionLink
 	m := a.helloOn(peer, &next)
-	p.next = next
+	p.next, p.startedUS = next, a.us
 	demand(p.attempt.Start(routeattempt.Challenge, id(next.hello[40:])), auth)
 	return m
 }
@@ -112,7 +114,7 @@ func (a *nineLinks) handshake(peer int, f *frame) (meta, string) {
 		}
 		var next sessionLink
 		m := a.handOn(peer, f, &next, epoch+200).(meta)
-		p.next = next
+		p.next, p.startedUS = next, a.us
 		demand(p.attempt.Start(routeattempt.Confirm, id(next.challenge[248:])), auth)
 		if a.recovering && !p.preferred {
 			p.answered = true
@@ -120,7 +122,10 @@ func (a *nineLinks) handshake(peer int, f *frame) (meta, string) {
 		return m, ""
 	}
 	binding := nineBinding(f)
-	if !p.attempt.Matches(f.kind, binding) {
+	// The shared STACK builder uses milliseconds. Enforce the inclusive
+	// port lifetime on the original monotonic clock before installation.
+	// An authentic reply can be outside the attempt despite matching it.
+	if !p.attempt.Matches(f.kind, binding) || a.us < p.startedUS || a.us-p.startedUS > 5_000_000 {
 		return nil, "superseded"
 	}
 
@@ -129,7 +134,7 @@ func (a *nineLinks) handshake(peer int, f *frame) (meta, string) {
 	next := p.next
 	m := a.handOn(peer, f, &next, epoch+200)
 	demand(next.id == f.session && next.sent == 0 && p.attempt.Complete(f.kind, binding), auth)
-	p.next = sessionLink{}
+	p.next, p.startedUS = sessionLink{}, 0
 	old := current.id
 	if old != (id{}) {
 		delete(a.view.sessions, old)
