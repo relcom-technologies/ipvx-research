@@ -3937,5 +3937,22 @@
   "65b6054e2c3964a5": "experiments/content-002/evidence/python/net-counts.json",
   "6e0b721e1c57e0b9": "experiments/content-002/evidence/go/net-counts.json",
   "48c2295bee780afe": "experiments/content-002/replay_browser.py",
-  "e1ce19814dc43b69": "Run at c648b5852c8b34e36c4dcecbefe961e538a3333e, evidence at 543d9ec8274bedd6b3ae26143febe2e761f925dd. One operator. The browser contacted a local HTTP handler over IP. The nodes used virtual Ethernet with preloaded registry state. A fresh installation allowed the next successful load. DNS independence at full network startup remains unverified. NET-001-L was not run."
+  "e1ce19814dc43b69": "Run at c648b5852c8b34e36c4dcecbefe961e538a3333e, evidence at 543d9ec8274bedd6b3ae26143febe2e761f925dd. One operator. The browser contacted a local HTTP handler over IP. The nodes used virtual Ethernet with preloaded registry state. A fresh installation allowed the next successful load. DNS independence at full network startup remains unverified. NET-001-L was not run.",
+  "1fe3832bbe0ccb59": "249 events through HX-0249 with authors, rationale, checks and limitations.",
+  "e40b7bf9fa08072b": "482.2 KiB · 12 files",
+  "0c9ebf581bfa1a41": "HX-0249 · Receiving signed registry state over Ethernet before loading a page",
+  "31a888b552e34b20": "In CONTENT-003 I tested eight starts with empty participant storage. A separate issuer supplied test records over Ethernet. The browser displayed the page four times. Two transfers stopped on conflict. In two other trials the proof for two.lab was damaged. The nodes rejected the entire set before the first data frame even though the request was for one.lab.",
+  "a4f5bbdabd571a0d": "I separated local trust inputs from signed records and tied startup to browser navigation. I checked 22 distinct enrollment challenges, 112 bootstrap frames and 690 data-link frames. Linux counters matched the captures. The browser logs contained no DNS transactions. All 293 Python stack tests, five Node.js checks and Go checks passed.",
+  "e43136ae1b57e3ac": "experiments/content-003/README.md",
+  "a5455135556927f6": "experiments/content-003/provision.json",
+  "672648cce93b9640": "experiments/content-003/issuer.py",
+  "b6b3bf12f15bc54e": "experiments/content-003/cold_peer.py",
+  "718525c48a840cc8": "experiments/content-003/boot_check.py",
+  "b6ce714432291f3c": "experiments/content-003/replay_cold.py",
+  "776a9dde9bdefc5a": "experiments/content-003/evidence/python/browser.json",
+  "9e01bebbb5119606": "experiments/content-003/evidence/go/browser.json",
+  "b5ac54f949f6c26d": "experiments/content-003/evidence/python/untrusted/report.json",
+  "8625670e27056bdc": "experiments/content-003/evidence/go/untrusted/report.json",
+  "7b1d3a73e5a3f142": "experiments/interop-001/goreceiver/cold_capture_test.go",
+  "defdfa1e71ba54b1": "Run at f2f4ba0c9ef4f78e3464b6710a057f8115e236a7, evidence at c8850c6eb1d8132bb143188340af3d04f2d7f80a. One operator, local trust configuration, test keys, a synthetic clock and pre-signed inputs. The browser used IP for the local handler. Full startup with a live registry and independent networks remains unverified. NET-001-L was not run."
 }

@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "776f89b29f8b5ebb",
-      "source": "248 событий по HX-0248; авторы, основания, проверки и ограничения.",
+      "id": "1fe3832bbe0ccb59",
+      "source": "249 событий по HX-0249; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "a89b6da5f2d9dff9",
-      "source": "480.7 КиБ · 12 файлов",
+      "id": "e40b7bf9fa08072b",
+      "source": "482.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "53a12035dcdaf980",
-      "source": "HX-0248 · Запрос из вкладки браузера и отказ при повторной загрузке",
+      "id": "0c9ebf581bfa1a41",
+      "source": "HX-0249 · Получение подписанного реестра по Ethernet перед загрузкой страницы",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "93883bf630992783",
-      "source": "В CONTENT-002 я открыл локальный адрес в двух временных профилях Chrome. Четыре загрузки дали одинаковую страницу. Два конфликта заменили её сообщением об отказе. Ещё четыре запроса с неизвестным именем или путём остались у местного обработчика. В журналах Chrome не было событий транзакций DNS.",
+      "id": "31a888b552e34b20",
+      "source": "В CONTENT-003 я проверил восемь запусков с пустым хранилищем участников. Отдельный издатель передал тестовые записи по Ethernet. Браузер четыре раза показал страницу. Дважды конфликт остановил передачу. Ещё дважды доказательство для two.lab было повреждено. Узлы отвергли весь набор до первого кадра данных, хотя запрос относился к one.lab.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,8 +5007,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "d57d1682026cc4f7",
-      "source": "Я связал каждый из шести разрешённых запросов с отдельной передачей по IPvX. Проверил идентификаторы и 690 кадров на Python и Go. Все десять соединений TCP шли к местному обработчику. Для UDP было девять событий подключения без зарегистрированных отправок. Прошли 285 тестов стека на Python, четыре проверки обработчика на Node.js и проверки Go.",
+      "id": "a4f5bbdabd571a0d",
+      "source": "Я отделил исходные настройки доверия от подписанных записей и связал запуск с запросом из вкладки. Проверил 22 разных запроса регистрации, 112 кадров начальной загрузки и 690 кадров обмена. Показания Linux совпали с записями. В журналах браузера нет транзакций DNS. Прошли 293 теста стека на Python, пять проверок на Node.js и проверки Go.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5020,6 +5020,91 @@
       "id": "9c643e6b799bcfd9",
       "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e43136ae1b57e3ac",
+      "source": "experiments/content-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a5455135556927f6",
+      "source": "experiments/content-003/provision.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "672648cce93b9640",
+      "source": "experiments/content-003/issuer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b6b3bf12f15bc54e",
+      "source": "experiments/content-003/cold_peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "718525c48a840cc8",
+      "source": "experiments/content-003/boot_check.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b6ce714432291f3c",
+      "source": "experiments/content-003/replay_cold.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "776a9dde9bdefc5a",
+      "source": "experiments/content-003/evidence/python/browser.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9e01bebbb5119606",
+      "source": "experiments/content-003/evidence/go/browser.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b5ac54f949f6c26d",
+      "source": "experiments/content-003/evidence/python/untrusted/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8625670e27056bdc",
+      "source": "experiments/content-003/evidence/go/untrusted/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7b1d3a73e5a3f142",
+      "source": "experiments/interop-001/goreceiver/cold_capture_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "defdfa1e71ba54b1",
+      "source": "Запуск на f2f4ba0c9ef4f78e3464b6710a057f8115e236a7, записи в c8850c6eb1d8132bb143188340af3d04f2d7f80a. Один оператор, локальные настройки доверия, учебные ключи, заданное время и заранее подписанные данные. Браузер обращался к местному обработчику по IP. Полный запуск с действующим реестром и независимыми сетями не проверен. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "53a12035dcdaf980",
+      "source": "HX-0248 · Запрос из вкладки браузера и отказ при повторной загрузке",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "93883bf630992783",
+      "source": "В CONTENT-002 я открыл локальный адрес в двух временных профилях Chrome. Четыре загрузки дали одинаковую страницу. Два конфликта заменили её сообщением об отказе. Ещё четыре запроса с неизвестным именем или путём остались у местного обработчика. В журналах Chrome не было событий транзакций DNS.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d57d1682026cc4f7",
+      "source": "Я связал каждый из шести разрешённых запросов с отдельной передачей по IPvX. Проверил идентификаторы и 690 кадров на Python и Go. Все десять соединений TCP шли к местному обработчику. Для UDP было девять событий подключения без зарегистрированных отправок. Прошли 285 тестов стека на Python, четыре проверки обработчика на Node.js и проверки Go.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "18b16cabbff377fa",
@@ -5072,19 +5157,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "e1ce19814dc43b69",
       "source": "Запуск на c648b5852c8b34e36c4dcecbefe961e538a3333e, записи в 543d9ec8274bedd6b3ae26143febe2e761f925dd. Один оператор. Между браузером и локальным обработчиком использован HTTP по IP. Узлы работали на виртуальном Ethernet с заранее заданным состоянием реестра. Повторный успех получен на чистой установке. Отсутствие DNS при запуске всей сети не установлено. NET-001-L не запускался.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "3b693cdbcb3ba9ed",
