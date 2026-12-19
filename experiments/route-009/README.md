@@ -65,15 +65,25 @@ python3 -B experiments/route-009/capture_replay.py
 ```
 
 A [mixed-process test](../interop-001/goreceiver/route_nine_mixed_test.go) then
-connects the [Python routing child](mixed_peer.py) to the existing Go STACK
-endpoint over local pipes. Each active participant generates its own keys.
+connects the [Python participant](mixed_peer.py) to the existing Go STACK
+participant over local pipes. Each active participant generates its own keys.
 Both build the same synthetic registry from public registrations. The other
-40 entries are public registrations from the retained fixture. In one run
-Python initiates the handshake and in the other Go initiates. In each run
-the peers exchange HELLO, CHALLENGE and CONFIRM, install the same session and
-use it for a signed Go route announcement that enters the Python route cache.
-The bytes include Ethernet headers. The carrier is a pipe and the clock is
-fixed. This tests one ordinary link and one route announcement per run.
+40 entries come from the retained fixture. Each test opens one link between
+endpoint 1 and router 3. The four combinations cover each language in each
+role and either side initiating the handshake.
+
+| Endpoint | Router | Initiator | Required router observation |
+| --- | --- | --- | --- |
+| Go | Python | Go | Signed announcement from 1 present in the route cache |
+| Go | Python | Python | Signed announcement from 1 present in the route cache |
+| Python | Go | Go | CACHE_ROUTE for 1 and the session sequence floor at 1 |
+| Python | Go | Python | CACHE_ROUTE for 1 and the session sequence floor at 1 |
+
+Every run requires exactly HELLO, CHALLENGE and CONFIRM before the endpoint
+sends the signed announcement. The peers compare the installed session IDs
+and check the session used by the announcement. The bytes include Ethernet
+headers. The carrier is a pipe and the clock is fixed. The Go receiver
+stops at the route admission decision. No onward transmission is scheduled.
 Both participants belong to the same project.
 
 ```sh
