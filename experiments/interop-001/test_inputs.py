@@ -325,6 +325,47 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual({name for name in z.namelist() if name.startswith(root)}, files | captures)
         return captures
 
+    def check_ethernet_inputs(self, z, ports):
+        manual = ports + "ethernet.md"
+        folder = ports + "ethernet/"
+        checksums = {
+            "attempts.jsonl": "97e6d696201a9e41300b41d41ef5d3e81c1aa9174fdd637dfa730bae2a4b9338",
+            "links.json": "8438594952237de07e9522e9e573f7ae72beb2417fb2fef1d5731cee30bbeaaf",
+            "results.json": "f32f524cd08b02140055acd2cfd084eb36f4f108493500f8b9802dd5df5239b7",
+        }
+        documents = {manual} | {folder + name for name in checksums}
+        for guide in ("START.md", "start-ru.md"):
+            notes = z.read(guide).decode()
+            for path in documents:
+                self.assertIn(f"({path})", notes)
+        instructions = z.read(manual).decode()
+        self.assertIn("(replay.md)", instructions)
+        self.assertIn(b"INTEROP-008 Linux Ethernet replay (unscored)", z.read("evidence.md"))
+        for name, digest in checksums.items():
+            self.assertIn(f"(ethernet/{name})", instructions)
+            self.assertEqual(sha256(z.read(folder+name)).hexdigest(), digest)
+
+        log = [json.loads(line) for line in z.read(folder+"attempts.jsonl").splitlines()]
+        trials = json.loads(z.read(folder+"links.json"))["trials"]
+        rows = json.loads(z.read(folder+"results.json"))
+        previous = json.loads(z.read(ports+"evidence/results.json"))
+        self.assertEqual(len({r["label"] for r in previous + rows}), 8)
+        captures = set()
+        for old, row, attempt, trial in zip(previous, rows, log, trials, strict=True):
+            self.assertEqual(attempt, {k: row[k] for k in ("sender", "fault", "label")})
+            name = f'{row["sender"]}-{row["fault"]}.pcap'
+            self.assertIn(f"(ethernet/{name})", instructions)
+            captures.add(folder+name)
+            digest = sha256(z.read(folder+name)).hexdigest()
+            self.assertEqual(digest, row["trace"]["pcap_sha256"])
+            self.assertEqual(digest, trial["pcap_sha256"])
+            self.assertNotEqual(digest, old["trace"]["pcap_sha256"])
+            self.assertEqual(row, {**old, "label": row["label"],
+                                   "trace": {**old["trace"], "pcap_sha256": digest}})
+            self.assertEqual(len(trial["link_deltas"]), 104)
+            self.assertEqual(trial["loopback_delta"], [0]*6)
+        return documents, captures
+
     def check_framed_inputs(self, z):
         root = "experiments/interop-008/"
         replay = root + "ports/replay.md"
@@ -370,8 +411,10 @@ class PublicInputs(unittest.TestCase):
                              (data, acks, sum(counts.values()), octets))
             edges += sum(counts.values())
         self.assertEqual((edges, len(set(digests.values()))), (1204, 2))
+        documents, ethernet = self.check_ethernet_inputs(z, root + "ports/")
+        captures.update(ethernet)
         self.assertEqual({name for name in z.namelist() if name.startswith(root)},
-                         {root + "client.md", CLIENT, replay, index} | captures)
+                         {root + "client.md", CLIENT, replay, index} | documents | captures)
         return captures
 
     def test_exact_inputs_and_empty_forms(self):
@@ -379,7 +422,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 218)
+            self.assertEqual(len(set(z.namelist())), 226)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-009/")},
                              {"experiments/interop-009/sender.md", SENDER})
             self.assertEqual(sha256(z.read(SENDER)).hexdigest(), SENDER_DIGEST)
@@ -500,7 +543,8 @@ class PublicInputs(unittest.TestCase):
                 self.assertFalse(Path(path).is_absolute())
                 self.assertNotIn("oracle", path)
                 self.assertNotIn(Path(path).name, {"expected.json", "sender-answer.json"})
-                self.assertTrue(path.endswith((".md", ".json")) or path == "SHA256SUMS.txt" or path in captures)
+                self.assertTrue(path.endswith((".md", ".json")) or path in captures or
+                                path in ("SHA256SUMS.txt", "experiments/interop-008/ports/ethernet/attempts.jsonl"))
             manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)

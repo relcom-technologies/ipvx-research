@@ -1,4 +1,4 @@
-"""Offline check_links controls using the original pipe captures and synthetic counters."""
+"""Check saved Linux observations and negative controls with synthetic counters."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -35,6 +35,17 @@ def trial(row, edges):
             deltas[f"r{b}p{a}"] = replies + data + [0, 0]
     return dict(sender=row["sender"], fault=row["fault"], pcap_sha256=row["trace"]["pcap_sha256"],
                 frames=frames, octets=octets, elapsed_us=100, link_deltas=deltas, loopback_delta=[0]*6)
+
+
+class PublishedRun(unittest.TestCase):
+    def test_linux_matches_pipe_schedule_with_fresh_labels(self):
+        self.assertEqual(check(HERE/"ethernet"), (1_204, 1_457_778))
+        old, new = [json.loads((HERE/d/"results.json").read_bytes()) for d in ("evidence", "ethernet")]
+        self.assertTrue({r["label"] for r in old}.isdisjoint(r["label"] for r in new))
+        for a, b in zip(old, new, strict=True):
+            self.assertNotEqual(a.pop("label"), b.pop("label"))
+            self.assertNotEqual(a["trace"].pop("pcap_sha256"), b["trace"].pop("pcap_sha256"))
+            self.assertEqual(a, b)
 
 
 class Links(unittest.TestCase):

@@ -33,8 +33,13 @@ NOTES = (
     "experiments/interop-009/sender.md",
     "experiments/interop-008/client.md",
     "experiments/interop-008/ports/replay.md",
+    "experiments/interop-008/ports/ethernet.md",
+    "experiments/interop-008/ports/ethernet/attempts.jsonl",
+    "experiments/interop-008/ports/ethernet/links.json",
+    "experiments/interop-008/ports/ethernet/results.json",
     "experiments/interop-008/ports/evidence/results.json",
-    *(f"experiments/interop-008/ports/evidence/{sender}-{fault}.pcap"
+    *(f"experiments/interop-008/ports/{series}/{sender}-{fault}.pcap"
+      for series in ("evidence", "ethernet")
       for sender in ("python", "go") for fault in ("prefix7", "final")),
     "experiments/interop-007/relay.md",
     "experiments/stream-005/README.md",

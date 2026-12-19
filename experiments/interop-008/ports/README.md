@@ -1,5 +1,9 @@
 # INTEROP-008 · Framed transfer in both directions
 
+The [Linux follow-up](linux.md) repeats this schedule over virtual
+Ethernet pairs. Its [counter exercise](ethernet.md) uses a separate
+set of four captures. The results below describe the first pipe trial.
+
 The [procedure](plan.md) was fixed at
 `ac754d9602758bbbfe560eba66ec602dc5011531` before the first run.
 It records the earlier timing correction. The first run on 2026-12-19

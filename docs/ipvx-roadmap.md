@@ -421,6 +421,13 @@ captures. The supervisor supplied time, grants and metadata locally.
 The IXO2 opening still assumes patterned content. An interoperable opening
 for arbitrary files and a test across independent devices remain open.
 
+An [isolated Linux repeat](../experiments/interop-008/ports/linux.md)
+carried every frame over virtual Ethernet pairs. Each received copy
+fed the next step. Across four fresh transfers both the TX and RX
+counters matched all 1,204 frames and 1,457,778 bytes. Unused links
+and loopback stayed idle. One supervisor still scheduled the exchanges
+and withheld the chosen records after the last link.
+
 [INTEROP-009](../experiments/interop-009/README.md) specifies the sender's
 decisions across 50 histories. The Go and Python ports, an executable
 decision table and a Node.js program written from the two public inputs

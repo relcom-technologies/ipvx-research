@@ -178,6 +178,16 @@ Reconstruct both distinct 40,961-byte files. Record your observations
 separately from claims about delivery and storage by the workers.
 This replay adds no score.
 
+Use the four captures in the [Linux Ethernet exercise](experiments/interop-008/ports/ethernet.md)
+for a second offline replay. Check the
+[attempt log](experiments/interop-008/ports/ethernet/attempts.jsonl)
+against the [new labels](experiments/interop-008/ports/ethernet/results.json).
+For each trial derive packet and byte counts in both directions from the
+frames, then compare them with the
+[Linux counters](experiments/interop-008/ports/ethernet/links.json).
+Include all 104 interfaces, unused links, drops and loopback. Keep this
+unscored observation separate from the first replay.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

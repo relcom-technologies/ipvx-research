@@ -102,6 +102,8 @@ jobs:
         run: |
           node replay.cjs evidence > "$RUNNER_TEMP/port-replay.json"
           cmp first-result.json "$RUNNER_TEMP/port-replay.json"
+          node replay.cjs ethernet > "$RUNNER_TEMP/ethernet-replay.json"
+          python3 -I -B check_links.py ethernet
       - name: Reproduce the sender built from the two public inputs
         working-directory: experiments/interop-009
         run: |
