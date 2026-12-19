@@ -46,7 +46,7 @@ with 42 routers and synthetic ports. Both endpoints made the four scheduled
 route choices per trial and delivered the expected requests and receipts.
 The Python and [Go](../interop-001/goreceiver/route_nine_test.go) checks from
 this project agree on all 27 symbolic steps. Each tests local decisions against
-the public expected outcomes. The Go check covers the slot semantics only.
+the public expected outcomes.
 
 A separate [offline reader](capture_replay.py) checks the original five
 ROUTE-008 Ethernet captures and signed per-router logs. It processes handshake
@@ -62,6 +62,23 @@ tests. Delivery under arbitrary delay, reordering and sustained loss remains ope
 ```sh
 python3 -B experiments/route-009/capture_replay.py
 (cd experiments/interop-001/goreceiver && GOPROXY=off go test -run '^TestRouteNineCurrentAttempt$' .)
+```
+
+A [mixed-process test](../interop-001/goreceiver/route_nine_mixed_test.go) then
+connects the [Python routing child](mixed_peer.py) to the existing Go STACK
+endpoint over local pipes. Each active participant generates its own keys.
+Both build the same synthetic registry from public registrations. The other
+40 entries are public registrations from the retained fixture. In one run
+Python initiates the handshake and in the other Go initiates. In each run
+the peers exchange HELLO, CHALLENGE and CONFIRM, install the same session and
+use it for a signed Go route announcement that enters the Python route cache.
+The bytes include Ethernet headers. The carrier is a pipe and the clock is
+fixed. This tests one ordinary link and one route announcement per run.
+Both participants belong to the same project.
+
+```sh
+# Activate the locked Python test environment so python3 is available to Go.
+(cd experiments/interop-001/goreceiver && GOPROXY=off go test -tags stacklab -count=1 -run '^TestRouteNineMixedSession$' -v .)
 ```
 
 The [attributed draft record](draft-history.jsonl) preserves the original

@@ -431,8 +431,11 @@ and separate administrations remain open.
 handshake per configured link. A signed reply must match the current local
 attempt to install a session. Python and Go check the same symbolic decisions.
 The candidate also checks agreement at both ends of each of the 52 links
-in all five retained ROUTE-008 recordings. Its new routing runs use in-memory
-ports. Independent implementation and measurements under reordering remain open.
+in all five retained ROUTE-008 recordings. A Python router and Go endpoint in
+separate processes also exchanged handshake roles and agreed on a session for
+a signed route announcement in each direction of initiation. These runs used
+local pipes. The 42-node routing scenarios used in-memory ports. Independent
+implementation and measurements under reordering remain open.
 
 ## Architecture to test
 
