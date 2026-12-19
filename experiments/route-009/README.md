@@ -1517,6 +1517,77 @@ for name in discovery pending renew crossed; do
 done
 ```
 
+## In-flight delivery during session renewal
+
+Suppose a packet has already left router 7 for 13. While it waits,
+4–7 and 13–19 both change sessions. Can 13 send the same encrypted
+packet over the new session and still deliver its receipt? The
+[procedure](transit-method.md) tests both directions on one fixed
+path, using fresh synthetic keys and two continuously running
+routers. It alternates delays of DATA and RECEIPT. The centre
+keeps one session and sends 120 sequenced frames in each direction.
+
+All nine ordered pairs of WebAssembly, JavaScript and Go passed
+both schedules in the [first series](transit-first.json) and
+the [repeat](transit-repeat.json). The table shows one trial.
+
+| Observation | Steady | Renew |
+| --- | ---: | ---: |
+| Completed requests and matching phase-two receipts | 96 | 96 |
+| Ethernet transmissions | 1,701 | 1,893 |
+| Sessions established across seven links | 7 | 55 |
+| Delayed DATA spanning changes on both outer links | 0 of 24 | 24 of 24 |
+| Delayed RECEIPT spanning changes on both outer links | 0 of 24 | 24 of 24 |
+| Separately delayed CHALLENGE replies | 0 | 48 |
+| Clean router exits | 2 | 2 |
+
+The [queue](transit_queue.py) checked all plaintext at its endpoints.
+Across 36 trials it completed 3,456 exchanges. The [controller](transit_trial.py)
+checked readiness, pending state and process exits. The separate
+[public replay](transit_review.py) verified signatures, both outer
+transitions, central continuity and immutable encrypted bytes against
+the published schedule. The [series check](transit_verify.py)
+also rejected twelve changed copies per series. The initial
+series summary check stopped before reading frames due to a source
+revision field. The procedure records that correction.
+
+### Reproduce the transit exercise
+
+Give the manufacturer only the [task](transit-exercise.md) first.
+After the source is frozen use the separate [queue and review
+instructions](transit-guide.md). The task contains no controller,
+router program or completed trial. No Relcom services or accounts
+are needed. The reviewer consumes data only. Keep all packages
+local under the project's existing rights statement.
+
+Start with the toolchain and local `wasm` build described in
+[the active series](#reproduce-the-active-series). Use an empty
+`out` directory and the same `lab` variable. The first line alone
+builds the three archives. Run the remaining commands only with
+trusted local project builds.
+
+```sh
+python3 -IB "$lab/transit_kit.py" "$out/transit-kit"
+python3 -ISB -m zipfile -e "$out/transit-kit/exercise.zip" "$out/transit-task"
+python3 -ISB -m zipfile -e "$out/transit-kit/review.zip" "$out/transit-review"
+python3 -IB "$lab/transit_trial.py" "$out/transit-task" "$wasm" "$out/repeat"
+python3 -IB "$out/transit-review/$lab/transit_verify.py" repeat "$out/repeat"
+```
+
+Archive SHA-256 values at `91fe6b87bc3459bb0c12115a7def11a6810f1c70`
+
+| Archive | SHA-256 |
+| --- | --- |
+| exercise.zip | `c05439cd2bed81526830610ced13eac6f27b93779f61e72929f1d5472c1685e6` |
+| queue.zip | `849a5a16f5fdd3f4236d68ebd8f0e6b9a87aabf42f20caed8b1f9c453dbd2056` |
+| review.zip | `6e311fd90e7ba43f3152157c0eae80a3d9cfb81f674fa92f488266942bd43ea0` |
+
+The eight active nodes share one operator and one computer.
+The other 34 registrations contribute to the checkpoint only.
+Renewal is a fixture input. This exercise preserves central frame
+order and does not measure loss, failover, arbitrary reordering,
+physical hardware or independent implementations.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

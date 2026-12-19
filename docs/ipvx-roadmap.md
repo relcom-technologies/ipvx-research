@@ -543,6 +543,11 @@ without changing the status of an earlier experiment.
    four placements. A separate internal reader reproduced the four
    answers in Python using only the component task. The exercise and
    the data-only answer comparison are distributed separately.
+   In [the in-flight exercise](../experiments/route-009/README.md#in-flight-delivery-during-session-renewal)
+   nine ordered pairs of WebAssembly, JavaScript and Go forwarded
+   requests and receipts across two outer session changes while
+   preserving the central session. The original and repeated series
+   completed 3,456 exchanges in 36 trials on a single simulated path.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

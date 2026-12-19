@@ -113,3 +113,34 @@ Check that exact revision separately, then compare the four fields.
 Expect all 18 original files to pass the same checks. This is a
 summary-reader error. No live rerun, trace change or new observation
 about session behaviour resulted from that stop.
+
+## Repeat from separate packages
+
+At `80b4d3ca7362ec7390005c5706f2f8b944616c2d` the corrected
+reader matched the exact original summaries and all 18 original
+recordings. In renewal, both outer session IDs changed during
+every delay. The central ID never changed. Each control trial
+kept all three IDs. All twelve modified copies were refused.
+
+At `91fe6b87bc3459bb0c12115a7def11a6810f1c70` a [second series](transit-repeat.json)
+ran from the extracted task. Its controller generated the queue
+archive from the same source, extracted it into an empty directory
+and ran it as a separate process. Both builds of the three archives
+matched byte for byte. The public reader ran from the extracted
+review archive. All placements matched the original normalized
+histories, delivery and control digests with two clean router exits
+per trial. Each trial sampled both routers a combined 490 times in
+steady or 586 times in renewal, including both boot events.
+
+A second extraction of all 36 local recordings matched the first
+series and the repeat, including the respective raw hashes. Across
+the full pair of series all 3,024 public keys were distinct.
+The original recordings remain local. The repository retains both
+sets of hashes and the procedure to generate new recordings.
+
+The 48 delays in each trial count DATA and RECEIPT only. In renewal
+another 48 CHALLENGE frames have distinct transmit and receive times.
+Two opposite-direction frames share the same pair of replacements
+in each of the 24 rounds. The final event occurs at 26.125 seconds.
+Public replay derives all session choices at the declared times.
+It cannot attest to a process identity, clock, plaintext or exit.
