@@ -1,27 +1,30 @@
 """Cross-connect trusted local Wasm, JS and Go processes on the transit queue."""
 from contextlib import ExitStack
+from io import BytesIO
 from itertools import product
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from mixed_pair import check, close_process, receive, send
 from router_port import PROFILE, canonical, digest, register_once
 from transit_queue import MODES, SCHEMA
-from transit_review import recording
+from transit_kit import package
+from transit_review import baseline, recording
 from transit_workers import Workers
 
 KINDS = ("wasm", "js", "go")
 
 
-def trial(placement, task, binary, wasm, mode, dest, seen):
+def trial(placement, task, binary, wasm, mode, dest, seen, controller):
     """Treat the queue as a separate task with only the public port messages."""
     with Workers(placement, task, binary, wasm) as pair, ExitStack() as stack:
-        queue = subprocess.Popen([sys.executable, "-IB", HERE/"transit_queue.py", mode, dest],
+        queue = subprocess.Popen([sys.executable, "-IB", controller, mode, dest],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         stack.callback(close_process, queue)
         check(receive(queue) == dict(schema=SCHEMA, nodes=[7, 13], profile=PROFILE.hex()), "greeting")
@@ -68,9 +71,15 @@ def trial(placement, task, binary, wasm, mode, dest, seen):
 def compare(task, wasm, dest):
     dest.mkdir(mode=0o700)
     image = digest(wasm.read_bytes()).hex()
+    expected = baseline()
+    check(image == expected["module_sha256"], "unexpected active image")
     seen, modes, evidence = set(), {}, {}
     delivery = None
     with tempfile.TemporaryDirectory() as work:
+        # Run the queue from the exact locally generated supplier bundle.
+        with ZipFile(BytesIO(package(True))) as z:
+            z.extractall(Path(work)/"queue")
+        controller = Path(work)/"queue/experiments/route-009/transit_queue.py"
         binary = Path(work)/"router.test"
         subprocess.run(["go", "test", "-tags", "stacklab", "-c", "-o", binary, "."],
                        cwd=HERE.parent/"interop-001/goreceiver", check=True, timeout=160)
@@ -78,9 +87,11 @@ def compare(task, wasm, dest):
             for mode in MODES:
                 label = "-".join((*placement, mode))
                 print("starting", label, flush=True)
-                row = trial(placement, task, binary, wasm, mode, dest/(label+".json"), seen)
+                row = trial(placement, task, binary, wasm, mode, dest/(label+".json"), seen, controller)
                 evidence[label] = row.pop("evidence")
                 check(row == modes.setdefault(mode, row), "normalized comparison " + label)
+                reference = expected["modes"][mode]
+                check(all(row[k] == value for k, value in reference.items()), "first run " + label)
                 delivery = delivery or row["delivery"]
                 check(row["delivery"] == delivery, "application outcomes differ")
                 print("reviewed", label, row["trace"], flush=True)

@@ -280,6 +280,11 @@ jobs:
           python3 -IB "$lab/active_trial.py" "$wasm" "$out/normal"
           python3 -IB "$lab/active_delays.py" "$wasm" "$out/delays"
           python3 -ISB "$lab/active_check.py" "$wasm" "$out/clock.json" "$out/normal" "$out/delays"
+          python3 -IB "$lab/transit_kit.py" "$out/transit-kit"
+          python3 -ISB -m zipfile -e "$out/transit-kit/exercise.zip" "$out/transit-task"
+          python3 -ISB -m zipfile -e "$out/transit-kit/review.zip" "$out/transit-review"
+          python3 -IB "$lab/transit_trial.py" "$out/transit-task" "$wasm" "$out/repeat"
+          python3 -IB "$out/transit-review/$lab/transit_verify.py" repeat "$out/repeat"
   route-009-links:
     runs-on: ubuntu-latest
     timeout-minutes: 10
