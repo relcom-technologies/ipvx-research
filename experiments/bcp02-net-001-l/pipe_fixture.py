@@ -1,5 +1,7 @@
 """Child reader for the offline tests. Only synthetic LC transport is available."""
+from contextlib import nullcontext
 import json
+import os
 import sys
 import time
 from types import SimpleNamespace
@@ -17,9 +19,32 @@ from state_pipe import PipePort, Publisher
 from test_cycle_l import Registry
 
 
-def main():
+def pause_after_write(outputs):
+    """Test scheduler only. Pause between writes of the second publication."""
+    write = os.write
+    count = 0
+
+    def step(fd, data):
+        nonlocal count
+        size = write(fd, data)
+        if fd in outputs:
+            count += 1
+            if count > len(outputs):
+                pause(f"written {count - len(outputs)}")
+        return size
+
+    return patch("os.write", step)
+
+
+def pause(message):
+    print(message, flush=True)
+    if json.loads(sys.stdin.readline()) != "continue":
+        raise ValueError("unexpected test step")
+
+
+def main(staged):
     chain = Registry(json.loads(sys.stdin.readline()))
-    outputs = [int(arg) for arg in sys.argv[1:]]
+    publication, *outputs = map(int, sys.argv[1:])
     store = Store(":memory:", chain.binding.fingerprint)
     try:
         # stdin and stdout schedule this synthetic test. Each inherited
@@ -27,10 +52,10 @@ def main():
         when, elapsed = 0, 0
         port = SnapshotPort(LightAdapter(chain.binding, store), chain.selection,
                             wall=lambda: when, monotonic=lambda: elapsed)
-        sender = Publisher(port, outputs)
+        sender = Publisher(port, outputs, publication=publication)
         print(sender.public.hex(), flush=True)
         transport = patch.object(LoopbackHTTP, "_exchange", lambda conn, *args: chain.exchange(conn, *args))
-        with transport:
+        with transport, pause_after_write(outputs) if staged else nullcontext():
             for line in sys.stdin:
                 when, elapsed, head, syncing, outage = json.loads(line)
                 chain.head = head
@@ -38,6 +63,8 @@ def main():
                 try:
                     cp = sender.poll(clock_trusted=True, barrier=outage)
                 except Reject as err:
+                    if staged:
+                        pause("failed")
                     print(err.code, flush=True)
                     return
                 print(cp.encode().hex(), flush=True)
@@ -45,7 +72,7 @@ def main():
         store.close()
 
 
-def peer(fd):
+def peer(fd, publication):
     """Run a single core with only its read end and the local public pins."""
     config = json.loads(sys.stdin.readline())
     binding = SimpleNamespace(profile=bytes.fromhex(config["profile"]),
@@ -53,7 +80,7 @@ def peer(fd):
     scope = Selection(config["nfts"], tuple(map(bytes.fromhex, config["edges"])),
                       tuple(map(bytes.fromhex, config["connections"])))
     now, elapsed = 0, 0
-    port = PipePort(fd, bytes.fromhex(config["public"]), binding, scope,
+    port = PipePort(fd, bytes.fromhex(config["public"]), binding, scope, publication=publication,
                     wall=lambda: now, monotonic=lambda: elapsed)
     nft = config["local_nft"]
     journal = BoundJournal(":memory:", binding.profile, nft)
@@ -78,8 +105,11 @@ def peer(fd):
 
 
 if __name__ == "__main__":
+    staged = "--staged" in sys.argv
+    if staged:
+        sys.argv.remove("--staged")
     with patch("socket.socket.connect", side_effect=AssertionError("network forbidden")):
         if sys.argv[1] == "--peer":
-            peer(int(sys.argv[2]))
+            peer(int(sys.argv[2]), int(sys.argv[3]))
         else:
-            main()
+            main(staged)

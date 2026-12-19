@@ -32,7 +32,7 @@ from snapshots import SnapshotPort
 from decision import check_copy
 from review import encode
 from test_decision import claimed
-from state_pipe import PipePort, Publisher, SIZE
+from state_pipe import PipePort, Publisher, SIZE, publication_fds
 
 HERE = Path(__file__).resolve().parent
 A, R, B = 1, 2, 3
@@ -219,6 +219,110 @@ class CumulativeCases(unittest.TestCase):
     def pipe_read(self, port, **kwargs):
         return port.read(self.chain.selection, clock_trusted=True, now=self.cycle.now, **kwargs)
 
+    def local_fanout(self):
+        x = self.cycle
+        scope = self.chain.selection
+        source = SnapshotPort(x.nodes[A].adapter, scope, wall=lambda: x.now, monotonic=lambda: x.mono)
+        publication, markers = self.enterContext(publication_fds())
+        pipes = [os.pipe() for _ in markers]
+        for read_fd, write_fd in pipes:
+            self.addCleanup(os.close, read_fd)
+            self.addCleanup(os.close, write_fd)
+        sender = Publisher(source, [w for _, w in pipes], publication=publication)
+        ports = {}
+        for nft, (fd, _), marker in zip((A, R, B), pipes, markers):
+            ports[nft] = PipePort(fd, sender.public, self.chain.binding, scope, publication=marker,
+                                  wall=lambda: x.now, monotonic=lambda: x.mono)
+        return sender, ports
+
+    def test_second_marker_read_detects_a_concurrent_publication(self):
+        sender, ports = self.local_fanout()
+        first = sender.poll(clock_trusted=True)
+        peer = ports[R]
+        self.assertEqual(self.pipe_read(peer).view.latest.checkpoint, first)
+        self.chain.head = 2
+        self.cycle.advance(5)
+        read_marker = peer._committed
+        calls = 0
+
+        def interleave():
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                sender.poll(clock_trusted=True, barrier=True)
+            return read_marker()
+
+        with patch.object(peer, "_committed", interleave):
+            self.refusal("STATE_UNAVAILABLE", self.pipe_read, peer)
+        self.assertEqual(calls, 2)
+        for port in ports.values():
+            # A and B have both records queued. R saw publication 1 previously.
+            self.assertEqual(self.pipe_read(port).view.latest.checkpoint, self.chain.points[2])
+
+    def test_prepared_receipt_waits_for_the_published_withdrawal(self):
+        x = self.cycle
+        sender, ports = self.local_fanout()
+        for nft, port in ports.items():
+            x.nodes[nft].adapter = port
+        first = sender.poll(clock_trusted=True)
+        x.handshake(A, R)
+        x.handshake(R, B)
+        data = x.data("before withdrawal")
+        x.transfer(A, B, data)
+        receipt = x.probe(data)
+        self.chain.head = 2
+        x.advance(5)
+        publish = os.pwrite
+
+        def before_commit(fd, marker, offset):
+            self.refusal("STATE_UNAVAILABLE", x.receive, R, B, receipt, "pending")
+            self.assertEqual(x.journals[R].saved_checkpoint(), first)
+            return publish(fd, marker, offset)
+
+        with patch("os.pwrite", side_effect=before_commit) as commit:
+            sender.poll(clock_trusted=True, barrier=True)
+        commit.assert_called_once()
+        self.refusal("POLICY_DENIED", x.receive, R, B, receipt, "withdrawn")
+
+    def test_suspension_at_last_marker_check_cannot_extend_the_lease(self):
+        sender, ports = self.local_fanout()
+        sender.poll(clock_trusted=True)
+        peer = ports[A]
+        self.cycle.advance(5)
+        read_marker = peer._committed
+
+        def resume_late():
+            if peer._sequence == 1:
+                self.cycle.advance(2)
+            return read_marker()
+
+        with patch.object(peer, "_committed", resume_late):
+            self.refusal("STATE_UNAVAILABLE", self.pipe_read, peer)
+        self.assertEqual(peer._sequence, 1)
+        sender.poll(clock_trusted=True)
+        self.assertEqual(self.pipe_read(peer).view.latest.checkpoint, self.chain.points[1])
+
+    def test_partial_marker_and_missing_gate_never_authorize(self):
+        sender, ports = self.local_fanout()
+        self.refusal("STATE_UNAVAILABLE", Publisher, sender.port, sender.outputs)
+        self.refusal("STATE_UNAVAILABLE", Publisher, sender.port, sender.outputs,
+                     publication=ports[A].publication)
+        with self.assertRaises(OSError):
+            os.pwrite(ports[R].publication, b"x", 0)
+        unguarded = PipePort(ports[A].fd, sender.public, self.chain.binding, self.chain.selection,
+                             wall=lambda: self.cycle.now, monotonic=lambda: self.cycle.mono)
+        sender.poll(clock_trusted=True)
+        self.refusal("STATE_UNAVAILABLE", self.pipe_read, unguarded)
+        for peer in (R, B):
+            self.pipe_read(ports[peer])
+        publish = os.pwrite
+        with patch("os.pwrite", side_effect=lambda fd, record, at: publish(fd, record[:-1], at)):
+            self.refusal("STATE_UNAVAILABLE", sender.poll, clock_trusted=True)
+        self.refusal("STATE_UNAVAILABLE", sender.poll, clock_trusted=True)
+        for peer in (R, B):
+            self.refusal("STATE_UNAVAILABLE", self.pipe_read, ports[peer])
+            self.assertEqual(ports[peer]._sequence, 1)
+
     def test_pipe_rejects_replay_changed_data_and_missing_record(self):
         for tag in ("replay", "gap", "tamper", "short", "wrong key", "wrong order"):
             with self.subTest(tag=tag):
@@ -318,15 +422,18 @@ class CumulativeCases(unittest.TestCase):
         for read_fd, _ in ends:
             self.addCleanup(os.close, read_fd)
         outputs = [write_fd for _, write_fd in ends]
+        publication, markers = self.enterContext(publication_fds())
         try:
-            child = self.enterContext(fixture_process(outputs, outputs))
+            handles = [publication, *outputs]
+            child = self.enterContext(fixture_process(handles, handles))
         finally:
             for fd in outputs:
                 os.close(fd)
 
         key = bytes.fromhex(drive(child, self.data))
-        for peer, (fd, _) in zip((A, R, B), ends):
+        for peer, (fd, _), marker in zip((A, R, B), ends, markers):
             x.nodes[peer].adapter = PipePort(fd, key, self.chain.binding, self.chain.selection,
+                                             publication=marker,
                                              wall=lambda: x.now, monotonic=lambda: elapsed)
 
         def update(head, syncing=False):
@@ -375,11 +482,11 @@ class CumulativeCases(unittest.TestCase):
             for peer in (A, R, B):
                 self.refusal("STATE_STALE", x.state, peer)
 
-    def test_separate_cores_at_each_possible_fanout_stop(self):
+    def test_separate_cores_during_and_after_each_possible_fanout_stop(self):
         chain = self.chain
         first, second = chain.points[1:3]
         now = self.cycle.now
-        for stopped in (None, A, R, B):
+        for stopped in (None, A, R, B, "writer"):
             with self.subTest(stopped=stopped), ExitStack() as children:
                 reads, writes = [], []
                 with ExitStack() as parent_fds:
@@ -389,11 +496,13 @@ class CumulativeCases(unittest.TestCase):
                         parent_fds.callback(os.close, w)
                         reads.append(r)
                         writes.append(w)
-                    source = children.enter_context(fixture_process(writes, writes))
+                    publication, markers = parent_fds.enter_context(publication_fds())
+                    handles = [publication, *writes]
+                    source = children.enter_context(fixture_process(["--staged", *handles], handles))
                     public = drive(source, self.data)
                     peers = {}
-                    for nft, fd in zip((A, R, B), reads):
-                        peer = children.enter_context(fixture_process(["--peer", fd], [fd]))
+                    for nft, fd, marker in zip((A, R, B), reads, markers):
+                        peer = children.enter_context(fixture_process(["--peer", fd, marker], [fd, marker]))
                         config = dict(public=public, profile=chain.binding.profile.hex(),
                                       binding=chain.binding.fingerprint.hex(), local_nft=nft,
                                       nfts=chain.selection.nfts, edges=[e.hex() for e in chain.selection.edges],
@@ -406,24 +515,40 @@ class CumulativeCases(unittest.TestCase):
                     for elapsed in (0, 5):
                         self.assertEqual(json.loads(drive(peer, [now + elapsed, elapsed])),
                                          ["ACCEPT", first.number, first.number])
-                if stopped is not None:
+                if stopped in peers:
                     departed = peers.pop(stopped)
                     departed.stdin.close()
                     self.assertEqual(departed.wait(timeout=10), 0)
                 reply = drive(source, [now + 5, 5, 2, False, True])
+                unavailable = ["STATE_UNAVAILABLE", first.number, first.number]
+                for position, nft in enumerate((A, R, B), 1):
+                    self.assertEqual(reply, "failed" if nft == stopped else f"written {position}")
+                    for peer in peers.values():
+                        self.assertEqual(json.loads(drive(peer, [now + 5, 5])), unavailable)
+                    if stopped == "writer" and position == 2:
+                        source.kill()
+                        self.assertLess(source.wait(timeout=10), 0)
+                        break
+                    reply = drive(source, "continue")
+                    if nft == stopped:
+                        break
                 if stopped is None:
                     self.assertEqual(reply, second.encode().hex())
-                else:
+                elif stopped != "writer":
                     self.assertEqual(reply, "STATE_UNAVAILABLE")
                     self.assertEqual(source.wait(timeout=10), 0)
-                for nft, peer in peers.items():
-                    if stopped is None:
-                        expected = ["ACCEPT", second.number, second.number]
-                    else:
-                        decoded = second if (A, R, B).index(nft) < (A, R, B).index(stopped) else first
-                        expected = ["STATE_UNAVAILABLE", decoded.number, first.number]
+                expected = ["ACCEPT", second.number, second.number] if stopped is None else unavailable
+                for peer in peers.values():
                     for elapsed in (5, 6):
                         self.assertEqual(json.loads(drive(peer, [now + elapsed, elapsed])), expected)
+                if stopped is None:
+                    # The complete marker survives writer exit. EOF on the
+                    # individual pipes must still stop all cached uses.
+                    source.stdin.close()
+                    self.assertEqual(source.wait(timeout=10), 0)
+                    for peer in peers.values():
+                        self.assertEqual(json.loads(drive(peer, [now + 6, 6])),
+                                         ["STATE_UNAVAILABLE", second.number, second.number])
 
     def test_delivery_and_cumulative_revocations(self):
         x = self.cycle

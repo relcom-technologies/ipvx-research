@@ -4,10 +4,14 @@ A fresh reader key is pinned out of band for ONE run. The trusted reader
 retains a single continuous SnapshotPort. No receiver can request a lookup.
 Process isolation, the public key pin and the host clock are prerequisites.
 """
+from contextlib import contextmanager, ExitStack
 from dataclasses import replace
+import fcntl
 from hashlib import sha256
 import os
+import select
 import stat
+import tempfile
 import time
 
 from cryptography.exceptions import InvalidSignature
@@ -28,6 +32,26 @@ ATTESTED = Attestation(True, True, True, True, True, "finalized", False, False, 
 BODY = 80 + 3*94 + 4*99 + 2*97
 SIZE = 8 + 8 + 8 + 1 + BODY + 64
 LIFETIME_NS = (PROBE_SECONDS + 1) * 10**9
+PUBLICATION_SIZE = 32 + 8
+FANOUT = b"IPvX NET-001-L three receivers v1\0"
+
+
+@contextmanager
+def publication_fds():
+    """Pass the writer and each read-only descriptor to their respective processes."""
+    with ExitStack() as stack:
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "publication")
+            writer = stack.enter_context(open(path, "xb", buffering=0))
+            readers = [stack.enter_context(open(path, "rb", buffering=0)) for _ in range(3)]
+            os.unlink(path)
+        yield writer.fileno(), tuple(reader.fileno() for reader in readers)
+
+
+def check_publication_fd(fd, access):
+    info = os.fstat(fd)
+    mode = fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 0 and mode == access, "STATE_UNAVAILABLE")
 
 
 def context(binding, selection):
@@ -86,12 +110,20 @@ def snapshot(data, profile, scope):
 class Publisher:
     """The reader owns the only write ends and a distinct temporary signing key."""
 
-    def __init__(self, port, outputs):
-        require(type(port) is SnapshotPort and bool(outputs), "STATE_UNAVAILABLE")
+    def __init__(self, port, outputs, *, publication=None):
+        require(type(port) is SnapshotPort, "STATE_UNAVAILABLE")
         self.port = port
         self.scope = port._reader.selection
         self.context = context(port.binding, self.scope)
         self.outputs = tuple(outputs)
+        self.publication = publication
+        if publication is None:
+            require(len(self.outputs) == 1, "STATE_UNAVAILABLE")
+        else:
+            require(len(self.outputs) == len(set(self.outputs)) == 3, "STATE_UNAVAILABLE")
+            check_publication_fd(publication, os.O_WRONLY)
+            require(os.fstat(publication).st_size == 0, "STATE_UNAVAILABLE")
+            self.context = FANOUT + self.context
         for fd in self.outputs:
             require(stat.S_ISFIFO(os.fstat(fd).st_mode), "STATE_UNAVAILABLE")
             os.set_blocking(fd, False)
@@ -102,6 +134,12 @@ class Publisher:
     def poll(self, *, clock_trusted, barrier=False):
         require(self._key is not None, "STATE_UNAVAILABLE")
         key, self._key = self._key, None
+        if self.publication is not None:
+            try:
+                # Invalidate the previous lease before any new read or write.
+                os.ftruncate(self.publication, 0)
+            except OSError as err:
+                raise Reject("STATE_UNAVAILABLE") from err
         reader = self.port._reader
         try:
             self.port.poll(clock_trusted=clock_trusted, barrier=barrier)
@@ -128,6 +166,9 @@ class Publisher:
         try:
             for fd in self.outputs:
                 require(os.write(fd, record) == SIZE, "STATE_UNAVAILABLE")
+            if self.publication is not None:
+                marker = self.public + uint(self._sequence, 8)
+                require(os.pwrite(self.publication, marker, 0) == PUBLICATION_SIZE, "STATE_UNAVAILABLE")
         except OSError as err:
             raise Reject("STATE_UNAVAILABLE") from err
         if status:
@@ -139,13 +180,21 @@ class Publisher:
 class PipePort:
     """Single-consumer AdapterCore port. Drain queued changes before every use."""
 
-    def __init__(self, fd, public, binding, selection, *, wall=time.time, monotonic=time.monotonic):
+    def __init__(self, fd, public, binding, selection, *, publication=None,
+                 wall=time.time, monotonic=time.monotonic):
         require(stat.S_ISFIFO(os.fstat(fd).st_mode), "STATE_UNAVAILABLE")
         os.set_blocking(fd, False)
         self.fd = fd
         self._key = Ed25519PublicKey.from_public_bytes(public)
         self.binding, self.selection, self.limits = binding, selection, Limits()
         self.context = context(binding, selection)
+        self.publication = publication
+        if publication is not None:
+            check_publication_fd(publication, os.O_RDONLY)
+            self.context = FANOUT + self.context
+            self._public = public
+            self._poll = select.poll()
+            self._poll.register(fd, select.POLLIN)
         self.wall, self.monotonic = wall, monotonic
         self._history = {}
         self._latest = self._failure = self._time = None
@@ -186,18 +235,57 @@ class PipePort:
             require(i < 8, "STATE_UNAVAILABLE")
             self._accept(record, utc, tick)
 
+    def _committed(self):
+        marker = os.pread(self.publication, PUBLICATION_SIZE + 1, 0)
+        if not marker:
+            return None
+        require(len(marker) == PUBLICATION_SIZE and marker[:32] == self._public, "STATE_UNAVAILABLE")
+        number = int.from_bytes(marker[32:], "big")
+        require(number > 0 and number >= self._sequence, "STATE_CONFLICT")
+        return number
+
+    def _read_publication(self, committed, utc, tick):
+        if committed is None:
+            return False
+        # A concurrent publication may enqueue more bytes. Only consume the
+        # already published prefix. Never wait for a later write or marker.
+        require(committed - self._sequence <= 8, "STATE_UNAVAILABLE")
+        while self._sequence < committed:
+            self._accept(os.read(self.fd, SIZE), utc, tick)
+        pending_or_closed = self._poll.poll(0)
+        if self._committed() != committed:
+            return False
+        require(not pending_or_closed, "STATE_UNAVAILABLE")
+        return True
+
+    def _clock(self, utc, now, clock_trusted):
+        tick = int(self.monotonic() * 10**9)
+        require(clock_trusted is True and type(now) is int and abs(now-utc) <= 5, "TIME_UNTRUSTED")
+        if self._time is not None:
+            old_utc, old_tick = self._time
+            require(tick >= old_tick and abs((utc-old_utc)*10**9 - (tick-old_tick)) <= 5*10**9,
+                    "TIME_UNTRUSTED")
+        self._time = utc, tick
+        return tick
+
     def read(self, selection, *, now, clock_trusted, packet_checkpoint=None, confirmed_core_checkpoint=None):
         require(selection == self.selection, "STATE_UNAVAILABLE")
-        utc, tick = int(self.wall()), int(self.monotonic() * 10**9)
+        ready = False
+        committed = None
+        utc = int(self.wall())
         try:
-            require(clock_trusted is True and type(now) is int and abs(now-utc) <= 5, "TIME_UNTRUSTED")
-            if self._time is not None:
-                old_utc, old_tick = self._time
-                require(tick >= old_tick and abs((utc-old_utc)*10**9 - (tick-old_tick)) <= 5*10**9,
-                        "TIME_UNTRUSTED")
-            self._time = utc, tick
+            if self.publication is not None and self._failure is None:
+                committed = self._committed()
+            tick = self._clock(utc, now, clock_trusted)
             if self._failure is None:
-                self._drain(utc, tick)
+                if self.publication is None:
+                    self._drain(utc, tick)
+                    ready = True
+                else:
+                    ready = self._read_publication(committed, utc, tick)
+                # The reader can be suspended while decoding the batch.
+                utc = int(self.wall())
+                tick = self._clock(utc, now, clock_trusted)
         except (InvalidSignature, OSError):
             self._failure = "STATE_UNAVAILABLE"
         except Reject as err:
@@ -207,7 +295,7 @@ class PipePort:
         latest = self._latest
         require(latest is not None, "STATE_UNAVAILABLE")
         require(utc - latest.checkpoint.timestamp <= 1800, "STATE_STALE")
-        require(not self._failure and tick - self._tick <= LIFETIME_NS, "STATE_UNAVAILABLE")
+        require(ready and not self._failure and tick - self._tick <= LIFETIME_NS, "STATE_UNAVAILABLE")
         cp = latest.checkpoint if packet_checkpoint is None else packet_checkpoint
         require(type(cp) is Checkpoint and cp in self._history, "FINALITY_REQUIRED")
         saved = confirmed_core_checkpoint
