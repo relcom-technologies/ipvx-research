@@ -9,7 +9,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"route-003")]
 from gap import Flow, Outbox, Reject
-from topology import NOW, PROFILE, connection, mac, path, payload, state, tag
+from topology import NOW, PROFILE, connection, mac, path, payload, state, state_root, tag
 from bcp.core import Core
 from bcp.journal import Journal
 from bcp.wire import digest
@@ -133,6 +133,20 @@ class GapTests(unittest.TestCase):
     def test_saved_checkpoint_ahead_without_any_routes(self):
         self.journal.checkpoint(state(1).latest.checkpoint)
         with self.assertRaisesRegex(Reject, "STATE_CONFLICT"):
+            self.offer()
+        self.discarded()
+
+    def test_preexisting_withdrawal_denies_a_new_offer_in_an_empty_cache(self):
+        # The context does not change between offer and decision.
+        old = state().latest
+        grants = dict(old.connections)
+        rule = connection(1, 2)
+        grants[rule] = replace(grants[rule], status=2, version=2)
+        root = state_root(old.nodes, old.edges, grants)
+        point = replace(old.checkpoint, number=2, state_root=root,
+                        block_hash=digest(old.checkpoint.block_hash + root))
+        self.core.state = replace(state(), latest=replace(old, connections=grants, checkpoint=point))
+        with self.assertRaisesRegex(Reject, "POLICY_DENIED"):
             self.offer()
         self.discarded()
 

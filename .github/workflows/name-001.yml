@@ -289,6 +289,11 @@ jobs:
           python3 -IB "$out/rejoin-reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/rejoin.json"
           python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/rejoin.json"
           python3 -ISB "$lab/rejoin_order.py" "$out/rejoin-task" "$out/mixed" "$out/singles"
+          python3 -B -m unittest discover -s "$lab" -p test_gap.py -v
+          python3 -IB "$lab/gap_kit.py" "$out/gap-reader.zip"
+          python3 -ISB -m zipfile -e "$out/gap-reader.zip" "$out/gap-reader"
+          python3 -IB "$lab/gap_trial.py" "$out/rejoin-task" "$out/guest/router.wasm" "$out/gap" > "$out/gap.log" 2>&1 || { tail -16 "$out/gap.log"; exit 1; }
+          python3 -IB "$out/gap-reader/$lab/gap_series.py" repeat "$out/gap"
   route-009-active:
     runs-on: ubuntu-latest
     timeout-minutes: 15
