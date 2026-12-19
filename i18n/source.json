@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "0df2f765840c9788",
-      "source": "289 событий по HX-0289; авторы, основания, проверки и ограничения.",
+      "id": "319c0ad2b2ea0dcf",
+      "source": "290 событий по HX-0290; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "7dc7790a543be4b9",
-      "source": "544.3 КиБ · 12 файлов",
+      "id": "2c05bbc3b3ef77b5",
+      "source": "546.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d817038d9df2f33c",
-      "source": "HX-0289 · Повторное продление не сдвинуло срок старого разрешения",
+      "id": "73b25b4a024f701d",
+      "source": "HX-0290 · Один узел остановил выдачу из очереди, пока остальные семь разрешали передачу",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "629fde77ec0cfdba",
-      "source": "В 16 опытах с модельными часами файл уже был у получателя. В обоих направлениях отправитель принял подтверждение за одну микросекунду до истечения срока и отказался принять его ровно на границе. С данными реестра на секунду новее он принял ответ в тот же момент. Во всех 14 опытах со старым снимком уведомление об отзыве не доставляли. В двух из них подтверждение успело пройти.",
+      "id": "ce8543d31fa6011d",
+      "source": "Во всех 22 опытах файл уже был у получателя. В 12 случаях один узел остановил повторную передачу, в шести задержал подтверждение до закрытия очереди. В четырёх контрольных случаях подтверждение дошло. Все восемь проверяли разрешение по собственным модельным часам. Реализации на C99 и Go совпали с моделью Python во всех 151 последовательностях. Для стороннего разработчика и проверяющего подготовлены разные архивы.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,144 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a218431a82151cff",
-      "source": "Срок определяет более ранний из двух заголовков реестра. После четырёх продлений пятый обмен не добавил времени. Два конечных узла и шесть промежуточных отклонили лишнюю микросекунду в каждом направлении. Повторная проверка охватила 6 240 кадров управления, 4 490 пересылок и 934 пары команд и ответов. Для NET-001-L проверили накопленное отставание часов и повторное открытие по старому снимку.",
+      "id": "3aadfd6c8bb20d4d",
+      "source": "Перед выдачей из очереди узел заново учитывает срок и результат чтения реестра. Повторная проверка восстановила 8 580 кадров управления, 6 188 пересылок и 2 012 местных команд. До серии тест неверно ожидал ошибку доступности при неверной подписи. Исправили ожидание и проверили закрытие очереди при обеих ошибках. Локально прошли 349 тестов стека и 124 проверки NET-001-L.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "798dfb52daf2d653",
+      "source": "experiments/stream-018/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "183b33234eeea7bd",
+      "source": "experiments/stream-018/profile.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e651d067470994d0",
+      "source": "experiments/stream-018/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "96e77e37a8a4145f",
+      "source": "experiments/stream-018/model18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c4764463ea45b3dc",
+      "source": "experiments/stream-018/cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e33f676aef7fdfe1",
+      "source": "experiments/stream-018/expected.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dd4ec3fc17765d0a",
+      "source": "experiments/stream-018/gate18.c",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "134b47c271d7f8f7",
+      "source": "experiments/stream-018/gate18.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "809304ef6e4a72ad",
+      "source": "experiments/stream-018/local18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4fee1f41c8c4b5b3",
+      "source": "experiments/stream-018/run18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bf70ca705cf1b8a3",
+      "source": "experiments/stream-018/audit_native18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "33766c431050a390",
+      "source": "experiments/stream-018/verify18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7e293562137be03a",
+      "source": "experiments/stream-018/test_local18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f7d8f2fcf711fb64",
+      "source": "experiments/stream-018/test_replay18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b62b12c2c60b123c",
+      "source": "experiments/stream-018/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f41fb903c4b36d52",
+      "source": "experiments/stream-018/bench.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6d920225b1eb7251",
+      "source": "experiments/stream-018/build.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a81836d6d36a8aa",
+      "source": "experiments/stream-018/gates.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b9855dd032fa1312",
+      "source": "experiments/stream-018/export18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c6e6b9da4a24fa1",
+      "source": "experiments/stream-018/check18.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "32bd4c2785ce704f",
+      "source": "План d43773e83a9c5f99b4530e5a801617dda1835026, код f6a7c78a678f2ba73db019b5fd1d3ef91de88863, результаты 721cab25ffca4139e02793455442a574cc9dc3bf. На одном компьютере с моделью реестра нельзя измерить задержку доставки отзыва. Внешняя реализация, независимые операторы и испытания на устройствах ещё нужны.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d817038d9df2f33c",
+      "source": "HX-0289 · Повторное продление не сдвинуло срок старого разрешения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "629fde77ec0cfdba",
+      "source": "В 16 опытах с модельными часами файл уже был у получателя. В обоих направлениях отправитель принял подтверждение за одну микросекунду до истечения срока и отказался принять его ровно на границе. С данными реестра на секунду новее он принял ответ в тот же момент. Во всех 14 опытах со старым снимком уведомление об отзыве не доставляли. В двух из них подтверждение успело пройти.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a218431a82151cff",
+      "source": "Срок определяет более ранний из двух заголовков реестра. После четырёх продлений пятый обмен не добавил времени. Два конечных узла и шесть промежуточных отклонили лишнюю микросекунду в каждом направлении. Повторная проверка охватила 6 240 кадров управления, 4 490 пересылок и 934 пары команд и ответов. Для NET-001-L проверили накопленное отставание часов и повторное открытие по старому снимку.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6272ee83de53d070",
@@ -5077,19 +5207,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "45e943233b066170",
       "source": "План 1e2fc759a73e37e4da765e3cfd6a9ddbb4f7dfd3, код 7a292b1e1bf24e5b67659a9e0d558f6eacd0a242, результаты d879d00bfa7513d25c84366be2662169c25df1e0. Один компьютер и модель реестра. До истечения срока незамеченный отзыв всё ещё допускает передачу. Часы отдельных машин и действующий реестр NET-001-L предстоит проверить.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d9703fab2bc09ffe",
