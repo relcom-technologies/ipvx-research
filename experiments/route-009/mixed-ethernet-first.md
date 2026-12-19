@@ -24,3 +24,23 @@ of cross-confirm-installed invoked the older capture reader without the
 mode-specific route selector. It reported a choice mismatch. Passing
 the ROUTE-008 selector as in audit9 restored both placement projections
 on the same file. The acceptance conditions were unchanged.
+
+## Review of the incomplete input
+
+A rejection control on the incomplete prefix failed its expected error
+type. Python tarfile reported a short member while reading its body.
+The reader had already refused the input. Check the advertised member
+extent against available bytes first so the same failure reports a
+bounded envelope error before any extraction. The raw prefix stays
+unchanged.
+
+## Restoring the local lab
+
+The first retry stopped at Docker image inspection. No new container
+or observation was produced. Docker reported a stopped engine and two
+storage errors. Normal restart timed out. With the owner's permission,
+a forced stop followed by a normal start restored the engine. The same
+image ID was available and the host reported 5.2 GiB free before resuming.
+Repeat the outstanding schedules under the original limits and check
+that the previously successful sample still verifies. No change in
+system settings, test clocks, router code or admission rules is needed.

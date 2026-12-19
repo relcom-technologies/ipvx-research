@@ -35,6 +35,7 @@ def envelope(raw, count):
             check(item.type in (tarfile.REGTYPE, tarfile.AREGTYPE) and item.sparse is None
                   and item.offset_data == item.offset+512 and item.name in names and
                   0 < item.size <= names.pop(item.name), "unexpected envelope member")
+            check(item.offset_data+item.size <= len(raw), "truncated envelope member")
             files[item.name] = source.extractfile(item).read()
             check(len(files[item.name]) == item.size, "truncated member")
         check(not names and len(raw)-source.offset >= 1024 and not any(raw[source.offset:]),
