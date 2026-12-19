@@ -13,6 +13,7 @@ on:
       - 'experiments/bootstrap-005/**'
       - 'experiments/bootstrap-006/**'
       - 'experiments/bootstrap-007/**'
+      - 'experiments/bootstrap-008/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -112,6 +113,10 @@ jobs:
           (cd ../name-001 && go build -trimpath -o "$out/legacy" ./cmd/provision)
           python3 -I -B verify7.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review.json"
           cmp review.json "$out/review.json"
+          (cd ../bootstrap-008
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B verify8.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review8.json"
+           cmp review.json "$out/review8.json")
       - name: Check the manual, the separate reviewer and the portable source kit
         run: |
           set -eu

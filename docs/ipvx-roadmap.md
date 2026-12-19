@@ -97,6 +97,14 @@ the manual agreed on 44 cases. Both heights were authorized in
 advance. Authenticating the initial roster across independent
 administrations and issuing live changes remain open.
 
+[BOOTSTRAP-008](../experiments/bootstrap-008/README.md) separated the
+two decisions across witness restarts. All four signed the initial state.
+Three signed the later withdrawal and refused a conflicting successor
+for the same stored state. Two earlier readers accepted both public
+transcripts. Both captures retain a common three-slot quorum at both
+heights. One operator controlled the storage and simulated absence.
+Rollback by the storage owner and independent decisions remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
