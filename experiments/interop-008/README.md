@@ -73,3 +73,12 @@ checks file delivery semantics for fixed local histories. It establishes
 neither independent authorship nor interoperability over a live network.
 A public input file cannot establish how a submitted answer was computed.
 No licensing or standardization decision follows from the score.
+
+## Further checks
+
+- [Internal implementation from the input kit](trial/README.md) records
+  the first Node.js response and inspects the surviving files independently
+  of that response.
+- [Two-process exchange](transfer/README.md) compares both directions
+  with partial delivery and dropped acknowledgements. The [plan](transfer-plan.md)
+  fixes the two 1,000,000,000-byte cases and their expected contents.

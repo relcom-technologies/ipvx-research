@@ -402,6 +402,16 @@ acknowledgement was issued for a bad digest. This is a proposed interface
 after authentication. It leaves the lab IXO2 opening unchanged. Independent
 implementation and an exchange over real links are still required.
 
+In a [separate internal trial](../experiments/interop-008/trial/README.md)
+a third receiver written from the input archive alone matched all 32 cases
+on its first submission. The 15 successful files survived readback. The
+17 failed transfers left no files. The [two-process exchange](../experiments/interop-008/transfer/README.md)
+then transferred 1,000,000,000 bytes from Python to Go after losing the
+eighth chunk of a batch, and back from Go to Python after losing the
+last acknowledgement. Both reopened files matched the digest fixed
+before the test. Local pipes and scripted losses exercise the client
+interface only. No live relay failed in these runs.
+
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
 managed its own neighbour sessions, advertisements and route cache.

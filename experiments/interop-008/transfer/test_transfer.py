@@ -1,5 +1,6 @@
 """Only short files in automated tests. No network or raw link capabilities."""
 from hashlib import sha256
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -7,6 +8,29 @@ import tempfile
 import unittest
 
 import transfer as t
+
+
+EVIDENCE = Path(__file__).resolve().parent / "evidence"
+
+
+def report(row):
+    return (json.dumps(row, sort_keys=True) + "\n").encode()
+
+
+class RecordedExchange(unittest.TestCase):
+    def test_long_records_against_predeclared_cases(self):
+        digest = "1fac17736574dd7a60b301a3465ccd987f399b62c24f700dfa6a3ad38028fc0f"
+        common = dict(total=10**9, seed=bytes(range(16)).hex(), sha256=digest,
+                      post_close_sha256=digest, delivered_acks=97657)
+        prefix = dict(common, sender="python", receiver="go", fault="prefix7",
+                      first=499998720, frontier_at_loss=500007680, matched_chunks=7,
+                      matched_bytes=8960, emitted_acks=97657, lost_acks=0, digest_acks=1)
+        final = dict(common, sender="go", receiver="python", fault="final",
+                     first=999997440, frontier_at_loss=10**9, matched_chunks=2,
+                     matched_bytes=2560, emitted_acks=97658, lost_acks=1, digest_acks=2)
+        for row in (prefix, final):
+            name = f"1000000000-{row['sender']}-{row['fault']}.json"
+            self.assertEqual((EVIDENCE/name).read_bytes(), report(row))
 
 
 class Transfer(unittest.TestCase):
@@ -21,6 +45,8 @@ class Transfer(unittest.TestCase):
             for fault in ("prefix7", "final"):
                 with self.subTest(sender=sender, fault=fault):
                     result = t.trial(self.go, sender, fault)
+                    name = f"40961-{sender}-{fault}.json"
+                    self.assertEqual((EVIDENCE/name).read_bytes(), report(result))
                     self.assertNotEqual(result["sender"], result["receiver"])
                     self.assertEqual(result["total"], 40961)
                     self.assertEqual(result["sha256"],
@@ -38,7 +64,8 @@ class Transfer(unittest.TestCase):
         a = t.trial(self.go, "go", "prefix7", seed=seed)
         b = t.trial(self.go, "python", "final", seed=seed)
         self.assertEqual(a["post_close_sha256"], b["post_close_sha256"])
-        self.assertFalse(a["sha256"].startswith("d667aaf5"))
+        self.assertEqual(a["sha256"],
+                         "0c3eaa5ffd3db8a94de2a93b3823d5ee5b5a311fdfad8b223a8bd56fbe208b99")
 
     def test_senders_reject_false_acks_and_second_timeout(self):
         def ack(offset):
