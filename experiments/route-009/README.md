@@ -426,6 +426,22 @@ checks, counters, return scope and deadlines. The optional clarified
 archive adds only these notes and updates the inventory. Both builds
 use the same reviewer. The task used for the first trial stays unchanged.
 
+### Preserving the v1 comparison
+
+The first combined check with the NET-001-L branch at
+`a0c2236da173102bd10d3f0233ed330139c7e971` passed the two Ethernet readers
+but failed one of 34 Python tests. The historical queue reviewer
+digest changed from `266ed839…` to `237015b9…` when its package picked
+up the updated ROUTE-001 selector. The task bytes were unchanged.
+The package now carries the [recorded selector](port-v1/select_path.py.txt)
+from `a2f3ef71c138cedf5160f8c885d4ac3f1a825727` in the v1 queue
+reviewer. The original digest checks passed again. All 34 Python tests, both
+Ethernet readers and the replay of 25 prior comparison recordings with
+150 exchanges passed in the combined copy. This snapshot is only for
+the historical queue
+exercise and its delay supplement. The Ethernet kit and active routing
+code continue to use their checkout's selector.
+
 ### Repeating the comparison
 
 Use the locked BCP environment, Node.js 22, Go 1.26 and a Unix host.

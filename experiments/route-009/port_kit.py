@@ -1,4 +1,5 @@
 """Build the separate ROUTE-009 router specification and local reviewer packages."""
+from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -15,7 +16,6 @@ REVIEW = {
     "bcp": "__init__ build core journal state wire",
     "runners": "__init__",
     "runners/bcp02": "__init__ routes",
-    "experiments/route-001": "select_path",
     "experiments/route-003": "capture_reader mesh topology",
     "experiments/route-005": "profile5 protocol worker",
     "experiments/route-006": "node6 profile6 six_protocol",
@@ -25,7 +25,7 @@ REVIEW = {
 }
 
 
-def build(*, clarified=False):
+def exercise(*, clarified=False):
     common = document(bounded(HERE.parent/"route-003/evidence/inputs.json", 2 << 20))
     fixed = {name: common[name] for name in ("interfaces", "edges", "connections", "profile", "utc")}
     fixed["nodes"] = [{k: row[k] for k in ("nft", "epoch", "roles", "status", "owner")}
@@ -46,7 +46,16 @@ def build(*, clarified=False):
     }
     if clarified:
         task["NOTES.md"] = bounded(HERE/"port-notes.md", 16384)
+    return shared.archive(task)
+
+
+def build(*, clarified=False):
     review = {"START.md": bounded(HERE/"port-review.md", 16384)}
+    # Only the historical queue uses these original comparison bytes.
+    selector = bounded(HERE/"port-v1/select_path.py.txt", 16384)
+    if sha256(selector).hexdigest() != "dfd1cac08ef59174a95d4ebd6d59a638ce1ccf695d71ce34898bb1028306b529":
+        raise ValueError("unexpected v1 route selector")
+    review["experiments/route-001/select_path.py"] = selector
     for folder, stems in REVIEW.items():
         for stem in stems.split():
             path = f"{folder}/{stem}.py"
@@ -54,7 +63,7 @@ def build(*, clarified=False):
     for path in ("bcp/requirements.lock", "experiments/route-009/mixed-results.json",
                  "experiments/route-009/port-results.json"):
         review[path] = bounded(ROOT/path, 65536)
-    return shared.archive(task), shared.archive(review)
+    return exercise(clarified=clarified), shared.archive(review)
 
 
 if __name__ == "__main__":

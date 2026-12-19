@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from mixed_review import CASES, bounded, check, controls
-from port_kit import build as transit, shared
+from port_kit import exercise, shared
 
 COMMON = {
     "bcp": "__init__ build core journal state wire",
@@ -53,7 +53,7 @@ def sources(extra, paths):
 
 def build():
     # Keep the existing queue exercise and its separately pinned archive intact.
-    original, _ = transit(clarified=True)
+    original = exercise(clarified=True)
     with ZipFile(BytesIO(original)) as archive:
         task = {name: archive.read(name) for name in
                 ("registry.json", "checkpoint-example.json", "parameters.json",
