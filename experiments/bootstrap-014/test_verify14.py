@@ -53,8 +53,41 @@ class Transcript(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different issuances"):
             dispatch_order(paths, 1, False)
 
+    def test_exact_restore_or_no_restore(self):
+        for mode in ("cached", "empty"):
+            doc = load("1-"+mode, True)
+            self.replay(doc, mode, True)
+            event = doc["controls"][0]
+            event["restored"] = None if mode == "cached" else doc["controls"][1]["frame"]
+            with self.assertRaisesRegex(ValueError, "restored IXU2|cache miss"):
+                self.replay(doc, mode, True)
+
+    def test_first_notice_matters_even_with_empty_cache(self):
+        doc = load("1-empty", True)
+        doc["controls"][0]["target"] = 2
+        with self.assertRaisesRegex(ValueError, "reader state"):
+            self.replay(doc, "empty", True)
+
 
 class Retained(unittest.TestCase):
+    def test_compact_receipt(self):
+        raw = (HERE/"compact-review.json").read_bytes()
+        receipt = json.loads((HERE/"compact-repeat.json").read_bytes())
+        self.assertEqual(sha256(raw).hexdigest(), receipt["reference_sha256"])
+        self.assertIs(receipt["repeated_invariants"], True)
+        self.assertFalse(receipt["retained_repeat_frames"])
+        self.assertEqual((receipt["distinct_keys"], receipt["distinct_sessions"],
+                          receipt["distinct_payload_ids"]), (48, 32, 1232))
+        for report in (json.loads(raw), receipt["repeat"]):
+            self.assertEqual(report["data_probes"], 608)
+            self.assertEqual(report["withdrawn_sends_after_verification"], 0)
+            self.assertEqual(report["late_sends"], 0)
+            self.assertEqual(report["reverse_blocked"], 28)
+            for row in report["paths"]:
+                sizes = {"full": 939, "cached": 412, "notice": 1318, "empty": 1351}
+                self.assertEqual(row["control_octets"], sizes[row["mode"]])
+                self.assertEqual(row["reverse_blocked"], 7 if row["mode"] in ("notice", "empty") else 0)
+
     def test_receipt(self):
         raw = (HERE/"review.json").read_bytes()
         doc = json.loads(raw)

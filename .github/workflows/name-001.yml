@@ -19,6 +19,7 @@ on:
       - 'experiments/bootstrap-011/**'
       - 'experiments/bootstrap-012/**'
       - 'experiments/bootstrap-013/**'
+      - 'experiments/bootstrap-014/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -90,6 +91,46 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  bootstrap-014-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-014
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Replay local notice handling and compare IXN4 readers in Python, Go and C
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l notice14.go notice14_test.go)"
+          go vet notice14.go notice14_test.go
+          go test -count=1 notice14.go notice14_test.go
+          go build -trimpath -o "$out/notice14" notice14.go
+          export NOTICE14="$out/notice14"
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -v
+          python3 -I -B summary14.py "$NOTICE14" > "$out/summary.csv"
+          cmp summary.csv "$out/summary.csv"
+          python3 -I -B repeat14.py "$NOTICE14" > "$out/repeat.json"
+          python3 -I -B repeat14.py "$NOTICE14" --compact > "$out/compact-repeat.json"
+          cc -std=c99 -O2 -Wall -Wextra -Wpedantic -Werror manual/reader14.c $(pkg-config --cflags --libs libcrypto) -o "$out/reader14"
+          python3 -I -B kit14.py "$out/kits" > "$out/kit.json"
+          for role in implementer reviewer; do
+            unzip -q "$out/kits/bootstrap-014-$role.zip" -d "$out/$role"
+          done
+          python3 -I -S -B "$out/implementer/collect13.py" "$out/reader14" "$out/c.json"
+          python3 -I -S -B "$out/reviewer/judge14.py" "$out/implementer" "$out/c.json" > "$out/checked.json"
+          python3 -I -S -B "$out/implementer/collect13.py" "$out/notice14" "$out/go.json"
+          cmp "$out/c.json" "$out/go.json"
+          cmp kit.json "$out/kit.json"
+          cmp manual/first.json "$out/c.json"
+          cmp manual/checked.json "$out/checked.json"
   bootstrap-013-offline:
     runs-on: ubuntu-latest
     timeout-minutes: 5
