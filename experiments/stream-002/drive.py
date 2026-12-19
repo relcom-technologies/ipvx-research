@@ -40,7 +40,9 @@ def cleanup(p):
     p.stdout.close()
 
 
-def worker(n, config, mode):
+def worker(n, config, mode, transit=False):
+    if transit and n in (4, 27):
+        return [sys.executable, "-I", "-B", str(HERE.parent/"interop-007"/"host.py")]
     if mode:
         if n == 7:
             config["Fault"] = mode
@@ -55,7 +57,8 @@ def workers(lab, lanes, ports, total, checksum, stack, log):
     tasks = {}
     for n in sorted(set().union(*(lane["nodes"] for lane in lanes))):
         config, fds = configuration(n, lab.source, lanes, ports, total, checksum, lab.start//1000)
-        p = subprocess.Popen(worker(n, config, log.get("mode")), pass_fds=fds, stdin=subprocess.PIPE,
+        command = worker(n, config, log.get("mode"), "transit" in log)
+        p = subprocess.Popen(command, pass_fds=fds, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, env={"GOMAXPROCS": "1", "GOMEMLIMIT": "32MiB"})
         stack.callback(cleanup, p)
         tasks[n] = p
@@ -119,12 +122,15 @@ def workers(lab, lanes, ports, total, checksum, stack, log):
     log.update(reopened=digest.hex(), size=total, done_us=lab.us())
 
 
-def drive(source, total, fds, mode=""):
+def drive(source, total, fds, mode="", *, transit=False):
     drop()
     check(len(fds) == 2*len(PAIRS)+28, "socket descriptors")
     log = dict(schema="STREAM-002/run/1", source=source, total=total)
     if mode:
         log.update(schema="STREAM-003/run/1", mode=mode, python=2, go=1)
+    if transit:
+        log.update(schema="INTEROP-007/run/1", transit=[4, 27],
+                   library=sha256(Path("/opt/stream/relay.so").read_bytes()).hexdigest())
     with ExitStack() as stack:
         circuit = Circuit(fds[:208], stack)
         lab = Control(source, circuit, stack)
@@ -139,12 +145,15 @@ def drive(source, total, fds, mode=""):
             store("run.json", log)
 
 
-def supervise(source, total, mode="", *, withdrawal=None):
+def supervise(source, total, mode="", *, withdrawal=None, transit=False):
     check(Path.cwd() == Path("/tmp") and total in (40961, 1000000000), "lab scope")
     start = time.monotonic_ns()
     report = dict(schema="STREAM-002/supervisor/1", source=source, total=total)
     if mode:
         report["schema"] = "STREAM-003/supervisor/1"
+    if transit:
+        check(mode and not withdrawal, "replacement relay test needs an explicit fault")
+        report["schema"] = "INTEROP-007/supervisor/1"
     if withdrawal:
         report["schema"] = ("STREAM-005" if len(withdrawal) == 5 else "STREAM-004")+"/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
@@ -158,6 +167,8 @@ def supervise(source, total, mode="", *, withdrawal=None):
                 fds.append(sock.fileno())
         before = fabric.counters()
         cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), mode, *map(str, fds)]
+        if transit:
+            cmd.append("--transit")
         if withdrawal:
             cmd = [sys.executable, "-I", "-B", str(HERE.parent/"stream-004"/"run.py"),
                    *map(str, withdrawal), *map(str, fds)]
@@ -190,12 +201,15 @@ def supervise(source, total, mode="", *, withdrawal=None):
 
 
 if __name__ == "__main__":
+    transit = sys.argv[-1] == "--transit"
+    if transit:
+        sys.argv.pop()
     check(len(sys.argv) in (3, 4, 240) and sys.argv[1] in ("1", "2") and
           sys.argv[2] in ("40961", "1000000000"), "lab arguments")
     args = int(sys.argv[1]), int(sys.argv[2])
     mode = sys.argv[3] if len(sys.argv) > 3 else ""
     check(mode in ("", "prefix1", "prefix4", "prefix7", "ack", "final"), "unknown loss mode")
     if len(sys.argv) <= 4:
-        supervise(*args, mode)
+        supervise(*args, mode, transit=transit)
     else:
-        drive(*args, list(map(int, sys.argv[4:])), mode)
+        drive(*args, list(map(int, sys.argv[4:])), mode, transit=transit)

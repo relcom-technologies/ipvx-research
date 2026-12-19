@@ -71,20 +71,60 @@ def timing(rows, lanes, control, run, cut, frontier):
                 transfer_us=sender["end_us"]-sender["start_us"])
 
 
-def verify(case, source, total, mode):
+def verified_trace(case, source, total, mode, *, alt_hash=None):
     check(mode in MODES and type(total) is int, "trial")
     checksum = checksum_for(total)
     cut = (total-1)//BATCH*BATCH if mode == "final" else total//(2*BATCH)*BATCH
     compared = PREFIX.get(mode, min(8, (total-cut+CHUNK-1)//CHUNK))
     frontier = min(total, cut+compared*CHUNK)
-    report, run, rows = records(case, source, total, checksum, mode=mode, compared=compared)
+    report, run, rows = records(case, source, total, checksum, mode=mode, compared=compared,
+                                alt_hash=alt_hash)
     control, lanes = verify_control(case, source, total, checksum)
     traffic = trace(rows, lanes, control, report, total, mode)
     clocks = timing(rows, lanes, control, run, cut, frontier)
-    return dict(case=name(source, total, mode), source=source, mode=mode, total=total,
-                first=cut, frontier=frontier, duplicates=compared, compared_bytes=frontier-cut,
-                control_frames=len(control["frames"]), grants=len(control["renewals"]),
-                elapsed_us=report["elapsed_us"], **clocks, **traffic)
+    result = dict(case=name(source, total, mode), source=source, mode=mode, total=total,
+                  first=cut, frontier=frontier, duplicates=compared, compared_bytes=frontier-cut,
+                  control_frames=len(control["frames"]), grants=len(control["renewals"]),
+                  elapsed_us=report["elapsed_us"], **clocks, **traffic)
+    if alt_hash is not None:
+        for i, n in enumerate((4, 27)):
+            result[f"relay_{n}"] = transit_grants(rows[n], i, control["renewals"])
+    return result, rows, lanes, control
+
+
+def transit_grants(row, index, renewals):
+    observed = row["transit"]["grants"]
+    expected = [g for g in renewals if g["index"] == index]
+    check(type(observed) is list and len(observed) == len(expected) > 0, "missing local grants")
+    previous = last = count = 0
+    windows = []
+    for grant, entry in zip(expected, observed, strict=True):
+        check(type(entry) is list and len(entry) == 5 and
+              all(type(x) is int and x >= 0 for x in entry), "local grant shape")
+        applied, until, frames, begin, end = entry
+        check(last <= applied and grant["end_us"] <= applied < until <= 190_000_000 and
+              applied <= row["end_us"] and until == grant["start_us"]+4_500_000 and
+              (applied < previous < until if previous else applied == row["start_us"]),
+              "grant delivery")
+        if frames:
+            check(applied <= begin <= end < until and end <= row["end_us"], "forwarding interval")
+            windows.append((begin, end, frames))
+        else:
+            check(begin == end == 0, "idle grant")
+        previous, last = until, max(applied, end)
+        count += frames
+    first, second = row["ports"]
+    check(first["rx"] == second["tx"] and first["tx"] == second["rx"] and
+          count == first["rx"]+second["rx"] > 0, "transit totals")
+    times = [s["us"] for s in row["samples"]]
+    check(all(sum(a <= t <= b for a, b, _ in windows) == 1 for t in times) and
+          all(sum(a <= t <= b for t in times) <= cap for a, b, cap in windows),
+          "unaccounted transit sample")
+    return count
+
+
+def verify(case, source, total, mode, *, alt_hash=None):
+    return verified_trace(case, source, total, mode, alt_hash=alt_hash)[0]
 
 
 if __name__ == "__main__":

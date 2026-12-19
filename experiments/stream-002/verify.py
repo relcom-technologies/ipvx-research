@@ -24,9 +24,13 @@ def numbers(obj, names, limit=1 << 52):
         check(type(obj[k]) is int and 0 <= obj[k] < limit, f"invalid {k}")
 
 
-def records(case, source, total, checksum, *, mode=None, compared=0):
+def records(case, source, total, checksum, *, mode=None, compared=0, alt_hash=None):
     check(type(source) is int and source in (1, 2), "source")
     experiment = "STREAM-002" if mode is None else "STREAM-003"
+    if alt_hash is not None:
+        check(mode is not None and type(alt_hash) is str and
+              re.fullmatch("[0-9a-f]{64}", alt_hash), "missing transit build")
+        experiment = "INTEROP-007"
     nodes = set(a for a, _ in assigned(source))
     limits = {"control.json": 1 << 20, "control.pcap": 8_000_000, "run.json": 65536,
               **{f"node-{n}.json": 262144 for n in nodes}}
@@ -42,14 +46,21 @@ def records(case, source, total, checksum, *, mode=None, compared=0):
     run = document(files["run.json"])
     numbers(run, "done_us killed_us")
     role = {} if mode is None else dict(python=2, go=1, mode=mode)
+    if alt_hash is not None:
+        role.update(transit=[4, 27], library=alt_hash)
     equal(run, dict(schema=experiment+"/run/1", source=source, total=total, complete=True, **role,
                     reopened=checksum.hex(), size=total, done_us=run["done_us"],
                     killed_us=run["killed_us"], killed=7, signal="SIGKILL"), "completion")
     check(run["killed_us"] < run["done_us"] <= report["elapsed_us"], "run time")
     rows = {n: document(files[f"node-{n}.json"]) for n in nodes}
     for n, r in rows.items():
+        changed = alt_hash is not None and n in (4, 27)
         fields(r, "node status start_us end_us bytes duplicates events ports samples "
-                  "user_us system_us rss_kib" + (" digest" if n <= 2 else ""))
+                  "user_us system_us rss_kib" + (" digest" if n <= 2 else "") +
+                  (" transit" if changed else ""))
+        if changed:
+            fields(r["transit"], "library grants")
+            check(r["transit"]["library"] == alt_hash, "wrong relay library")
         numbers(r, "node start_us end_us bytes duplicates user_us system_us rss_kib")
         status = {source: "sent", 3-source: "received", 7: "held"}.get(n, "stopped")
         check(r["node"] == n and r["status"] == status and r["end_us"] <= run["done_us"] and
