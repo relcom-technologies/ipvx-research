@@ -22,10 +22,11 @@ python3 -I -S -B experiments/interop-001/export_inputs.py ipvx-inputs.zip
 The command prints the archive SHA-256. Its output includes English
 and Russian starting instructions, an evidence form, specifications,
 the 91-case request, [48 cold-start cases](../interop-002/README.md),
-[96 link cases](../interop-003/README.md), three empty answer templates
+[96 link cases](../interop-003/README.md),
+[40 port histories](../interop-004/README.md), four empty answer templates
 and an unsigned checksum inventory. Files
 are selected explicitly from the Git commit. The generated BCP and NAME
-request and the committed boot and link inputs must match their pinned digests.
+request and the committed boot, link and port inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
 Keep the reference source, comparison tools and answers with the reviewer.

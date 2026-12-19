@@ -1,4 +1,4 @@
-"""Export three public exercises and implementation notes from HEAD."""
+"""Export four public exercises and implementation notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -17,7 +17,10 @@ BOOT_DIGEST = "ab5d844588ace94b31902d4d550946d81510842d92e71ba5de25e27ebc7ad29c"
 BOOT = "experiments/interop-002/cases.json"
 LINK = "experiments/interop-003/cases.json"
 LINK_DIGEST = "e2a1b0d1e7f9e510f37dd9907d121def9a96201137634cac571c3ddb3a0f70d9"
+PORT = "experiments/interop-004/cases.json"
+PORT_DIGEST = "2aff4c155703a4716409352bc1abfdb344a4ac4aeaa6ef07fe01c82816cca1df"
 NOTES = (
+    "experiments/interop-004/README.md",
     "docs/ipvx-roadmap.md",
     "docs/proposals/bcp-minimal-0.1.md",
     "docs/proposals/bcp-0.2-implementation-notes.md",
@@ -57,6 +60,10 @@ def blank(raw, digest, count):
     for i, case in enumerate(cases, 1):
         if type(case["id"]) is not int or case["id"] != i:
             raise ValueError("case order")
+        if digest == PORT_DIGEST:
+            steps = [dict(code="", head="") for _ in case["events"]]
+            rows.append(dict(id=i, steps=steps))
+            continue
         if count == 96:
             fields = ("frame_sha256",)
         elif count == 48:
@@ -86,6 +93,8 @@ def package(revision, read, request):
     files["boot-answer-template.json"] = blank(files[BOOT], BOOT_DIGEST, 48)
     files[LINK] = read(LINK)
     files["link-answer-template.json"] = blank(files[LINK], LINK_DIGEST, 96)
+    files[PORT] = read(PORT)
+    files["port-answer-template.json"] = blank(files[PORT], PORT_DIGEST, 40)
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()

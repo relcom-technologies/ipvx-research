@@ -7,7 +7,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
-from export_inputs import BOOT, DIGEST, BOOT_DIGEST, LINK, LINK_DIGEST, package, write_new
+from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, LINK, LINK_DIGEST, PORT,
+                           PORT_DIGEST, package, write_new)
 from kit import ROOT, encode, materials
 
 
@@ -26,7 +27,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 65)
+            self.assertEqual(len(set(z.namelist())), 68)
             captures = {"experiments/stack-010/"+case+"/"+name
                         for case in ("split", "evidence/a-r-carrier-8193", "evidence/b-s-silent-8193")
                         for name in ("local.bin", "boot.pcap", "transfer.pcap")}
@@ -65,6 +66,14 @@ class PublicInputs(unittest.TestCase):
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)
             self.assertIn(self.sha, z.read("START.md").decode())
+            self.assertEqual(sha256(z.read(PORT)).hexdigest(), PORT_DIGEST)
+            cases = json.loads(z.read(PORT))["cases"]
+            self.assertEqual(len(cases), 40)
+            self.assertEqual(sum(len(case["events"]) for case in cases), 232)
+            self.assertEqual(json.loads(z.read("port-answer-template.json")),
+                             dict(request_sha256=PORT_DIGEST, answers=[
+                                 dict(id=case["id"], steps=[dict(code="", head="") for _ in case["events"]])
+                                 for case in cases]))
             for path, template, digest, count in (
                 ("request.json", "answer-template.json", DIGEST, 91),
                 (BOOT, "boot-answer-template.json", BOOT_DIGEST, 48),
@@ -80,6 +89,8 @@ class PublicInputs(unittest.TestCase):
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
+        with self.assertRaises(ValueError):
+            package(self.sha, lambda p:self.read(p)+(b" " if p==PORT else b""), self.raw)
         def changed(path):
             return self.read(path) + (b" " if path == BOOT else b"")
         with self.assertRaises(ValueError):

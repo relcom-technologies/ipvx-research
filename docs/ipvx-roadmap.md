@@ -88,6 +88,14 @@ sender reported a usable new route 1.210 to 1.231 seconds after the switch
 time. The sender had already recovered all outstanding requests and was
 paused. Handover under load and independent operators remain open.
 
+[Follow-up tests](../experiments/stack-011/README.md#follow-up-conflict-tests)
+found that a second signed target could be ignored. The revised lab actors
+stop on two authenticated targets even after installation. These checks
+are separate from the captured transfers. In [INTEROP-004](../experiments/interop-004/README.md)
+two local readers agreed on 232 steps across 40 port histories, including
+92 requested restarts. Python reopened SQLite. Go simulated restart from
+serialized state. The Go Ethernet actor itself has no persistent journal.
+
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score
@@ -258,7 +266,7 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates three public exercises from implementation code and completed answers.
+   separates four public exercises from implementation code and completed answers.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,
