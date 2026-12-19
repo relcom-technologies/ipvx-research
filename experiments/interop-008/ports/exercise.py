@@ -47,26 +47,38 @@ class Worker:
     def __init__(self, process):
         self.process = process
 
-    def request(self, **fields):
+    def write(self, **fields):
         line = json.dumps(fields, separators=(",", ":"), allow_nan=False).encode()+b"\n"
         require(len(line) <= 65536, "command limit")
-        self.process.stdin.write(line)
+        require(self.process.stdin.write(line) == len(line), "short command")
         self.process.stdin.flush()
+
+    def read(self):
         result = self.process.stdout.readline(65537)
         require(len(result) <= 65536 and result.endswith(b"\n"), "invalid reply")
         return json.loads(result)
 
+    def request(self, **fields):
+        self.write(**fields)
+        return self.read()
+
     def finish(self, now):
         require(self.request(op="finish", now=now) == {"done": True}, "completion")
+        self.exited()
+
+    def exited(self):
         self.process.stdin.close()
         require(self.process.wait(timeout=5) == 0 and not self.process.stdout.read(1), "worker exit")
 
 
 @contextmanager
-def worker(go, directory, source, sending, setup):
+def worker(go, directory, source, sending, setup, auto=False):
     is_go = (source == "go") == sending
     command = [go] if is_go else [sys.executable, "-I", "-B", HERE/"peer.py"]
     mode = "send" if sending else "receive"
+    if auto:
+        require(sending, "only the sender supports auto mode")
+        mode = "auto"
     with subprocess.Popen([*command, mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           env={}, cwd=directory) as process:
         try:
@@ -80,16 +92,17 @@ def worker(go, directory, source, sending, setup):
 
 class Pair:
     def __init__(self, tools, directory, source, label, resources, wrong_digest=False, hop=None,
-                 outage=None):
+                 outage=None, auto=False, clock=None):
         go, library = tools
         paths, keys = fixtures(source, label)
         self.paths = paths
-        self.transit = resources.enter_context(Transit(library, TOTAL, paths, hop=hop, outage=outage))
+        self.transit = resources.enter_context(Transit(library, TOTAL, paths, hop=hop,
+                                                       outage=outage, clock=clock))
         self.tx_dir, self.rx_dir = (Path(directory)/name for name in ("tx", "rx"))
         for path in (self.tx_dir, self.rx_dir):
             path.mkdir(mode=0o700)
         self.tx = resources.enter_context(worker(go, self.tx_dir, source, True,
-                                                  config(source, True, paths, keys)))
+                                                  config(source, True, paths, keys), auto=auto))
         setup = config(source, False, paths, keys)
         if wrong_digest:
             other = "go" if source == "python" else "python"

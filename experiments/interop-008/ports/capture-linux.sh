@@ -6,7 +6,7 @@ set -C
 image=$1
 out=$2
 mode=${3-boundary}
-[[ "$mode" == boundary || "$mode" == outage ]] || exit 2
+[[ "$mode" == boundary || "$mode" == outage || "$mode" == clock ]] || exit 2
 for file in peer relay.so; do
   [[ -f "$out/$file" && ! -L "$out/$file" ]] || exit 2
 done
@@ -18,6 +18,7 @@ COPYFILE_DISABLE=1 tar -cf - \
  experiments/stream-003/endpoint.py experiments/interop-007/binding.py \
  experiments/interop-008/ports/{linux_driver,fixture,exercise,peer,transit,check_frames}.py \
  experiments/interop-008/ports/{outage,outage_relay,check_links,check_outage}.py \
+ experiments/interop-008/ports/{clock_trial,check_clock}.py \
  -C "$out" peer relay.so |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
  --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \

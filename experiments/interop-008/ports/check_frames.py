@@ -37,11 +37,14 @@ class Trace:
         self.frames = self.octets = 0
         self.deadlines = [GRANT, GRANT]
 
+    def check_time(self, lane, first, at, observed):
+        require(0 <= at < self.deadlines[lane], "grant")
+        require(observed == at, "PCAP packet")
+
     def group(self, lane, side, at, first, position, plain, hops=7):
         """One issued record, captured once per edge in the direction of travel."""
         path = self.paths[lane]
         require(type(hops) is int and 1 <= hops <= 7, "group length")
-        require(0 <= at < self.deadlines[lane], "grant")
         nodes = path["nodes"][::-1] if side else path["nodes"]
         keys = path["reverse"][::-1] if side else path["forward"]
         self.sequences[lane][side] += 1
@@ -50,8 +53,11 @@ class Trace:
         sealed = None
         for hop in range(hops):
             size = 138 + len(plain)
-            sec, usec = divmod(at, 1_000_000)
-            require(self.raw.read(16) == PACKET.pack(sec, usec, size, size), "PCAP packet")
+            packet = self.raw.read(PACKET.size)
+            require(len(packet) == PACKET.size, "PCAP packet")
+            sec, usec, captured, original = PACKET.unpack(packet)
+            require(usec < 1_000_000 and captured == original == size, "PCAP packet")
+            self.check_time(lane, first, at, sec*1_000_000 + usec)
             frame = self.raw.read(size)
             require(len(frame) == size, "truncated edge")
             eth = struct.pack(">5sB5sBH", b"\x02", nodes[hop+1], b"\x02", nodes[hop], 0x88b6)
@@ -105,7 +111,7 @@ def unique(pairs):
     return row
 
 
-def check_results(directory, read_case):
+def check_results(directory, read_case, *, inputs=()):
     with (directory/"results.json").open("rb") as stream:
         manifest = stream.read(16385)
     require(len(manifest) <= 16384, "manifest size")
@@ -113,12 +119,14 @@ def check_results(directory, read_case):
     require(type(index) is list and len(index) == len(CASES), "case count")
     ids = set()
     for (source, fault), row in zip(CASES, index, strict=True):
+        require(type(row) is dict and all(k in row for k in inputs), "missing case inputs")
         label = bytes.fromhex(row["label"])
         require(label.hex() == row["label"] and label not in ids, "invalid or reused run label")
         ids.add(label)
         pcap = directory/f"{source}-{fault}.pcap"
         with pcap.open("rb") as stream:
-            observed = read_case(stream.read(500_000), source, fault, label)
+            extra = {name: row[name] for name in inputs}
+            observed = read_case(stream.read(500_000), source, fault, label, **extra)
         # These fields come from the supervisor and cannot be inferred from PCAP.
         expected = dict(sender=source, fault=fault, label=label.hex(),
                         file_sha256=observed["trace"]["sha256"], accepted_acks=5,

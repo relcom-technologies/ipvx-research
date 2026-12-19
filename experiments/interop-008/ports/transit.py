@@ -31,8 +31,9 @@ def build_library(directory: Path) -> Path:
 class Transit:
     """One experiment. Only directed link keys are provisioned to the relays."""
 
-    def __init__(self, library_path, total, paths, hop=None, outage=None):
+    def __init__(self, library_path, total, paths, hop=None, outage=None, clock=None):
         self._setup = library_path, total, paths
+        self._clock = clock
         self._hop = hop
         self._outage = outage
         self._resources = ExitStack()
@@ -106,7 +107,7 @@ class Transit:
         return received
 
     def route(self, lane: int, side: int, now: int, frame: bytes) -> list[bytes]:
-        """Return the seven edge frames at one modelled clock instant."""
+        """Use one logical instant or sample the observer clock at each relay."""
         with self._active(lane) as (relays, nodes):
             if type(side) is not int or side not in (0, 1):
                 raise ValueError("unknown direction")
@@ -114,8 +115,8 @@ class Transit:
                 nodes, relays = nodes[::-1], reversed(relays)
             frames = [self._cross(nodes[0], nodes[1], frame)]
             for i, relay in enumerate(relays, 1):
-                outgoing = relay.frame(side, now, frames[-1])
-                if not relay.current(now):
+                outgoing = relay.frame(side, self._clock() if self._clock else now, frames[-1])
+                if not relay.current(self._clock() if self._clock else now):
                     raise ValueError("grant not current")
                 frames.append(self._cross(nodes[i], nodes[i+1], outgoing))
         return frames

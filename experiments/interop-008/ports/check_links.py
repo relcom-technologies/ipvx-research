@@ -108,6 +108,8 @@ def reconcile(directory, schema):
         require(sha256(raw).hexdigest() == result["trace"]["pcap_sha256"] == trial["pcap_sha256"],
                 "link capture digest")
         count, size = compare_capture(raw, trial)
+        if schema == "INTEROP-008/clock/1":
+            require(result["timing"]["finished"] <= trial["elapsed_us"], "observer exceeds trial")
         frames += count
         octets += size
         elapsed += trial["elapsed_us"]

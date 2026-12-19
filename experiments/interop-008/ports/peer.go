@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 const total = 40961
@@ -151,7 +152,7 @@ func (s *session) init(m fields, mode string) error {
 			return err
 		}
 	}
-	if mode == "send" {
+	if mode == "send" || mode == "auto" {
 		if source != 1 || len(m) != 6 || !m.binary("seed", s.seed[:]) {
 			return errWire
 		}
@@ -291,6 +292,17 @@ func (s *session) receive(m fields) (reply, error) {
 	return reply{"p": rx.cursor, "f": rx.sink.Next(), "matches": matches, "ack": ack}, nil
 }
 
+func (s *session) grant(m fields) (int, uint64, error) {
+	var id int
+	var until uint64
+	if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("until", &until) ||
+		!grantAllowed(s.lanes[id].until, s.now, until) {
+		return 0, 0, errWire
+	}
+	s.lanes[id].until = until
+	return id, until, nil
+}
+
 func (s *session) step(m fields) (reply, error) {
 	var op string
 	var now uint64
@@ -300,13 +312,9 @@ func (s *session) step(m fields) (reply, error) {
 	s.now = now
 	switch {
 	case op == "grant" && len(m) == 4:
-		var id int
-		var until uint64
-		if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("until", &until) ||
-			!grantAllowed(s.lanes[id].until, now, until) {
+		if _, _, err := s.grant(m); err != nil {
 			return nil, errWire
 		}
-		s.lanes[id].until = until
 		return reply{"granted": true}, nil
 	case op == "finish" && len(m) == 2:
 		if s.rx != nil {
@@ -330,6 +338,91 @@ func (s *session) step(m fields) (reply, error) {
 	}
 }
 
+// A nil command ends the session on EOF, an oversized line or invalid JSON.
+func readCommand(in *bufio.Reader) fields {
+	line, err := in.ReadSlice('\n')
+	var m fields
+	if err != nil || json.Unmarshal(line, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+// Keep one absolute timer per attempt, including the time spent writing the
+// batch. A grant changes just the lane expiry, never the ACK deadline.
+func (s *session) wait(origin time.Time, commands <-chan fields, out *json.Encoder) error {
+	timer := time.NewTimer(time.Until(origin.Add(time.Duration(s.deadline) * time.Microsecond)))
+	defer timer.Stop()
+	for {
+		select {
+		case <-timer.C:
+			s.now = uint64(time.Since(origin).Microseconds())
+			_, err := s.timeout()
+			return err
+		case m := <-commands:
+			// A line and the timer can both be ready after a delay.
+			s.now = uint64(time.Since(origin).Microseconds())
+			var op string
+			if s.now >= s.deadline || len(m) != 3 || !m.get("op", &op) {
+				return errWire
+			}
+			switch op {
+			case "grant":
+				id, until, err := s.grant(m)
+				if err != nil || id < s.active {
+					return errWire
+				}
+				if err := out.Encode(reply{"op": "granted", "lane": id, "until": until, "at": s.now}); err != nil {
+					return err
+				}
+			case "ack":
+				result, err := s.ack(m)
+				if err != nil {
+					return err
+				}
+				result["op"], result["at"] = "accepted", s.now
+				return out.Encode(result)
+			default:
+				return errWire
+			}
+		}
+	}
+}
+
+func (s *session) auto(in *bufio.Reader, out *json.Encoder) error {
+	start := readCommand(in)
+	var op string
+	if len(start) != 1 || !start.get("op", &op) || op != "start" {
+		return errWire
+	}
+	origin := time.Now()
+	// Read one bounded command at a time. Idle stdin or an incomplete line
+	// must never hold up a timeout. Only the main goroutine touches s.
+	commands := make(chan fields)
+	go func() {
+		defer close(commands)
+		for m := readCommand(in); m != nil; m = readCommand(in) {
+			commands <- m
+		}
+	}()
+	for s.first < total {
+		s.now = uint64(time.Since(origin).Microseconds())
+		result, err := s.send()
+		if err != nil {
+			return err
+		}
+		result["op"], result["first"] = "batch", s.first
+		result["at"], result["deadline"] = s.now, s.deadline
+		if err := out.Encode(result); err != nil {
+			return err
+		}
+		if err := s.wait(origin, commands, out); err != nil {
+			return err
+		}
+	}
+	return out.Encode(reply{"done": true})
+}
+
 func run() error {
 	if len(os.Args) != 2 {
 		return errWire
@@ -337,26 +430,27 @@ func run() error {
 	in := bufio.NewReaderSize(os.Stdin, 65536)
 	out := json.NewEncoder(os.Stdout)
 	var s session
-	for first := true; ; first = false {
-		line, err := in.ReadSlice('\n')
-		var m fields
-		if err != nil || json.Unmarshal(line, &m) != nil {
+	mode := os.Args[1]
+	if err := s.init(readCommand(in), mode); err != nil {
+		return err
+	}
+	if s.rx != nil {
+		defer s.rx.sink.Close()
+	}
+	if err := out.Encode(reply{"ready": true}); err != nil {
+		return err
+	}
+	if mode == "auto" {
+		return s.auto(in, out)
+	}
+	for {
+		m := readCommand(in)
+		if m == nil {
 			return errWire
 		}
-		var result reply
-		if first {
-			if err := s.init(m, os.Args[1]); err != nil {
-				return err
-			}
-			if s.rx != nil {
-				defer s.rx.sink.Close()
-			}
-			result = reply{"ready": true}
-		} else {
-			result, err = s.step(m)
-			if err != nil {
-				return err
-			}
+		result, err := s.step(m)
+		if err != nil {
+			return err
 		}
 		if err := out.Encode(result); err != nil || result["done"] == true {
 			return err

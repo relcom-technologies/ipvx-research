@@ -73,7 +73,9 @@ def worker(mode, index, reply, fds):
 
         sockets = [*ports.values(), *taps.values()]
         fabric.quiet(sockets)
-        if mode == "outage":
+        if mode == "clock":
+            from clock_trial import trial as run_trial
+        elif mode == "outage":
             from outage import trial as run_trial
         else:
             run_trial = trial
@@ -150,10 +152,13 @@ def audit(directory, source, fault, trace, tap_digest, before, after):
                 frames=frames, octets=octets, link_deltas=deltas, loopback_delta=local)
 
 
-def store(name, value):
+def store(name, value, compact=False):
     with (OUTPUT/name).open("x") as stream:
-        print(json.dumps(value, sort_keys=True, indent=2 if name == "results.json" else None),
-              file=stream)
+        if compact:
+            print(json.dumps(value, sort_keys=True, separators=(",", ":")), file=stream)
+        else:
+            print(json.dumps(value, sort_keys=True, indent=2 if name == "results.json" else None),
+                  file=stream)
 
 
 def supervise(mode):
@@ -177,8 +182,11 @@ def supervise(mode):
             rows.append(row)
             before = after
         require(snapshot() == before, "extra traffic")
-    store("results.json", rows)
-    if mode == "outage":
+    store("results.json", rows, compact=mode == "clock")
+    if mode == "clock":
+        from check_clock import check as verify
+        schema, totals = "INTEROP-008/clock/1", (1190, 1_446_662)
+    elif mode == "outage":
         from check_outage import check as verify
         schema, totals = "INTEROP-008/outage/1", (1190, 1_446_662)
     else:
@@ -195,7 +203,8 @@ def supervise(mode):
 
 if __name__ == "__main__":
     require(sys.platform == "linux" and Path.cwd() == Path("/tmp"), "Linux lab required")
-    require(len(sys.argv) >= 2 and sys.argv[1] in ("boundary", "outage"), "unknown experiment")
+    require(len(sys.argv) >= 2 and sys.argv[1] in ("boundary", "outage", "clock"),
+            "unknown experiment")
     if len(sys.argv) == 2:
         supervise(sys.argv[1])
     else:

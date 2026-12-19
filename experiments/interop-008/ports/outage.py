@@ -17,7 +17,8 @@ from check_outage import audit
 class Capture:
     """Record each ingress before the next relay can process it or stop."""
 
-    def __init__(self, stream, hop):
+    def __init__(self, stream, hop, clock=None):
+        self.clock = clock
         self.stream, self.hop = stream, hop
         self.at = self.edges = 0
         self.last = None
@@ -27,7 +28,8 @@ class Capture:
         incoming = self.hop(a, b, raw) if self.hop is not None else raw
         require(type(incoming) is bytes, "invalid ingress buffer")
         n = len(incoming)
-        self.stream.write(PACKET.pack(*divmod(self.at, 1_000_000), n, n))
+        at = self.clock() if self.clock else self.at
+        self.stream.write(PACKET.pack(*divmod(at, 1_000_000), n, n))
         self.stream.write(incoming)
         self.stream.flush()
         self.edges += 1
@@ -53,6 +55,9 @@ class Capture:
                 raise
         else:
             raise ValueError("frame crossed the stopped relay")
+        self.confirm(pair, outage, side, before)
+
+    def confirm(self, pair, outage, side, before):
         nodes = pair.paths[0]["nodes"]
         count = (nodes[::-1] if side else nodes).index(7)
         offset = TOTAL if side else 29440
@@ -112,6 +117,11 @@ def exchange(pair, capture, outage, source, fault):
 
 
 def trial(tools, source, fault, directory, hop=None):
+    return run(tools, source, fault, directory, hop, None)
+
+
+def run(tools, source, fault, directory, hop, observer):
+    """Keep the interruption, evidence handling and file checks common to both clocks."""
     require((source, fault) in CASES, "unknown scenario")
     label = os.urandom(16)
     with (directory/"attempts.jsonl").open("a") as log:
@@ -120,18 +130,26 @@ def trial(tools, source, fault, directory, hop=None):
     outage = Outage(fault)
     with tempfile.TemporaryDirectory() as work:
         with partial.open("xb") as stream, bounded(), ExitStack() as children:
-            capture = Capture(stream, hop)
-            pair = Pair(tools, work, source, label, children, hop=capture.receive, outage=outage)
-            acks, compared = exchange(pair, capture, outage, source, fault)
+            clock = observer.now if observer else None
+            capture = Capture(stream, hop, clock)
+            pair = Pair(tools, work, source, label, children, hop=capture.receive, outage=outage,
+                        auto=observer is not None, clock=clock)
+            if observer:
+                acks, compared = observer.exchange(pair, capture, outage, source)
+            else:
+                acks, compared = exchange(pair, capture, outage, source, fault)
         file = pair.rx_dir/"received"
         require(not any(pair.tx_dir.iterdir()) and list(pair.rx_dir.iterdir()) == [file],
                 "unexpected endpoint files")
         with file.open("rb") as stream:
             data = stream.read(TOTAL+1)
         require(data == payload(source), "reopened file content")
-    trace = audit(partial.read_bytes(), source, fault, label)
+    replay = observer.audit if observer else audit
+    trace = replay(partial.read_bytes(), source, fault, label)
     result = dict(sender=source, fault=fault, label=label.hex(), accepted_acks=acks,
                   compared_bytes=compared, file_sha256=sha256(data).hexdigest(),
                   trace=trace, outage=outage.report)
+    if observer:
+        result["timing"] = observer.timing
     partial.rename(directory/f"{source}-{fault}.pcap")
     return result

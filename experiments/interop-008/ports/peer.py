@@ -4,7 +4,9 @@ from hashlib import sha256, shake_256
 import json
 import os
 from pathlib import Path
+import select
 import sys
+import time
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -14,6 +16,7 @@ from endpoint import ACK, BATCH, CHUNK, DATA, Direction, OpaqueReceiver, key, re
 
 
 TOTAL = 40_961
+LINE_LIMIT = 65_536
 NEIGHBOURS = (22, 42)
 FIELDS = {"send": set(), "timeout": set(), "finish": set(), "grant": {"lane", "until"},
           "data": {"lane", "frames"}, "ack": {"lane", "frame"}}
@@ -25,9 +28,10 @@ def unique(pairs):
     return value
 
 
-def command():
-    line = sys.stdin.buffer.readline(65537)
-    require(len(line) <= 65536 and line.endswith(b"\n"))
+def command(line=None):
+    if line is None:
+        line = sys.stdin.buffer.readline(LINE_LIMIT + 1)
+    require(len(line) <= LINE_LIMIT and line.endswith(b"\n"))
     value = json.loads(line.decode("utf-8"), object_pairs_hook=unique)
     require(type(value) is dict and type(value["op"]) is str)
     return value
@@ -35,6 +39,38 @@ def command():
 
 def reply(value):
     print(json.dumps(value, separators=(",", ":")), flush=True)
+
+
+class AutoInput:
+    """Keep one bounded buffer from init onward, including across a timeout."""
+
+    def __init__(self):
+        self.pending = bytearray()
+
+    def start(self):
+        require(self.read() == {"op": "start"})
+        self.origin = time.monotonic_ns()
+
+    def now(self):
+        return (time.monotonic_ns() - self.origin) // 1000
+
+    def read(self, deadline=None):
+        # A readable pipe may contain only part of a line. Recompute the wait
+        # after each read, and leave any next command buffered for its turn.
+        while (end := self.pending.find(b"\n")) < 0:
+            require(len(self.pending) < LINE_LIMIT)
+            if deadline is not None:
+                remaining = deadline - self.now()
+                if remaining <= 0:
+                    return None
+                if not select.select([0], [], [], remaining / 1_000_000)[0]:
+                    continue
+            chunk = os.read(0, LINE_LIMIT - len(self.pending))
+            require(chunk)
+            self.pending.extend(chunk)
+        line = self.pending[:end+1]
+        del self.pending[:end+1]
+        return command(line)
 
 
 def decode(value, size=None):
@@ -121,6 +157,36 @@ class Sender:
         require(self.first == TOTAL and not self.waiting)
 
 
+def auto_send(sender, ports, control):
+    control.start()
+    while sender.first < TOTAL:
+        at = control.now()
+        batch = sender.process("send", at, ports, {})
+        reply(dict(op="batch", first=sender.first, at=at, deadline=sender.deadline, **batch))
+        while True:
+            message = control.read(sender.deadline)
+            at = control.now()
+            if message is None:
+                sender.process("timeout", at, ports, {})
+                break
+            # A complete command may have arrived just as the wait expired.
+            require(at < sender.deadline)
+            op = message["op"]
+            require(op in ("ack", "grant") and message.keys() == {"op"} | FIELDS[op])
+            lane = message["lane"]
+            require(type(lane) is int and lane in (0, 1))
+            if op == "grant":
+                require(lane >= sender.lane)
+                ports[lane].grant(at, message["until"])
+                reply(dict(op="granted", lane=lane, until=message["until"], at=at))
+                continue
+            accepted = sender.process("ack", at, ports, message)
+            reply(dict(op="accepted", at=at, **accepted))
+            break
+    sender.finish()
+    reply(dict(done=True))
+
+
 class Receiver:
     def __init__(self, file, digest):
         self.rx = OpaqueReceiver(file, TOTAL, digest)
@@ -149,9 +215,10 @@ class Receiver:
 
 
 def run():
-    require(sys.argv[1:] in (["send"], ["receive"]))
-    sending = sys.argv[1] == "send"
-    init = command()
+    require(sys.argv[1:] in (["send"], ["receive"], ["auto"]))
+    sending = sys.argv[1] != "receive"
+    control = AutoInput() if sys.argv[1] == "auto" else None
+    init = control.read() if control else command()
     fields = {"op", "source", "total", "sha256", "lanes"}
     require(init["op"] == "init" and init.keys() == (fields | {"seed"} if sending else fields))
     require(type(init["total"]) is int and init["total"] == TOTAL)
@@ -169,6 +236,8 @@ def run():
                                             opener=lambda path, flags: os.open(path, flags, 0o600)))
             worker = Receiver(file, digest)
         reply(dict(ready=True))
+        if control:
+            return auto_send(worker, ports, control)
         clock = 0
         while True:
             message = command()
