@@ -31,8 +31,9 @@ def build_library(directory: Path) -> Path:
 class Transit:
     """One experiment. Only directed link keys are provisioned to the relays."""
 
-    def __init__(self, library_path, total, paths):
+    def __init__(self, library_path, total, paths, hop=None):
         self._setup = library_path, total, paths
+        self._hop = hop
         self._resources = ExitStack()
         self._lanes = {}
 
@@ -63,7 +64,7 @@ class Transit:
                                                         path["context"], keys))
                     relay.grant(0, path["until"])
                     relays.append(relay)
-                lanes[lane] = handles, relays
+                lanes[lane] = handles, relays, tuple(path["nodes"])
             self._resources = resources.pop_all()
             self._lanes = lanes
         return self
@@ -76,28 +77,42 @@ class Transit:
     def _active(self, lane):
         if type(lane) is not int or lane not in self._lanes:
             raise ValueError("unknown or closed lane")
-        handles, relays = self._lanes[lane]
+        handles, relays, nodes = self._lanes[lane]
         try:
-            yield relays
-        except (ValueError, RuntimeError) as error:
-            # A partial renewal or forward permanently closes the whole path.
+            yield relays, nodes
+        except Exception as error:
+            # A failed hop can leave only some relay counters advanced.
             del self._lanes[lane]
             handles.close()
             raise ValueError("transit stopped") from error
 
     def renew(self, lane: int, now: int, until: int) -> None:
         """Extend the existing relay grants without replacing any sequence state."""
-        with self._active(lane) as relays:
+        with self._active(lane) as (relays, _):
             for relay in relays:
                 relay.grant(now, until)
 
+    def _cross(self, a, b, raw):
+        if type(raw) is not bytes:
+            raise ValueError("invalid outgoing frame")
+        if self._hop is None:
+            return raw
+        received = self._hop(a, b, raw)
+        if type(received) is not bytes or received != raw:
+            raise ValueError("invalid received frame")
+        return received
+
     def route(self, lane: int, side: int, now: int, frame: bytes) -> list[bytes]:
         """Return the seven edge frames at one modelled clock instant."""
-        frames = [frame]
-        with self._active(lane) as relays:
-            for relay in (relays if side == 0 else reversed(relays)):
+        with self._active(lane) as (relays, nodes):
+            if type(side) is not int or side not in (0, 1):
+                raise ValueError("unknown direction")
+            if side == 1:
+                nodes, relays = nodes[::-1], reversed(relays)
+            frames = [self._cross(nodes[0], nodes[1], frame)]
+            for i, relay in enumerate(relays, 1):
                 outgoing = relay.frame(side, now, frames[-1])
                 if not relay.current(now):
                     raise ValueError("grant not current")
-                frames.append(outgoing)
+                frames.append(self._cross(nodes[i], nodes[i+1], outgoing))
         return frames
