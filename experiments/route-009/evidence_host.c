@@ -8,7 +8,7 @@
 #include <string.h>
 
 enum { ROWS = 3989, FRAME_EVENTS = 3853, SIGNATURES = 10113, MAX_RECORD = 8 + 1514 };
-static unsigned signatures, hashes, row;
+static unsigned signatures, hashes, row, control_hashes;
 
 int ipvx_verify(const uint8_t key[32], const uint8_t sig[64],
                 const uint8_t *msg, size_t length)
@@ -86,12 +86,17 @@ static void pair(struct ipvx_observer *obs, const struct ipvx_registry *registry
 {
     uint8_t kind;
     int broadcast;
+    unsigned start_hashes = hashes, start_signatures = signatures;
     if (size <= 8 + 20) stop("missing frame type");
     kind = event[8 + 20];
     if (kind < IPVX_HELLO || kind > IPVX_RECEIPT) stop("unsupported control");
     broadcast = kind == IPVX_HELLO && event[4] == IPVX_LINK_TX;
     try_copy(obs, registry, policy, event, size, size - 1, IPVX_CHECK_SIGNATURE);
     try_copy(obs, registry, policy, event, size, broadcast ? 8 + 11 : 5, IPVX_CHECK_LINK);
+    if (signatures != start_signatures ||
+        hashes - start_hashes != (unsigned)(kind == IPVX_CHALLENGE || kind == IPVX_CONFIRM))
+        stop("unexpected provider counts on a pair");
+    control_hashes += hashes - start_hashes;
     source_edits += broadcast;
     ++kinds[kind];
 }
@@ -162,8 +167,9 @@ int main(void)
     if (fgetc(stdin) != EOF || ferror(stdin)) stop("trailing bytes or read error");
     if (row != ROWS || frames != FRAME_EVENTS || signatures != SIGNATURES) stop("wrong totals");
 #ifdef IPVX_EVIDENCE_PAIRS
-    fprintf(stderr, "{\"signature\":%u,\"port\":%u,\"source\":%u,"
-            "\"pairs_by_kind\":[%u,%u,%u,%u,%u,%u]}\n", frames, frames - source_edits,
+    if (control_hashes != 721) stop("unexpected control hash total");
+    fprintf(stderr, "{\"sha256_calls\":%u,\"signature\":%u,\"port\":%u,\"source\":%u,"
+            "\"pairs_by_kind\":[%u,%u,%u,%u,%u,%u]}\n", control_hashes, frames, frames - source_edits,
             source_edits, kinds[1], kinds[2], kinds[3], kinds[4], kinds[5], kinds[6]);
 #endif
     if (fwrite(token, 1, sizeof token, stdout) != sizeof token ||
@@ -173,7 +179,7 @@ int main(void)
             "\"sha256_calls\":%u,\"observer_bytes\":%zu,\"device_bytes\":%zu,"
             "\"proofs_bytes\":%zu,\"registry_bytes\":%zu,\"policy_bytes\":%zu,"
             "\"peak_hellos_per_port\":%u,\"peak_challenges_per_port\":%u}\n",
-            row, frames, signatures, hashes, sizeof obs, sizeof obs.device,
+            row, frames, signatures, hashes - control_hashes, sizeof obs, sizeof obs.device,
             sizeof obs.ports, sizeof registry, sizeof policy, hellos, sessions);
 #endif
     return EXIT_SUCCESS;
