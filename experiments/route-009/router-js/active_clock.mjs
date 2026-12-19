@@ -1,20 +1,22 @@
 // Active port checks with fresh test-only keys. Retain all terminal outcomes.
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { ActiveRouter } from './active_router.mjs';
-import { Registry, hex } from './common.mjs';
+import { Registry, cat, hex, u8, u64, zero } from './common.mjs';
+import { control, ROUTE, routeInput, signature } from './wire.mjs';
 
 assert.equal(process.argv.length, 4, 'usage: active_clock.mjs TASK LOCAL_ROUTER.wasm');
 const [task, modulePath] = process.argv.slice(2);
 const ages = [4999999, 5000000, 5000001, 5001000];
 const offsets = [0, 1, 500, 999];
 const rows = [];
+let holds = 0;
 
 function pair(at) {
   const keys = new Map();
   const roster = Array.from({ length: 42 }, (_, i) => {
     const signing = generateKeyPairSync('ed25519');
-    if (i === 6 || i === 12) keys.set(i + 1, signing.privateKey);
+    keys.set(i + 1, signing.privateKey);
     return [signing, generateKeyPairSync('x25519')].map(p =>
       hex(Buffer.from(p.publicKey.export({ format: 'jwk' }).x, 'base64url')));
   });
@@ -22,7 +24,7 @@ function pair(at) {
   function launch(node, us, recovering) {
     const router = new ActiveRouter(registry, node, keys.get(node), recovering, us, roster, modulePath);
     router.event({ node, op: 'boot', peer: 0, us, frame: '' });
-    return { router, node, restart: boot => launch(node, boot, true) };
+    return { router, node, registry, keys, restart: boot => launch(node, boot, true) };
   }
   return [7, 13].map(node => launch(node, at, false));
 }
@@ -40,6 +42,28 @@ function one(response, peer, kind) {
 }
 function state(r) {
   return { idle: r.idle, ready: r.ready, probes: r.probes };
+}
+
+// The other port is empty. A hold is possible only after the new
+// session and incoming sequence of this signed path were accepted.
+function confirmSelection(target, handshake, us) {
+  const { registry, keys, node } = target;
+  const ids = node === 7 ? [13, 19, 22, 2] : [7, 4, 3, 1];
+  const sid = Buffer.from(handshake, 'hex').subarray(58 + 248, 58 + 280);
+  const now = registry.base + Math.floor(us / 1000000);
+  const common = cat(registry.checkpoint, randomBytes(32), u64(now), u64(now + 30));
+  const nodes = cat(...ids.map(i => registry.node(i).entry));
+  const edges = cat(...ids.slice(1).map((id, i) => registry.edge(ids[i], id).entry));
+  const signatures = ids.map((id, i) => signature(keys.get(id), 'route-node',
+    ...routeInput(registry, common, nodes.subarray(i * 40), edges.subarray(i * 40))));
+  const packet = control(registry, ids[0], node, keys.get(ids[0]), ROUTE,
+    cat(sid, u64(1), common, u8(ids.length), zero(3), nodes, edges, ...signatures));
+  const response = event(target, us, packet.Frame);
+  assert.equal(response.Disposition, 'hold');
+  assert.equal(response.Code, '');
+  assert.equal(response.Ready, false);
+  assert.deepEqual(response.Frames, []);
+  holds++;
 }
 
 function trial(kind, offset, age, changed) {
@@ -79,7 +103,9 @@ function trial(kind, offset, age, changed) {
     assert.equal(done.Disposition, '');
     assert.equal(done.Frames.length, 0);
     assert(target.router.idle && source.router.idle && responder.router.idle);
-    assert.notEqual(final.slice(612, 676), raw.slice(612, 676));
+    const offset = (58 + 248) * 2;
+    assert.notEqual(final.slice(offset, offset + 64), raw.slice(offset, offset + 64));
+    confirmSelection(target, final, retry + 400);
     return changed ? 'authentication' : 'superseded';
   }
   if (kind === 2) {
@@ -92,6 +118,7 @@ function trial(kind, offset, age, changed) {
   }
   assert.equal(target.router.idle, true);
   assert.deepEqual(target.router.probes, []);
+  confirmSelection(target, raw, start + age + 100);
   return 'installed';
 }
 
@@ -103,6 +130,7 @@ for (const kind of [2, 3]) for (const offset of offsets) for (const age of ages)
 }
 const counts = Object.fromEntries(['installed', 'superseded', 'authentication', 'terminal']
   .map(label => [label, rows.filter(row => row.result === label).length]));
-console.log(JSON.stringify({ counts, rows }));
+console.log(JSON.stringify({ counts, holds, rows }));
+assert.equal(holds, 48);
 if (counts.terminal || [counts.installed, counts.superseded, counts.authentication].some(n => n !== 16))
   process.exitCode = 1;

@@ -65,3 +65,22 @@ that initiator with its existing test keys. Compare readiness, probes
 and idle state before the new send. Use the same input timings and
 fresh registrations for each case. Then rerun the omission and delay
 schedules with this build.
+
+## Check the selected session with an ordinary announcement
+
+At `3b470bff8c477411f19764a0e06d370bdd931298` the 48 direct controls
+reported 16 installations by the observable handshake completion
+signals, 16 expired replies, 16 signature errors and no stops.
+The same target processed a fresh handshake after each refusal.
+The original success checks observed the response, pending status
+and probe set. On node 13 an empty probe set alone cannot distinguish
+an installed session from an empty link.
+
+Before the next comparison, require a signed sequence-one ordinary
+announcement on the exact new session after each of the 16 on-time
+replies and 32 retries. Use paths 13–19–22–2 and 7–4–3–1 from the
+public exercise. The target's other link is intentionally empty.
+Expect 48 holds with no output, which requires an installed session
+and successful admission on this input. Compare the original 48
+results again. Keep the active binary unchanged. This check observes
+admission and has no access to the private state of a port.
