@@ -112,3 +112,27 @@ Use separate controller summaries to compare live observations.
 Keep all source changes to the task wording, queue and reader distinct
 by package hash. Preserve earlier versions. A single team exercises
 the supplier procedure. Other manufacturers still have to reproduce it.
+
+## Supplier results and reproduction
+
+At `31d59c14959319c9125256a2951c8c303ff003cd` each
+[separate implementation](rejoin-single.json) completed all 48 cases.
+Each supplier directory contained exactly 48 raw public recordings.
+The additional manifests use the same filename and LF convention as
+the first three. The project keeps the controller summaries outside
+these directories. The extracted reader matched all six sets on the
+normalized public digest. With the local declarations supplied
+separately their digests also matched. All 24,192 public keys were
+distinct. The procedure, queue and reader for the original mixed run
+remain available at its pinned revision. For this comparison the
+exercise clarifies filenames, readiness and which sender uses the
+candidate. The queue instructions changed, the executable queue
+did not. The later reader also checks the combined inventory.
+
+Rebuild and repeat the six sets using the latest controller and a
+combined tree with the other draft. Require the same normalized
+public and controller results, fresh recording manifests and different
+raw local summaries. Run the existing placement suite and compare the
+original and repeated identities separately. Keep the two package
+versions distinct if the dependency on the selector changed. These
+are repeatability checks, excluded from the first 288 cases.

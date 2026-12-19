@@ -276,6 +276,18 @@ jobs:
           python3 -B -m unittest discover -s "$lab" -p test_fresh_return.py -v
           python3 -IB "$lab/return_trial.py" "$out/task" "$out/guest/router.wasm" "$out/after"
           python3 -IB "$out/reader/$lab/return_verify.py" repeat "$out/after"
+          python3 -B -m unittest discover -s "$lab" -p test_rejoin.py -v
+          python3 -IB "$lab/rejoin_kit.py" "$out/rejoin-kit"
+          python3 -ISB -m zipfile -e "$out/rejoin-kit/exercise.zip" "$out/rejoin-task"
+          python3 -ISB -m zipfile -e "$out/rejoin-kit/review.zip" "$out/rejoin-reader"
+          for variant in mixed singles; do
+            set --
+            if [ "$variant" = singles ]; then set -- singles; fi
+            python3 -IB "$lab/rejoin_trial.py" "$out/rejoin-task" "$out/guest/router.wasm" "$out/$variant" "$@" > "$out/rejoin-$variant.log" 2>&1 || { tail -16 "$out/rejoin-$variant.log"; exit 1; }
+            grep '^verified' "$out/rejoin-$variant.log"
+          done
+          python3 -IB "$out/rejoin-reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/rejoin.json"
+          python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/rejoin.json"
   route-009-active:
     runs-on: ubuntu-latest
     timeout-minutes: 15
