@@ -44,6 +44,22 @@ class Outbox:
         return (core.profile, core.local_nft, flow.destination, flow.connection,
                 state.packet, state.latest)
 
+    @staticmethod
+    def _grant(state, binding, a, b, traffic, size):
+        rule, version = binding
+        grant = state.packet.connections.get(rule)
+        require(grant is not None and grant == state.latest.connections.get(rule)
+                and grant.status == 1 and grant.traffic_mask & (1 << traffic) and size <= grant.max_ciphertext
+                and (grant.rule, grant.version, grant.source, grant.destination,
+                     grant.source_epoch, grant.destination_epoch) ==
+                    (rule, version, a.nft, b.nft, a.epoch, b.epoch), "POLICY_DENIED")
+
+    def _check_grants(self, state, a, b, size):
+        self._grant(state, self.flow.connection, a, b, 0, size)
+
+    def _can_start(self, route):
+        return True
+
     def offer(self, at, deadline, message, body, *, up, now, clock_trusted):
         require(self.waiting is None and self.flow.pending is None, "POLICY_DENIED")
         require(type(at) is int and at >= self.flow.last, "TIME_UNTRUSTED")
@@ -87,17 +103,11 @@ class Outbox:
         require(self._context() == offer.context, "POLICY_DENIED")
         a = state.node(core.local_nft, role=1)
         b = state.node(flow.destination, role=1)
-        rule, version = flow.connection
-        grant = state.packet.connections.get(rule)
-        require(grant is not None and grant == state.latest.connections.get(rule)
-                and grant.status == 1 and grant.traffic_mask & 1 and size <= grant.max_ciphertext
-                and (grant.rule, grant.version, grant.source, grant.destination,
-                     grant.source_epoch, grant.destination_epoch) ==
-                    (rule, version, a.nft, b.nft, a.epoch, b.epoch), "POLICY_DENIED")
+        self._check_grants(state, a, b, size)
         require(core.journal.db.execute("SELECT 1 FROM requests WHERE source=? AND message=?",
                                        (uint(a.nft, 32), offer.message)).fetchone() is None,
                 "MESSAGE_CONFLICT")
-        if route is None:
+        if route is None or not self._can_start(route):
             self.waiting = offer
             return None
         flow.start(at, route.nodes, offer.message, offer.body)

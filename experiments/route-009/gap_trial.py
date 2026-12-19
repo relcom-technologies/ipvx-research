@@ -82,7 +82,7 @@ class Gap(Rejoin):
         check(flow.finish(REFRESH, reply), "late confirmation")
         self.completed += 1
 
-    def run_gap(self, i, j, mode, case):
+    def prepare(self, i, j, mode):
         n = 1+(i+j) % 2
         p, s = path(3, i, n), path(23, j, n)
         flow = FreshReturn(self.core[n], 3-n, (connection(n, 3-n), 1))
@@ -94,6 +94,10 @@ class Gap(Rejoin):
         self.block(n, 9, 5_875_000, expected=self.backup)
         self.block(n, 10, 6_125_000, expected=self.backup)
         check(not self.availability(False), "late route gap")
+        return n, flow
+
+    def run_gap(self, i, j, mode, case):
+        n, flow = self.prepare(i, j, mode)
         box = Outbox(flow)
         deadline = REFRESH + {"equal": 0, "after": -1}.get(case, 1)
         events = []
@@ -162,7 +166,7 @@ class Gap(Rejoin):
         return recording, local
 
 
-def run(task, wasm, out):
+def run_matrix(task, wasm, out, trials, trial_class, count):
     check(digest(wasm.read_bytes()).hex() == IMAGE, "module identity")
     out.mkdir(mode=0o700)
     seen, observations = set(), {}
@@ -170,14 +174,14 @@ def run(task, wasm, out):
         binary = Path(work)/"router.test"
         subprocess.run(["go", "test", "-tags", "stacklab", "-c", "-o", binary, "."],
                        cwd=HERE.parent/"interop-001/goreceiver", check=True, timeout=160)
-        for rotation, j, mode, case in product(range(3), (1, 2), ("data", "receipt"), CASES):
-            label = f"{rotation}-{j}-{mode}-{case}"
+        for rotation, j, mode, *args in trials:
+            label = "-".join((str(rotation), str(j), mode, *args))
             print("starting", label, flush=True)
             with Routers(placement(1, j, rotation), task, binary, wasm, ports=wiring(1, j)) as routers:
                 with ExitStack() as stack:
-                    trial = Gap(stack, routers, 1, j)
+                    trial = trial_class(stack, routers, 1, j)
                     register_once(seen, trial.roster)
-                    capture, local = trial.run_gap(1, j, mode, case)
+                    capture, local = trial.run_gap(1, j, mode, *args)
                     with (out/(label+".json")).open("xb") as stream:
                         stream.write(canonical(capture)+b"\n")
                     target, = routers.resumed
@@ -185,9 +189,15 @@ def run(task, wasm, out):
                     observations[label] = dict(local, target=target, router=routers.kinds[target],
                                                clean=4, controls=digest(canonical(routers.controls)).hex())
             print("observed", label, canonical(observations[label]).decode("ascii"), flush=True)
-    check(len(seen) == 6048 and digest(wasm.read_bytes()).hex() == IMAGE, "registrations or image")
+    check(len(observations) == count and len(seen) == 84*count
+          and digest(wasm.read_bytes()).hex() == IMAGE, "registrations or image")
     with (out/"local.json").open("xb") as stream:
         stream.write(canonical(observations)+b"\n")
+
+
+def run(task, wasm, out):
+    trials = product(range(3), (1, 2), ("data", "receipt"), CASES)
+    run_matrix(task, wasm, out, trials, Gap, 72)
 
 
 if __name__ == "__main__":
