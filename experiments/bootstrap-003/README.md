@@ -79,6 +79,11 @@ live transfer or authorization is claimed.
 
 ## Public examples and results
 
+The [separate key exercise](../bootstrap-007/README.md) uses the same
+reader with new device keys and any three or four witness votes.
+Its public assembler has no signing keys. The following original
+examples still use one generator.
+
 The [JSON file](examples.json) has SHA-256
 `4620ff868f7aae62b508bca94cc6505aae81012e554fe7bcd326b7934bac681b`.
 It is an ordered array of three examples. Decode `local` as raw hex

@@ -81,6 +81,16 @@ cross-network substitutions. Both also verified a fresh fourth deployment
 without changing code. The same lab generated all keys. Provisioning real
 devices, migrating roots and independently controlled witnesses remain open.
 
+[BOOTSTRAP-007](../experiments/bootstrap-007/README.md) separates
+device and witness key creation from public assembly. For each of
+two fresh lab profiles all five eligible witness subsets yielded
+the same two checkpoint identities. The earlier Python and Go
+readers accepted all ten constructed transcripts after the temporary
+key stores were discarded. A same-team implementation written from
+the manual agreed on 44 cases. Both heights were authorized in
+advance. Authenticating the initial roster across independent
+administrations and issuing live changes remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -654,6 +664,8 @@ without changing the status of an earlier experiment.
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,
    exchange policies and join a willing peer under the same rules as Relcom.
+   The [operator exercise](../experiments/bootstrap-007/README.md#three-offline-kits)
+   supplies the first four-slot lab example with no pooled signing keys.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,

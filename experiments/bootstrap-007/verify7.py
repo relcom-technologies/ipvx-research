@@ -8,6 +8,22 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from rehearse import MASKS, digest, flip, invoke, require, selected
 from audit7 import audit, files
+from exercise7 import generate
+
+
+def exercise(tool):
+    inputs, expected, _ = generate()
+    rows = json.loads(inputs["requests.json"])["cases"]
+    for row, want in zip(rows, json.loads(expected)["answers"], strict=True):
+        blob = bytes.fromhex(row["local"]+row["enroll"]+row["votes"])
+        output = invoke(tool, ("assemble", row["source"]), blob, reject=want["code"] == "REJECT")
+        if output:
+            require(digest(output) == want["capture"], "exercise capture")
+            pins = bytes.fromhex(row["local"])
+            ids = json.loads(invoke(tool, ("check", row["source"], digest(pins)), pins+output))
+            require(all(ids[k] == want[k] for k in ("initial", "final")), "exercise identities")
+        else:
+            require(want["code"] == "REJECT", "missing capture")
 
 
 def review(tool, original_go, root):
@@ -65,4 +81,6 @@ def review(tool, original_go, root):
 if __name__ == "__main__":
     if len(sys.argv) != 4:
         sys.exit("usage: verify7.py ABSOLUTE_BINARY ORIGINAL_GO_READER PUBLIC_DIRECTORY")
-    print(json.dumps(review(*map(Path, sys.argv[1:])), sort_keys=True, indent=2))
+    result = review(*map(Path, sys.argv[1:]))
+    exercise(Path(sys.argv[1]))
+    print(json.dumps(result, sort_keys=True, indent=2))

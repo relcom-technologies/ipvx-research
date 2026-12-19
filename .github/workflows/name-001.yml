@@ -12,6 +12,9 @@ on:
       - 'experiments/bootstrap-004/**'
       - 'experiments/bootstrap-005/**'
       - 'experiments/bootstrap-006/**'
+      - 'experiments/bootstrap-007/**'
+      - 'experiments/stack-001/network.py'
+      - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
       - 'experiments/interop-003/**'
       - 'experiments/interop-004/**'
@@ -81,6 +84,51 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  bootstrap-007-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-007
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Replay both roots, validate all votes and compare the earlier readers
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          test -z "$(gofmt -l *.go)"
+          go vet ./...
+          go test -count=1 -race ./...
+          python3 -B -m unittest discover -s . -v
+          out=$(mktemp -d)
+          go build -trimpath -o "$out/founding" .
+          (cd ../name-001 && go build -trimpath -o "$out/legacy" ./cmd/provision)
+          python3 -I -B verify7.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review.json"
+          cmp review.json "$out/review.json"
+      - name: Check the manual, the separate reviewer and the portable source kit
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          python3 -I -S -B export7.py "$out/zips"
+          for name in inputs review operators; do
+            unzip -q "$out/zips/bootstrap-007-$name.zip" -d "$out/$name"
+            (cd "$out/$name" && sha256sum -c SHA256SUMS.txt)
+          done
+          node producer.cjs "$out/inputs/requests.json" > "$out/answers.json"
+          python3 -I -S -B "$out/review/check7.py" "$out/answers.json" > "$out/score.json"
+          cmp comparison.json "$out/score.json"
+          cd "$out/operators/experiments/bootstrap-007"
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off CGO_ENABLED=0
+          go test -count=1 .
+          go build -trimpath -buildvcs=false -o "$out/from-kit" .
+          python3 -I -S -B portable7.py "$out/from-kit"
   stream-018-local:
     runs-on: ubuntu-latest
     timeout-minutes: 5
