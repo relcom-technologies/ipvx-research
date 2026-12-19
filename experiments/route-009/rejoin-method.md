@@ -136,3 +136,21 @@ raw local summaries. Run the existing placement suite and compare the
 original and repeated identities separately. Keep the two package
 versions distinct if the dependency on the selector changed. These
 are repeatability checks, excluded from the first 288 cases.
+
+## Combined repetition on 2026-12-19
+
+At `996fb70ca45cbd58c0369f81952df7903af09daa` the experiment was
+repeated with `ff310e169826b8a0610f5329984146d8de051a88` in a temporary
+combined source tree `c14c8bdd0798ac3a319e9e42d3742bfc93240ede`. The
+same locally built placement image was used. The exercise digest stayed
+unchanged. The combined queue had SHA-256
+`21e2adc9c2539c5455246be4c4f073e3ce86ca27907cfa75ba0a79dfb4e3f2bb`
+and the reader
+`f7e9b42aee08b3ff847851da4cb8e09b0591204bfcc6d874b2340fca96b97a42`.
+Both include the other draft's selector. The repeated six sets matched
+the [combined observations](rejoin-single.json) on the normalized
+digests, key counts, exchanges, frames, losses and bytes. All six
+recording manifests and the four local summary digests changed.
+The original recordings also passed after fresh extraction, including
+the check of a supplier folder alone. All 58 local ROUTE-009 tests
+passed. The repeat used the same operator and platform.

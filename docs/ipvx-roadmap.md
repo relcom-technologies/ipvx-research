@@ -557,6 +557,14 @@ without changing the status of an earlier experiment.
    policy continued over the backup in six matched trials. A further
    six returned to the original path after a transient omission and
    new signed announcements. The policy remains experimental.
+   In [the restart exercise](../experiments/route-009/README.md#restarting-a-router-on-the-primary-path),
+   288 process replacements restored two adjacent sessions and kept
+   the other twelve unchanged. Three mixed rotations and three
+   single-implementation series completed 4,032 exchanges. When full
+   announcements arrived late, both endpoints reported no authorized
+   route during the gap. After renewal both directions delivered on the
+   restored path. The exercise includes separate supplier and review
+   packages. All runs used local processes and synthetic clocks.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

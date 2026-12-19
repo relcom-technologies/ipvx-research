@@ -1716,6 +1716,122 @@ Both exercises use synthetic clocks and one operator. Neither establishes
 physical convergence time, independent implementation, a live registry,
 multi-site operation or completion of the 1.0 acceptance transfer.
 
+## Restarting a router on the primary path
+
+A short interruption without restarting a device leaves the original
+links intact. The [rejoin procedure](rejoin-method.md) instead stops
+a real child process after a send, waits for it to exit, then boots a
+new child in the same private test directory. Both endpoints retain
+their first hops. The restarted router keeps its own test registration
+and checkpoint and establishes new sessions on both ports. No other
+device restarts. The sender of the main object uses the experimental
+[FreshReturn](fresh_return.py) rule. No registry writes are involved.
+
+### Supplying one implementation
+
+First distribute **only exercise.zip**. Use the
+[restart instructions](rejoin-exercise.md) with the original
+[path assignment](path-exercise.md). Supply one build for the four
+positions. Freeze the revision, build and initial observations before
+comparing with project implementations. Each of the 48 cases has an
+independent set of test keys. Use the separate
+[queue and review instructions](rejoin-tools.md) after the initial
+build. The [queue](rejoin_queue.py) exchanges JSON lines and does not
+run a supplier executable. Review only the supplier's public files.
+
+The [single-file reader](rejoin_review.py) checks 14 paired sessions
+before and after recovery. Exactly two must change. The other twelve
+must stay paired and unchanged. Two authenticated short announcements
+confirm the local links. These messages do not refresh either endpoint's
+route. The [series reader](rejoin_series.py) checks the complete
+inventory and distinct public keys. Private material, executables and
+the project controller summary are outside the supplier submission.
+
+### Observations on 2026-12-19
+
+Go, JavaScript and WebAssembly each ran in all four roles. The same
+48 schedules were used in three mixed rotations and three single-build
+series. All 24 central positions forwarded traffic. Only the twelve
+positions on the preferred routes were restarted. Each run used 14
+active participants within the static 42-device fixture. The remaining
+eight active relays and both endpoints ran inside the Python queue.
+
+| Series | Trials | Process replacements | Completed exchanges | Ethernet sends | Recorded bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Three mixed rotations](rejoin-first.json) | 144 | 144 | 2,016 | 42,552 | 51,455,664 |
+| [WebAssembly only](rejoin-single.json) | 48 | 48 | 672 | 14,184 | 17,151,888 |
+| JavaScript only | 48 | 48 | 672 | 14,184 | 17,151,888 |
+| Go only | 48 | 48 | 672 | 14,184 | 17,151,888 |
+
+In all 288 trials the sender used the backup before and just after
+local link recovery. When a new full announcement reached the origin
+at 6 seconds, block 10 used the primary at 6.125 seconds. With renewal
+at 6.75 seconds, that block used the backup. In all 144 late cases a
+local check at 6,500,001 microseconds found no authorized path at either
+endpoint. No message was sent at that check. After renewal, the final
+two exchanges used the primary in opposite directions in all trials.
+
+Each endpoint verified its object, 2,496 bytes in the main direction
+and 416 bytes in reverse.
+The 144 repeated deliveries after missed receipts led to no second
+write. The controller observed 288 SIGKILL exits, 1,152 clean exits
+and a distinct replacement process with matching public registration
+for every stop. Across all six sets the reader found 24,192 distinct
+public keys. Each DATA loss case sent 352,108 bytes. Each RECEIPT
+loss case sent 362,554. Count the Ethernet header and each send once
+per hop, including the omitted receive. No preamble or FCS was recorded.
+
+The captures cannot establish process replacement, local path queries,
+plaintext or authorship. Local times are synthetic. One team operated
+all implementations on a single computer. Physical reboot, independently
+administered sites, live authorization changes and the release transfer
+remain open. Neither BCP nor ROUTE-004 was changed.
+
+### Reproduce the rejoin comparison
+
+Use the [compiler and environment setup](portable-example.md#preparation)
+from the earlier exercise. Start at the repository root with Python
+3.13 and the locked BCP dependencies, Go 1.26, Node.js 22 and Zig 0.14.1.
+Use trusted local builds only. The first two commands after setup
+produce the public signed-task material used by the placement build.
+
+```sh
+set -eu
+umask 077
+ulimit -c 0
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -IB "$lab/checked_kit.py" "$out/material"
+python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+python3 -IB "$lab/rejoin_kit.py" "$out/kit"
+python3 -ISB -m zipfile -e "$out/kit/exercise.zip" "$out/task"
+python3 -ISB -m zipfile -e "$out/kit/review.zip" "$out/reader"
+python3 -IB "$lab/rejoin_trial.py" "$out/task" "$out/guest/router.wasm" "$out/mixed"
+python3 -IB "$lab/rejoin_trial.py" "$out/task" "$out/guest/router.wasm" "$out/singles" singles
+python3 -IB "$out/reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/report.json"
+python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/report.json"
+```
+
+The [kit builder](rejoin_kit.py) at
+`31d59c14959319c9125256a2951c8c303ff003cd` produced the following
+SHA-256 values. Record the revision with the digests because the
+queue and reviewer include the selector from that source tree.
+
+| Archive | SHA-256 |
+| --- | --- |
+| exercise.zip | `1be7b9fd22667821068d4219bf763dd4076dfff4435d9436aba801f08b8395ae` |
+| queue.zip | `993ba2899372561cd783d088f321df51c99a2dc93707e8bebcb9b72156815abc` |
+| review.zip | `3d1975b3b729425f7034b24eb41843e35977210e8a249f5f10d4bd11a5194415` |
+
+The [project controller](rejoin_trial.py) verifies the new process,
+fresh boot, registration, probes and exits. The [comparison](rejoin_match.py)
+checks normalized results and the identities of the six manifests and
+four local summaries. Use `original` for the pinned first captures
+and `repeat` for new runs. The [coverage tests](test_rejoin.py)
+also check the task boundaries and readiness transitions.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original
