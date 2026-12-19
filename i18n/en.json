@@ -4204,5 +4204,12 @@
   "e8caa6ae395c2175": "HX-0263 · Partial distribution of NET-001-L state to separate processes",
   "34430a6a2ee93cd8": "In the control run three separate cores committed the second registry checkpoint. In three further runs one recipient exited before the second update. After the publisher exited, all six surviving cores across those runs refused state on both the first and the repeated query. Three decoded the new record before seeing end of file. All six journals retained the first checkpoint.",
   "a473c5d23573f961": "The application response and the last decoded record are checked separately. At the same clock reading before publication, the previous checkpoint was readable. A pipe write error now reports STATE_UNAVAILABLE and the process that owns the write ends exits. All 91 local Python checks and six Node.js checks for NET-001-L passed.",
-  "ccc2721db8abe896": "One host, public fixtures, simulated time and local EVM state. The checks ran after the sole writer exited. Queries during publication, operation on the dedicated VM and delivery using live registry state remain open."
+  "ccc2721db8abe896": "One host, public fixtures, simulated time and local EVM state. The checks ran after the sole writer exited. Queries during publication, operation on the dedicated VM and delivery using live registry state remain open.",
+  "401816b1828234b7": "265 events through HX-0265 with authors, rationale, checks and limitations.",
+  "d26bf323fb0b8652": "510.7 KiB · 12 files",
+  "7244e6e44656153e": "HX-0265 · Diagnostic setup stopped before Helios could start",
+  "c2964ea2ce8ff8af": "On the dedicated VM two sources agreed on the root for epoch 369659. The Helios binary had the pinned hash and mode 0755. The /run mount used noexec. The service exited with PermissionError. There were zero contract reads and zero verified windows.",
+  "16d81164b1bde385": "The setup failure was recorded. For the next attempt the service must run the binary with --version before requesting the checkpoint root. The temporary service stopped, its source and runtime directories were removed, and the port was free.",
+  "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
+  "d80a5caa0a366470": "Agreement between two checkpoint sources does not verify contract code. The refresh rule and delivery from live registry state remain open."
 }

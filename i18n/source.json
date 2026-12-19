@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "e47f0967cfe749c5",
-      "source": "264 событий по HX-0264; авторы, основания, проверки и ограничения.",
+      "id": "401816b1828234b7",
+      "source": "265 событий по HX-0265; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "b754657ad4524901",
-      "source": "509.6 КиБ · 12 файлов",
+      "id": "d26bf323fb0b8652",
+      "source": "510.7 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,6 +4962,66 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "7244e6e44656153e",
+      "source": "HX-0265 · Остановка подготовки диагностической серии до запуска Helios",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "633c2da56c895398",
+      "source": "Неудачная попытка",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "03b04b5868d2f37f",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-19",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c2964ea2ce8ff8af",
+      "source": "На выделенной ВМ два источника подтвердили корень эпохи 369659. Файл Helios имел проверенный хеш и права 0755, но каталог /run был смонтирован с noexec. Служба завершилась с PermissionError. Чтений контрактов и проверенных окон не было.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "16d81164b1bde385",
+      "source": "Зафиксирован отказ подготовки. При следующей подготовке запуск бинарного файла с параметром --version в контексте службы проверяется до запроса корня. Временная служба остановлена, каталог и данные удалены, порт свободен.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f21d5c49d513a355",
+      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d80a5caa0a366470",
+      "source": "Согласование корня двумя источниками не проверяет код контрактов. Правило обновления и доставка по живому реестру остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "19ddc2883e8b9560",
       "source": "HX-0264 · Учёт неудачного опроса готовности Helios в NET-001-L",
       "context": "history.html:text:section/details/summary"
@@ -4972,29 +5032,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "03b04b5868d2f37f",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-19",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "3a1d13050e8a2065",
       "source": "Наблюдатель отмечает ошибку опроса готовности отдельно от ошибки чтения реестра. Анализатор сохраняет последнее незакрытое окно. Проверены окончание ожидания запуска через 120 секунд, потеря ответа после первого контакта и некорректный ответ при запуске.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "4d494df9f8fbda2d",
       "source": "Без ответа на опрос неизвестно, было ли окно открыто. Записанная точка и наблюдаемое закрытие окна нужны для разных выводов. Локально прошли все 94 теста Python. Сводка записанной серии 18 декабря воспроизвелась без изменений. После ошибки сборки портала для HX-0263 добавлены переводы и обновлены выгружаемые материалы.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "6f5710162187af76",
@@ -5022,24 +5067,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "945ecdee9e1c328e",
       "source": "Новые примеры используют тестовые часы и ответы. Первопричина отказа четвёртого чтения 18 декабря остаётся неизвестной.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e8caa6ae395c2175",
@@ -8620,11 +8650,6 @@
       "id": "6e8d304c5c6fba54",
       "source": "HX-0213 · Четвёртое чтение Helios завершилось отказом",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "633c2da56c895398",
-      "source": "Неудачная попытка",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "d0a7fc2b6319c669",

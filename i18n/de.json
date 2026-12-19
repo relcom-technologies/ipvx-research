@@ -4204,5 +4204,12 @@
   "e8caa6ae395c2175": "HX-0263 · Teilweise Verteilung des NET-001-L-Zustands an getrennte Prozesse",
   "34430a6a2ee93cd8": "Im Kontrolllauf übernahmen drei getrennte Kerne die zweite Prüfmarke des Registers. In drei weiteren Läufen wurde jeweils ein Empfänger vor der zweiten Verteilung beendet. Nach dem Ende des Schreibprozesses verweigerten alle sechs verbliebenen Kerne die erste und die wiederholte Zustandsabfrage. Drei hatten den neuen Datensatz vor dem Kanalende gelesen. Alle sechs Journale behielten die erste Prüfmarke.",
   "a473c5d23573f961": "Anwendungsantwort und letzter dekodierter Datensatz werden getrennt geprüft. Bei gleichem Uhrstand vor der Verteilung war die vorige Prüfmarke lesbar. Ein Schreibfehler am Kanal meldet nun STATE_UNAVAILABLE. Der Prozess mit den Schreibenden beendet sich. Alle 91 lokalen Python-Prüfungen und sechs Node.js-Prüfungen für NET-001-L bestanden.",
-  "ccc2721db8abe896": "Ein Rechner, öffentliche Testdaten, simulierte Zeit und lokaler EVM-Zustand. Geprüft wurde nach dem Ende des einzigen Schreibprozesses. Abfragen während der Verteilung, der Betrieb auf der vorgesehenen VM und die Zustellung mit aktuellem Registerzustand stehen noch aus."
+  "ccc2721db8abe896": "Ein Rechner, öffentliche Testdaten, simulierte Zeit und lokaler EVM-Zustand. Geprüft wurde nach dem Ende des einzigen Schreibprozesses. Abfragen während der Verteilung, der Betrieb auf der vorgesehenen VM und die Zustellung mit aktuellem Registerzustand stehen noch aus.",
+  "401816b1828234b7": "265 Ereignisse bis HX-0265 mit Urhebern, Begründungen, Prüfungen und Grenzen.",
+  "d26bf323fb0b8652": "510,7 KiB · 12 Dateien",
+  "7244e6e44656153e": "HX-0265 · Diagnosevorbereitung vor dem Start von Helios abgebrochen",
+  "c2964ea2ce8ff8af": "Auf der vorgesehenen VM lieferten zwei Quellen dieselbe Wurzel für Epoche 369659. Die Helios-Datei hatte den erwarteten Hash und Modus 0755. Das Dateisystem unter /run war mit noexec eingehängt. Der Dienst endete mit PermissionError. Es gab weder Vertragsabfragen noch bestätigte Lesefenster.",
+  "16d81164b1bde385": "Der Fehler bei der Vorbereitung wurde festgehalten. Beim nächsten Versuch muss der Dienst die Binärdatei mit --version ausführen, bevor die Prüfpunktwurzel abgefragt wird. Der temporäre Dienst wurde beendet, Quell- und Laufzeitverzeichnisse wurden entfernt. Der Port war frei.",
+  "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
+  "d80a5caa0a366470": "Die Übereinstimmung zweier Prüfpunktquellen bestätigt keinen Vertragscode. Die Aktualisierungsregel und die Zustellung mit aktuellem Registerzustand stehen noch aus."
 }

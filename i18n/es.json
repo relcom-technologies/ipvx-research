@@ -4204,5 +4204,12 @@
   "e8caa6ae395c2175": "HX-0263 · Distribución parcial del estado de NET-001-L a procesos separados",
   "34430a6a2ee93cd8": "En el ensayo de control, tres núcleos separados registraron el segundo punto de control. En otros tres ensayos se cerró un receptor antes de la segunda actualización. Tras la salida del emisor, los seis núcleos restantes denegaron tanto la primera consulta de estado como la siguiente. Tres habían decodificado el nuevo registro antes de ver el fin del canal. Los seis diarios conservaron el primer punto de control.",
   "a473c5d23573f961": "La respuesta a la aplicación y el último registro decodificado se comprueban por separado. Con la misma lectura del reloj antes del envío se podía consultar el punto anterior. Un fallo de escritura en el canal devuelve STATE_UNAVAILABLE y termina el proceso que posee los extremos de escritura. Pasaron las 91 pruebas locales de Python y las seis de Node.js para NET-001-L.",
-  "ccc2721db8abe896": "Un equipo, datos públicos de prueba, tiempo simulado y estado local de la EVM. Las consultas se realizaron después de que terminara el único emisor. Quedan pendientes las consultas durante el envío, la ejecución en la máquina virtual dedicada y la entrega con el estado del registro en vivo."
+  "ccc2721db8abe896": "Un equipo, datos públicos de prueba, tiempo simulado y estado local de la EVM. Las consultas se realizaron después de que terminara el único emisor. Quedan pendientes las consultas durante el envío, la ejecución en la máquina virtual dedicada y la entrega con el estado del registro en vivo.",
+  "401816b1828234b7": "265 sucesos hasta HX-0265 con autores, motivos, comprobaciones y limitaciones.",
+  "d26bf323fb0b8652": "510,7 KiB · 12 archivos",
+  "7244e6e44656153e": "HX-0265 · La preparación del diagnóstico se detuvo antes de iniciar Helios",
+  "c2964ea2ce8ff8af": "En la máquina virtual dedicada, dos fuentes coincidieron en la raíz de la época 369659. El binario de Helios tenía el hash esperado y el modo 0755. El sistema de archivos de /run estaba montado con noexec. El servicio terminó con PermissionError. Hubo cero lecturas de contratos y cero ventanas verificadas.",
+  "16d81164b1bde385": "Se registró el fallo de preparación. En el siguiente intento el servicio debe ejecutar el binario con --version antes de consultar la raíz del punto de control. El servicio temporal se detuvo, se eliminaron sus archivos y datos y el puerto quedó libre.",
+  "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
+  "d80a5caa0a366470": "La coincidencia entre dos fuentes del punto de control no verifica el código de los contratos. Siguen pendientes la regla de actualización y la entrega con el registro en vivo."
 }
