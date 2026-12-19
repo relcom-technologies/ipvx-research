@@ -576,6 +576,14 @@ without changing the status of an earlier experiment.
    C99 and Python agreed on 12,060 decisions and all 282 released
    blocks. The implementer received only the assignment and cases.
    The exercise supplies trusted inputs and uses one project team.
+   A [paired permission experiment](../experiments/route-009/README.md#which-registry-updates-may-a-pending-request-survive)
+   retained 24 more final requests in 96 cases per policy when only
+   the height or unrelated registrations changed. A separate local
+   contract comparison confirmed 8 of 16 requests against 2 of 16,
+   including a withdrawn edge outside both grants. Repeats matched.
+   These are offline sender experiments under assumed trusted updates.
+   Delayed publication across participants and independent implementation
+   of this candidate remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

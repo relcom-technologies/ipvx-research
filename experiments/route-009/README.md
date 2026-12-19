@@ -1960,6 +1960,65 @@ project. It does not show implementation by another operator or native
 device connectivity. Actual encrypted sends and acknowledgements are
 checked separately in the [gap series](gap-method.md).
 
+## Which registry updates may a pending request survive?
+
+The original rule abandons a pending request whenever the registry
+advances. The [candidate](grants.py) pins the packet snapshot and both
+grants. It checks the latest observed permissions again before sending,
+including the return path for the receipt. Both policies use the same
+packet encoding and the same exclusive deadline.
+
+| Experiment | Trials per policy | Original starts | Candidate starts |
+| --- | ---: | ---: | ---: |
+| [Mixed processes, synthetic grants](grants-method.md) | 96 | 12 | 36 |
+| [Python participants, local contract reads](grant-evm-method.md) | 16 | 2 | 8 |
+
+Each row was repeated. All starts received matching receipts.
+The first row updates only the sender, with every edge listed.
+The second installs L on all participants and limits each grant to
+14 directed edges. Removing an unused edge changed the effective
+grants in the first experiment only. These are counts for specific
+schedules. They do not estimate the fraction of traffic a device
+will deliver in operation.
+
+The [standalone reader](grant-tools.md) checks public observations
+against declared inputs. It does not execute the router or the EVM.
+Six checks with deliberately mismatched inputs rejected the changed
+checkpoint order, local events, frame count, delivery time, policy
+label and effective grant membership. A reviewer still needs endpoint
+evidence to confirm the caller's local decisions.
+
+### Reproduce the registry update series
+
+Use the [rejoin setup](#reproduce-the-rejoin-comparison) through extraction
+of `exercise.zip` into `$out/task`. Install the locked contract dependencies
+in a fresh copy during preparation. The experiment then runs offline.
+
+```sh
+(cd contracts/bcp02 && npm ci --ignore-scripts --no-audit --no-fund)
+python3 -B -m unittest discover -s "$lab" -p test_grants.py -v
+python3 -IB "$lab/grant_kit.py" "$out/reader.zip"
+python3 -ISB -m zipfile -e "$out/reader.zip" "$out/reader"
+(cd "$out/reader" && shasum -a 256 -c SHA256SUMS.txt)
+python3 -IB "$lab/grant_evm.py" "$out/evm"
+cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
+python3 -IB "$out/reader/$lab/grant_evm_review.py" "$out/evm"
+python3 -IB "$lab/grant_trial.py" "$out/task" "$out/guest/router.wasm" "$out/records"
+python3 -IB "$out/reader/$lab/grant_series.py" repeat "$out/records"
+```
+
+At `d625c4c0459619641512d51b528c7844783afedd` the reader archive
+had SHA-256 `0da2eabf1ec3631a47130eb4fdc94daa13f908b18cbd69e49b21165207dce9aa`.
+With the base branch at `254471610f9493c2d1dd3b26e005f3fa81e815aa`
+it had SHA-256 `07c7f5849757560cd1ea0b404b9e7be5ebee49c51c753196e8195069e21c40c3`.
+Only `experiments/route-001/select_path.py` and the manifest differed
+between the two reader archives. The local rehearsal with this base
+reused the compiled placement module. It repeated all 192 mixed and
+32 contract trials and matched both normalized observations.
+See the [PR check](../../.github/workflows/route-009-grants.yml) for
+the clean build. The candidate remains experimental. The existing
+C99 assignment still specifies the original policy.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original
