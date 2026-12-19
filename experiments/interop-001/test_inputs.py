@@ -522,6 +522,68 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual((frames, octets), (links["frames"], links["octets"]))
         return documents, captures
 
+    def check_endpoint_clocks(self, z):
+        root = "experiments/stream-012/"
+        window = "experiments/stream-008/final-ack.md"
+        manual, index = root+"replay.md", root+"evidence/inputs.json"
+        self.assertEqual({name for name in z.namelist() if name.startswith("experiments/stream-008/")},
+                         {window})
+        for guide in ("START.md", "start-ru.md"):
+            text = z.read(guide).decode()
+            for path in (window, manual, index):
+                self.assertIn(f"({path})", text)
+        instructions = z.read(manual).decode()
+        self.assertIn("(../stream-008/final-ack.md)", instructions)
+        self.assertIn("(evidence/inputs.json)", instructions)
+        self.assertIn(b"STREAM-012 (unscored)", z.read("evidence.md"))
+        raw = z.read(index)
+        # Pin the complete input-only schedule including all six PCAP hashes.
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "b49abe4dadfad0fae293948a554e0153266f1e12dc6e4f43e5297a0f95671970")
+        data = json.loads(raw, object_pairs_hook=unique)
+        self.assertEqual(set(data), {"schema", "trials"})
+        self.assertEqual(data["schema"], "STREAM-012/replay/1")
+        cases = [(s, c) for s in ("python", "go") for c in ("prefix7", "final", "delayed")]
+        captures, labels = set(), set()
+        frames = octets = 0
+        for (sender, case), row in zip(cases, data["trials"], strict=True):
+            self.assertEqual(set(row), {"sender", "case", "label", "capture", "sha256", "stopped_us",
+                                        "renewed_us", "finished_us", "exit_us", "sender_clock",
+                                        "receiver_clock"})
+            self.assertEqual((row["sender"], row["case"]), (sender, case))
+            self.assertRegex(row["label"], r"^[0-9a-f]{32}\Z")
+            labels.add(row["label"])
+            name = f"{sender}-{case}.pcap"
+            self.assertEqual(row["capture"], name)
+            self.assertIn(f"(evidence/{name})", instructions)
+            path = root+"evidence/"+name
+            captures.add(path)
+            packet = z.read(path)
+            self.assertEqual(sha256(packet).hexdigest(), row["sha256"])
+            for frame in self.framed_packets(packet):
+                frames += 1
+                octets += len(frame)
+            tx, rx = row["sender_clock"], row["receiver_clock"]
+            prefix = case == "prefix7"
+            self.assertEqual((len(tx), len(rx)), (11, 42) if prefix else (12, 38))
+            self.assertEqual(row["renewed_us"] is None, prefix)
+            self.assertTrue(0 < row["stopped_us"] < row["exit_us"] < row["finished_us"])
+            for at, seen in tx:
+                self.assertTrue(type(at) is type(seen) is int and 0 <= seen-at <= 150_000)
+            for i, (sent, at, seen) in enumerate(rx):
+                self.assertIs(type(seen), int)
+                self.assertEqual(sent is None, i >= len(rx)-2 or (not prefix and i == 33))
+                if sent is not None:
+                    self.assertTrue(type(sent) is int and 0 <= sent <= seen)
+                if i == len(rx)-1:
+                    self.assertIsNone(at)
+                else:
+                    self.assertTrue(type(at) is int and 0 <= seen-at <= 150_000)
+        self.assertEqual((len(labels), frames, octets), (6, 1743, 2097116))
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)},
+                         captures | {manual, index})
+        return captures
+
     def check_framed_inputs(self, z):
         root = "experiments/interop-008/"
         replay = root + "ports/replay.md"
@@ -587,7 +649,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 252)
+            self.assertEqual(len(set(z.namelist())), 261)
             opening = "experiments/stream-006/"
             self.assertEqual({name for name in z.namelist() if name.startswith(opening)},
                              {opening+"opening.md", opening+"example.json"})
@@ -686,6 +748,7 @@ class PublicInputs(unittest.TestCase):
                 captures.add(name)
             captures.update(self.check_route_inputs(z, schedules))
             captures.update(self.check_framed_inputs(z))
+            captures.update(self.check_endpoint_clocks(z))
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules, ixo3=True))

@@ -74,6 +74,12 @@ Ask which payload bytes can be recovered from each capture and how
 the alternate path resumes the transfer. Record the six answers separately.
 The nine scored comparisons are unchanged.
 
+The [paired clock exercise](../stream-012/replay.md) gives the implementer
+six captures and [timelines](../stream-012/evidence/inputs.json) without
+the endpoints' reported decisions. Reconstruct the two deadline checks
+and separate the observer's input delay from the actual retry. Keep the
+first submission separate from the scored comparisons.
+
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
 supplies three independent resets. For each reset it includes the
 public roster, a capture and the transmission and reception times.

@@ -217,6 +217,14 @@ check both receipts and reconstruct the captured file ranges across the
 change of path. Identify gaps and count repeated bytes only once.
 Save your first results before comparing them. This exercise is unscored.
 
+For the [paired clock exercise](experiments/stream-012/replay.md)
+use the [receiver deadline](experiments/stream-008/final-ack.md),
+the [six clock records](experiments/stream-012/evidence/inputs.json)
+and their captures. Reconstruct the retry and acceptance instants
+on the sender clock. On the receiver clock, check whether the last
+retry fits both the grant and the fixed window. Record the observer's
+queueing interval separately. These checks do not change the scores.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

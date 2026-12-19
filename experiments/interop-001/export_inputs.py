@@ -36,6 +36,11 @@ NOTES = (
     "experiments/stream-007/evidence/inputs.json",
     *(f"experiments/stream-007/evidence/{who}-{case}/control.pcap"
       for case in ("40961-prefix7", "40961-final", "1000000000-prefix7") for who in ("a", "b")),
+    "experiments/stream-008/final-ack.md",
+    "experiments/stream-012/replay.md",
+    "experiments/stream-012/evidence/inputs.json",
+    *(f"experiments/stream-012/evidence/{sender}-{case}.pcap"
+      for sender in ("python", "go") for case in ("prefix7", "final", "delayed")),
     "experiments/interop-009/sender.md",
     "experiments/interop-008/client.md",
     "experiments/interop-008/ports/replay.md",
