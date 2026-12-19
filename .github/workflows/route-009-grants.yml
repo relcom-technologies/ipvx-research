@@ -71,3 +71,4 @@ jobs:
           cmp "$out/device.txt" "$out/records/answer.txt"
           python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
           python3 -IB "$lab/propagation_controls.py" "$out/records"
+          sh "$lab/settlement_check.sh" "$effective" "$out/settlement"
