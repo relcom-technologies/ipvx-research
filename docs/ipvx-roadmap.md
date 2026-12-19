@@ -437,10 +437,13 @@ handshake initiator established a common session for a signed announcement
 over local pipes. In the [42-node model](../experiments/route-009/README.md#transit-through-go-routers-in-the-42-node-model),
 two Go transit routers and 40 Python devices completed 30 request and receipt
 exchanges across five schedules. Normalized frame and event histories matched
-fresh Python runs, including the temporary switch to the backup route. The
-scheduled restarts affected only Python routers. Replacement of active Go
-sessions, independent implementation and measurements under reordering remain
-open.
+fresh Python runs, including the temporary switch to the backup route. Two
+[additional placements](../experiments/route-009/README.md#active-session-replacement-on-go)
+put Go on opposite sides of the restarting link. They completed another
+60 exchanges and 15 replacements of installed sessions within a Go router's
+lifetime. Six modeled Go restarts reconstructed volatile state in the same
+process. Separate process restarts in this test, arbitrary reordering and
+independent implementation remain open.
 
 ## Architecture to test
 
@@ -491,7 +494,9 @@ without changing the status of an earlier experiment.
    The [ROUTE-009 device exercise](../experiments/route-009/README.md#device-exercise-and-c99-interface)
    includes a portable binary task and a separate reviewer archive. The C99
    pending-attempt rule matched all 2,662 operations on the host and three
-   emulated CPUs. Physical and independently authored implementations remain open.
+   emulated CPUs. The [Go slot](../experiments/interop-001/goreceiver/routeattempt/attempt.go)
+   used in the routing model produced the same device answer byte for byte.
+   Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.

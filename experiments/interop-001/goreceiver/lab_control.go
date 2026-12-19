@@ -60,7 +60,10 @@ func (a *actor) control(peer int, kind byte, label string, body []byte) meta {
 	return a.queue(peer, append(append(h, body...), sig...))
 }
 func (a *actor) hello(peer int) meta {
-	l := a.links[peer]
+	return a.helloOn(peer, a.links[peer])
+}
+
+func (a *actor) helloOn(peer int, l *sessionLink) meta {
 	demand(l != nil && l.hello == nil && l.id == (id{}), auth)
 	b := addID(add64(addNode(nil, a.n), 1), randomID())
 	b = append(b, a.view.test.C.bytes()...)
@@ -71,12 +74,12 @@ func (a *actor) hello(peer int) meta {
 }
 
 func (a *actor) hand(peer int, f *frame) any {
-	return a.handUntil(peer, f, a.now()+200)
+	return a.handOn(peer, f, a.links[peer], a.now()+200)
 }
 
 // STACK uses relative expiry. The ROUTE queue fixes one absolute deadline.
-func (a *actor) handUntil(peer int, f *frame, expiry uint64) any {
-	l, b := a.links[peer], f.b
+func (a *actor) handOn(peer int, f *frame, l *sessionLink, expiry uint64) any {
+	b := f.b
 	demand(l.id == (id{}), auth)
 	if f.kind == 1 {
 		demand(l.hello == nil && id(b) == nft(uint64(peer)), auth)

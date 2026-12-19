@@ -130,6 +130,18 @@ jobs:
           for worker in python go; do
             cmp "$out/results/$worker.json" "$lab/evidence/results.json"
           done
+      - name: Compare Go slot responses to the ROUTE-009 device exercise
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l routeattempt)"
+          python3 -I -B ../../route-009/device_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          go test -count=1 ./routeattempt/...
+          go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/answer.bin"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |
           set -eC

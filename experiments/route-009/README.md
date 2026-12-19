@@ -93,15 +93,15 @@ Both participants belong to the same project.
 
 ## Transit through Go routers in the 42-node model
 
-The [mixed queue](mixed_mesh.py) assigns routers 3 and 8 to separate
+The original [mixed queue](mixed_mesh.py) assigns routers 3 and 8 to separate
 in-memory states in one [Go process](../interop-001/goreceiver/route_nine_mesh_test.go).
 The other 40 devices, including both endpoints, run in one Python process.
 All 42 registrations are fresh. Only public registrations, local scheduling
 events, frame bytes and test results cross the pipes. Each router checks
 the incoming link and accepted session, extends signed route advertisements
 using its own key and sends packets on the next link of the authorized path.
-Go exports immediately after admission in this profile. It does not keep a
-route table for originating traffic.
+Go exports an admitted suffix when all required links are ready. It does
+not keep a route table for originating traffic.
 
 Use the same Python environment as above and Go 1.26.
 
@@ -110,9 +110,9 @@ Use the same Python environment as above and Go 1.26.
 ```
 
 The [five schedules](../route-008/profile8.py) retain their original
-restarts and ingress omissions. The Python queue supplies timers and initial
-HELLO directions. Go measures the supplied time in milliseconds and uses the
-same absolute session deadline as the Python model. The older STACK profile
+restarts and ingress omissions. The Python queue supplies timer events.
+Go uses microseconds for the ingress budget and milliseconds for handshake
+age. It uses the same absolute deadline as Python. The older STACK profile
 keeps its relative deadline. Each endpoint first records an expected refusal
 before route discovery. The next three requests in each direction and their
 receipts cross seven links each.
@@ -143,16 +143,80 @@ On 2026-12-19, all five comparisons passed in three repetitions. Each set of
 five mixed runs contained 5,452 frames, 11,721 local events and 30 completed
 request and receipt exchanges. The [recorded results](mixed-results.json)
 include SHA-256 of the compact JSON pair of frame records and local events
-from `trace()`, and transmission counts for each Go router in wire kind
+from `trace()`, and transmission counts for routers 3 and 8 in wire kind
 order (HELLO, CHALLENGE, CONFIRM, ROUTE, DATA, RECEIPT). Tests require both
 agreement with the new Python run and agreement with these recorded results.
 
 The first test harness closed the child process at setup and failed to locate
 the Python module under isolated startup. These launch errors were fixed
-before collecting the results. Only Python routers 7 and 13 are subject to
-the scheduled restarts. The Go routers establish fresh links, including
-HELLO retries. Replacement of an active Go session, actual link timing,
-physical devices and independent operators remain untested here.
+before collecting the results. Only Python routers restarted in the original
+two-router Go placement. Keep this placement as the `transit` control.
+
+## Active session replacement on Go
+
+The same command now runs all five schedules in each of three placements.
+In the two additional placements, the language of **every** router on
+the 4–7–13–19 section changes between runs. This keeps both neighbours
+of a restarting router in the other language. Both endpoints still run Python.
+
+| Placement | Go routers | Python routers subject to restart | Go router subject to restart |
+| --- | --- | --- | --- |
+| `transit` | 3, 8 | 7, 13 | None |
+| `go7` | 3, 7, 8, 19 | 13 | 7 |
+| `go13` | 3, 4, 8, 13 | 7 | 13 |
+
+The [Go link implementation](../interop-001/goreceiver/lab_route_nine.go)
+keeps the active session separate from the pending transcript and
+[33-byte slot](../interop-001/goreceiver/routeattempt/attempt.go). Its
+ordinary verifier receives only the pending transcript of the ingress port.
+A completed exchange retires the previous session and receive sequence floor
+for that port and restarts the send counter. A recovering initiator waits
+for a verified announcement on the installed session before exporting
+routes. A responder that accepts a replacement sends a short, signed return
+on the new session. An ordinary accepted route on that session can also
+confirm the return path.
+
+Python provides the queue clock, local timer events and the original
+ingress omissions. Go selects which ports need HELLO, using the configured
+degrees and node numbers for the crossed-HELLO preference. Each Go boot
+builds a fresh volatile router from the public registrations and the
+local identity, checking the saved checkpoint on restart. The two processes
+remain alive. This models a restart without measuring power loss, process
+termination, disk persistence or clock recovery.
+
+The [recovery results](recovery-results.json) cover only the four additional
+Go roles. A boot includes initial startup. An install includes the initial
+session on each port and any replacement. A replacement counts only a change
+from one installed session to another **within** a boot, including provisional
+sessions. Direct counts the short signed ROUTE transmissions, even when the
+test fixture omits an input. A transmitted return alone cannot establish
+that the peer received it.
+
+| Placement | Boots | Installs | Replacements | Direct transmissions |
+| --- | ---: | ---: | ---: | ---: |
+| `go7`, routers 7 and 19 | 13 | 39 | 8 | 5 |
+| `go13`, routers 4 and 13 | 13 | 38 | 7 | 7 |
+| Total over ten additional trials | 26 | 77 | 15 | 12 |
+
+These counts matched the all-Python queue. In `both`, router 13 replaced
+its active session twice without a reboot. Across all three placements
+each complete set contained 90 successful request and receipt exchanges,
+16,356 frames and 35,163 events. The fresh keys changed the frame bytes.
+The normalized histories matched the original five digests in each placement.
+
+Before and after every Go handshake event the test compares active session
+records, send counters, receive floors, pending slots and transcripts, and
+recovery flags on the other ports. It checks that an incomplete attempt
+leaves the active session unchanged, a successful install clears the pending
+state and no retired session or receive floor remains after any event.
+The test requires all configured ports to be ready and idle at each clean
+generation boundary. These checks complement the public replay. They
+observe state inside this implementation.
+
+The five schedules do not exercise arbitrary reordering or a late superseded
+reply on the wire. The local vectors cover the slot rule. The Go transit
+test does not measure a persistent routing cache, in-flight data loss during
+handshake recovery or independent operators.
 
 ## Device exercise and C99 interface
 
@@ -173,6 +237,21 @@ cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/answer.c" "$lab/attempt.c"
 "$out/answer" < "$out/task/task.bin" > "$out/answer.bin"
 python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
 ```
+
+The [Go adapter](../interop-001/goreceiver/routeattempt/cmd/answer/main.go)
+uses the same slot code as the Go transit routers. With the directories
+from the commands above, compare the two host answers from the checkout root.
+
+```sh
+(cd experiments/interop-001/goreceiver && GOPROXY=off go run ./routeattempt/cmd/answer) < "$out/task/task.bin" > "$out/go.bin"
+python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+cmp "$out/answer.bin" "$out/go.bin"
+```
+
+The two host answers matched byte for byte across all 2,662 operations.
+The slot size excludes pending transcripts, installed sessions, sequence
+floors and memory used by the runtime. Both adapters share the test task
+and project authorship. An external implementation is still required.
 
 [attempt.h](attempt.h) and [attempt.c](attempt.c) implement the slot operations
 in freestanding C99. Callers allocate one 33-byte slot per configured link,
