@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "2612b5c647f98781",
-      "source": "252 событий по HX-0252; авторы, основания, проверки и ограничения.",
+      "id": "7b05c7cb8b8f33af",
+      "source": "253 событий по HX-0253; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "a891754379e265c1",
-      "source": "487.6 КиБ · 12 файлов",
+      "id": "f68641da23a8ea7c",
+      "source": "489.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "e76373b48b8c4d57",
-      "source": "HX-0252 · Отказ промежуточного узла при работающих линиях",
+      "id": "00e490b743435f6a",
+      "source": "HX-0253 · Передача 1 ГБ в обе стороны с остановкой ретранслятора",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "a42d4c8bfb813076",
-      "source": "Я остановил отдельный процесс узла 7 в четырёх опытах на 42 узлах. Все 52 линии оставались включены. В обоих направлениях я проверил потерю запроса и потерю ответа. Обычный выбор всё ещё вёл через остановленный узел. После секунды ожидания отправитель повторил запрос по пути без общих промежуточных узлов. Подтверждение пришло через 1,029–1,033 с от начала отправки. Только при потере ответа получатель распознал дубликат.",
+      "id": "03980477bec089d0",
+      "source": "Я передал по 1 000 000 000 байт в каждую сторону через семь переходов Ethernet без IP. В каждом опыте я остановил узел 7 на отметке 499 998 720 байт. Все 52 линии оставались включены. Запасной путь подтвердил повтор через 1,005 и 1,007 с от первой попытки. Передачи заняли 31,113 и 29,661 с. После повторного открытия оба файла совпали с источником по SHA-256.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,119 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "45f04be8cacd08f4",
-      "source": "Смена первого соседа не исключает возврат на тот же участок. Я проверил общий участок и отдельное разрешение обратного пути. До запуска исправил два неподдерживаемых кода отказа. Python и Go проверили 1364 кадра. Прошли 329 тестов Python. Go повторил четыре опыта по входным данным из распакованного комплекта из 93 файлов.",
+      "id": "6e3cf70e71634938",
+      "source": "Чтобы передавать файл частями, я открыл два пути через BCP 0.2 и проверил отдельный экспериментальный формат зашифрованных кадров. В передаче участвовали 14 процессов. Я проверил все 2204 служебных кадра, все 588 кадров двух коротких передач и 476 кадров из длинных передач. Прошли 348 тестов Python и проверки Go. Две сборки комплекта из 99 файлов совпали побайтно.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "56d9817926c44b41",
+      "source": "experiments/stream-002/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "804ea7efb597634b",
+      "source": "experiments/stream-002/control.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "87245722e17ba6ad",
+      "source": "experiments/stream-002/actor_linux.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6d2b46942f72344a",
+      "source": "experiments/stream-002/wire.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4fbe5f17fb2217ee",
+      "source": "experiments/stream-002/object.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dafff1906dc727af",
+      "source": "experiments/stream-002/drive.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2b90125f23a7d3ad",
+      "source": "experiments/stream-002/evidence/inputs.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bf5c9e97ed36b2d",
+      "source": "experiments/stream-002/evidence/a-1000000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c47c8be6123311b2",
+      "source": "experiments/stream-002/evidence/b-1000000000/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d747f63b0a311e7d",
+      "source": "experiments/stream-002/check_control.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6afb4b2091728b6b",
+      "source": "experiments/stream-002/check_samples.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "06e3c4aeb77e23f4",
+      "source": "experiments/stream-002/verify.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d4a7898f23afd99",
+      "source": "experiments/stream-002/test_verify.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "0123e908e550c234",
+      "source": "Запуск dcff6c53f89a40279bdb14f4e2c8e33d1cb8af15, проверка 089962d9a69c5841bc5527eb815648d2ab19c794. Один компьютер, один оператор, тестовый реестр и открытые тестовые ключи. Для каждого большого файла по кадрам проверяются 33 280 байт на приёме. Для остальных есть счётчики и контрольные суммы. Обмен между независимыми реализациями, конкурирующие потоки и отзыв прав во время передачи остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e76373b48b8c4d57",
+      "source": "HX-0252 · Отказ промежуточного узла при работающих линиях",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "a42d4c8bfb813076",
+      "source": "Я остановил отдельный процесс узла 7 в четырёх опытах на 42 узлах. Все 52 линии оставались включены. В обоих направлениях я проверил потерю запроса и потерю ответа. Обычный выбор всё ещё вёл через остановленный узел. После секунды ожидания отправитель повторил запрос по пути без общих промежуточных узлов. Подтверждение пришло через 1,029–1,033 с от начала отправки. Только при потере ответа получатель распознал дубликат.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "45f04be8cacd08f4",
+      "source": "Смена первого соседа не исключает возврат на тот же участок. Я проверил общий участок и отдельное разрешение обратного пути. До запуска исправил два неподдерживаемых кода отказа. Python и Go проверили 1364 кадра. Прошли 329 тестов Python. Go повторил четыре опыта по входным данным из распакованного комплекта из 93 файлов.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b4c33f018e52c116",
@@ -5072,24 +5177,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "11b343898c1f7f50",
       "source": "Запуск bfa82651b11c31e84dceebccf36b82a39ebdb317, проверка 63fd20617c5a9680d40f620282469d81fb614320. Один оператор и тестовый реестр. Один процесс управлял остальными 41 узлом. Проверен один запрос за раз. Работа под нагрузкой, независимые сети и передача 1 ГБ по сети остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "afe97d31e1ad5cfd",
@@ -5194,11 +5284,6 @@
     {
       "id": "539ba035f22329f9",
       "source": "experiments/name-001/rotation_manual_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
       "context": "history.html:text:ul/li/a"
     },
     {
