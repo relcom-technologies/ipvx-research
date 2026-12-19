@@ -1,12 +1,12 @@
-// One initial-boot worker per process. Configure its two ports before
+// One router generation per process. Configure its two ports before
 // loading the unchanged worker and either router implementation.
 import { check, load, natural, ports } from './common.mjs';
 
 const [dir, number, phase, modulePath] = process.argv.slice(2);
 const id = Number(number);
 check((process.argv.length === 5 || (process.argv.length === 6 && modulePath)) &&
-  dir && natural(id) && String(id) === number && phase === 'initial',
-  'usage: placements.mjs TASK NODE initial [LOCAL_ROUTER.wasm]');
+  dir && natural(id) && String(id) === number && ['initial', 'resume'].includes(phase),
+  'usage: placements.mjs TASK NODE initial|resume [LOCAL_ROUTER.wasm]');
 
 const { nodes, edges } = load(dir, 'registry.json');
 check(Array.isArray(nodes) && nodes.length === 42 && Array.isArray(edges), 'registry size');
