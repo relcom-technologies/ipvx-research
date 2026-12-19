@@ -96,6 +96,13 @@ two local readers agreed on 232 steps across 40 port histories, including
 92 requested restarts. Python reopened SQLite. Go simulated restart from
 serialized state. The Go Ethernet actor itself has no persistent journal.
 
+[BOOTSTRAP-005](../experiments/bootstrap-005/README.md) repeated the 40
+histories with actual process replacement on local disk. Each reader
+matched all 232 decisions across 92 forced restarts. A signed conflict
+committed before exit blocked use on reopen. An exit before commit could
+leave the preceding identity available. Reacquiring unacknowledged
+updates, power-loss behaviour and recovery of live ports remain open.
+
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score

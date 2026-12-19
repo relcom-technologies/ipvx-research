@@ -21,6 +21,7 @@ PORT = "experiments/interop-004/cases.json"
 PORT_DIGEST = "2aff4c155703a4716409352bc1abfdb344a4ac4aeaa6ef07fe01c82816cca1df"
 NOTES = (
     "experiments/interop-004/README.md",
+    "experiments/bootstrap-005/README.md",
     "docs/ipvx-roadmap.md",
     "docs/proposals/bcp-minimal-0.1.md",
     "docs/proposals/bcp-0.2-implementation-notes.md",

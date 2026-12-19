@@ -10,6 +10,7 @@ on:
       - 'experiments/bootstrap-002/**'
       - 'experiments/bootstrap-003/**'
       - 'experiments/bootstrap-004/**'
+      - 'experiments/bootstrap-005/**'
       - 'experiments/interop-002/**'
       - 'experiments/interop-003/**'
       - 'experiments/interop-004/**'
@@ -56,6 +57,18 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.26.x', cache: false}
       - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Reopen both local port journals after process replacement
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-005
+          (cd ../../name-001 && GOPROXY=off GOTOOLCHAIN=local go vet -tags portlab ./...)
+          python3 -I -B "$lab/exercise.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
+            cmp "$out/results/$worker-answer.json" ../../interop-004/oracle.json
+          done
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |
           set -eC

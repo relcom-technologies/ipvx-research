@@ -49,3 +49,63 @@ the source revision and record any revised hypothesis before repeating.
 Treat a process exit as a process exit only. The results cannot establish
 power-loss safety, durability against disk rollback, recovery from hostile
 storage or independent operator control.
+
+## Measurements on 2026-12-19 UTC
+
+The [plan](https://github.com/relcom-technologies/ipvx-research/tree/52cd0c214658148068df03e40be136b0e0fc1839/experiments/bootstrap-005)
+preceded the [measured implementation](https://github.com/relcom-technologies/ipvx-research/tree/9eaf0ee04ea93cbc94e2e0427d41cc1fddd5eed3/experiments/bootstrap-005).
+The run used macOS ARM64, Python 3.13.1 and Go 1.26.4. The table counts
+new processes after confirmed SIGKILL separately from interrupted writes.
+
+| Reader and report | Histories | Steps matched | SIGKILL restarts | Interrupted writes | Storage refusals |
+|---|---:|---:|---:|---:|---:|
+| [Python with SQLite](evidence/python.json) | 40 | 232 | 92 | 8 | 5 |
+| [Go with file replacement](evidence/go.json) | 40 | 232 | 92 | 8 | 5 |
+
+Both canonical answer files matched the existing [INTEROP-004 answers](../interop-004/oracle.json)
+byte for byte, SHA-256 `bb6a5360ce9c0797d6e3c9f2fc8098ea498e4948b2c7e67d23d3a30aef150650`.
+The repository keeps one copy of those answers. See the [progress log](evidence/run.log)
+for execution order. Each worker held an exclusive advisory directory
+lock. The Python worker used SQLite with synchronous FULL. Its two exits
+occur immediately before COMMIT or after the transaction completed.
+Go synchronized a temporary file before its first exit point. For the
+second it renamed the file to state.bin and synchronized the directory.
+A pending file left by the first exit is never selected on restart.
+
+**The commit boundary matters.** Killing the reader before it committed
+a signed conflict left D2 available on reopen. Killing it after commit
+and before reply left the port blocked. Receipt alone cannot ensure a
+durable stop. A deployment needs a way to deliver unacknowledged
+evidence again and block unsafe use while state may be missing. Neither
+of these workers is wired into the live Ethernet loop. In particular
+the Go actor from STACK-011 still retains its own state only in memory.
+
+These tests use a trusted private working directory per device, local
+storage and cooperating writers. The checksums detect accidental damage.
+An intact older journal can pass them. Replacement of the entire storage
+and clock, sudden power loss and a crash inside the filesystem operation
+remain open. The Python and Go formats are local choices. Equipment
+implementers need to reproduce the observable decisions only.
+
+## Reproduction
+
+Run from the root of the offline lab or repository on macOS or Linux
+with the Python and Go dependencies installed. This command launches
+temporary child processes and deliberately kills its own test workers.
+Use an empty local temporary directory. The controller accepts a new
+output path, creates state elsewhere in a private temporary directory,
+removes that state on exit and writes only public results to the output
+path. It runs both readers, even if a single answer file would suffice.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/bootstrap-005
+python3 -I -B "$lab/exercise.py" "$out/results" > "$out/run.log"
+cmp "$out/run.log" "$lab/evidence/run.log"
+for worker in python go; do
+  cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
+  cmp "$out/results/$worker-answer.json" experiments/interop-004/oracle.json
+  python3 -I -S -B experiments/interop-004/check_port.py "$out/results/$worker-answer.json"
+done
+```

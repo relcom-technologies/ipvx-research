@@ -1,0 +1,105 @@
+{
+  "worker": "go",
+  "histories": 40,
+  "observations": 232,
+  "sigkill_restarts": 92,
+  "answer_sha256": "bb6a5360ce9c0797d6e3c9f2fc8098ea498e4948b2c7e67d23d3a30aef150650",
+  "interruptions": [
+    {
+      "action": "target",
+      "interrupted": "before",
+      "status": 73,
+      "reopened": {
+        "code": "WAIT_CERTIFICATE",
+        "head": ""
+      }
+    },
+    {
+      "action": "target",
+      "interrupted": "after",
+      "status": 74,
+      "reopened": {
+        "code": "WAIT_STATE",
+        "head": ""
+      }
+    },
+    {
+      "action": "install",
+      "interrupted": "before",
+      "status": 73,
+      "reopened": {
+        "code": "WAIT_STATE",
+        "head": ""
+      }
+    },
+    {
+      "action": "install",
+      "interrupted": "after",
+      "status": 74,
+      "reopened": {
+        "code": "ACTIVE",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e"
+      }
+    },
+    {
+      "action": "conflict",
+      "interrupted": "before",
+      "status": 73,
+      "reopened": {
+        "code": "ACTIVE",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e"
+      }
+    },
+    {
+      "action": "conflict",
+      "interrupted": "after",
+      "status": 74,
+      "reopened": {
+        "code": "REJECT",
+        "head": ""
+      }
+    },
+    {
+      "action": "clock",
+      "interrupted": "before",
+      "status": 73,
+      "reopened": {
+        "code": "WAIT_STATE",
+        "head": ""
+      }
+    },
+    {
+      "action": "clock",
+      "interrupted": "after",
+      "status": 74,
+      "reopened": {
+        "code": "REJECT",
+        "head": ""
+      }
+    }
+  ],
+  "controls": {
+    "missing": {
+      "code": "STORAGE",
+      "head": ""
+    },
+    "empty": {
+      "code": "STORAGE",
+      "head": ""
+    },
+    "wrong-slot": {
+      "code": "STORAGE",
+      "head": ""
+    },
+    "recommission": {
+      "code": "STORAGE",
+      "head": ""
+    },
+    "busy": {
+      "code": "STORAGE",
+      "head": ""
+    }
+  },
+  "independent_operators": false,
+  "power_loss_tested": false
+}
