@@ -46,7 +46,7 @@ def audit_service(doc, mode, relay, target, full):
     delivery = doc["dispatch"]
     service = doc["service"]
     require(type(service) is list and len(service) == len(doc["queries"]), "provider count")
-    outgoing = incoming = 0
+    outgoing = consumed = offline = 0
     events = []
     for n, (query, event, result) in enumerate(
             zip(doc["queries"], service, RESULTS[mode], strict=True), 1):
@@ -61,13 +61,16 @@ def audit_service(doc, mode, relay, target, full):
                         response=full.hex() if answered else None, result=result)
         require(encode(event) == encode(expected), "provider result")
         outgoing += len(frame)+len(full)*answered
-        incoming += len(frame)*(result != "REQUEST_LOST")+len(full)*(result == "DELIVER")
+        # Observing an attempt in the loss controller does not constitute
+        # delivery to a running provider. Count each receiver separately.
+        consumed += len(frame)*answered
+        offline += len(frame)*(result == "OFFLINE")
         end = decision
         if result == "DELIVER":
             require(decision <= delivery[1]["start_ns"], "unsolicited dispatch")
             end = delivery[1]["end_ns"]
         events.append((receive, end))
-    return outgoing, incoming, events
+    return outgoing, consumed, offline, events
 
 
 def verify_path(doc, source, mode, heads, frames):
@@ -79,8 +82,9 @@ def verify_path(doc, source, mode, heads, frames):
             and path["initial_update"] == frames[1, relay].hex(), "initial registration")
     values = metrics(doc, source, mode)
     full = frames[3, relay]
-    tx_bytes, rx_bytes, events = audit_service(
+    tx_bytes, provider_bytes, offline, events = audit_service(
         doc, mode, relay, heads[3].checkpoint.block_hash, full)
+    relay_bytes = 0
     controls = doc["controls"]
     for i, (tx, rx) in enumerate(zip(doc["dispatch"], controls, strict=True)):
         require(tx.keys() == {"start_ns", "end_ns", "frame"}, "dispatch fields")
@@ -95,7 +99,7 @@ def verify_path(doc, source, mode, heads, frames):
             raw = full
         if i == 0:
             tx_bytes += len(raw)
-            rx_bytes += len(raw)
+        relay_bytes += len(raw)
         require(tx["frame"] == rx["frame"] == raw.hex(), "delivered control")
         height = 3 if complete else 2
         expected = dict(frame=raw.hex(), received_ns=rx["received_ns"], verified_ns=rx["verified_ns"],
@@ -117,7 +121,9 @@ def verify_path(doc, source, mode, heads, frames):
     require(counts["SENT"] == data["sink_frames"] and
             counts["UNAVAILABLE"] == data["blocked_before_admission"], "sink replay")
     return dict(source=source, relay=relay, mode=mode, outcomes=dict(counts),
-                emitted_octets=tx_bytes, received_octets=rx_bytes, queries=len(events),
+                emitted_octets=tx_bytes, received_octets=provider_bytes+relay_bytes,
+                provider_octets=provider_bytes, relay_octets=relay_bytes,
+                unserved_octets=offline, queries=len(events),
                 observations=len(probes), **values), events
 
 

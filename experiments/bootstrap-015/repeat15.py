@@ -36,7 +36,8 @@ def repeat(binary):
             require(len(set(x).union(y)) == len(x)+len(y), "repeated deployment")
         for first, later in zip(original["paths"], second["paths"], strict=True):
             for field in ("source", "relay", "mode", "observations", "emitted_octets",
-                          "received_octets", "queries"):
+                          "received_octets", "provider_octets", "relay_octets",
+                          "unserved_octets", "queries"):
                 require(first[field] == later[field], "repeat coverage")
     except Exception:
         print("Review incomplete local trial in", home, file=sys.stderr)
