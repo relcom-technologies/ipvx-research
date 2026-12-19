@@ -137,6 +137,10 @@ jobs:
           python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 > "$out/compared-c.json"
           cmp portability/compared.json "$out/compared.json"
           cmp "$out/compared.json" "$out/compared-c.json"
+          python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux > "$out/three.json"
+          python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux > "$out/three-c.json"
+          cmp portability/three-hosts.json "$out/three.json"
+          cmp "$out/three.json" "$out/three-c.json"
           python3 -I -B repeat16.py "$out/fourth16" "$out/query15" > "$out/repeat.json"
   bootstrap-015-offline:
     runs-on: ubuntu-latest

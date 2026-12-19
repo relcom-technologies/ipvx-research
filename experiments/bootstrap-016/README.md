@@ -135,9 +135,10 @@ It shares the history and BCP primitives with the experiment.
 [Repeat](repeat16.py) first checks the preserved evidence. It then
 runs fresh workers and checks key, challenge, profile, session, packet
 and stream separation. The [retained repeat report](repeat.json)
-contains aggregates and digests. The additional [Linux VM
-collection](portability/README.md) retains all 12 public files for
-cross-host replay, including the fresh frames.
+contains aggregates and digests. Each of the two [Linux VM
+collections](portability/README.md) retains all 12 public files for
+cross-host replay, including fresh frames. All three hosts were
+operated by one team.
 
 ## Boundaries
 

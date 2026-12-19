@@ -1,12 +1,12 @@
 # Cross-host replay of relay recovery
 
-A Linux x86-64 VM under the same administration reproduced the ten
-[BOOTSTRAP-016 trials](../README.md). The [public collection](linux-amd64/)
-can be checked on another machine without a connection to the VM or any
-private credentials. The [comparison](compared.json) contains digests,
-counts and limits. It does not authenticate the environment.
+Two Linux x86-64 VMs under the same administration each reproduced the ten
+[BOOTSTRAP-016 trials](../README.md). Both the [first](linux-amd64/) and
+[second](second-linux/) public collections can be checked offline.
+The [initial comparison](compared.json) and [three-host comparison](three-hosts.json)
+contain digests, counts and limits. They do not authenticate the environments.
 
-## What ran
+## First Linux guest
 
 On 2026-12-19 UTC a locally built Linux package used revision
 `59590472719d4a7915d776280ec13bcc1326b9dd`. The guest reported Ubuntu 26.04.1 LTS,
@@ -37,6 +37,18 @@ files were removed after the trials.
 | H4 | `148a5cd3eae435e726ddd819aab76b96555e0563081bdc41383fbef539885b76` |
 | IXQ5 | `b4b4f389bceeb04096ed8e2acf70d215addbb9307f5db7dfee791e2bc78f8e8c` |
 
+## Second Linux guest
+
+On 2026-12-19 UTC a second provider supplied a separate Linux x86-64 VM.
+The first management connection timed out during provisioning. No trial
+ran on that attempt. Once the guest was ready, it reported Ubuntu 26.04 LTS,
+Python 3.14.4 and SQLite 3.46.1. The same test package, temporary Python
+environment, isolation and resource limits were used under the existing
+[plan](plan.md). The service completed and removed its temporary directory.
+The reviewer kept all twelve public records and checked both guest
+collections together with the original using the comparison code at
+`bd86a6366842ac8ed24cac4a889eff6310ff4d09`.
+
 ## What matched
 
 Each run recorded 156 events including 18 restarts. Two of 22 reservations
@@ -44,9 +56,15 @@ were abandoned before transmission. Of 20 requests, eight answers were
 withheld. Four late H3 arrivals advanced only history. Each run reported
 12 permitted deliveries, six under replacement keys, and ten closed
 gate checks. The reviewer's separately compiled C and Go H4 readers
-produced identical comparison reports on macOS. The original and guest
-collections together cover 72 distinct public keys, 72 fresh challenges,
-48 sessions, 24 packet identifiers and 24 stream identifiers.
+produced identical comparison reports on macOS.
+
+| Collections | Profiles | Public keys | Clock challenges | Sessions | Packet IDs | Stream IDs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original and first guest | 4 | 72 | 72 | 48 | 24 | 24 |
+| Original and both guests | 6 | 108 | 108 | 72 | 36 | 36 |
+
+These are distinct values within each comparison. The first row is a
+subset of the second. No IPvX traffic passed between hosts.
 
 A directory containing the same run twice is insufficient. The comparison
 replays each file, checks the complete schedule and refuses identity reuse.
@@ -71,6 +89,10 @@ python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 > "$out/compa
 python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 > "$out/compared-c.json"
 cmp portability/compared.json "$out/compared.json"
 cmp "$out/compared.json" "$out/compared-c.json"
+python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux > "$out/three.json"
+python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux > "$out/three-c.json"
+cmp portability/three-hosts.json "$out/three.json"
+cmp "$out/three.json" "$out/three-c.json"
 ```
 
 For another run use a new directory outside the source tree. Exchange only
@@ -80,5 +102,5 @@ reuse between them. The program accepts one to sixteen additional runs.
 
 ```sh
 python3 -I -B run16.py "$out/new" "$out/fourth16" "$out/query15"
-python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 "$out/new"
+python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux "$out/new"
 ```
