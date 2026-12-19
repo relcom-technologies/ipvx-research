@@ -28,17 +28,43 @@ change its digest. The archive is unnecessary for the replay below.
 
 ## Repeat offline
 
-From the repository root, use Python 3.13 and Node.js 22.20 or a later
-22.x version on a POSIX host. Both use only their standard libraries.
-The original run used Node.js 22.20.0 on Darwin 27.2.0 arm64.
+The original run used Node.js 22.20.0 on Darwin 27.2.0 arm64. The
+native test uses the Node permission model and works on that release.
+On the Linux runner with Node.js 22.24.0 the permission model denied
+`fsync` in [the first CI attempt](https://github.com/relcom-technologies/ipvx-research/actions/runs/50490970604/job/155793311984).
+The client requires a successful file sync before acknowledging a file.
+
+Run the Linux replay from the repository root with Python 3.13 as a
+non-root user with Docker access. Fetch the pinned public Node.js
+22.24.0 Alpine image once before disconnecting. The test itself uses
+the local image with downloads disabled.
+
+```sh
+trial=experiments/interop-008/trial/test_trial.py
+docker pull "$(python3 -I -S -B "$trial" --image)"
+IPVX_TRIAL_CONTAINER=1 python3 -I -S -B "$trial" -v
+```
+
+In this mode only the two input files are mounted read-only. An
+unprivileged container has no external network, no capabilities, a
+read-only root and a private 16 MiB temporary filesystem for the trial.
+The first attempt using a writable shared directory reported mode
+`0400` inside Linux and `0600` on macOS. The test now checks the link
+count inside Linux and passes file data and modes in a tar stream to
+the checker. The checker validates types, names, modes and sizes before
+copying each file. A successful sync on temporary storage cannot
+establish power-loss durability.
+
+To repeat the original native checks on the recorded host use the
+command below. The modes are explicit. Neither retries in the other mode.
 
 ```sh
 python3 -I -S -B experiments/interop-008/trial/test_trial.py -v
 ```
 
 The [test](test_trial.py) copies the reviewed client and cases into
-an empty temporary directory. Node runs with an empty environment and
-file permissions limited to that directory. After the process exits,
+an empty temporary directory. Node runs with an empty environment.
+After the process exits,
 the test compares its response byte for byte with the first submission,
 reads the resulting files and invokes the [JSON checker](../check_client.py).
 These controls suit this fixed local program. They do not isolate

@@ -96,7 +96,11 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/interop-004 -v
       - uses: actions/setup-node@v4
         with: {node-version: '22.x'}
-      - run: python3 -I -S -B experiments/interop-008/trial/test_trial.py -v
+      - name: Replay the fixed Node client in an offline container
+        run: |
+          trial=experiments/interop-008/trial/test_trial.py
+          docker pull "$(python3 -I -S -B "$trial" --image)"
+          IPVX_TRIAL_CONTAINER=1 python3 -I -S -B "$trial" -v
       - run: python3 -B -m unittest discover -s experiments/interop-006 -v
       - name: Replay C relay decisions and complete mixed transit captures
         run: |
