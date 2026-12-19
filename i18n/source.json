@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "1ae9a730369dd99b",
-      "source": "270 событий по HX-0270; авторы, основания, проверки и ограничения.",
+      "id": "6de09d93c83f256b",
+      "source": "272 событий по HX-0272; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "8dadef7a1f61ff5d",
-      "source": "517.2 КиБ · 12 файлов",
+      "id": "7252da880754087f",
+      "source": "519.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "bb3f9443430c0f98",
-      "source": "HX-0270 · Повтор проверки клиента в изолированном Linux",
+      "id": "f828aa5b7cfe34ac",
+      "source": "HX-0272 · Открытая проверка отправителя файла",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "31b01e9910c32d2d",
-      "source": "В GitHub Actions Node.js 22.24.0 запретил fsync в режиме ограничения прав. На общем диске права одного файла в Linux и macOS различались. Теперь контейнер без сети получает только клиент и задания для чтения. Проверяющий сверяет данные и права из Linux. Два теста прошли локально в контейнере и на исходной версии Node.js 22.20.0.",
+      "id": "f5fe4a2540f823c4",
+      "source": "В INTEROP-009 добавлены 50 сценариев и 509 шагов. Отправители на Go и Python, таблица решений и программа на Node.js по двум открытым файлам дали одинаковые ответы. В 13 случаях передача завершилась, в 37 требовалась остановка. В комплекте для производителей теперь девять сравнений по 675 сценариям.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,114 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "4e4478f2ceb7a477",
-      "source": "Приёмник должен завершить синхронизацию до подтверждения. Сохранены исходный код клиента, первый ответ и все проверки файлов.",
+      "id": "b2f74ac75a6ccb5d",
+      "source": "Производитель может проверить выбор пути, сроки повтора и обработку квитанций без доступа к Relcom. Эталоны и проверяющие программы упакованы отдельно.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c6af4b73cd377aa0",
+      "source": "experiments/interop-009/sender.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c796a608ea8f5db5",
+      "source": "experiments/interop-009/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0656f47edf953f1d",
+      "source": "experiments/interop-009/expected.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "03e2691e00d16b29",
+      "source": "experiments/interop-009/check_sender.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ee903151b3a32bde",
+      "source": "experiments/interop-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d4f733c208567641",
+      "source": "Версия 43d773dd795c8aa187df4e1f8768ea4a6de0893a. В локальных сериях пройдены 77 тестов. Для общей серии нужен пакет cryptography. В опыте с отправителем квитанции созданы на стенде. Независимый производитель ещё не участвовал.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "9155ead49307c346",
+      "source": "HX-0271 · Два отправителя и два пути в полных кадрах Ethernet",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4c81cd909c90703e",
+      "source": "Go и Python передали два разных файла по 40 961 байту. В каждом направлении удалось восстановиться после потери фрагмента и после потери последней квитанции. По десяти открытым файлам другой агент команды написал проверку на Node.js. С первой попытки совпали все 1 204 кадра и содержимое файлов. После разделения рабочих папок все четыре обмена прошли снова.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a1af054064666118",
+      "source": "Сохраняем кадры всех семи участков каждого пути. Проверяющий может восстановить данные и сверить квитанции без наших программ пересылки. При прерывании теперь остаются журнал попыток и неполная запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c4cda018570a6862",
+      "source": "experiments/interop-008/ports/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "107cd02765e0b69e",
+      "source": "experiments/interop-008/ports/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bb28eac42a117fa",
+      "source": "experiments/interop-008/ports/evidence/results.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9fd4086baf7725b7",
+      "source": "experiments/interop-008/ports/replay.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e7ac96bc91d59539",
+      "source": "experiments/interop-008/ports/first-result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "22f8d5fda8b31d00",
+      "source": "Первая серия ed55c7a6b510476f53eaabc8431af847f249677e. Повтор 2bcb31d582c4afc1216d0c848ee6934099fd113f. Время, потери и разрешения задал местный стенд. Обе стороны под управлением одной команды.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "bb3f9443430c0f98",
+      "source": "HX-0270 · Повтор проверки клиента в изолированном Linux",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "31b01e9910c32d2d",
+      "source": "В GitHub Actions Node.js 22.24.0 запретил fsync в режиме ограничения прав. На общем диске права одного файла в Linux и macOS различались. Теперь контейнер без сети получает только клиент и задания для чтения. Проверяющий сверяет данные и права из Linux. Два теста прошли локально в контейнере и на исходной версии Node.js 22.20.0.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4e4478f2ceb7a477",
+      "source": "Приёмник должен завершить синхронизацию до подтверждения. Сохранены исходный код клиента, первый ответ и все проверки файлов.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "98fafc2c93ae493f",
@@ -5007,19 +5107,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "46ff35a05dce5baf",
       "source": "Версия f539b9be59e15f5f66ffe256ba75506b4143b65a. Временная файловая система не проверяет сохранность после отключения питания.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "87092a325435a519",
@@ -7915,11 +8005,6 @@
       "id": "3b7e878466c0a985",
       "source": "Фиксированный список файлов, порядок и метаданные ZIP позволяют сравнивать сборки побайтно. Два запуска дали одинаковый архив. Три теста проверяют состав, отказ при изменении входных данных и сохранность существующего файла.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "ee903151b3a32bde",
-      "source": "experiments/interop-001/README.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "4f526f0e8b230a0c",
