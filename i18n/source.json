@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "3eca3fdf664a332f",
-      "source": "245 событий по HX-0245; авторы, основания, проверки и ограничения.",
+      "id": "400dda8c0f35928e",
+      "source": "246 событий по HX-0246; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "85658ad54a4dce82",
-      "source": "475.4 КиБ · 12 файлов",
+      "id": "50193fc8d5be356a",
+      "source": "477.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "ac121cf78c14d95d",
-      "source": "HX-0245 · Проверка очереди ретранслятора перед отправкой кадра",
+      "id": "dc2202f8ae361935",
+      "source": "HX-0246 · NET-001-L учитывает только завершённые окна чтения",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "7929ac7fbee2db7f",
-      "source": "В STACK-012 я связал приём и отправку DATA с журналом BOOTSTRAP-006. Для каждого обработчика порта, Python и Go, в семи опытах ретранслятор доставил адресату пять кадров по 1027 байт и отбросил пять других из очереди. При отказах в выходной буфер не попало ни одного байта. Отдельная проверка выявила отправку просроченного пакета при действующем разрешении порта. После исправления адресат принял пакет в последнюю допустимую секунду. Секундой позже ретранслятор его отклонил.",
+      "id": "94da82f2283360c1",
+      "source": "На локальных часах я воспроизвёл преждевременный успех. За 95 секунд прошли четыре проверки кода, но закрылось только три окна. Наблюдатель возвращал 4, а проверка журнала требовала ещё одного закрытия. После исправления результат равен 3. При закрытии на 100-й секунде он равен 4. Достижение лимита теперь обозначается отдельно как CUTOFF.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,79 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "492fe0c18a36fc92",
-      "source": "Состояние может измениться между приёмом кадра и отправкой. Я удерживал блокировку источника во время каждой операции и повторно проверял номер записи, идентификатор, байты, срок пакета и исходящий сеанс. Четыре попытки повторно использовать уже удалённые номера не увеличивают число отброшенных кадров.",
+      "id": "a1ba816d02295733",
+      "source": "Чтение подтверждает состояние на момент проверки. Для измерения длительности доступности нужно также увидеть переход к занятости. Я сохранил незавершённое окно отдельно и запретил учитывать поздние ответы. Повторный разбор записи от 18 декабря дал прежний результат STOPPED.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f5710162187af76",
+      "source": "experiments/bcp02-net-001-l/observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d925dcb88b9b6f84",
+      "source": "experiments/bcp02-net-001-l/cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c3118e15ff6bd946",
+      "source": "experiments/bcp02-net-001-l/test_observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "85fecd9fda6384e2",
+      "source": "experiments/bcp02-net-001-l/test_cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bf5eecfa2ae38ef",
+      "source": "experiments/bcp02-net-001-l/test_preflight.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "734bd915eaa8af34",
+      "source": "experiments/bcp02-net-001-l/preflight/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "30b9424d779751b7",
+      "source": "Исходная проверка на 642b43c52487277e88f9ada4e2d0651144dc5530, исправление 6259dff15caf85134f327cf018199f34063567a0. Только искусственные ответы и ранее сохранённая запись. Нового обращения к Sepolia, запуска Helios и транзакций не было. Причина отказа в четвёртом окне неизвестна. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ac121cf78c14d95d",
+      "source": "HX-0245 · Проверка очереди ретранслятора перед отправкой кадра",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "7929ac7fbee2db7f",
+      "source": "В STACK-012 я связал приём и отправку DATA с журналом BOOTSTRAP-006. Для каждого обработчика порта, Python и Go, в семи опытах ретранслятор доставил адресату пять кадров по 1027 байт и отбросил пять других из очереди. При отказах в выходной буфер не попало ни одного байта. Отдельная проверка выявила отправку просроченного пакета при действующем разрешении порта. После исправления адресат принял пакет в последнюю допустимую секунду. Секундой позже ретранслятор его отклонил.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "492fe0c18a36fc92",
+      "source": "Состояние может измениться между приёмом кадра и отправкой. Я удерживал блокировку источника во время каждой операции и повторно проверял номер записи, идентификатор, байты, срок пакета и исходящий сеанс. Четыре попытки повторно использовать уже удалённые номера не увеличивают число отброшенных кадров.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e005ca26fe56fd86",
@@ -5067,19 +5132,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "a26f9e70e3bcd87c",
       "source": "План 4ad6ea5685365591a232042eec802e81573b3b22, код 5d7aa1691341299e57bd0af1496806a3f99f6cd9, измерения 761ee563c98829872a91be5458297b29853efb4c, ошибка 38136b8a956a58735989371f3f615f015844f359, исправление 2414b097bc1194d260412c65344c17483db3a869. Прошли 257 тестов Python по стеку и проверки Go. Повтор дал те же счётчики. Один оператор и помощники Codex, один ретранслятор на Python, тестовые ключи и часы, вывод в память. Физическая линия, полный перезапуск ретранслятора и отзыв на следующей высоте здесь не проверялись.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b326fe3027038b14",
@@ -6237,11 +6292,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "c29fe3bc4832e589",
       "source": "Ревизия 53859aa185c5bd98c50d267289c55c78eea93c2f. Для положительного теста отдельный процесс подставляет отправителей из EVM. Обычная проверка отвергает искусственные подписи. Заголовки и время тестовые. Кошельки и сеть не использовались. Проверка подлинных квитанций и запуск L остаются открытыми задачами.",
       "context": "history.html:text:details/ul/li"
@@ -7292,28 +7342,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "734bd915eaa8af34",
-      "source": "experiments/bcp02-net-001-l/preflight/result.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "42aab49de2fdb53f",
       "source": "experiments/bcp02-net-001-l/preflight/windows.jsonl",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "6f5710162187af76",
-      "source": "experiments/bcp02-net-001-l/observe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d925dcb88b9b6f84",
-      "source": "experiments/bcp02-net-001-l/cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "6bf5eecfa2ae38ef",
-      "source": "experiments/bcp02-net-001-l/test_preflight.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -7427,11 +7457,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "85fecd9fda6384e2",
-      "source": "experiments/bcp02-net-001-l/test_cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "4288ebfe12293c23",
       "source": "Версии b7629a3 и fd1bd34. Корень реестра, согласия владельцев и финальность в тестах заданы заранее. Внешней реализации и запуска NET-001-L пока нет.",
       "context": "history.html:text:details/ul/li"
@@ -7459,11 +7484,6 @@
     {
       "id": "e71ee60ce8f5c66f",
       "source": "experiments/bcp02-net-001-l/test_snapshots.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "c3118e15ff6bd946",
-      "source": "experiments/bcp02-net-001-l/test_observe.py",
       "context": "history.html:text:ul/li/a"
     },
     {

@@ -3900,5 +3900,11 @@
   "fc0a211eb08bc8c9": "experiments/stack-012/evidence/run.log",
   "9230948648ec8f74": "experiments/stack-012/test_gate.py",
   "1b8214877063ff8c": "experiments/stack-012/test_pending.py",
-  "a26f9e70e3bcd87c": "Plan 4ad6ea5685365591a232042eec802e81573b3b22, code 5d7aa1691341299e57bd0af1496806a3f99f6cd9, measurements 761ee563c98829872a91be5458297b29853efb4c, failure 38136b8a956a58735989371f3f615f015844f359, fix 2414b097bc1194d260412c65344c17483db3a869. All 257 Python stack tests and the Go checks passed. A repeat produced the same counts. One operator and Codex assistants, one Python relay, test keys and clock, in-memory output. Physical links, a full relay restart and revocation at the following height were outside this test."
+  "a26f9e70e3bcd87c": "Plan 4ad6ea5685365591a232042eec802e81573b3b22, code 5d7aa1691341299e57bd0af1496806a3f99f6cd9, measurements 761ee563c98829872a91be5458297b29853efb4c, failure 38136b8a956a58735989371f3f615f015844f359, fix 2414b097bc1194d260412c65344c17483db3a869. All 257 Python stack tests and the Go checks passed. A repeat produced the same counts. One operator and Codex assistants, one Python relay, test keys and clock, in-memory output. Physical links, a full relay restart and revocation at the following height were outside this test.",
+  "400dda8c0f35928e": "246 events through HX-0246 with authors, rationale, checks and limitations.",
+  "50193fc8d5be356a": "477.2 KiB · 12 files",
+  "dc2202f8ae361935": "HX-0246 · NET-001-L counts only closed read windows",
+  "94da82f2283360c1": "I reproduced a premature success with a local clock. Four code checks passed in 95 seconds, but only three windows closed. The observer returned 4 while the log audit required one more closure. After the fix the result is 3. When the last window closes at 100 seconds it is 4. Reaching the time limit now has its own CUTOFF outcome.",
+  "a1ba816d02295733": "A read confirms the state at the time of the check. Measuring availability also requires observing the transition to busy. I kept an unfinished window separate and excluded late replies. Replaying the 18 December trace still gave STOPPED.",
+  "30b9424d779751b7": "Original test at 642b43c52487277e88f9ada4e2d0651144dc5530, fix 6259dff15caf85134f327cf018199f34063567a0. Only synthetic replies and the earlier trace were used. No new Sepolia access, Helios launch or transactions. The fourth-window failure remains unexplained. NET-001-L has not run."
 }
