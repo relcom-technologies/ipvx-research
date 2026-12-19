@@ -8,8 +8,8 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import router_port
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent/"route-008"))
 from profile8 import (NOW, PROFILE, canonical, check, connection, edge, elapsed,
                       mac, message, path, payload, view)
 from protocol import PublicCore, fresh
@@ -37,6 +37,8 @@ class _Replay:
         self.seen = set()
         self.sessions = {}
         self.sequences = Counter()
+        self.waiting = {}
+        self.changed = Counter()
         self.queued = self.exchanges = self.received = 0
 
     def receive(self, flight):
@@ -49,7 +51,9 @@ class _Replay:
         row = self.rows[index]
         check(type(row) is list and len(row) == 5 and all(type(x) is int for x in row[:4])
               and row[:4] == [us, when, a, b], f"send order or timing at frame {index}")
-        raw = router_port.wire(row[4])
+        check(type(row[4]) is str and 28 <= len(row[4]) <= 3028, "frame length")
+        raw = bytes.fromhex(row[4])
+        check(raw.hex() == row[4], "noncanonical frame")
         dst, src, frame = decode_ethernet(raw, PROFILE)
         check(frame.kind == kind and src == mac(a) and dst == (b"\xff"*6 if kind == 1 else mac(b)),
               f"Ethernet binding at frame {index}")
@@ -124,6 +128,18 @@ class _Replay:
                       "changed signed suffix")
             previous = f
 
+    def links(self, nodes):
+        """Read the three central links in packet order, from both peers."""
+        ids = []
+        for a, b in zip(nodes[2:5], nodes[3:6], strict=True):
+            def active(local, peer):
+                return [sid for sid, link in self.cores[local]._sessions.items()
+                        if peer in (link.initiator, link.responder)]
+            current = active(a, b)
+            check(len(current) == 1 and current == active(b, a), "unpaired transit link")
+            ids.append(current[0])
+        return ids
+
     def leg(self, us, origin, j, kind, *, delay=None, held=None):
         """Check either a whole leg, its first four hops or its last three."""
         nodes = path(3, 0, origin if kind == 5 else 3-origin)
@@ -132,6 +148,11 @@ class _Replay:
         plain = body if kind == 5 else build.receipt_plaintext(origin, msg, request, 2, request)
         if held is not None:
             check(held.received == us, "resume time")
+            before, after = self.waiting.pop((origin, j)), self.links(nodes)
+            check(before[1] == after[1] == held.frame.fields["session"], "held central session")
+            changes = [before[index] != after[index] for index in (0, 2)]
+            check(changes == [self.renew, self.renew], "outer sessions during transit")
+            self.changed[kind] += int(all(changes))
             self.receive(held)
             immutable = held.frame.fields["immutable"]
         for i in range(0 if held is None else 4, 7):
@@ -151,10 +172,12 @@ class _Replay:
                 immutable = f["immutable"]
             check(f["immutable"] == immutable, "changed immutable packet")
             if i == 3 and delay is not None:
+                self.waiting[origin, j] = self.links(nodes)
                 return flight
         self.exchanges += int(kind == 6)
 
     def run(self, renew):
+        self.renew = renew
         for a, b in _INITIAL:
             self.finish(self.begin(1_250_000 if (a, b) == (19, 13) else 100_000, a, b))
         for i in range(24):
@@ -200,6 +223,8 @@ def review(data):
         check(len(replay.trace) == replay.received == len(rows) and replay.queued == 48
               and replay.exchanges == 96 and len(replay.sessions) == (55 if renew else 7),
               "incomplete transit replay")
+        check(not replay.waiting and all(replay.changed[k] == (24 if renew else 0) for k in (5, 6)),
+              "handover count")
         central = [row for row in replay.trace if row[4] in (5, 6, 4)
                    and {row[2], row[3]} == {7, 13}]
         check(len({row[6] for row in central}) == 1, "central session changed")
@@ -207,14 +232,27 @@ def review(data):
             check([row[7] for row in central if row[2] == sender] == list(range(1, 121)),
                   "central direction sequence")
         return dict(mode=data["mode"], frames=len(rows), exchanges=replay.exchanges, queued=replay.queued,
+                    changed_data=replay.changed[5], changed_receipt=replay.changed[6],
                     sessions=len(replay.sessions), trace=digest(canonical(replay.trace)).hex())
 
 
-def recording(path, mode):
+def baseline():
+    return document(bounded(HERE/"transit-first.json", 16384))
+
+
+def recording(path, mode, *, seen=None):
     raw = bounded(path, 8 << 20)
     data = document(raw)
     check(canonical(data)+b"\n" == raw and data["mode"] == mode, "noncanonical or wrong mode")
-    return dict(review(data), evidence=digest(raw).hex())
+    result = review(data)
+    expected = baseline()["modes"][mode]
+    check(all(result[key] == expected[key] for key in ("trace", "mode", "sessions", "frames",
+                                                       "exchanges", "queued")), "transit baseline")
+    if seen is not None:
+        keys = {key for pair in data["roster"] for key in pair}
+        check(len(keys) == 84 and seen.isdisjoint(keys), "repeated public key in series")
+        seen.update(keys)
+    return dict(result, evidence=digest(raw).hex())
 
 
 if __name__ == "__main__":

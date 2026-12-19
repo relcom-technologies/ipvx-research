@@ -101,3 +101,15 @@ incorrect release time, missing row, interchanged directions,
 inconsistent mode, wrong registered key or changed signed bytes.
 Exercise both held kinds. A refusal of a changed record does not
 demonstrate the live device's behaviour on that input.
+
+## Reader setup before the second replay
+
+The first invocation of the additional series reader stopped at
+`series fields`, before reading any frames. Reader SHA-256
+`5c10b0ab6e4bcc194af8ebea904788e3d446917d3d49b64e02acc0a7be7a3ab5`
+compared the four generated fields with a published document that
+also labels its source revision. All four original values agree.
+Check that exact revision separately, then compare the four fields.
+Expect all 18 original files to pass the same checks. This is a
+summary-reader error. No live rerun, trace change or new observation
+about session behaviour resulted from that stop.
