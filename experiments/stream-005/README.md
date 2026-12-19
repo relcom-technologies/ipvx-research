@@ -105,3 +105,21 @@ at the stopped case with fresh sessions. Retain the same worker,
 setup limit, queue cutoff, challenge bound and ordering. Allow the
 host to settle between trials. Check each trace before advancing,
 stop on any further discrepancy and preserve all partial records.
+
+### Image availability before the next launch
+
+The first two cases and stopped setup used local ARM64 image
+`sha256:3f60d73a717ae9080c97c8c2232867d523ef1c48eee109831f17d5c76f4dd5e0`.
+Before the next launch Docker reported that ID missing. It returned
+125 with zero archive bytes and created no trial. An offline build
+lacked cached packages. Rebuild with the same pinned
+[base and recipe](../stack-002/ethernet.Dockerfile) and
+[dependency lock](../../bcp/requirements.lock) using the normal
+package sources in the build step only. The new image
+`sha256:fdf42160aec1f72aa7fd2efcd57bffeba5fcb1576de14852b25a00fac0effc7c`
+reported aarch64, Python 3.12.16 and cryptography 50.0.2.
+Keep the original Go worker with SHA-256
+`5612889e428d1dac7406e0fb5d3e4e227688cffce6405434228f42d90a4ec1cb`. Use a new directory, start at
+`a-0-data-data-one` and keep all measurement limits, including no
+external network. Compare decisions across the series and label
+the image change when reporting timings.
