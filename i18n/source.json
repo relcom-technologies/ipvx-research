@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "7b05c7cb8b8f33af",
-      "source": "253 событий по HX-0253; авторы, основания, проверки и ограничения.",
+      "id": "ed8a6b7abe8dc9c3",
+      "source": "254 событий по HX-0254; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "f68641da23a8ea7c",
-      "source": "489.6 КиБ · 12 файлов",
+      "id": "ae1da5908c21822d",
+      "source": "491.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "00e490b743435f6a",
-      "source": "HX-0253 · Передача 1 ГБ в обе стороны с остановкой ретранслятора",
+      "id": "0835b595c3c4c65b",
+      "source": "HX-0254 · Восстановление передачи между Go и Python при потере части данных или ответа",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "03980477bec089d0",
-      "source": "Я передал по 1 000 000 000 байт в каждую сторону через семь переходов Ethernet без IP. В каждом опыте я остановил узел 7 на отметке 499 998 720 байт. Все 52 линии оставались включены. Запасной путь подтвердил повтор через 1,005 и 1,007 с от первой попытки. Передачи заняли 31,113 и 29,661 с. После повторного открытия оба файла совпали с источником по SHA-256.",
+      "id": "e7260d63c1f1f75e",
+      "source": "Я проверил десять коротких передач и две по 1 ГБ. На одном конце работала программа на Go, на другом программа на Python, написанная по открытому описанию кадров и локального интерфейса. После остановки узла 7 посреди группы Python сверил 8960 уже принятых байт и дописал остальные. В обратную сторону потерялось последнее подтверждение. Go повторно сверил 2560 байт. Оба файла после повторного открытия совпали с источником. Передачи заняли 34,096 и 36,668 с.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,124 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "6e3cf70e71634938",
-      "source": "Чтобы передавать файл частями, я открыл два пути через BCP 0.2 и проверил отдельный экспериментальный формат зашифрованных кадров. В передаче участвовали 14 процессов. Я проверил все 2204 служебных кадра, все 588 кадров двух коротких передач и 476 кадров из длинных передач. Прошли 348 тестов Python и проверки Go. Две сборки комплекта из 99 файлов совпали побайтно.",
+      "id": "41650347e7ef6d7d",
+      "source": "При потере ответа отправитель не знает, сколько байтов уже сохранено. Я разделил позиции чтения повтора и записи новых данных. В трёх опытах с потерей последнего ответа разрешение основного пути истекло до повтора. Запасной путь оставался разрешён. Прошли 376 тестов Python и проверки Go. Я добавил в комплект из 113 файлов время отправки и по записям восстановил все десять коротких файлов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1fc3f739ad0fca5b",
+      "source": "experiments/stream-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4e31ba4f2ab72679",
+      "source": "experiments/stream-002/switch.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "71c37814b35d1042",
+      "source": "experiments/stream-002/resume_linux.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f4d6d86d2273325f",
+      "source": "experiments/stream-002/switch_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dafff1906dc727af",
+      "source": "experiments/stream-002/drive.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eb14ae35c6ab272e",
+      "source": "experiments/stream-003/endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "701cf5ad9ccb9b1a",
+      "source": "experiments/stream-003/test_endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "635d33565e2ad799",
+      "source": "experiments/stream-003/trace.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "95c90ce185600e98",
+      "source": "experiments/stream-003/audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dac470f6b70962f5",
+      "source": "experiments/stream-003/test_audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0ac74f2b076109b5",
+      "source": "experiments/stream-003/portable.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c19a150e8f0b78a4",
+      "source": "experiments/stream-003/evidence/inputs.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2f068823da574f8e",
+      "source": "experiments/stream-003/evidence/a-1000000000-prefix7/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e1d943a113ffedf4",
+      "source": "experiments/stream-003/evidence/b-1000000000-final/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "83ed344445708b18",
+      "source": "Запуск 8049e929ded2953f0750331ddc6ed4f6e3f25d31, проверка 4df882e1f356f65df7d7e1d18c700c49716b07b3. Один оператор и одна команда. Общие управление, ретрансляторы и тестовый реестр. Для каждого большого файла по кадрам сверяются только 33 280 байт. Параллельные потоки, перезапуск получателя и независимые реализации пока не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "00e490b743435f6a",
+      "source": "HX-0253 · Передача 1 ГБ в обе стороны с остановкой ретранслятора",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "03980477bec089d0",
+      "source": "Я передал по 1 000 000 000 байт в каждую сторону через семь переходов Ethernet без IP. В каждом опыте я остановил узел 7 на отметке 499 998 720 байт. Все 52 линии оставались включены. Запасной путь подтвердил повтор через 1,005 и 1,007 с от первой попытки. Передачи заняли 31,113 и 29,661 с. После повторного открытия оба файла совпали с источником по SHA-256.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6e3cf70e71634938",
+      "source": "Чтобы передавать файл частями, я открыл два пути через BCP 0.2 и проверил отдельный экспериментальный формат зашифрованных кадров. В передаче участвовали 14 процессов. Я проверил все 2204 служебных кадра, все 588 кадров двух коротких передач и 476 кадров из длинных передач. Прошли 348 тестов Python и проверки Go. Две сборки комплекта из 99 файлов совпали побайтно.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "56d9817926c44b41",
@@ -5039,11 +5149,6 @@
     {
       "id": "4fbe5f17fb2217ee",
       "source": "experiments/stream-002/object.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "dafff1906dc727af",
-      "source": "experiments/stream-002/drive.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5082,29 +5187,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "0123e908e550c234",
       "source": "Запуск dcff6c53f89a40279bdb14f4e2c8e33d1cb8af15, проверка 089962d9a69c5841bc5527eb815648d2ab19c794. Один компьютер, один оператор, тестовый реестр и открытые тестовые ключи. Для каждого большого файла по кадрам проверяются 33 280 байт на приёме. Для остальных есть счётчики и контрольные суммы. Обмен между независимыми реализациями, конкурирующие потоки и отзыв прав во время передачи остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e76373b48b8c4d57",
