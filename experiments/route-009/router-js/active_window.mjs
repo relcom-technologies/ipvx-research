@@ -1,12 +1,14 @@
 // Fresh, offline inputs over the whole fixed session horizon.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Router } from './router.mjs';
 import { hex, sha } from './common.mjs';
 import { announcement, event, expectHold, one, pair, state } from './active_fixture.mjs';
 
-assert.equal(process.argv.length, 4, 'usage: active_window.mjs TASK LOCAL_ROUTER.wasm');
-const [task, modulePath] = process.argv.slice(2);
+assert([4, 5].includes(process.argv.length), 'usage: active_window.mjs TASK LOCAL_ROUTER.wasm [NEW_ANSWERS]');
+const [task, modulePath, output] = process.argv.slice(2);
+if (output) mkdirSync(output, { mode: 0o700 });
 const seen = new Set();
 const session = reply => reply.slice(306 * 2, 338 * 2);
 
@@ -157,7 +159,10 @@ for (const [name, run, expected, holds] of cases) {
       if (baseline) assert.deepEqual(events, baseline);
       else baseline = events;
       row.events = events.length;
-      row.digest = hex(sha(Buffer.from(JSON.stringify(events))));
+      const raw = Buffer.from(JSON.stringify(events));
+      row.digest = hex(sha(raw));
+      if (output && placement === placements[0])
+        writeFileSync(join(output, name + '.json'), raw, { flag: 'wx', mode: 0o600 });
       row.result = 'complete';
     } catch (error) {
       console.error(name, placement, 'after', events.length, 'events');
