@@ -72,7 +72,8 @@ class Worker:
 
 
 @contextmanager
-def worker(go, directory, source, sending, setup, auto=False, *, receive7=False, auto7=False):
+def worker(go, directory, source, sending, setup, auto=False, *, receive7=False, auto7=False,
+           file_mode=False):
     is_go = (source == "go") == sending
     command = [go] if is_go else [sys.executable, "-I", "-B", HERE/"peer.py"]
     mode = "send" if sending else "receive"
@@ -85,6 +86,9 @@ def worker(go, directory, source, sending, setup, auto=False, *, receive7=False,
     if auto7:
         require(not sending and not receive7, "select just one receiver clock")
         mode = "auto7"
+    if file_mode:
+        require(not (auto or receive7 or auto7), "select just one file mode")
+        mode = "file-send" if sending else "file-receive"
     with subprocess.Popen([*command, mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           env={}, cwd=directory) as process:
         try:

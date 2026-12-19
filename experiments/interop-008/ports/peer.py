@@ -1,10 +1,12 @@
 """Python endpoint 2. Carry complete IXB2 frames through a local test driver."""
 from contextlib import ExitStack
+from copy import copy
 from hashlib import sha256, shake_256
 import json
 import os
 from pathlib import Path
 import select
+import stat
 import sys
 import time
 
@@ -40,8 +42,8 @@ def command(line=None):
 def reply(value, *, control=None, deadline=None):
     line = json.dumps(value, separators=(",", ":"))
     if control is not None:
-        # Include serialization in the time budget for submitting an ACK.
-        require(control.now() < deadline)
+        # Include serialization in the time budget for submitting frames.
+        require(value["at"] <= control.now() < deadline)
     print(line, flush=True)
 
 
@@ -119,21 +121,49 @@ class Port:
 
 
 class Sender:
-    def __init__(self, seed, digest):
+    def __init__(self, seed, digest, *, fd=None, total=TOTAL):
         self.seed, self.digest = seed, digest
+        self.fd, self.total = fd, total
+        self.pins = bytearray()
+        if fd is not None:
+            self.check_input()
         h = sha256()
-        for first in range(0, TOTAL, BATCH):
-            h.update(self.batch(first))
+        for first in range(0, total, BATCH):
+            data = self.read_batch(first)
+            h.update(data)
+            if fd is not None:
+                # At most 97,657 digests, including the final short batch.
+                self.pins.extend(sha256(data).digest())
+        if fd is not None:
+            self.check_input()
         require(h.digest() == digest)
         self.lane = self.first = 0
         self.waiting = False
         self.deadline = None
 
+    def check_input(self):
+        info = os.fstat(self.fd)
+        require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077)
+        require(info.st_size == self.total and os.path.samestat(info, os.lstat("input")))
+
+    def read_batch(self, first):
+        length = min(BATCH, self.total-first)
+        if self.fd is None:
+            return shake_256(self.seed + first.to_bytes(4, "big")).digest(length)
+        data = os.pread(self.fd, length, first)
+        require(len(data) == length)
+        return data
+
     def batch(self, first):
-        return shake_256(self.seed + first.to_bytes(4, "big")).digest(min(BATCH, TOTAL-first))
+        data = self.read_batch(first)
+        if self.fd is not None:
+            self.check_input()
+            index = first // BATCH * 32
+            require(sha256(data).digest() == self.pins[index:index+32])
+        return data
 
     def process(self, op, now, ports, message, *, clock=None):
-        final = self.first + BATCH >= TOTAL
+        final = self.first + BATCH >= self.total
         if op == "timeout":
             require(self.lane == 0 and self.waiting and now >= self.deadline)
             require(now < ports[1].until)
@@ -144,14 +174,16 @@ class Sender:
             return dict(lane=1)
 
         port = ports[self.lane]
-        require(now < port.until and self.first < TOTAL)
+        require(now < port.until and self.first < self.total)
         if op == "send":
             require(not self.waiting)
             if self.deadline is None:
                 self.deadline = now + (5_000_000 if final else 1_000_000)
             require(now < self.deadline)
-            self.waiting = True
             data = self.batch(self.first)
+            if clock is not None:
+                require(now <= clock() < min(self.deadline, port.until))
+            self.waiting = True
             frames = [port.seal(self.first, self.first+i, data[i:i+CHUNK])
                       for i in range(0, len(data), CHUNK)]
             return dict(lane=self.lane, frames=frames)
@@ -163,8 +195,8 @@ class Sender:
             # Defer even the receive sequence update until the decision.
             raw = decode(message["frame"])
             first, end, body = port.rx.unseal(port.total, raw)
-        require(first == self.first and end == min(first+BATCH, TOTAL))
-        require(body == (self.digest if end == TOTAL else b""))
+        require(first == self.first and end == min(first+BATCH, self.total))
+        require(body == (self.digest if end == self.total else b""))
         accepted = dict(end=end, digest=body.hex())
         if clock is not None:
             # Time spent authenticating and checking the digest counts.
@@ -176,15 +208,33 @@ class Sender:
         return accepted
 
     def finish(self):
-        require(self.first == TOTAL and not self.waiting)
+        require(self.first == self.total and not self.waiting)
+
+
+def submit_file_batch(sender, ports, control, at):
+    """Commit the wait and transmit counters only after submitting a verified batch."""
+    pending = copy(sender)
+    outgoing = list(ports)
+    lane = sender.lane
+    port = outgoing[lane] = copy(ports[lane])
+    port.tx = copy(port.tx)
+    port.tx.digest = port.tx.digest.copy()
+    batch = pending.process("send", at, outgoing, {}, clock=control.now)
+    reply(dict(op="batch", first=sender.first, at=at, deadline=pending.deadline, **batch),
+          control=control, deadline=min(pending.deadline, port.until))
+    ports[lane].tx = port.tx
+    sender.waiting, sender.deadline = pending.waiting, pending.deadline
 
 
 def auto_send(sender, ports, control):
     control.start()
-    while sender.first < TOTAL:
+    while sender.first < sender.total:
         at = control.now()
-        batch = sender.process("send", at, ports, {})
-        reply(dict(op="batch", first=sender.first, at=at, deadline=sender.deadline, **batch))
+        if sender.fd is None:
+            batch = sender.process("send", at, ports, {})
+            reply(dict(op="batch", first=sender.first, at=at, deadline=sender.deadline, **batch))
+        else:
+            submit_file_batch(sender, ports, control, at)
         while True:
             message = control.read(sender.deadline)
             at = control.now()
@@ -300,23 +350,38 @@ def auto_receive(worker, ports, control):
 
 
 def run():
-    require(sys.argv[1:] in (["send"], ["receive"], ["receive7"], ["auto"], ["auto7"]))
-    sending = sys.argv[1] in ("send", "auto")
-    receive7 = sys.argv[1] in ("receive7", "auto7")
-    control = AutoInput() if sys.argv[1] in ("auto", "auto7") else None
+    require(len(sys.argv) == 2)
+    mode = sys.argv[1]
+    file_mode = mode in ("file-send", "file-receive")
+    require(file_mode or mode in ("send", "receive", "receive7", "auto", "auto7"))
+    sending = mode in ("send", "auto", "file-send")
+    receive7 = mode in ("receive7", "auto7", "file-receive")
+    control = AutoInput() if file_mode or mode in ("auto", "auto7") else None
     init = control.read() if control else command()
     fields = {"op", "source", "total", "sha256", "lanes"}
-    require(init["op"] == "init" and init.keys() == (fields | {"seed"} if sending else fields))
+    if sending and not file_mode:
+        fields.add("seed")
+    require(init["op"] == "init" and init.keys() == fields)
     total = init["total"]
-    require(type(total) is int and (total == TOTAL or receive7 and total == 43_520))
+    require(type(total) is int)
+    if file_mode:
+        require(1 <= total <= 1_000_000_000 and not os.stat(".").st_mode & 0o077)
+    else:
+        require(total == TOTAL or receive7 and total == 43_520)
     require(type(init["source"]) is int and init["source"] == (2 if sending else 1))
     digest = decode(init["sha256"], 32)
     lanes = init["lanes"]
     require(type(lanes) is list and len(lanes) == 2 and all(type(x) is dict for x in lanes))
-    ports = [Port(config, peer, sending, total) for config, peer in zip(lanes, NEIGHBOURS, strict=True)]
+    peers = tuple(x["peer"] for x in lanes)
+    require(peers == NEIGHBOURS or file_mode and peers == NEIGHBOURS[::-1])
+    ports = [Port(config, peer, sending, total) for config, peer in zip(lanes, peers, strict=True)]
     require(len({x[k] for x in lanes for k in ("data", "ack", "context", "send", "read")}) == 10)
     with ExitStack() as stack:
-        if sending:
+        if mode == "file-send":
+            fd = os.open("input", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            stack.callback(os.close, fd)
+            worker = Sender(None, digest, fd=fd, total=total)
+        elif sending:
             worker = Sender(decode(init["seed"], 16), digest)
         else:
             file = stack.enter_context(open("received", "xb+",

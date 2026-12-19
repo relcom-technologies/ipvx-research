@@ -21,11 +21,12 @@ def instant(t):
     return t
 
 
-def read_control(case, source, *, schema="STREAM-002/control/1"):
+def read_control(case, source, *, schema="STREAM-002/control/1", view=None):
     d = document(bounded(case / "control.json", 1024 * 1024))
     check(set(d) == {"schema", "source", "profile", "checkpoint", "frames", "observed_us",
                      "anchor_us", "wall_us", "occupancy", "opens", "renewals"}, "control fields")
-    point = state().packet.checkpoint
+    check((view is not None) == (schema == "STREAM-014/control/1"), "control view")
+    point = (state() if view is None else view).packet.checkpoint
     check(d["schema"] == schema and type(d["source"]) is int and
           d["source"] == source and d["profile"] == PROFILE.hex() and
           d["checkpoint"] == point.encode().hex(), "control deployment")
@@ -118,9 +119,13 @@ def advance(cores, lanes, source, mode, sizes, at):
                     check(allowed, "withdrawn direction still authorized")
 
 
-def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
+def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None, pairing=None):
     source, times = d["source"], d["observed_us"]
-    cores, up, receive, fresh = restore_setup(d, wires, stack)
+    if pairing is not None:
+        check(ixo3 is not None and stream10 is None and d["schema"] == "STREAM-014/control/1",
+              "incompatible path exercise")
+    cores, up, receive, fresh = restore_setup(d, wires, stack,
+                                            view=pairing.view if pairing is not None else None)
 
     # Exact BCP ciphertext sizes by lane, then DATA or RECEIPT. The same
     # authorization must still be available at every route renewal.
@@ -170,8 +175,14 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
         picked, returning = instant(item["picked_us"]), instant(item["return_us"])
         check(times[start-1] <= picked <= taps[start] and
               times[start+6] <= returning <= taps[start+7], "opening timing")
-        nodes = path((3, 23)[index], 0, source)
-        route = select(index, nodes, picked, 0, avoid=lanes[0]["nodes"] if index else None, ranked=True)
+        if pairing is None:
+            nodes = path((3, 23)[index], 0, source)
+            route = select(index, nodes, picked, 0, avoid=lanes[0]["nodes"] if index else None, ranked=True)
+        else:
+            # Reconstruct the local choice from the admitted advertisements
+            # before comparing it with the path in the first request.
+            route = pairing.opening(cores, up, index, picked)
+            nodes = route.nodes
         issued = elapsed(picked)["now"]
         opened, sessions = deliver(index, start, route, 5, issued)
         plain, f = opened.plaintext, opened.frame.fields
@@ -198,6 +209,8 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
               "opening ledger")
         cores[source].journal.remember_request(source, 3-source, message, rh, plain)
         reverse = select(index, nodes[::-1], returning, 1)
+        if pairing is not None:
+            pairing.remember(index, reverse)
         receipt, return_sessions = deliver(index, start+7, reverse, 6, issued)
         check(return_sessions == sessions[::-1], "opening receipt")
         if ixo3 is None:
@@ -209,6 +222,8 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
     if ixo3 is not None:
         contexts = tuple(lane["context"] for lane in lanes)
         ixo3.validate(source, tuple(opens), contexts, tuple(receipts))
+    if pairing is not None:
+        pairing.after_loss(cores, up, times[319])
 
     if stream10 is not None:
         check(len(d["renewals"]) == (4 if stream10 == "keep" else 2), "revision grant count")
@@ -234,8 +249,10 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
                     if direction == 0:
                         check(frame.fields["issued"] >= elapsed(begin)["now"], "renewal origin")
             check(not pending, "missing renewal suffix")
-        select(index, nodes, end, 0)
-        select(index, nodes[::-1], end, 1)
+        forward = select(index, nodes, end, 0)
+        reverse = select(index, nodes[::-1], end, 1)
+        if pairing is not None:
+            pairing.refresh(index, forward, reverse)
         if stream10 is not None and j == 1:
             advance(cores, lanes, source, stream10, sizes, end)
         last = end

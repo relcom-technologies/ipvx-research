@@ -25,10 +25,14 @@ def instant(t):
     return t
 
 
-def restore_setup(d, wires, stack):
+def restore_setup(d, wires, stack, *, view=None):
     """Replay the shared 52 sessions and 136 announcements before either fault."""
     times = d["observed_us"]
     cores = {n: fresh_core(n, stack) for n in PEERS}
+    if view is not None:
+        # A caller-selected synthetic policy. Never derive it from a capture.
+        for core in cores.values():
+            core.state = view
     links = {}
     seen = set()
 

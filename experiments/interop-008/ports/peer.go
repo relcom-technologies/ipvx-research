@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 	"time"
 )
 
@@ -118,6 +119,61 @@ func (l *lane) open(a cipher.AEAD, kind byte, frame string, total uint64) (Recor
 	return r, body, nil
 }
 
+// The file port opens exactly one fixed name in the worker's private directory.
+// Keep its descriptor and at most 97,657 digests, never the entire object.
+type fileSource struct {
+	file *os.File
+	sums [][sha256.Size]byte
+}
+
+func privateDir() bool {
+	dir, err := os.Stat(".")
+	return err == nil && dir.IsDir() && dir.Mode().Perm()&0077 == 0
+}
+
+func (src *fileSource) matches(total uint64) bool {
+	current, err := src.file.Stat()
+	if err != nil || !current.Mode().IsRegular() || current.Mode().Perm()&0077 != 0 ||
+		current.Size() != int64(total) {
+		return false
+	}
+	named, err := os.Lstat("input")
+	return err == nil && named.Mode().IsRegular() && os.SameFile(current, named)
+}
+
+func (src *fileSource) verify(total uint64, digest [32]byte) error {
+	if !src.matches(total) {
+		return errWire
+	}
+	src.sums = make([][sha256.Size]byte, (total+receiveBatch-1)/receiveBatch)
+	h := sha256.New()
+	buf := make([]byte, receiveBatch)
+	for first := uint64(0); first < total; first += receiveBatch {
+		part := buf[:min(receiveBatch, total-first)]
+		if _, err := src.file.ReadAt(part, int64(first)); err != nil {
+			return err
+		}
+		h.Write(part)
+		src.sums[first/receiveBatch] = sha256.Sum256(part)
+	}
+	if !src.matches(total) || !bytes.Equal(h.Sum(nil), digest[:]) {
+		return errWire
+	}
+	return nil
+}
+
+// Recheck the exact bytes that will be sealed, also on the alternate lane.
+func (src *fileSource) read(first, total uint64) ([]byte, error) {
+	part := make([]byte, min(receiveBatch, total-first))
+	if _, err := src.file.ReadAt(part, int64(first)); err != nil {
+		return nil, err
+	}
+	if !src.matches(total) || sha256.Sum256(part) != src.sums[first/receiveBatch] {
+		return nil, errWire
+	}
+	return part, nil
+}
+
 type session struct {
 	lanes       [2]lane
 	now         uint64
@@ -128,6 +184,7 @@ type session struct {
 	lingerUntil uint64
 	// Sender state. The first unacknowledged offset survives a lane change.
 	seed            [16]byte
+	input           *fileSource
 	active          int
 	first, deadline uint64
 	waiting, retry  bool
@@ -148,15 +205,41 @@ func (s *session) init(m fields, mode string) error {
 		return errWire
 	}
 	// The two-chunk final batch fixture is for the two STREAM-008 receivers.
-	s.receive7 = mode == "receive7" || mode == "auto7"
-	if s.total != 40_961 && (!s.receive7 || s.total != 43_520) {
+	s.receive7 = mode == "receive7" || mode == "auto7" || mode == "file-receive"
+	peers := [2]byte{3, 23}
+	if mode == "file-send" || mode == "file-receive" {
+		var first byte
+		if len(m) != 5 || s.total == 0 || s.total > objectLimit || !privateDir() || !config[0].get("peer", &first) {
+			return errWire
+		}
+		if first == peers[1] {
+			peers[0], peers[1] = peers[1], peers[0]
+		}
+	} else if s.total != 40_961 && (!s.receive7 || s.total != 43_520) {
 		return errWire
 	}
 	used := make(map[[32]byte]bool)
-	for i, peer := range []byte{3, 23} {
+	for i, peer := range peers {
 		if err := s.lanes[i].setup(config[i], peer, used); err != nil {
 			return err
 		}
+	}
+	if mode == "file-send" {
+		if source != 1 {
+			return errWire
+		}
+		// Never follow a symlink or block waiting for a FIFO writer.
+		f, err := os.OpenFile("input", os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+		if err != nil {
+			return err
+		}
+		src := &fileSource{file: f}
+		if err := src.verify(s.total, s.digest); err != nil {
+			f.Close()
+			return err
+		}
+		s.input = src
+		return nil
 	}
 	if mode == "send" || mode == "auto" {
 		if source != 1 || len(m) != 6 || !m.binary("seed", s.seed[:]) {
@@ -186,7 +269,7 @@ func (s *session) init(m fields, mode string) error {
 	return nil
 }
 
-func (s *session) send() (reply, error) {
+func (s *session) send(clock func() uint64) (reply, error) {
 	l := &s.lanes[s.active]
 	if s.first >= s.total || s.waiting || s.now >= l.until {
 		return nil, errWire
@@ -202,7 +285,22 @@ func (s *session) send() (reply, error) {
 	if s.now >= s.deadline {
 		return nil, errWire
 	}
-	body := s.batch(s.first)
+	var body []byte
+	if s.input != nil {
+		var err error
+		body, err = s.input.read(s.first, s.total)
+		if err != nil {
+			return nil, err
+		}
+		if clock == nil {
+			return nil, errWire
+		}
+		if at := clock(); at < s.now || !senderAllowed(at, s.deadline, l.until) {
+			return nil, errWire
+		}
+	} else {
+		body = s.batch(s.first)
+	}
 	count := uint16((len(body) + Chunk - 1) / Chunk)
 	frames := make([]string, 0, count)
 	for pos := 0; pos < len(body); pos += Chunk {
@@ -373,7 +471,7 @@ func (s *session) step(m fields) (reply, error) {
 	case s.rx != nil && op == "data" && len(m) == 4:
 		return s.receive(m, nil)
 	case s.rx == nil && op == "send" && len(m) == 2:
-		return s.send()
+		return s.send(nil)
 	case s.rx == nil && op == "ack" && len(m) == 4:
 		return s.ack(m)
 	case s.rx == nil && op == "timeout" && len(m) == 2:
@@ -534,6 +632,38 @@ func (s *session) autoReceive(origin time.Time, commands <-chan fields, w io.Wri
 	}
 }
 
+// Start the timer before reading the batch. A retry inherits the deadline
+// from the first attempt. Only commit the send after submitting all frames.
+func (s *session) submitBatch(w io.Writer, clock func() uint64) error {
+	pending := *s
+	pending.now = clock()
+	if pending.now < s.now {
+		return errWire
+	}
+	result, err := pending.send(clock)
+	if err != nil {
+		return err
+	}
+	result["op"], result["first"] = "batch", pending.first
+	result["at"], result["deadline"] = pending.now, pending.deadline
+	line, err := json.Marshal(result)
+	if err != nil {
+		return err
+	}
+	line = append(line, '\n')
+	if pending.input != nil {
+		at := clock()
+		if at < pending.now || !senderAllowed(at, pending.deadline, pending.lanes[pending.active].until) {
+			return errWire
+		}
+	}
+	if n, err := w.Write(line); err != nil || n != len(line) {
+		return errWire
+	}
+	*s = pending
+	return nil
+}
+
 func (s *session) auto(in *bufio.Reader, w io.Writer) error {
 	start := readCommand(in)
 	var op string
@@ -554,15 +684,9 @@ func (s *session) auto(in *bufio.Reader, w io.Writer) error {
 		return s.autoReceive(origin, commands, w)
 	}
 	out := json.NewEncoder(w)
+	clock := func() uint64 { return uint64(time.Since(origin).Microseconds()) }
 	for s.first < s.total {
-		s.now = uint64(time.Since(origin).Microseconds())
-		result, err := s.send()
-		if err != nil {
-			return err
-		}
-		result["op"], result["first"] = "batch", s.first
-		result["at"], result["deadline"] = s.now, s.deadline
-		if err := out.Encode(result); err != nil {
+		if err := s.submitBatch(w, clock); err != nil {
 			return err
 		}
 		if err := s.wait(origin, commands, out); err != nil {
@@ -586,10 +710,13 @@ func run() error {
 	if s.rx != nil {
 		defer s.rx.sink.Close()
 	}
+	if s.input != nil {
+		defer s.input.file.Close()
+	}
 	if err := out.Encode(reply{"ready": true}); err != nil {
 		return err
 	}
-	if mode == "auto" || mode == "auto7" {
+	if mode == "auto" || mode == "auto7" || mode == "file-send" || mode == "file-receive" {
 		return s.auto(in, os.Stdout)
 	}
 	for {

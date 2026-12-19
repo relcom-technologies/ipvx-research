@@ -37,6 +37,7 @@ on:
       - 'experiments/stream-011/**'
       - 'experiments/stream-012/**'
       - 'experiments/stream-013/**'
+      - 'experiments/stream-014/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -131,6 +132,11 @@ jobs:
           test -z "$(gofmt -l rank.go rank_test.go)"
           go test -count=1 rank.go rank_test.go
           go vet rank.go rank_test.go
+          python3 -B -m unittest discover -s . -v
+      - name: Test file input, path grants and elapsed recovery evidence offline
+        working-directory: experiments/stream-014
+        run: |
+          python3 -I -B build14.py "$RUNNER_TEMP/stream-014-tools"
           python3 -B -m unittest discover -s . -v
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
