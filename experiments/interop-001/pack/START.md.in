@@ -210,6 +210,13 @@ the [public example](experiments/stream-006/example.json). Check both
 receipts, return the common manifest and reject a swapped context pair.
 Record this separately from the nine scores.
 
+Next, [replay six IXO3 transfers](experiments/stream-007/replay.md)
+from the [public inputs](experiments/stream-007/evidence/inputs.json)
+and the accompanying control captures. Derive each pair of contexts,
+check both receipts and reconstruct the captured file ranges across the
+change of path. Identify gaps and count repeated bytes only once.
+Save your first results before comparing them. This exercise is unscored.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

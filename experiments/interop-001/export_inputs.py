@@ -32,6 +32,10 @@ SENDER_DIGEST = "04b230e0c8fec34cca57d2ac6cfdf109f06758570b6ec72760b9a5c9947931f
 NOTES = (
     "experiments/stream-006/opening.md",
     "experiments/stream-006/example.json",
+    "experiments/stream-007/replay.md",
+    "experiments/stream-007/evidence/inputs.json",
+    *(f"experiments/stream-007/evidence/{who}-{case}/control.pcap"
+      for case in ("40961-prefix7", "40961-final", "1000000000-prefix7") for who in ("a", "b")),
     "experiments/interop-009/sender.md",
     "experiments/interop-008/client.md",
     "experiments/interop-008/ports/replay.md",

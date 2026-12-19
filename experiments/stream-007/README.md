@@ -79,6 +79,15 @@ intervening frame.
 
 ## Offline verification
 
+For an input-only exercise see [the vendor replay](replay.md).
+The [exporter](portable.py) verifies the six trials before extracting
+the [timings and raw frames](evidence/inputs.json). Rebuild this file
+from the repository root with
+`python3 -I -B experiments/stream-007/portable.py` and compare stdout
+byte for byte. The [kit](../interop-001/README.md) includes the six
+control captures and this index. It omits the worker reports and
+the reference implementation.
+
 Use Python 3.13 with [the pinned dependencies](../../bcp/requirements.lock).
 From the repository root run the following without any network privileges.
 

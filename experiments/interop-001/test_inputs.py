@@ -69,21 +69,37 @@ class PublicInputs(unittest.TestCase):
                          captures | {root+"README.md", folder+"inputs.json"})
         return captures
 
-    def check_recovery_inputs(self, z, schedules):
-        root = "experiments/stream-003/"
+    def check_recovery_inputs(self, z, schedules, *, ixo3=False):
+        if ixo3:
+            root, guide = "experiments/stream-007/", "replay.md"
+            schema = "STREAM-007/replay/1"
+            digest = "fe8ada768afe01ba2c248fcb6554511a252601a2b23308c012f53ad58b3cd1b2"
+            cases = [(40961, "prefix7"), (40961, "final"), (1000000000, "prefix7")]
+            matrix = [(n, total, mode) for total, mode in cases for n in (1, 2)]
+            counts = [318, 319, 277, 276, 262, 263]
+            for name in ("START.md", "start-ru.md"):
+                notes = z.read(name).decode()
+                self.assertIn(f"({root}{guide})", notes)
+                self.assertIn(f"({root}evidence/inputs.json)", notes)
+            self.assertIn(b"STREAM-007 (unscored)", z.read("evidence.md"))
+        else:
+            root, guide = "experiments/stream-003/", "README.md"
+            schema = "STREAM-003/replay/1"
+            digest = "cbe0bb9a1bdbec600f28aee10d80074cba7dd0ec78a8f4984b4880440c5e240b"
+            modes = ("prefix1", "prefix4", "prefix7", "ack", "final")
+            matrix = [(n, 40961, m) for m in modes for n in (1, 2)]
+            matrix += [(1, 1000000000, "prefix7"), (2, 1000000000, "final")]
+            counts = [294, 301, 306, 310, 318, 319, 326, 325, 277, 276, 262, 227]
         folder = root+"evidence/"
         raw = z.read(folder+"inputs.json")
-        self.assertEqual(sha256(raw).hexdigest(),
-                         "cbe0bb9a1bdbec600f28aee10d80074cba7dd0ec78a8f4984b4880440c5e240b")
+        # Pin the complete index, including every individual capture digest.
+        self.assertEqual(sha256(raw).hexdigest(), digest)
         data = json.loads(raw, object_pairs_hook=unique)
         self.assertEqual(set(data), {"schema", "fixture", "fixture_sha256", "trials"})
-        self.assertEqual(data["schema"], "STREAM-003/replay/1")
+        self.assertEqual(data["schema"], schema)
         self.assertEqual(data["fixture"], "experiments/route-003/evidence/inputs.json")
         self.assertEqual(data["fixture_sha256"], sha256(schedules).hexdigest())
-        modes = ("prefix1", "prefix4", "prefix7", "ack", "final")
-        matrix = [(n, 40961, m) for m in modes for n in (1, 2)]
-        matrix += [(1, 1000000000, "prefix7"), (2, 1000000000, "final")]
-        counts = [294, 301, 306, 310, 318, 319, 326, 325, 277, 276, 262, 227]
+        nodes = set("1 2 3 4 7 13 19 22 23 24 27 33 39 42".split())
         captures = set()
         for item, args, count in zip(data["trials"], matrix, counts, strict=True):
             source, total, mode = args
@@ -97,6 +113,7 @@ class PublicInputs(unittest.TestCase):
             self.assertEqual(sha256(z.read(capture)).hexdigest(), item["sha256"])
             self.assertEqual(len(item["receiver"]), 320+14*len(item["renewals"]))
             self.assertEqual(len(item["receiver"]), len(item["observed_us"]))
+            self.assertEqual([o["index"] for o in item["opens"]], [0, 1])
             for entry in item["opens"]:
                 self.assertEqual(set(entry), {"index", "picked_us", "return_us"})
             for entry in item["renewals"]:
@@ -109,11 +126,16 @@ class PublicInputs(unittest.TestCase):
             self.assertLessEqual(sender["retry"], sender["recovered"])
             self.assertLess(sender["recovered"]-sender["attempt"],
                             7000000 if mode == "final" else 2000000)
+            self.assertEqual(set(item["samples"]), nodes)
             frames = [r for samples in item["samples"].values() for r in samples]
             self.assertEqual(len(frames), count)
             self.assertTrue(all(set(r) == {"us", "raw"} for r in frames))
         self.assertEqual({name for name in z.namelist() if name.startswith(root)},
-                         captures | {root+"README.md", folder+"inputs.json"})
+                         captures | {root+guide, folder+"inputs.json"})
+        if ixo3:
+            instructions = z.read(root+guide).decode()
+            for name in captures | {folder+"inputs.json"}:
+                self.assertIn(f"({name.removeprefix(root)})", instructions)
         return captures
 
     def check_notice_group(self, raw, schedules, source, active=None):
@@ -565,7 +587,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 244)
+            self.assertEqual(len(set(z.namelist())), 252)
             opening = "experiments/stream-006/"
             self.assertEqual({name for name in z.namelist() if name.startswith(opening)},
                              {opening+"opening.md", opening+"example.json"})
@@ -666,6 +688,7 @@ class PublicInputs(unittest.TestCase):
             captures.update(self.check_framed_inputs(z))
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
+            captures.update(self.check_recovery_inputs(z, schedules, ixo3=True))
             captures.update(self.check_withdrawal_inputs(z, schedules))
             captures.update(self.check_repair_inputs(z, schedules))
             captures.update("experiments/stack-011/evidence/"+case+"/"+name

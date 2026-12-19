@@ -67,6 +67,13 @@ the [public opening pair](../stream-006/example.json) and its two receipts.
 Record the common manifest and rejection of mismatched inputs separately
 from the nine scored comparisons.
 
+The [STREAM-007 exercise](../stream-007/replay.md) connects that opening
+to an interrupted transfer in each direction. Give the implementer only
+the public inputs and retain the first submission before comparison.
+Ask which payload bytes can be recovered from each capture and how
+the alternate path resumes the transfer. Record the six answers separately.
+The nine scored comparisons are unchanged.
+
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
 supplies three independent resets. For each reset it includes the
 public roster, a capture and the transmission and reception times.
