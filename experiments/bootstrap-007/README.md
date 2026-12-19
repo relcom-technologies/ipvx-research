@@ -120,9 +120,11 @@ cmp comparison.json "$out/comparison.json"
 ## Remaining question
 
 Both heights were approved at once, with a fixed topology and a
-synthetic clock. Next, separate consent for a later state from approval
-of the initial state, including restart between the two decisions and
-an unavailable signer. The initial roster still needs an independently
+synthetic clock. [BOOTSTRAP-008](../bootstrap-008/README.md) separated
+the decisions with a restart and an idle signer. [BOOTSTRAP-009](../bootstrap-009/README.md#separate-signing-groups)
+added two optional commands for different signing subsets, a C comparison
+and recovery with a surviving journal. The paired exercise above retains
+its original format. The initial roster still needs an independently
 authenticated distribution procedure across administrations. No live
 registry, blockchain finality, physical deployment or autonomous
 onboarding of a new operator is claimed.

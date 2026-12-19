@@ -100,3 +100,8 @@ cannot detect rollback by an owner with control over storage. An external
 test still needs separate operators to authenticate the initial roster
 and choose a later change independently, including failure recovery
 and measurement of actual distribution to traffic participants.
+
+[BOOTSTRAP-009](../bootstrap-009/README.md) tests loss of the local
+approvals with a separately stored journal and applies a signed change
+to the first queued packet in memory. It retains one administrative
+domain. A simultaneous rollback of both stores remains outside the test.

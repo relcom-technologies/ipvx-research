@@ -105,6 +105,17 @@ transcripts. Both captures retain a common three-slot quorum at both
 heights. One operator controlled the storage and simulated absence.
 Rollback by the storage owner and independent decisions remain open.
 
+[BOOTSTRAP-009](../experiments/bootstrap-009/README.md) recovered six
+withdrawal votes from separate local journals after four process kills
+and two losses of local approvals. In four trials a relay received the
+signed change before transmitting the first pending DATA. No bytes
+reached the receiver in the withdrawn direction. The opposite direction
+worked and all four unchanged controls returned receipts. The C and Go
+assemblers agreed on 92 cases with separate signature groups. This used
+memory sinks and an honest journal under one administrator. Loss of
+both stores, independently operated witnesses and actual propagation
+delay on physical links remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -680,6 +691,8 @@ without changing the status of an earlier experiment.
    exchange policies and join a willing peer under the same rules as Relcom.
    The [operator exercise](../experiments/bootstrap-007/README.md#three-offline-kits)
    supplies the first four-slot lab example with no pooled signing keys.
+   The [separate signing exercise](../experiments/bootstrap-009/README.md#exercise-for-an-external-implementer)
+   covers different signing subsets at successive heights.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
