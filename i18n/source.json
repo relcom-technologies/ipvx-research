@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "6de09d93c83f256b",
-      "source": "272 событий по HX-0272; авторы, основания, проверки и ограничения.",
+      "id": "66e1324c5fb0b974",
+      "source": "273 событий по HX-0273; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "7252da880754087f",
-      "source": "519.6 КиБ · 12 файлов",
+      "id": "58e89908e3a79c91",
+      "source": "520.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "f828aa5b7cfe34ac",
-      "source": "HX-0272 · Открытая проверка отправителя файла",
+      "id": "897736c674df37da",
+      "source": "HX-0273 · Передача файлов через виртуальные линии Ethernet в Linux",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "f5fe4a2540f823c4",
-      "source": "В INTEROP-009 добавлены 50 сценариев и 509 шагов. Отправители на Go и Python, таблица решений и программа на Node.js по двум открытым файлам дали одинаковые ответы. В 13 случаях передача завершилась, в 37 требовалась остановка. В комплекте для производителей теперь девять сравнений по 675 сценариям.",
+      "id": "3cf82685315432bd",
+      "source": "Четыре обмена прошли с первой попытки. В каждом работали 28 из 104 интерфейсов. Счётчики отправки и приёма совпали с записями по каждому участку. Всего передано и принято по 1 204 кадра, или 1 457 778 байтов. На остальных интерфейсах и на lo трафика не было.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,69 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "b2f74ac75a6ccb5d",
-      "source": "Производитель может проверить выбор пути, сроки повтора и обработку квитанций без доступа к Relcom. Эталоны и проверяющие программы упакованы отдельно.",
+      "id": "3d49bbf2ce3f8a70",
+      "source": "Следующий узел получал байты с принимающего интерфейса. Отдельная проверка восстановила все 420 строк счётчиков по кадрам. Прежних образов Linux не было, поэтому их собрали заново. Два сравнения архивов не прошли во время правки инструкций. После завершения правок пройдены все 88 тестов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7b853ff98c3e327c",
+      "source": "experiments/interop-008/ports/linux-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b48c211a60045e25",
+      "source": "experiments/interop-008/ports/linux.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a19f8c959ac82093",
+      "source": "experiments/interop-008/ports/ethernet.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f6a885c84ed8fee6",
+      "source": "experiments/interop-008/ports/ethernet/links.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "27b700f31effdb10",
+      "source": "experiments/interop-008/ports/check_links.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c905ab787077c3ca",
+      "source": "Запуск 6fe8a3f59d21412cef11f8ba27807fabafc1278c. Одна команда и один изолированный контейнер. Время протокола и разрешения задавал стенд. Выбранные кадры удерживали после последнего участка. Физический маршрутизатор не отключали.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f828aa5b7cfe34ac",
+      "source": "HX-0272 · Открытая проверка отправителя файла",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "f5fe4a2540f823c4",
+      "source": "В INTEROP-009 добавлены 50 сценариев и 509 шагов. Отправители на Go и Python, таблица решений и программа на Node.js по двум открытым файлам дали одинаковые ответы. В 13 случаях передача завершилась, в 37 требовалась остановка. В комплекте для производителей теперь девять сравнений по 675 сценариям.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b2f74ac75a6ccb5d",
+      "source": "Производитель может проверить выбор пути, сроки повтора и обработку квитанций без доступа к Relcom. Эталоны и проверяющие программы упакованы отдельно.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "c6af4b73cd377aa0",
@@ -5017,19 +5072,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "d4f733c208567641",
       "source": "Версия 43d773dd795c8aa187df4e1f8768ea4a6de0893a. В локальных сериях пройдены 77 тестов. Для общей серии нужен пакет cryptography. В опыте с отправителем квитанции созданы на стенде. Независимый производитель ещё не участвовал.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9155ead49307c346",
