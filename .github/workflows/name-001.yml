@@ -18,6 +18,7 @@ on:
       - 'experiments/interop-005/**'
       - 'experiments/interop-006/**'
       - 'experiments/route-003/**'
+      - 'experiments/route-004/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -139,7 +140,7 @@ jobs:
           go vet -tags exchange ./...
           go vet -tags stacklab ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet -tags stacklab ./...
-          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript' ./...
+          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture' ./...
           python3 -I -B ../../compact-003/replay_ready.py "$out/ready.jsonl"
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
           go build -trimpath -o "$out/read" .

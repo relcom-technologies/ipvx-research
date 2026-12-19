@@ -302,6 +302,16 @@ paths. A separate control under the original permissions could still
 select a path. All actors shared a host, one event loop and an operator.
 No independent domains, route aggregation or wide-area timing were tested.
 
+[ROUTE-004](../experiments/route-004/README.md) kept all 52 links up and
+stopped a separate transit process. Both directions recovered a lost
+request and a lost receipt. The cheapest path was still admissible at
+timeout. A retry excluding every previous transit node succeeded in all
+four cases. Confirmation took 1.029 to 1.033 seconds from dispatch,
+including the one-second wait. Each trial recorded three distinct
+deliveries. No rights or advertisements changed. The driver controlled
+the other 41 nodes in one process. General asynchronous traffic, prolonged
+failure and independent operators remain open.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport

@@ -27,7 +27,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 87)
+            self.assertEqual(len(set(z.namelist())), 93)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -68,6 +68,16 @@ class PublicInputs(unittest.TestCase):
                 captures.add(name)
             self.assertEqual({name for name in z.namelist() if name.startswith(directory)},
                              {directory+s for s in ("a/transfer.pcap", "b/transfer.pcap", "inputs.json")})
+            folder = "experiments/route-004/evidence/"
+            clocks = z.read(folder+"inputs.json")
+            self.assertEqual(sha256(clocks).hexdigest(),
+                             "82a808f2a7e89ad088ffc7285d4c3992f79ac9aa0f3be885e5e9fe182df61a46")
+            self.assertEqual(json.loads(clocks)["fixture_sha256"], sha256(schedules).hexdigest())
+            for trial, count in zip(json.loads(clocks)["trials"], [337, 338, 345, 344], strict=True):
+                name = folder+trial["capture"]
+                self.assertEqual(sha256(z.read(name)).hexdigest(), trial["sha256"])
+                self.assertEqual(len(trial["observed_us"]), count)
+                captures.add(name)
             captures.update("experiments/stack-011/evidence/"+case+"/"+name
                             for case in ("a-r-carrier-8193", "b-s-silent-8193")
                             for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))

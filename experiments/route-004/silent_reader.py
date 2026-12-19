@@ -27,7 +27,7 @@ def check_times(decisions, taps, mode, retry_index):
           <= timeout <= retry <= taps[retry_index] <= sent+1_500_000, "timeout or retry order")
 
 
-def read_silent(directory: Path, source: int, mode: str) -> tuple[dict, list[bytes]]:
+def read_silent(directory: Path, source: int, mode: str) -> tuple[dict, list[bytes], list[int]]:
     check(type(source) is int and source in (1, 2) and mode in ("data", "receipt"), "trial")
     primary = path(3, 0, source)
     alternate = path(23, 0, source)
@@ -69,4 +69,4 @@ def read_silent(directory: Path, source: int, mode: str) -> tuple[dict, list[byt
                   "changed packet")
             verify(state().key(nodes[hop]), f["signature"], inputs["hop"])
     check(len({m for m, _ in messages.values()}) == 3, "reused message")
-    return decisions, wires
+    return decisions, wires, taps
