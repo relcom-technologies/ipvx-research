@@ -4,11 +4,14 @@ from contextlib import ExitStack, closing
 from itertools import product
 from pathlib import Path
 from secrets import token_bytes
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from grant_contracts import BACKUP, CASES, PRIMARY, PROFILE, canonical, check, contracts, digest, views
+from grant_contracts import BACKUP, CASES, FIXTURE, PRIMARY, PROFILE, check, digest, views
+from capture_reader import bounded, document
+from profile8 import canonical
 from grants import PairedOutbox
 from gap import Outbox, Reject
 from gap_trial import OFFER, REFRESH
@@ -121,6 +124,20 @@ class ContractRun(TwoPaths):
                   == [(a, msg, 2, digest(h), None)]*(sent and n == origin), "application journals")
         check(len(self.frames) == 84+14*sent, "wire count")
         return outcome
+
+
+def contracts(out):
+    """The offline preload applies to the compiler, EVM and all test calls."""
+    source = out/"registration.json"
+    pairs = [[n.signing_key.hex(), n.encryption_key.hex()] for n in FIXTURE.values()]
+    with source.open("xb") as f:
+        f.write(canonical(pairs)+b"\n")
+    dest = out/"effective.json"
+    with dest.open("xb") as f:
+        subprocess.run(["node", "--import", "./contracts/bcp02/test/offline.mjs",
+                        HERE/"grant_evm.mjs", source.resolve()], cwd=HERE.parents[1],
+                       stdout=f, check=True, timeout=180)
+    return document(bounded(dest, 1 << 20))
 
 
 def trial(out):

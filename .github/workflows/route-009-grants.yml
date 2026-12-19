@@ -1,0 +1,56 @@
+name: ROUTE-009 grant updates
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/route-009-grants.yml'
+      - 'contracts/bcp02/**'
+      - 'bcp/**'
+      - 'runners/bcp02/**'
+      - 'docs/proposals/bcp-0.2/**'
+      - 'experiments/interop-001/goreceiver/**'
+      - 'experiments/name-001/**'
+      - 'experiments/wire-001/**'
+      - 'experiments/route-00[1-9]/**'
+permissions:
+  contents: read
+jobs:
+  route-009-grants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+          (cd contracts/bcp02 && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Verify the sender decision in mixed processes and under effective contract rules
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -B -m unittest discover -s "$lab" -p test_grants.py -v
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+          bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+          python3 -IB "$lab/rejoin_kit.py" "$out/router"
+          python3 -ISB -m zipfile -e "$out/router/exercise.zip" "$out/task"
+          python3 -IB "$lab/grant_kit.py" "$out/reader.zip"
+          python3 -ISB -m zipfile -e "$out/reader.zip" "$out/reader"
+          python3 -IB "$lab/grant_evm.py" "$out/evm"
+          cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
+          python3 -IB "$out/reader/$lab/grant_evm_review.py" "$out/evm"
+          python3 -IB "$lab/grant_trial.py" "$out/task" "$out/guest/router.wasm" "$out/records" > "$out/grants.log" 2>&1 || { tail -16 "$out/grants.log"; exit 1; }
+          python3 -IB "$out/reader/$lab/grant_series.py" repeat "$out/records"

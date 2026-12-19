@@ -1,34 +1,18 @@
 """Translate only the local MemoryEVM fixture into synthetic BCP state views."""
 from dataclasses import replace
 from pathlib import Path
-import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from grant_updates import CASES
-from profile8 import NOW, PROFILE, canonical, check, path
+from profile8 import NOW, PROFILE, check, path
 from topology import public, state_root
 from bcp.state import Attestation, Connection, Edge, Node, Snapshot, StateView
 from bcp.wire import Checkpoint, digest, uint
-from capture_reader import bounded, document
 
 PRIMARY, BACKUP = path(3, 1), path(23, 1)
 FIXTURE = {i: public(i) for i in range(1, 44)}
-
-
-def contracts(out):
-    """The offline preload applies to the compiler, EVM and all test calls."""
-    source = out/"registration.json"
-    pairs = [[n.signing_key.hex(), n.encryption_key.hex()] for n in FIXTURE.values()]
-    with source.open("xb") as f:
-        f.write(canonical(pairs)+b"\n")
-    dest = out/"effective.json"
-    with dest.open("xb") as f:
-        subprocess.run(["node", "--import", "./contracts/bcp02/test/offline.mjs",
-                        HERE/"grant_evm.mjs", source.resolve()], cwd=HERE.parents[1],
-                       stdout=f, check=True, timeout=180)
-    return document(bounded(dest, 1 << 20))
 
 
 def read(row, height):
