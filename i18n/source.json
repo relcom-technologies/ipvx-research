@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "a4002a2e6343029c",
-      "source": "318 событий по HX-0318; авторы, основания, проверки и ограничения.",
+      "id": "9b317e493dddf141",
+      "source": "321 событий по HX-0321; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ee2a8b0ba51f96bd",
-      "source": "578.2 КиБ · 12 файлов",
+      "id": "d6cfd8cf09b17db7",
+      "source": "581.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "ee87ba27cfd304bf",
-      "source": "HX-0318 · Проверка трёх наборов данных после смены ключей",
+      "id": "3cab1ab707451c80",
+      "source": "HX-0321 · Передача гигабайта через запасной путь в локальной модели",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "fed97b05eda718b5",
-      "source": "Вторая виртуальная машина Linux у другого провайдера повторила десять сценариев BOOTSTRAP-016. Сохранили все 12 открытых файлов. При совместной проверке трёх наборов программы на Go и C подтвердили 108 разных открытых ключей и 72 сеанса.",
+      "id": "8bc451874833dfcd",
+      "source": "Из 24 сценариев STREAM-019 завершились 16. Восемь достигли предела модели. При ожидании в 25 мс только группа из 32 порций позволила закончить передачу в обоих направлениях даже после потери посредника.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,8 +4982,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "bc44d0817d0a30e0",
-      "source": "Совместная сверка выявляет повторы между площадками. Проверка отклонила дубликат набора. Локально прошли 28 тестов.",
+      "id": "ff172f51cc50b813",
+      "source": "Реальные файлы проверяли после повторного открытия. Сводка сопоставляет два полных направления. Шесть общих записей совпали побайтно и учтены по одному разу.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4992,23 +4992,28 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "7b02ba1894eaa19e",
-      "source": "experiments/bootstrap-016/portability/README.md",
+      "id": "69c7424589eca39d",
+      "source": "experiments/stream-019/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "4c9f324ef8a60067",
-      "source": "experiments/bootstrap-016/portability/three-hosts.json",
+      "id": "2ebe6cd67f091cfe",
+      "source": "experiments/stream-019/large.jsonl",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "6bbf219f5e327efa",
-      "source": "experiments/bootstrap-016/portability/second-linux/chain-1.json",
+      "id": "407c223e713d8272",
+      "source": "experiments/stream-019/first-run.jsonl",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "c4e4f242af193b6d",
-      "source": "experiments/bootstrap-016/test_compare16.py",
+      "id": "77530e09d9b5ce48",
+      "source": "experiments/stream-019/check19.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5022,14 +5027,139 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "90d0e146fbc53def",
-      "source": "Во время подготовки машины первое подключение завершилось по тайм-ауту. После загрузки системы подключение удалось. Все три машины под управлением одной команды. Трафика IPvX между ними не было.",
+      "id": "92082445069b986e",
+      "source": "Первый общий запуск прервался после 18 записей из-за лимита в 1150 секунд. Второе направление полностью проверили на другой ВМ. Задержку задавала программа. Между машинами пакеты IPvX не передавались.",
       "context": "history.html:text:details/ul/li"
     },
     {
       "id": "63bcd56de7bd488a",
       "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
       "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e1e54f0f37c9bc24",
+      "source": "HX-0320 · Повтор передачи и остановка при отзыве разрешения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "dbe0aa52d3adbff1",
+      "source": "В STREAM-019 проверили отправку до 32 порций перед ожиданием ответов. На macOS и Linux совпали 60 коротких опытов. Завершились 36 передач. Ещё по 12 остановились при отзыве разрешения и недоступности состояния.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "35f11fcc9a54a917",
+      "source": "Потеря посредника допускает повтор по заранее разрешённому пути. Отказ в доступе завершает передачу. Исправили преждевременный выбор запасного пути при нехватке времени на ожидание ответа.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "49dbe630466bc4ca",
+      "source": "experiments/stream-019/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "555ad15b9d3018a2",
+      "source": "experiments/stream-019/short.jsonl",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d838b37d2887f2a",
+      "source": "experiments/stream-019/group19_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eb2e7b92598a4f21",
+      "source": "experiments/stream-019/build.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ad4853aac7d2ca6f",
+      "source": "experiments/stream-019/build-split.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0d7c38cdbee0af5b",
+      "source": "experiments/stream-019/export19.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d3496b0868f9bfac",
+      "source": "Все роли работали в одном процессе. Программа задавала время и состояние реестра. Две программы одной команды проверяли разные свойства опыта.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "71f26a57e1950ee1",
+      "source": "HX-0319 · Третий повтор на Linux и общая проверка четырёх наборов",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4f3c2dc53a348835",
+      "source": "На третьей ВМ Linux воспроизвели десять сценариев BOOTSTRAP-016 и сохранили 12 открытых файлов. Программы на Go и C подтвердили 144 разных открытых ключа и 96 сеансов в четырёх наборах.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c3f60b92f9d24696",
+      "source": "Проверили смену ключей посредника на другой версии Python. Все 29 тестов прошли. Сверка отклонила повторно представленный набор.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "7b02ba1894eaa19e",
+      "source": "experiments/bootstrap-016/portability/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "81a61e71c058f3d3",
+      "source": "experiments/bootstrap-016/portability/third-linux/chain-1.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9256f925f28a6618",
+      "source": "experiments/bootstrap-016/portability/wheels313.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "500dc269100b9648",
+      "source": "experiments/bootstrap-016/portability/four-hosts.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c4e4f242af193b6d",
+      "source": "experiments/bootstrap-016/test_compare16.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a56ef3358ac5e2a7",
+      "source": "Первый вариант запуска отклонили до исполнения. Пользовательская шина была недоступна. Временная служба провела опыт без привилегий и внешней сети. Всеми машинами управляет одна команда.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "ee87ba27cfd304bf",
+      "source": "HX-0318 · Проверка трёх наборов данных после смены ключей",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "fed97b05eda718b5",
+      "source": "Вторая виртуальная машина Linux у другого провайдера повторила десять сценариев BOOTSTRAP-016. Сохранили все 12 открытых файлов. При совместной проверке трёх наборов программы на Go и C подтвердили 108 разных открытых ключей и 72 сеанса.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "bc44d0817d0a30e0",
+      "source": "Совместная сверка выявляет повторы между площадками. Проверка отклонила дубликат набора. Локально прошли 28 тестов.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4c9f324ef8a60067",
+      "source": "experiments/bootstrap-016/portability/three-hosts.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bbf219f5e327efa",
+      "source": "experiments/bootstrap-016/portability/second-linux/chain-1.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "90d0e146fbc53def",
+      "source": "Во время подготовки машины первое подключение завершилось по тайм-ауту. После загрузки системы подключение удалось. Все три машины под управлением одной команды. Трафика IPvX между ними не было.",
+      "context": "history.html:text:details/ul/li"
     },
     {
       "id": "8ee9b12758f1831e",
@@ -8179,11 +8309,6 @@
     {
       "id": "7ca3dcb52bae0e15",
       "source": "experiments/interop-008/transfer/test_transfer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {

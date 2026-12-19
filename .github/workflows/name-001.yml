@@ -54,6 +54,7 @@ on:
       - 'experiments/stream-016/**'
       - 'experiments/stream-017/**'
       - 'experiments/stream-018/**'
+      - 'experiments/stream-019/**'
       - 'experiments/bcp02-net-001-l/reader.py'
       - 'adapters/bcp02/requirements.lock'
       - 'experiments/bcp02-net-001-l/freshness.py'
@@ -141,6 +142,10 @@ jobs:
           python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux > "$out/three-c.json"
           cmp portability/three-hosts.json "$out/three.json"
           cmp "$out/three.json" "$out/three-c.json"
+          python3 -I -B compare16.py "$out/fourth16" portability/linux-amd64 portability/second-linux portability/third-linux > "$out/four.json"
+          python3 -I -B compare16.py "$out/reader16" portability/linux-amd64 portability/second-linux portability/third-linux > "$out/four-c.json"
+          cmp portability/four-hosts.json "$out/four.json"
+          cmp "$out/four.json" "$out/four-c.json"
           python3 -I -B repeat16.py "$out/fourth16" "$out/query15" > "$out/repeat.json"
   bootstrap-015-offline:
     runs-on: ubuntu-latest
@@ -418,6 +423,29 @@ jobs:
           for impl in c go; do
             python3 -I -S -B "$RUNNER_TEMP/review-18/check18.py" "$RUNNER_TEMP/stream-018-answers/$impl.json"
           done
+      - name: Replay STREAM-019 short transfers and check both sets of results
+        working-directory: experiments/stream-019
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          python3 -I -S -B -m unittest discover -s . -p 'test_*19.py'
+          python3 -I -S -B export19.py "$work/kits"
+          for kit in source review; do
+            unzip -q "$work/kits/stream-019-$kit.zip" -d "$work/$kit"
+            (cd "$work/$kit" && sha256sum -c SHA256SUMS.txt)
+          done
+          (cd "$work/kits" && sha256sum -c "$work/review/source.sha256")
+          python3 -I -S -B "$work/source/experiments/stream-019/build19.py" "$work/build"
+          "$work/build/group19" short > "$work/short.jsonl"
+          cmp short.jsonl "$work/short.jsonl"
+          python3 -I -B -S "$work/review/check19.py" short "$work/short.jsonl"
+          python3 -I -B -S "$work/review/check19.py" large large.jsonl
+          head -n 18 large.jsonl > "$work/overlap.jsonl"
+          cmp first-run.jsonl "$work/overlap.jsonl"
+          head -n 12 large.jsonl > "$work/one.jsonl"
+          tail -n 12 large.jsonl > "$work/two.jsonl"
+          python3 -I -B -S "$work/review/check19.py" large-1 "$work/one.jsonl"
+          python3 -I -B -S "$work/review/check19.py" large-2 "$work/two.jsonl"
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5

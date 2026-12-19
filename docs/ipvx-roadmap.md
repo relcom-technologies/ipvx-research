@@ -182,9 +182,11 @@ above 50% cache hits. This trial kept the process and target fixed.
 restarts across ten local trials. The relay retained its request budget.
 After a higher signed notice, four arrivals of the older record filled
 history without reopening traffic. Six of 12 permitted deliveries used a
-preapproved replacement relay key pair. A fresh repeat had the same
-outcomes. Time was simulated. Physical power loss, changing name records
-and a transition controlled by separate operators remain open.
+preapproved replacement relay key pair. Three additional Linux VMs
+reproduced the outcomes. The [four collections](../experiments/bootstrap-016/portability/README.md)
+contain 144 distinct public keys and 96 sessions. Time was simulated.
+No traffic passed between hosts. Physical power loss, changing name
+records and a transition controlled by separate operators remain open.
 
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
@@ -658,6 +660,16 @@ All four controls confirmed delivery. The receiver already had the file
 in every trial. No result bounds the delay before learning of a withdrawal.
 Both project responders matched 151 offline histories each.
 
+[STREAM-019](../experiments/stream-019/README.md) sent up to 32 batches
+before waiting, with one ACK per batch. At a modelled 25 ms wait, only
+width 32 completed the billion-byte object in both directions within
+the scheduled budget, including after relay loss. This left up to
+327,680 bytes unconfirmed. Of 24 large cases, 16 completed and eight
+hit the guard. All 24 short trials with a local withdrawal or unavailable
+state stopped without switching. Files and readback were real. The
+clock, permissions and loss were synthetic. A fixed group does not
+provide congestion control. No packets passed between machines.
+
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
 managed its own neighbour sessions, advertisements and route cache.
@@ -728,7 +740,7 @@ and separate administrations remain open.
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
 | 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-008](../experiments/route-008/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
-| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [STREAM-011](../experiments/stream-011/README.md), [STREAM-012](../experiments/stream-012/README.md), [STREAM-013](../experiments/stream-013/README.md), [STREAM-014](../experiments/stream-014/README.md), [STREAM-015](../experiments/stream-015/README.md), [STREAM-016](../experiments/stream-016/README.md), [STREAM-017](../experiments/stream-017/README.md), [STREAM-018](../experiments/stream-018/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [STREAM-011](../experiments/stream-011/README.md), [STREAM-012](../experiments/stream-012/README.md), [STREAM-013](../experiments/stream-013/README.md), [STREAM-014](../experiments/stream-014/README.md), [STREAM-015](../experiments/stream-015/README.md), [STREAM-016](../experiments/stream-016/README.md), [STREAM-017](../experiments/stream-017/README.md), [STREAM-018](../experiments/stream-018/README.md), [STREAM-019](../experiments/stream-019/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
 | 0.9 | [INTEROP-001](../experiments/interop-001/README.md), interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
 | 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |
@@ -755,6 +767,9 @@ without changing the status of an earlier experiment.
    first submissions have been recorded.
    The separate [local queue exercise](../experiments/stream-018/README.md#external-exercise)
    checks how a single participant releases an item under its own clock.
+   The [grouped transfer exercise](../experiments/stream-019/README.md#offline-kits)
+   separates the reproducible implementation from the reviewer's
+   arithmetic check. Running the supplied implementation tests portability.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,
