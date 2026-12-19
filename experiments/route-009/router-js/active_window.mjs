@@ -1,12 +1,13 @@
 // Fresh, offline inputs over the whole fixed session horizon.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Router } from './router.mjs';
 import { hex, sha } from './common.mjs';
 import { announcement, event, expectHold, one, pair, state } from './active_fixture.mjs';
 
 assert.equal(process.argv.length, 4, 'usage: active_window.mjs TASK LOCAL_ROUTER.wasm');
 const [task, modulePath] = process.argv.slice(2);
-const results = [];
+const seen = new Set();
 const session = reply => reply.slice(306 * 2, 338 * 2);
 
 function quiet(response, disposition = '', code = '') {
@@ -95,7 +96,7 @@ function crossed([initial, b], row) {
     const us = 400000 + (i < 200 ? i * 1000000 : 199100000);
     while (tick <= us) {
       for (const peer of [4, 13]) {
-        one(a.router.event({ node: 7, op: 'hello', peer, us: tick, frame: '' }), peer, 1);
+        one(a.dispatch({ node: 7, op: 'hello', peer, us: tick, frame: '' }), peer, 1);
         sent++;
       }
       tick += 3200000;
@@ -112,23 +113,60 @@ function crossed([initial, b], row) {
   return { sent, preferred: row.attempts, denied: 1 };
 }
 
-for (const [name, run, expected, holds] of [
+// Number each session in first-observed order. Keys, nonces, signatures
+// and actual session values are different in every case and placement.
+function capture() {
+  const events = [], ids = new Map();
+  function describe(data) {
+    if (!data) return null;
+    const raw = Buffer.from(data, 'hex');
+    const kind = raw[20];
+    assert(kind >= 1 && kind <= 4);
+    if (kind === 1) return [kind, raw.length];
+    const id = kind === 4 ? data.slice(116, 180) : session(data);
+    assert.equal(id.length, 64);
+    if (!ids.has(id)) ids.set(id, ids.size + 1);
+    return [kind, raw.length, ids.get(id), kind === 4 ? raw.readBigUInt64BE(90).toString() : null];
+  }
+  function observe(input, reply, idle) {
+    const { node, op, peer, us, frame } = input;
+    const { Ready, Probes, Disposition, Code, Frames } = reply;
+    events.push([node, op, peer, us, describe(frame), Ready, Probes, idle, Disposition, Code,
+      Frames.map(f => [f.Peer, describe(f.Frame)])]);
+  }
+  return { events, observe };
+}
+
+const cases = [
   ['discovery', discovery, 63, 2],
   ['pending', (nodes, row) => renew(nodes, row, false), 200, 3],
   ['renew', (nodes, row) => renew(nodes, row, true), 200, 200],
   ['crossed', crossed, 200, 0],
-]) {
-  const row = { name, attempts: 0, holds: 0 };
-  try {
-    Object.assign(row, run(pair(task, modulePath, 0), row));
-    assert.equal(row.attempts, expected);
-    assert.equal(row.holds, holds);
-    row.result = 'complete';
-  } catch (error) {
-    if (error.message !== 'guest step failed') throw error;
-    row.result = 'terminal';
-    process.exitCode = 1;
+];
+const results = [], placements = ['wasm/wasm', 'wasm/js', 'js/wasm', 'js/js'];
+for (const [name, run, expected, holds] of cases) {
+  let baseline;
+  for (const placement of placements) {
+    const implementation = node => placement.split('/')[node === 7 ? 0 : 1] === 'js' ? Router : null;
+    const { events, observe } = capture();
+    const row = { name, attempts: 0, holds: 0 };
+    try {
+      Object.assign(row, run(pair(task, modulePath, 0, { implementation, observe, seen }), row));
+      assert.equal(row.attempts, expected);
+      assert.equal(row.holds, holds);
+      if (baseline) assert.deepEqual(events, baseline);
+      else baseline = events;
+      row.events = events.length;
+      row.digest = hex(sha(Buffer.from(JSON.stringify(events))));
+      row.result = 'complete';
+    } catch (error) {
+      console.error(name, placement, 'after', events.length, 'events');
+      throw error;
+    }
+    if (placement === placements[0]) results.push(row);
+    else assert.deepEqual(row, results.at(-1));
   }
-  results.push(row);
 }
-console.log(JSON.stringify({ module_sha256: hex(sha(readFileSync(modulePath))), results }, null, 2));
+assert.equal(seen.size, 1344);
+console.log(JSON.stringify({ module_sha256: hex(sha(readFileSync(modulePath))),
+  placements, public_keys: seen.size, results }, null, 2));

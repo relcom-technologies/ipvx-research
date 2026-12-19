@@ -5,7 +5,7 @@ import { ActiveRouter } from './active_router.mjs';
 import { Registry, cat, hex, u8, u64, zero } from './common.mjs';
 import { control, ROUTE, routeInput, signature } from './wire.mjs';
 
-export function pair(task, modulePath, at) {
+export function pair(task, modulePath, at, { implementation, observe, seen } = {}) {
   const keys = new Map();
   const roster = Array.from({ length: 42 }, (_, i) => {
     const signing = generateKeyPairSync('ed25519');
@@ -13,16 +13,26 @@ export function pair(task, modulePath, at) {
     return [signing, generateKeyPairSync('x25519')].map(p =>
       hex(Buffer.from(p.publicKey.export({ format: 'jwk' }).x, 'base64url')));
   });
+  if (seen) for (const key of roster.flat()) {
+    assert(!seen.has(key), 'public key reused across cases');
+    seen.add(key);
+  }
   const registry = new Registry(task, roster);
   function launch(node, us, recovering) {
-    const router = new ActiveRouter(registry, node, keys.get(node), recovering, us, roster, modulePath);
-    router.event({ node, op: 'boot', peer: 0, us, frame: '' });
-    return { router, node, registry, keys, restart: boot => launch(node, boot, true) };
+    const Device = implementation?.(node) ?? ActiveRouter;
+    const router = new Device(registry, node, keys.get(node), recovering, us, roster, modulePath);
+    function dispatch(input) {
+      const response = router.event(input);
+      observe?.(input, response, router.idle);
+      return response;
+    }
+    dispatch({ node, op: 'boot', peer: 0, us, frame: '' });
+    return { router, node, registry, keys, dispatch, restart: boot => launch(node, boot, true) };
   }
   return [7, 13].map(node => launch(node, at, false));
 }
-export function event({ router, node }, us, frame) {
-  return router.event({ node, op: frame ? 'rx' : 'hello', peer: 20 - node, us, frame: frame ?? '' });
+export function event({ dispatch, node }, us, frame) {
+  return dispatch({ node, op: frame ? 'rx' : 'hello', peer: 20 - node, us, frame: frame ?? '' });
 }
 export function one(response, peer, kind) {
   assert.equal(response.Disposition, '');

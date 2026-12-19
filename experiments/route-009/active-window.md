@@ -84,3 +84,32 @@ respectively. Require four superseded decisions across the first
 two cases, 200 direct returns across the middle two, and a final
 spacing refusal in the fourth. The bounds assume one timer per
 eligible port per tick and the specified queue behaviour.
+
+## First complete run and comparison plan
+
+Build `cbd15e2731986f0488fcabfd6b3e7e1486b833c9` produced
+246,305 bytes with SHA-256
+`0807f8141cb648c75f820dded1a4491e176e4dbd9bf7d5968423e733d25a1034`.
+The [four completed cases](active-window-repeat.json) matched the revised
+prediction. All 48 clock results and the 48 signed admissions matched
+the earlier image. The full HELLO table still allowed verification of
+the final spacing refusal. At most 200 CHALLENGE entries were exercised
+in one instance. The capacity of that second table is 326 by construction.
+
+Before the next run, compare the same four inputs under each of four
+placements, in node order 7 and 13. Use two WebAssembly guests, each
+mixed pairing with the [JavaScript implementation](router-js/router.mjs)
+and two JavaScript routers. Expect identical ordered events per case,
+including every component boot, and 1,344 distinct public keys over
+16 cases. These tests use new in-memory instances for reboots. They
+do not measure shutdown of operating system processes.
+
+For each event compare node, operation, peer, microseconds, input,
+readiness, probe list, idle flag, disposition, code and ordered outputs
+with their peers. Represent a frame by its kind and byte length, adding
+session ordinal and sequence for ROUTE and session ordinal and null
+for replies. Number session IDs starting at 1 in order of appearance
+across both peers, input before output. Compare the arrays directly
+and report SHA-256 of their compact JSON for repeatability. Do not
+compare fresh signatures or random bytes for equality across runs.
+Both implementations and test drivers belong to the same operator.
