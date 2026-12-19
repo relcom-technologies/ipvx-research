@@ -23,6 +23,7 @@ RECOVERY = "experiments/interop-005/cases.json"
 RECOVERY_DIGEST = "68cea2a357de6a943b041836b50476c0c3274a41e5fe1e09ccbc263eec9da0d2"
 NOTES = (
     "experiments/interop-005/README.md",
+    "experiments/stack-012/README.md",
     "experiments/bootstrap-006/README.md",
     "experiments/interop-004/README.md",
     "experiments/bootstrap-005/README.md",

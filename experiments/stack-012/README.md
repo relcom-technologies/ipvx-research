@@ -52,3 +52,97 @@ unexpected result, retain the failure and record a revised hypothesis
 before another measurement. This test makes no timing claim. It does
 not examine actual links, full relay restart, restored source snapshots,
 multi-operator agreement, setup through the gate or height-three revocation.
+
+## Results on 2026-12-19 UTC
+
+The [procedure](https://github.com/relcom-technologies/ipvx-research/tree/4ad6ea5685365591a232042eec802e81573b3b22/experiments/stack-012)
+preceded the [implementation](https://github.com/relcom-technologies/ipvx-research/tree/5d7aa1691341299e57bd0af1496806a3f99f6cd9/experiments/stack-012).
+On macOS ARM64, Python 3.13.1 ran the source, relay and endpoints.
+The separate decision process ran Python or Go 1.26.4. The two
+[observation files](evidence/results.json) matched, SHA-256
+`2a4b48f248ffefea041a3409fd9f5f62d332f913f89142f4e63a0a8f1bd71415`.
+The [log](evidence/run.log) lists both runs. Repeating the procedure
+with fresh sessions reproduced the same counters and decisions.
+
+| Observation per seven trials | Python port | Go port |
+|---|---:|---:|
+| Calls admitted to BCP | 10 | 10 |
+| Packets verified and decrypted at B | 5 | 5 |
+| Bytes written to the sink | 5,135 | 5,135 |
+| Distinct queued frames discarded | 5 | 5 |
+| Further attempts with already discarded tickets | 4 | 4 |
+| Ingress attempts denied before BCP | 10 | 10 |
+| Extra bytes during refusals | 0 | 0 |
+| Competing appends refused during admission and transmission | 15 | 15 |
+
+Each permitted packet occupied 1,027 bytes on each simulated hop.
+These lengths include the test Ethernet header, not a physical preamble
+or frame check sequence. The payload after decryption matched the
+original datagram. The [fixture](relay_fixture.py) builds two fresh
+sessions and a signed route. The source and port operate separately
+from the forwarding process's own preloaded D2 state. No external
+interface was opened.
+
+In a block record, `ticket` means that the harness presented a queue
+key and `ingress` means it also tried a previously unprocessed packet.
+The first WAIT_SYNC in each conflict trial cleared a real queued frame.
+REJECT after reconciliation and after reopening prevented reuse of the
+same discarded key. The source can independently refuse a known conflict.
+The observed result is the combined decision at the relay boundary.
+For expiry the harness created the input while the route was still
+fresh and presented it at T + 1801.
+
+## Relay rule under test
+
+1. Hold the source lock while comparing its acknowledged sequence and
+   digest with the local port at the trusted observation time. Refuse
+   unless the allowed identity also matches the relay's verified head.
+2. Keep the lock through ordinary admission. Associate a pending output
+   with the source binding, sequence, digest, head, peer and exact bytes.
+   Only this test relay may access its local queue. A ticket can name
+   one output and gives no permission to transmit it.
+3. At transmission, obtain a fresh observation and check the same
+   binding. Keep exclusion through the sink call. Discard changed
+   outputs, including one whose sequence advanced without a head change.
+   Clear the queue on loss of trust or a failed observation. Propagate
+   application errors. Check the clock even if a prior read succeeded.
+
+The [gate](gate.py) is an offline integration with one relay loop.
+The source is local to that loop. A lock contender here is a second
+open handle in the same process. No guarantee covers a source restored
+to an earlier snapshot, unsaved observations, queued bytes already
+passed to a driver, physical links, or packets outside this gate.
+These results do not replace the scheduled network measurements.
+
+## Reproduction
+
+Use macOS or Linux and the dependencies of
+[BOOTSTRAP-006](../bootstrap-006/README.md#reproduction).
+Run from the root with a local Go toolchain and the Python dependencies
+installed. The command interrupts only its own disposable children.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/stack-012
+python3 -B -m unittest discover -s "$lab" -v
+python3 -I -B "$lab/exercise_relay.py" "$out/results" > "$out/run.log"
+cmp "$out/run.log" "$lab/evidence/run.log"
+for worker in python go; do
+  cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+done
+```
+
+## Additional checks defined after the seven trials
+
+The long T + 1801 pause overlaps several deadlines. It shows a refusal
+before packet admission. A queue can also outlive a DATA packet or its
+outgoing session while D2 stays valid. For this follow-up, hold D2
+constant with the Python receiver. Prepare a ticket at T + 1 and try
+transmission at T + 61 (the inclusive DATA limit) and T + 62 in
+separate trials. Check loss of the outgoing session, replacement of
+the local link identifier, and expiry of the monotonic session timer
+with UTC unchanged. Require one verified delivery at the inclusive
+limit and zero writes in each other trial. With two queued frames,
+require both to be discarded on a change of source sequence. Preserve
+any first failure before correcting the implementation.

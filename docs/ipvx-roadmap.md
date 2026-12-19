@@ -114,7 +114,13 @@ The [additional controls](../experiments/bootstrap-006/README.md#follow-up-contr
 require a fresh channel after timeout and preserve time during a backlog.
 Restoring only the source to a snapshot taken before an unsent conflict
 can still erase that conflict. An independent record is needed to detect it.
-The source and the Ethernet actors have not yet been integrated.
+
+[STACK-012](../experiments/stack-012/README.md) held the source lock
+through admission and emission on one Python relay with an in-memory
+Ethernet sink. With each port reader, five fresh packets reached the
+destination and five distinct queued outputs were discarded. No bytes
+escaped during the refusals. Applying the same checks to real interfaces,
+control traffic and later revocations remains open.
 
 [INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
 histories across 68 process sessions. Both local readers matched all

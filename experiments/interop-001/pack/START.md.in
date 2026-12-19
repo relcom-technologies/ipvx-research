@@ -60,6 +60,10 @@ Keep the five scores separate. Document who wrote the implementation.
 
 ## Further experiments
 
+For [STACK-012](experiments/stack-012/README.md) build a local relay.
+Count bytes actually emitted after a conflict, including packets
+prepared before the conflict. Keep this outside the five scores.
+
 After preserving your first answers, try [the process restart plan](experiments/bootstrap-005/README.md).
 Use your own journal and a disposable test directory. Record the last
 durable decision on both sides of each interrupted write. Keep these

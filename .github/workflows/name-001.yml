@@ -26,6 +26,7 @@ on:
       - 'experiments/stack-009/**'
       - 'experiments/stack-010/**'
       - 'experiments/stack-011/**'
+      - 'experiments/stack-012/**'
       - 'experiments/compact-001/window.json'
       - '.github/workflows/name-001.yml'
 permissions: {contents: read}
@@ -91,6 +92,16 @@ jobs:
           python3 -I -B "$lab/replay.py" "$out/answers"
           for worker in python go; do
             cmp "$out/answers/$worker.json" "$lab/oracle.json"
+          done
+      - name: Verify the relay queue and port under interruptions
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../stack-012
+          python3 -I -B "$lab/exercise_relay.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
           done
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |

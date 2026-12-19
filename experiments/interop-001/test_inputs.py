@@ -27,7 +27,10 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 73)
+            self.assertEqual(len(set(z.namelist())), 74)
+            self.assertIn("experiments/stack-012/README.md", z.namelist())
+            self.assertFalse(any(name.startswith("experiments/stack-012/evidence/")
+                                 for name in z.namelist()))
             self.assertIn("experiments/bootstrap-006/README.md", z.namelist())
             self.assertFalse(any(name.startswith("experiments/bootstrap-006/evidence/")
                                  for name in z.namelist()))
