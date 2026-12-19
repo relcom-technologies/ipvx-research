@@ -460,8 +460,10 @@ virtual Ethernet and used its file metadata and keys for bulk traffic.
 After a relay stopped midway through each 1,000,000,000-byte transfer,
 Go and Python recovered in 1.005280 and 1.004191 seconds. The driver
 verified both complete files. All four short trials also passed. One
-controller issued grants. Live withdrawal during an IXO3 transfer and
-independent device interoperability remain untested.
+controller issued grants. The [vendor replay](../experiments/stream-007/replay.md)
+provides six control captures and their bulk samples. From these inputs
+the four short files can be reconstructed in full. Only 33,280 distinct
+bytes per large file were captured. The replay has no score.
 
 [STREAM-008](../experiments/stream-008/README.md) proposes a fixed
 seven-second receiver window after the final primary ACK. With live
@@ -474,8 +476,16 @@ logical time. Elapsed-time operation still needs separate measurement.
 renewal after a signed synthetic change on 42 in-memory BCP cores.
 All twelve old grants became unusable. Preserving both rights allowed
 four fresh grants. Withdrawing either direction denied all eight
-renewal attempts. Propagation to active IXO3 workers, refusal of held
-traffic and the delay from a real registry change remain unmeasured.
+renewal attempts. That experiment ended at the controller.
+
+[STREAM-010](../experiments/stream-010/README.md) delivered signed
+changes to fourteen active IXO3 workers over private Ethernet in 24
+scheduled trials. In eight controls the same queues resumed under
+fresh grants and both endpoints verified the file. All sixteen
+withdrawals stopped the held DATA or ACK within 7,606 µs of the
+start of local signing. A receiver can already hold bytes that the
+sender has no confirmation for. Concurrent changes, missing notices,
+real registry finality and independent operators remain open.
 
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
@@ -547,7 +557,7 @@ and separate administrations remain open.
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
 | 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-008](../experiments/route-008/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
-| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
 | 0.9 | [INTEROP-001](../experiments/interop-001/README.md), interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
 | 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |

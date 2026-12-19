@@ -30,6 +30,7 @@ on:
       - 'experiments/stream-006/**'
       - 'experiments/stream-007/**'
       - 'experiments/stream-009/**'
+      - 'experiments/stream-010/**'
       - 'experiments/bootstrap-001/**'
       - 'experiments/bootstrap-002/**'
       - 'experiments/bootstrap-003/**'
@@ -89,6 +90,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/stream-005 -v
       - run: python3 -B -m unittest discover -s experiments/stream-007 -v
       - run: python3 -B -m unittest discover -s experiments/stream-009 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-010 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-002 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-003 -v
