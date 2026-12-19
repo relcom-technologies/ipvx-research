@@ -288,6 +288,7 @@ jobs:
           done
           python3 -IB "$out/rejoin-reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/rejoin.json"
           python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/rejoin.json"
+          python3 -ISB "$lab/rejoin_order.py" "$out/rejoin-task" "$out/mixed" "$out/singles"
   route-009-active:
     runs-on: ubuntu-latest
     timeout-minutes: 15

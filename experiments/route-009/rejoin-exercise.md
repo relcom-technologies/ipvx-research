@@ -31,6 +31,27 @@ together once. Retain the roster and checkpoint throughout the
 case. Give routers no schedule, mode, timing label or advance
 notice of a stop.
 
+## Order at equal timestamps
+
+These are rules for reproducing this queue's test schedule. The router
+reacts to delivered events in order. It may not plan its own deliveries.
+
+- Unless PATHS.md specifies an omission or the CHALLENGE delay below
+  applies, delivery happens at the send time on every hop. The receive
+  time of the omitted send is -1. No more hops follow on that leg.
+- During initial discovery, finish HELLO, CHALLENGE and CONFIRM on
+  each listed link before starting the next. At each full announcement
+  propagate from 1 to 2 along the entire path, then from 2 to 1.
+- For each successful DATA leg, send one RECEIPT on its reverse path,
+  including when a retry repeats an already delivered block. Finish
+  the first block 0 exchange before starting the second.
+- Recovery is different from initial discovery. At 5775000 send the
+  first HELLO and its peer's CHALLENGE, then the second HELLO and
+  its peer's CHALLENGE. Hold both CHALLENGE deliveries for 100
+  microseconds. At 5775100 deliver the first CHALLENGE, CONFIRM and
+  short ROUTE, then the second such group. The two HELLOs and the
+  short returns have no additional delay.
+
 ## Restart one child
 
 Follow the schedule through block 7, including the controller's
@@ -66,8 +87,8 @@ supplies all timers, incoming frames and route announcements.
 - At 6000000 in `early` or 6750000 in `late`, fresh full
   announcements traverse the primary in both directions.
 - At 6125000 block 10 uses the primary in `early` and the backup
-  in `late`. At 6500001 each endpoint checks primary availability
-  locally without sending a frame.
+  in `late`. At 6500001 both endpoints check both paths locally
+  without sending a frame.
 - At 6875000 block 11 travels on the primary. At 7000000 the
   opposite endpoint sends its block 1 on the primary.
 
@@ -78,11 +99,10 @@ The final object has exactly ten fields, `done`, `mode`, `timing`,
 and `available`. Require `done` to be true and check the mode and
 timing. The main object has 12 blocks of 208 bytes. Its byte count
 and SHA-256 are `size` and `content`. The two reverse blocks are
-separate. The boolean
-`available` reports whether the primary was available at 6500001.
+separate. The boolean `available` reports whether both endpoints
+could select the primary at 6500001.
 Check `evidence` against SHA-256 of the exact recording including
-the final LF.
-Send no reply. Require EOF, queue exit zero and clean exits from
+the final LF. Send no reply. Require EOF, queue exit zero and clean exits from
 all four live routers while ready and idle.
 
 Keep first outcomes, failures and local process observations as in
