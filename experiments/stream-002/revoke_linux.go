@@ -24,6 +24,7 @@ type policyWorker struct {
 	held            [][]byte
 	egress          *Port
 	outstanding     *lane
+	repair          repairState
 }
 
 func exactHex(s string, size int) []byte {
@@ -61,6 +62,12 @@ func (a *actor) revocationTrial(d *json.Decoder) {
 		must(out.Encode(map[string]any{
 			"status": status, "us": w.now(), "revision": gate.Revision(), "bytes": w.log.Bytes,
 		}))
+		if w.Profile == "STREAM-005" && s.Op == "hold" && status == "ok" {
+			// Complete the local wait and decision before decoding any more commands.
+			w.settle()
+			_, err := fmt.Println("SETTLED")
+			must(err)
+		}
 		if s.Op == "finish" {
 			return
 		}
@@ -75,10 +82,18 @@ func (w *policyWorker) assigned(id int) *lane {
 
 func (w *policyWorker) permitted(l *lane) bool {
 	w.check(l)
-	return w.gate.Allowed()
+	return !w.repair.window.expired && w.gate.Allowed()
 }
 
 func (w *policyWorker) execute(s policyStep) string {
+	if w.repair.decision != "" && !w.repair.collected {
+		demand(s.Op == "collect", "uncollected repair outcome")
+		w.repair.collected = true
+		return w.repair.decision
+	}
+	if w.repair.window.expired && s.Op != "probe" && s.Op != "finish" {
+		return "denied"
+	}
 	switch s.Op {
 	case "start":
 		for _, l := range w.Lanes {
@@ -105,8 +120,12 @@ func (w *policyWorker) execute(s policyStep) string {
 	case "pass", "hold":
 		demand(w.Node > 2 && len(w.held) == 0, "busy relay")
 		w.transit(w.assigned(s.Lane), s)
+		if s.Op == "hold" && w.Profile == "STREAM-005" {
+			w.repair.window.queued = w.now()
+			w.log.Events["queued"] = w.repair.window.queued
+		}
 	case "release":
-		demand(w.Node > 2 && len(w.held) != 0 && w.gate.Revision() == 2, "no pending decision")
+		demand(w.Profile == "STREAM-004" && w.Node > 2 && len(w.held) != 0 && w.gate.Revision() == 2, "no pending decision")
 		l := w.Lanes[0]
 		if !w.permitted(l) {
 			w.log.Events["refused"] = w.now()
@@ -127,7 +146,14 @@ func (w *policyWorker) execute(s policyStep) string {
 		w.seen[l.ID] = true
 	case "update":
 		return w.observe(w.assigned(s.Lane))
+	case "omit", "back":
+		return w.repairNotice(s)
 	case "probe":
+		if w.repair.window.expired {
+			_, err := w.gate.Install(w.initial)
+			demand(err != nil && w.gate.Revision() == 1 && !w.permitted(w.Lanes[0]), "revived queue")
+			return "expired"
+		}
 		demand(w.gate.Revision() == 2, "premature probe")
 		before := w.gate.Allowed()
 		_, err := w.gate.Install(w.initial)
@@ -164,16 +190,21 @@ func (w *policyWorker) announce(l *lane, out *Port) {
 	w.write(l, out, frame)
 }
 
-func (w *policyWorker) observe(l *lane) string {
-	demand(w.Node != w.Source && !w.seen[l.ID], "unexpected update")
-	p := l.Ports[0]
-	w.awaitFrame(l, p)
+func (w *policyWorker) readRevision(l *lane, p *Port) []byte {
 	frame, err := p.receive(w.buf[:])
 	must(err)
 	w.check(l)
 	raw, err := ReadNotice(p.in, frame)
 	must(err)
 	w.sample(Record{}, frame)
+	return raw
+}
+
+func (w *policyWorker) observe(l *lane) string {
+	demand(w.Node != w.Source && !w.seen[l.ID], "unexpected update")
+	p := l.Ports[0]
+	w.awaitFrame(l, p)
+	raw := w.readRevision(l, p)
 	w.seen[l.ID] = true
 	if w.gate.Revision() == 2 {
 		// The second route must deliver the identical signed projection.
@@ -183,11 +214,21 @@ func (w *policyWorker) observe(l *lane) string {
 	mode := w.install(raw)
 	if w.Node > 2 {
 		w.announce(l, l.Ports[1])
+	} else if w.Profile == "STREAM-005" {
+		other := w.assigned(1 - l.ID)
+		w.announce(other, other.Ports[0])
+		w.seen[other.ID] = true
 	}
 	return mode
 }
 
 func (w *policyWorker) finish() string {
+	if w.repair.window.expired {
+		demand(w.Node > 2 && w.repair.collected && len(w.held) == 0 && w.gate.Revision() == 1, "invalid expiry")
+		w.log.Status = "expired"
+		w.save()
+		return w.log.Status
+	}
 	demand(w.gate.Revision() == 2 && len(w.held) == 0, "incomplete policy exercise")
 	for _, l := range w.Lanes {
 		demand(w.seen[l.ID], "missing notice")
@@ -195,7 +236,10 @@ func (w *policyWorker) finish() string {
 	if w.sink != nil {
 		must(w.sink.Close())
 	}
-	if w.gate.Allowed() {
+	if w.Profile == "STREAM-005" && w.gate.Allowed() && w.Node <= 2 && w.log.Bytes < w.Total {
+		w.log.Status = "incomplete"
+		w.log.Digest = ""
+	} else if w.gate.Allowed() {
 		if w.Node <= 2 {
 			demand(w.outstanding == nil && w.log.Bytes == w.Total && w.log.Digest == w.Hash, "incomplete endpoint")
 		}

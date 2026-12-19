@@ -17,19 +17,24 @@ from capture_reader import bounded, document
 from verify_mesh import equal
 
 
-def records(case, source, active, hold, mode):
+def envelope(case, source, profile):
     limits = {"control.json": 1 << 20, "control.pcap": 8_000_000, "run.json": 65536,
               **{f"node-{n}.json": 262144 for n in NODES}}
     report = document(bounded(case/"report.json", 65536))
     fields(report, "schema source total all_carrier no_ip links_removed files links "
                    "elapsed_us user_us system_us peak_child_kib")
     numbers(report, "elapsed_us user_us system_us peak_child_kib source total")
-    check(report["schema"] == "STREAM-004/supervisor/1" and report["source"] == source and
+    check(report["schema"] == profile+"/supervisor/1" and report["source"] == source and
           report["total"] == TOTAL and report["elapsed_us"] < 75_000_000 and
           all(report[k] is True for k in ("all_carrier", "no_ip", "links_removed")), "supervision")
     files = {p: bounded(case/p, cap) for p, cap in limits.items()}
     equal(report["files"], {p: sha256(v).hexdigest() for p, v in files.items()}, "file hashes")
-    run = document(files["run.json"])
+    rows = {n: document(files[f"node-{n}.json"]) for n in NODES}
+    return report, document(files["run.json"]), rows
+
+
+def records(case, source, active, hold, mode):
+    report, run, rows = envelope(case, source, "STREAM-004")
     fields(run, "schema source active hold mode initial deadline calls issued_us ready_us "
                 "revision size reopened complete done_us")
     numbers(run, "source active deadline issued_us ready_us size done_us")
@@ -39,7 +44,6 @@ def records(case, source, active, hold, mode):
     size = TOTAL if mode == "keep" else (2 if hold == "data" else 3)*BATCH
     check(run["size"] == size and run["reopened"] == sha256(bytes(i % 251 for i in range(size))).hexdigest(),
           "reopened object")
-    rows = {n: document(files[f"node-{n}.json"]) for n in NODES}
     for n, r in rows.items():
         full = mode == "keep" and n <= 2
         fields(r, "node status start_us end_us bytes duplicates events ports samples "
@@ -54,8 +58,7 @@ def records(case, source, active, hold, mode):
     return report, run, rows
 
 
-def replay(args, control, lanes, run, rows):
-    source, active, hold, mode = args
+def admission(source, mode, control, lanes, run):
     grants = control["renewals"]
     check([g["index"] for g in grants] == [0, 1], "grant schedule")
     deadline = min(g["start_us"] for g in grants)+4_500_000
@@ -70,6 +73,12 @@ def replay(args, control, lanes, run, rows):
     gates = {n: Gate(source, pair, base, PUBLIC) for n in NODES}
     for gate in gates.values():
         check(gate.install(initial) == "base" and gate.allowed, "initial admission")
+    return initial, revision, gates, last, deadline
+
+
+def replay(args, control, lanes, run, rows):
+    source, active, hold, mode = args
+    initial, revision, gates, last, deadline = admission(source, mode, control, lanes, run)
     position = {n: 0 for n in NODES}
     origin = run["issued_us"]
     times = {}

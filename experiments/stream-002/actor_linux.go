@@ -102,7 +102,7 @@ func (a *actor) now() uint64 {
 func (a *actor) setup() {
 	demand(a.Fault == "" || a.Node == 7, "unexpected fault instruction")
 	demand(a.Profile == "" || a.Profile == "STREAM-003" && a.Node == 1 ||
-		a.Profile == "STREAM-004" && a.Fault == "", "unexpected endpoint profile")
+		(a.Profile == "STREAM-004" || a.Profile == "STREAM-005") && a.Fault == "", "unexpected endpoint profile")
 	demand(a.Total >= 40961 && a.Total <= wireLimit && a.Source >= 1 && a.Source <= 2 && a.Node >= 1 && a.Node <= 42, "config")
 	a.checksum = readKey(a.Hash)
 	a.log.Node = a.Node
@@ -397,7 +397,7 @@ func main() {
 	a := new(actor)
 	must(d.Decode(&a.config))
 	a.setup()
-	if a.Profile == "STREAM-004" {
+	if a.Profile == "STREAM-004" || a.Profile == "STREAM-005" {
 		a.revocationTrial(d)
 		return
 	}

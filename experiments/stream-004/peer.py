@@ -32,7 +32,9 @@ class Worker:
         self.sender = config["Source"] == 2
         self.lanes = config_lanes(config)
         self.total = config["Total"]
-        require(self.total == 40961 and config["Node"] == 2 and config["Profile"] == "STREAM-004")
+        require(self.total == 40961 and config["Node"] == 2
+                and config["Profile"] in ("STREAM-004", "STREAM-005"))
+        self.echo = config["Profile"] == "STREAM-005"
         self.digest = key(config["Hash"])
         self.origin = config["Origin"]
         self.receiver = None if self.sender else Receiver(file, self.total, self.digest)
@@ -118,7 +120,9 @@ class Worker:
             raise ValueError("accepted stale projection")
         if op == "finish":
             require(self.gate.revision == 2)
-            if self.gate.allowed:
+            if self.gate.allowed and self.position < self.total and self.echo:
+                require(self.sender or not self.receiver.verified)
+            elif self.gate.allowed:
                 require(self.position == self.total and self.pending is None)
                 require(self.sender or self.receiver.verified)
             else:
@@ -134,6 +138,10 @@ class Worker:
             frame = self.read(lane)
             status = self.install(extract(lane.rx, frame))
             lane.rx.record(frame)
+            if self.echo:
+                require(status != "duplicate")
+                other = self.lanes[1-lane.id]
+                self.send(other, notice(other.tx, self.update), admin=True)
             return status
         if not self.gate.allowed:
             return "denied"
@@ -169,11 +177,13 @@ class Worker:
         end = self.now()
         usage = resource.getrusage(resource.RUSAGE_SELF)
         status = "complete" if self.gate.allowed else "revoked"
+        if self.echo and self.gate.allowed and self.position < self.total:
+            status = "incomplete"
         report = dict(node=2, status=status, events=self.events, start_us=self.start, end_us=end,
                       user_us=int(usage.ru_utime*1e6), system_us=int(usage.ru_stime*1e6),
                       rss_kib=usage.ru_maxrss, bytes=self.position, duplicates=0, samples=self.samples,
                       ports=[lane.report() for lane in self.lanes])
-        if self.gate.allowed:
+        if status == "complete":
             report["digest"] = self.digest.hex()
         for lane in self.lanes:
             lane.sock.close()

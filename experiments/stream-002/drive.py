@@ -146,7 +146,7 @@ def supervise(source, total, mode="", *, withdrawal=None):
     if mode:
         report["schema"] = "STREAM-003/supervisor/1"
     if withdrawal:
-        report["schema"] = "STREAM-004/supervisor/1"
+        report["schema"] = ("STREAM-005" if len(withdrawal) == 5 else "STREAM-004")+"/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
         for proto, ports in [(0x88b5, PAIRS), (0x88b5, PAIRS), (0x88b6, assigned(source))]:
@@ -176,7 +176,7 @@ def supervise(source, total, mode="", *, withdrawal=None):
         check(all(min(v)>=0 and v[-2:] == [0, 0] for v in report["links"].values()), "kernel loss")
         Path("transfer.pcap").rename("control.pcap")
         expected_size = total
-        if withdrawal and withdrawal[3] != "keep":
+        if withdrawal and (withdrawal[3] != "keep" or withdrawal[4:] == ("both",)):
             expected_size = 20480 if withdrawal[2] == "data" else 30720
         check(Path("received.bin").stat().st_size == expected_size, "object missing")
         report.update(no_ip=True, all_carrier=True)
