@@ -3,6 +3,7 @@
 The header envelopes and elapsed times are synthetic. Signing keys are public
 test vectors. No Sepolia requests, real Ether, sockets or capture claims.
 """
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -35,6 +36,31 @@ from state_pipe import PipePort, Publisher, SIZE
 
 HERE = Path(__file__).resolve().parent
 A, R, B = 1, 2, 3
+
+
+@contextmanager
+def fixture_process(args, inherited):
+    code = ("import sys; sys.path.insert(0,sys.argv.pop(1)); "
+            "import runpy; runpy.run_module('pipe_fixture', run_name='__main__')")
+    child = subprocess.Popen([sys.executable, "-B", "-c", code, str(HERE), *map(str, args)],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             cwd=HERE.parents[1], pass_fds=tuple(inherited))
+    try:
+        yield child
+    finally:
+        child.stdin.close()
+        if child.poll() is None:
+            child.kill()
+        child.wait(timeout=10)
+        child.stdout.close()
+
+
+def drive(child, message):
+    child.stdin.write(json.dumps(message).encode("ascii") + b"\n")
+    child.stdin.flush()
+    if not select.select([child.stdout], [], [], 10)[0]:
+        raise TimeoutError("state process did not reply")
+    return child.stdout.readline(200).decode("ascii").strip()
 
 
 class Registry(LightChain):
@@ -292,36 +318,19 @@ class CumulativeCases(unittest.TestCase):
         for read_fd, _ in ends:
             self.addCleanup(os.close, read_fd)
         outputs = [write_fd for _, write_fd in ends]
-        code = "import sys; sys.path.insert(0,sys.argv.pop(1)); import runpy; runpy.run_module('pipe_fixture', run_name='__main__')"
         try:
-            child = subprocess.Popen([sys.executable, "-B", "-c", code, str(HERE), *map(str, outputs)],
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     cwd=HERE.parents[1], pass_fds=outputs)
+            child = self.enterContext(fixture_process(outputs, outputs))
         finally:
             for fd in outputs:
                 os.close(fd)
 
-        def finish():
-            child.stdin.close()
-            child.stdout.close()
-            if child.poll() is None:
-                child.kill()
-            child.wait(timeout=10)
-        self.addCleanup(finish)
-
-        def drive(message):
-            child.stdin.write(json.dumps(message).encode('ascii') + b"\n")
-            child.stdin.flush()
-            self.assertTrue(select.select([child.stdout], [], [], 10)[0], "reader timeout")
-            return child.stdout.readline(200).decode("ascii").strip()
-
-        key = bytes.fromhex(drive(self.data))
+        key = bytes.fromhex(drive(child, self.data))
         for peer, (fd, _) in zip((A, R, B), ends):
             x.nodes[peer].adapter = PipePort(fd, key, self.chain.binding, self.chain.selection,
                                              wall=lambda: x.now, monotonic=lambda: elapsed)
 
         def update(head, syncing=False):
-            reply = drive([x.now, elapsed, head, syncing, False])
+            reply = drive(child, [x.now, elapsed, head, syncing, False])
             self.assertEqual(reply, self.chain.points[head].encode().hex())
             for peer in (A, R, B):
                 self.assertEqual(x.state(peer).latest.checkpoint, self.chain.points[head])
@@ -356,7 +365,7 @@ class CumulativeCases(unittest.TestCase):
                 update(head)
                 self.refusal("KEY_REVOKED" if head == 4 else "POLICY_DENIED",
                              x.receive, R, B if head == 2 else A, probe, stage)
-            self.assertEqual(drive([x.now, elapsed, 4, True, True]), "STATE_UNAVAILABLE")
+            self.assertEqual(drive(child, [x.now, elapsed, 4, True, True]), "STATE_UNAVAILABLE")
             self.assertEqual(child.wait(timeout=5), 0)
             for peer in (A, R, B):
                 self.refusal("STATE_UNAVAILABLE", x.state, peer)
@@ -365,6 +374,56 @@ class CumulativeCases(unittest.TestCase):
             elapsed += delta
             for peer in (A, R, B):
                 self.refusal("STATE_STALE", x.state, peer)
+
+    def test_separate_cores_at_each_possible_fanout_stop(self):
+        chain = self.chain
+        first, second = chain.points[1:3]
+        now = self.cycle.now
+        for stopped in (None, A, R, B):
+            with self.subTest(stopped=stopped), ExitStack() as children:
+                reads, writes = [], []
+                with ExitStack() as parent_fds:
+                    for _ in (A, R, B):
+                        r, w = os.pipe()
+                        parent_fds.callback(os.close, r)
+                        parent_fds.callback(os.close, w)
+                        reads.append(r)
+                        writes.append(w)
+                    source = children.enter_context(fixture_process(writes, writes))
+                    public = drive(source, self.data)
+                    peers = {}
+                    for nft, fd in zip((A, R, B), reads):
+                        peer = children.enter_context(fixture_process(["--peer", fd], [fd]))
+                        config = dict(public=public, profile=chain.binding.profile.hex(),
+                                      binding=chain.binding.fingerprint.hex(), local_nft=nft,
+                                      nfts=chain.selection.nfts, edges=[e.hex() for e in chain.selection.edges],
+                                      connections=[c.hex() for c in chain.selection.connections])
+                        self.assertEqual(drive(peer, config), "ready")
+                        peers[nft] = peer
+                self.assertEqual(drive(source, [now, 0, 1, False, False]), first.encode().hex())
+                for peer in peers.values():
+                    # The prior lease still permits a normal read at t=5.
+                    for elapsed in (0, 5):
+                        self.assertEqual(json.loads(drive(peer, [now + elapsed, elapsed])),
+                                         ["ACCEPT", first.number, first.number])
+                if stopped is not None:
+                    departed = peers.pop(stopped)
+                    departed.stdin.close()
+                    self.assertEqual(departed.wait(timeout=10), 0)
+                reply = drive(source, [now + 5, 5, 2, False, True])
+                if stopped is None:
+                    self.assertEqual(reply, second.encode().hex())
+                else:
+                    self.assertEqual(reply, "STATE_UNAVAILABLE")
+                    self.assertEqual(source.wait(timeout=10), 0)
+                for nft, peer in peers.items():
+                    if stopped is None:
+                        expected = ["ACCEPT", second.number, second.number]
+                    else:
+                        decoded = second if (A, R, B).index(nft) < (A, R, B).index(stopped) else first
+                        expected = ["STATE_UNAVAILABLE", decoded.number, first.number]
+                    for elapsed in (5, 6):
+                        self.assertEqual(json.loads(drive(peer, [now + elapsed, elapsed])), expected)
 
     def test_delivery_and_cumulative_revocations(self):
         x = self.cycle

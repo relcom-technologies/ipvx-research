@@ -122,8 +122,14 @@ class Publisher:
         raw = uint(self._sequence, 8) + uint(tick, 8) + uint(utc, 8) + uint(status, 1) + data
         record = raw + key.sign(self.context + raw)
         require(len(record) == SIZE, "STATE_UNAVAILABLE")
-        for fd in self.outputs:
-            require(os.write(fd, record) == SIZE, "STATE_UNAVAILABLE")
+        # A stopped receiver or a full pipe ends the run even if an earlier
+        # receiver already got this record. The sole writer must release all
+        # outputs on exit. Never retry part of a fan-out with this key.
+        try:
+            for fd in self.outputs:
+                require(os.write(fd, record) == SIZE, "STATE_UNAVAILABLE")
+        except OSError as err:
+            raise Reject("STATE_UNAVAILABLE") from err
         if status:
             raise Reject(ERRORS[status])
         self._key = key

@@ -27,6 +27,14 @@ The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
 tested Linux filtering and recovery with a synthetic registry. A cached
 reply despite the block is an inconclusive outcome.
 
+In the [local state delivery check](../experiments/bcp02-net-001-l/README.md#односторонняя-передача-состояния),
+three separate node processes committed the next registry checkpoint in the
+control run. When one node exited during setup for the next update, the
+writer stopped on its closed pipe. After writer exit, all six surviving
+nodes across three trials refused state, including three that had already
+received the new record. Concurrent reads before writer exit, the VM and
+live finalized state remain untested by these trials.
+
 [STACK-001](../experiments/stack-001/README.md) connects the offline
 experiments in four local processes. Two 1,000,000-byte transfers with
 fresh handshakes, encrypted requests and receipts survived a relay exit.
