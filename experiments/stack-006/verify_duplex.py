@@ -91,9 +91,11 @@ def check(r, boot, data=None, *, window=False):
                        binary=WINDOW_BINARY if window else BINARY)
 
 
-def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, local=None):
+def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, local=None,
+                rotating_issuer=None):
     """Verify full frames, including a previously expanded COMPACT-002 trace."""
-    need((schedule == "STACK-010") == (local is not None), "local trust scope")
+    need((schedule in ("STACK-010", "STACK-011")) == (local is not None) and
+         (schedule == "STACK-011") == (rotating_issuer is not None), "local trust scope")
     profile = PROFILE if local is None else local.profile
     src, size, early = r["source_nft"], r["bytes"], r["early"]
     need(type(src) is int and src in (A,B) and type(size) is int and size in (8193,1000000)
@@ -117,7 +119,7 @@ def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, lo
     if timed is None:
         before, after = (k-1)//interval, (total-loss-1)//interval
     else:
-        need(schedule in ("STACK-009", "STACK-010") and window and not early and mode is None,
+        need(schedule in ("STACK-009", "STACK-010", "STACK-011") and window and not early and mode is None,
              "timer scope")
         before, after = map(len, timed)
     boundary = 20+4*k+8*before+retries*5+duplicates*2+4*delayed
@@ -128,7 +130,8 @@ def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, lo
     if not early:
         plan.append(("refresh",(dst,src,S),None))
     plan.append(("withdrawal",(S,dst,src),[src,dst]))
-    states, labels, stamps = issuer_history(r, boot, plan, 60, local=local)
+    issuer = issuer_history if rotating_issuer is None else rotating_issuer
+    states, labels, stamps = issuer(r, boot, plan, 60, local=local)
     need(states[0].checkpoint.timestamp == EPOCH, "initial time")
     for n in PEERS:
         need(r["actors"][str(n)]["heads"] == (labels[:1] if n == R else labels), "state transition")
@@ -168,7 +171,15 @@ def review_full(r, boot, data, *, window, mode, schedule, binary, timed=None, lo
     us = lambda stamp: stamp[0]*1000000+stamp[1]
     need(stamps[11] <= clocks[0] and us(clocks[19]) <= origin <= us(clocks[20])
          and clocks[boundary-1] <= stamps[12], "activation or recovery phase")
-    if not early:
+    if rotating_issuer is not None:
+        # All retry receipts precede the cutoff. The renewed session
+        # starts after the last new issuer frame and relay activation.
+        relay = r["actors"][str(S)]["rotation"]
+        cutoff = (states[1].checkpoint.timestamp-EPOCH)*1000000
+        need(us(clocks[boundary-1])-origin <= cutoff+1 and
+             us(clocks[boundary])-origin >= relay["activated"]-1 and
+             stamps[23] <= clocks[boundary] and clocks[-1] <= stamps[24], "rotation barrier")
+    elif not early:
         need(stamps[14] <= clocks[boundary] and clocks[-1] <= stamps[15], "refresh order")
     need(us(clocks[boundary-4*retries])-origin >= r["actors"][str(src)]["retry_us"]-1
          and us(clocks[boundary-1])-origin <= r["times"]["withdraw_us"], "captured retry time")

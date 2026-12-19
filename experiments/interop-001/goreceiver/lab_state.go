@@ -73,6 +73,7 @@ type actor struct {
 	head                      names.LinkHead
 	pinned, enrolled, stopped bool
 	provisioned               bool
+	localRoot, initialWire    []byte
 	view                      *state
 	links                     map[int]*sessionLink
 	routes                    map[int]routeEntry
@@ -120,6 +121,7 @@ func (a *actor) provision(local string) string {
 	trust, err := names.LocalBootTrust(raw)
 	demand(err == nil && trust.Devices[a.n-1] == sha256.Sum256(a.keys()), auth)
 	a.trust = trust
+	a.localRoot = raw
 	a.provisioned = true
 	a.stopped = false
 	return hx(a.trust.Profile[:])
@@ -174,6 +176,9 @@ func (a *actor) install(raw []byte, pins []string) meta {
 	}
 	point := checkpoint{Number: h.Height, Timestamp: h.Time, Block: hx(h.Identity[:]), Root: hx(h.State[:])}
 	if a.view == nil {
+		if a.provisioned {
+			a.initialWire = bytes.Clone(raw)
+		}
 		a.view = a.initial(h, point)
 	} else if h.Withdrawn == 0 {
 		demand(a.live != nil && h.Height == 2 && h.State == a.head.State, unavailable)

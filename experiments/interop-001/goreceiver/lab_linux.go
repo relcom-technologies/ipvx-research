@@ -93,6 +93,7 @@ type command struct {
 	Ticket     uint64
 	Pins       []string
 	Local      string
+	Policy     *string
 }
 
 func (a *actor) handle(p ports, c command) (reply meta) {
@@ -189,6 +190,7 @@ func main() {
 		d.DisallowUnknownFields()
 		demand(d.Decode(&c) == nil, malformed)
 		demand(c.Op == "provision" || c.Local == "", malformed)
+		demand(c.Op == "go" || c.Policy == nil, malformed)
 		demand(c.Pins == nil || (c.Op == "update" && !a.provisioned), auth)
 		if c.Op == "go" {
 			demand(c.Ms == 0 && !scanner.Scan() && scanner.Err() == nil, "command pipe")

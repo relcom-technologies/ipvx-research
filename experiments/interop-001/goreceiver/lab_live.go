@@ -15,6 +15,7 @@ type liveLoop struct {
 	size, cut, end, source int
 	renewal                int
 	timed                  *routeTimer
+	rotation               *labRotation
 	elapsed                func() int64
 	send                   func(queued)
 	signal                 func(meta)
@@ -46,6 +47,9 @@ func activate(a *actor, size int, elapsed func() int64, send func(queued), signa
 }
 
 func (l *liveLoop) transmit(m meta) {
+	if l.rotationClosed() {
+		return
+	}
 	q := l.take(m["ticket"].(uint64))
 	demand(!l.stopped && l.head.Withdrawn == 0, denied)
 	if l.codec != nil && l.codec.enabled && q.raw[20] >= 5 {
@@ -57,7 +61,9 @@ func (l *liveLoop) transmit(m meta) {
 	} else if l.ready != nil && q.raw[20] >= 5 {
 		q.raw = l.encodeNegotiated(q, m["retry"] == true)
 	}
-	l.send(q)
+	if !l.rotationClosed() {
+		l.send(q)
+	}
 }
 
 func (l *liveLoop) exclude(why string) {
@@ -125,6 +131,9 @@ func (l *liveLoop) announceAll() {
 }
 
 func (l *liveLoop) tick() {
+	if l.rotationClosed() {
+		return
+	}
 	s := l.stream
 	if s == nil || !s.sender || l.paused || s.base == s.total {
 		return
@@ -236,6 +245,9 @@ func (l *liveLoop) control(peer int, raw []byte, kind byte) {
 var probe = []byte("revocation check")
 
 func (l *liveLoop) traffic(peer int, raw []byte) bool {
+	if l.rotationClosed() {
+		return false
+	}
 	if l.ready != nil {
 		raw = l.decodeNegotiated(peer, raw)
 	}
@@ -332,6 +344,9 @@ func expectDenied(fn func()) (code string) {
 }
 
 func (l *liveLoop) update(raw []byte) bool {
+	if l.rotation != nil && !l.rotationUpdate(raw) {
+		return false
+	}
 	demand(l.source != 0 && l.n != 3 && !l.rebinding && len(l.seen) == 0 && len(l.pending) == 0, unavailable)
 	l.install(raw, nil)
 	h := l.head

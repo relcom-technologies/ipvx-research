@@ -40,7 +40,7 @@ func TestEthernetLocalReplay(t *testing.T) {
 	reviewMatrix(t, "STACK-010", "IPVX_LOCAL_CAPTURES")
 }
 
-func trialPins(t *testing.T, dir string) (names.BootTrust, string) {
+func trialPins(t *testing.T, dir string) (names.BootTrust, []byte) {
 	t.Helper()
 	f, err := os.Open(filepath.Join(dir, "local.bin"))
 	if err != nil {
@@ -55,14 +55,20 @@ func trialPins(t *testing.T, dir string) (names.BootTrust, string) {
 	if err != nil {
 		t.Fatal("local pins", err)
 	}
-	sum := sha256.Sum256(raw)
-	return p, hx(sum[:])
+	return p, raw
 }
 
 func localIssuer(t *testing.T, dir string, r liveReport) names.BootTrust {
 	t.Helper()
-	p, hash := trialPins(t, dir)
-	if r.LocalHash != hash || r.Profile != hx(p.Profile[:]) {
+	p, _ := checkedLocal(t, dir, r)
+	return p
+}
+
+func checkedLocal(t *testing.T, dir string, r liveReport) (names.BootTrust, []byte) {
+	t.Helper()
+	p, raw := trialPins(t, dir)
+	hash := sha256.Sum256(raw)
+	if r.LocalHash != hx(hash[:]) || r.Profile != hx(p.Profile[:]) {
 		t.Fatal("local input digest or profile")
 	}
 	for _, s := range []string{r.Hash, r.Boot.Hash} {
@@ -89,10 +95,10 @@ func localIssuer(t *testing.T, dir string, r liveReport) names.BootTrust {
 			r.Languages["3"] != relay || r.Languages["4"] != other {
 			t.Fatal("local trial assignment")
 		}
-		return p
+		return p, raw
 	}
 	t.Fatal("unknown local trial")
-	return names.BootTrust{}
+	return names.BootTrust{}, nil
 }
 
 // Use the original signed records with the other five local inputs.

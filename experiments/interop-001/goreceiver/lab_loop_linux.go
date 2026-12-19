@@ -65,6 +65,9 @@ func livePorts(a *actor, p ports, c command, out *json.Encoder, side ports, faul
 		demand(c.Codec == "" && side == nil && !c.Renew256, invalid)
 		l.enableTimed()
 	}
+	if c.Policy != nil {
+		l.enableRotation(*c.Policy)
+	}
 	if c.Renew256 {
 		demand(c.Codec == "" && side == nil, invalid)
 		l.renewEvery256()

@@ -108,9 +108,13 @@ class Live(Native):
                 self.first = (message_id(plain), wire["to"])
             self.send(wire)
 
-    def refresh(self):
+    def apply_update(self):
         previous = self.current()
         result = super().run("update", self.ms)
+        return previous, result
+
+    def refresh(self):
+        previous, result = self.apply_update()
         head = self.current()
         check(head.height == previous.height+1 and head.predecessor == previous.identity and
               result["digest"] == head.identity.hex() and not self.queue, "checkpoint transition")

@@ -19,6 +19,13 @@ import (
 	names "github.com/relcom-technologies/ipvx-research/experiments/name-001"
 )
 
+type enrollmentReport struct {
+	Frames, Octets int
+	Hash           string `json:"sha256"`
+	Pins           map[string]string
+	Counters       map[string][]int
+}
+
 // STACK-010-SPLIT uses two founding witness groups for the same roster.
 // There is no single profile for the 12 issuer frames or the 8 HELLOs.
 type splitReport struct {
@@ -28,12 +35,7 @@ type splitReport struct {
 		Profile, Head string
 		Hash          string `json:"local_sha256"`
 	}
-	Boot struct {
-		Frames, Octets int
-		Hash           string `json:"sha256"`
-		Pins           map[string]string
-		Counters       map[string][]int
-	} `json:"bootstrap"`
+	Boot      enrollmentReport `json:"bootstrap"`
 	Hash      string           `json:"pcap_sha256"`
 	Binary    string           `json:"go_binary_sha256"`
 	Deltas    map[string][]int `json:"link_deltas"`
@@ -76,7 +78,7 @@ func splitPins(t *testing.T, dir string, r splitReport) [2]names.BootTrust {
 
 // The full four-port enrollment verifier assumes one trust root. Check
 // each challenge and reply against the pins of its own slot instead.
-func splitEnroll(t *testing.T, roots [2]names.BootTrust, r splitReport, boot []observation, seen map[id]bool) [4][2][32]byte {
+func checkEnrollment(t *testing.T, roots [2]names.BootTrust, r enrollmentReport, boot []observation, seen map[id]bool) [4][2][32]byte {
 	t.Helper()
 	var roster [4][2][32]byte
 	counters := map[string][]int{}
@@ -92,17 +94,23 @@ func splitEnroll(t *testing.T, roots [2]names.BootTrust, r splitReport, boot []o
 		seen[id(q[51:])] = true
 		if len(resp) != 211 || !bytes.Equal(resp[:6], link[6:12]) || !bytes.Equal(resp[6:12], link[:6]) ||
 			!bytes.Equal(resp[12:14], link[12:]) || string(resp[14:18]) != "IXE2" || !bytes.Equal(resp[18:83], q[18:]) ||
-			sha256.Sum256(resp[83:147]) != p.Devices[i] || r.Boot.Pins[strconv.Itoa(i+1)] != hx(p.Devices[i][:]) ||
+			sha256.Sum256(resp[83:147]) != p.Devices[i] || r.Pins[strconv.Itoa(i+1)] != hx(p.Devices[i][:]) ||
 			!ed25519.Verify(resp[83:115], append([]byte("IPvX/BOOTSTRAP-002/enroll\x00"), resp[14:147]...), resp[147:]) {
 			t.Fatal("signed enrollment reply", slot)
 		}
 		roster[i] = [2][32]byte{[32]byte(resp[83:]), [32]byte(resp[115:])}
-		sent := len(q) + len(boot[8+i].raw)
+		frames, sent := 1, len(q)
+		for _, o := range boot[8:] {
+			if o.raw[5] == slot {
+				frames++
+				sent += len(o.raw)
+			}
+		}
 		octets += sent + len(resp)
-		counters[fmt.Sprintf("ibc%d", slot)] = []int{1, len(resp), 2, sent, 0, 0}
-		counters[fmt.Sprintf("iba%d", slot)] = []int{2, sent, 1, len(resp), 0, 0}
+		counters[fmt.Sprintf("ibc%d", slot)] = []int{1, len(resp), frames, sent, 0, 0}
+		counters[fmt.Sprintf("iba%d", slot)] = []int{frames, sent, 1, len(resp), 0, 0}
 	}
-	if r.Boot.Frames != len(boot) || r.Boot.Octets != octets || !reflect.DeepEqual(r.Boot.Counters, counters) {
+	if r.Frames != len(boot) || r.Octets != octets || !reflect.DeepEqual(r.Counters, counters) {
 		t.Fatal("issuer counters")
 	}
 	return roster
@@ -126,7 +134,7 @@ func TestEthernetSplitReplay(t *testing.T) {
 	roots := splitPins(t, dir, r)
 	boot := readObservations(t, filepath.Join(dir, "boot.pcap"), r.Boot.Hash, 12)
 	seen := map[id]bool{{}: true}
-	roster := splitEnroll(t, roots, r, boot, seen)
+	roster := checkEnrollment(t, roots, r.Boot, boot, seen)
 	var heads [2]names.LinkHead
 	views := map[int]*state{}
 	for i, keys := range roster {

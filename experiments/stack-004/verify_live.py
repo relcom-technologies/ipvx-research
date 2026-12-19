@@ -21,10 +21,9 @@ from transfer import message_id, HEADER
 SIZE = 8193
 
 
-def issuer_history(report, boot, plan, duration, *, local=None):
-    """Verify issuer Ethernet frames against an experiment's local plan."""
+def issuer_capture(report, boot, plan, count, local):
+    """Check capture metadata and bind the enrollment to the selected pins."""
     summary = report["bootstrap"]
-    count = 8+sum(len(members) for _,members,_ in plan)
     frames, stamps = records(boot, count)
     need(summary["sha256"] == digest(boot).hex() and summary["frames"] == count and
          summary["octets"] == sum(map(len, frames)), "issuer capture")
@@ -51,6 +50,22 @@ def issuer_history(report, boot, plan, duration, *, local=None):
         nonces.add(nonce)
         rows.append(registration(n, query, devices[i], reply, expected_profile=pins.profile))
         traffic[n] = [1, len(reply), 1, len(query), 0, 0]
+    return frames, stamps, pins, namespace, rows, traffic
+
+
+def issuer_counters(summary, traffic):
+    counters = {}
+    for n, values in traffic.items():
+        counters[f"ibc{n}"] = values
+        counters[f"iba{n}"] = values[2:4]+values[:2]+[0, 0]
+    need(counters == summary["counters"], "issuer counters")
+
+
+def issuer_history(report, boot, plan, duration, *, local=None):
+    """Verify issuer Ethernet frames against an experiment's local plan."""
+    count = 8+sum(len(members) for _,members,_ in plan)
+    frames, stamps, pins, namespace, rows, traffic = issuer_capture(report, boot, plan, count, local)
+    trust = report["test_trust"]
     states, labels = [], []
     with tempfile.TemporaryDirectory() as work, ExitStack() as stack:
         ports = {n: stack.enter_context(closing(Port(Path(work)/str(n), pins, provision=True))) for n in PEERS}
@@ -68,11 +83,7 @@ def issuer_history(report, boot, plan, duration, *, local=None):
                 traffic[n][3] += len(frame)
             states.append(snapshot(head, required, profile=pins.profile, namespace=namespace))
             labels.append(head.identity.hex())
-    counters = {}
-    for n, values in traffic.items():
-        counters[f"ibc{n}"] = values
-        counters[f"iba{n}"] = values[2:4]+values[:2]+[0, 0]
-    need(counters == summary["counters"], "issuer counters")
+    issuer_counters(report["bootstrap"], traffic)
     return states, labels, stamps
 
 

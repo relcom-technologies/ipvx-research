@@ -93,13 +93,15 @@ def check_observations(r, data, positions):
     return gaps
 
 
-def review(r, boot, data, *, local=None, binary=BINARY):
+def review(r, boot, data, *, local=None, binary=BINARY, rotating_issuer=None):
     need(r["source_nft"] in (1,2) and r["bytes"] in (8193,1000000)
          and r["early"] is False, "scope")
     positions, late = timeline(r)
     schedule = "STACK-009" if local is None else "STACK-010"
+    if rotating_issuer is not None:
+        schedule = "STACK-011"
     result = review_full(r, boot, data, window=True, mode=None, schedule=schedule,
-                         binary=binary, timed=positions, local=local)
+                         binary=binary, timed=positions, local=local, rotating_issuer=rotating_issuer)
     if data is not None:
         result["observed_gaps_us"] = check_observations(r, data, positions)
     return dict(result, rounds_by_phase=list(map(len, positions)), max_lateness_ms=late)

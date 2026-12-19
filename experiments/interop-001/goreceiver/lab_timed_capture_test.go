@@ -12,7 +12,7 @@ func TestEthernetTimedReplay(t *testing.T) {
 }
 
 func timedSchedule(schedule string) bool {
-	return schedule == "STACK-009" || schedule == "STACK-010"
+	return schedule == "STACK-009" || schedule == "STACK-010" || schedule == "STACK-011"
 }
 
 func timedCounts(t *testing.T, r liveReport) (int, int) {
