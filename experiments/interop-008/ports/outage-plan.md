@@ -54,3 +54,12 @@ a real interruption of one software forwarding process in an isolated
 container. It cannot establish physical link failure, independent
 administration, autonomous detection or wall-clock convergence. The
 captures alone cannot establish what stopped the relay.
+
+## Preparation note before any transfer
+
+The initial image check at `e465ad5a910efda7c82bbdd51a1afda3697ac87b`
+reported that the earlier local runtime image was absent. No container
+started and no capture archive was created. Rebuild the runtime from the
+same minimal STACK-002 source context and check its ID immediately before
+launch. Keep the two previously hashed ARM64 binaries, driver, scenarios
+and predicted counts unchanged. Record the runtime ID with the result.
