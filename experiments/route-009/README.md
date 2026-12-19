@@ -91,6 +91,69 @@ Both participants belong to the same project.
 (cd experiments/interop-001/goreceiver && GOPROXY=off go test -tags stacklab -count=1 -run '^TestRouteNineMixedSession$' -v .)
 ```
 
+## Transit through Go routers in the 42-node model
+
+The [mixed queue](mixed_mesh.py) assigns routers 3 and 8 to separate
+in-memory states in one [Go process](../interop-001/goreceiver/route_nine_mesh_test.go).
+The other 40 devices, including both endpoints, run in one Python process.
+All 42 registrations are fresh. Only public registrations, local scheduling
+events, frame bytes and test results cross the pipes. Each router checks
+the incoming link and accepted session, extends signed route advertisements
+using its own key and sends packets on the next link of the authorized path.
+Go exports immediately after admission in this profile. It does not keep a
+route table for originating traffic.
+
+Use the same Python environment as above and Go 1.26.
+
+```sh
+(cd experiments/interop-001/goreceiver && GOPROXY=off go test -tags stacklab -count=1 -run '^TestRouteNineMixedMesh$' -v .)
+```
+
+The [five schedules](../route-008/profile8.py) retain their original
+restarts and ingress omissions. The Python queue supplies timers and initial
+HELLO directions. Go measures the supplied time in milliseconds and uses the
+same absolute session deadline as the Python model. The older STACK profile
+keeps its relative deadline. Each endpoint first records an expected refusal
+before route discovery. The next three requests in each direction and their
+receipts cross seven links each.
+
+| Round | Route from 1 to 2 | Cost | Available paths |
+| --- | --- | ---: | ---: |
+| Before restart | 1, 3, 4, 7, 13, 19, 22, 2 | 7 | 12 |
+| During restart | 1, 3, 4, 8, 14, 19, 22, 2 | 8 | 11 |
+| After recovery | 1, 3, 4, 7, 13, 19, 22, 2 | 7 | 12 |
+
+The reverse direction follows the reversed paths. In each scenario router 3
+forwarded six requests and six receipts. Router 8 forwarded two requests and
+two receipts during the middle round. Endpoint workers checked the recovered
+plaintext and the corresponding receipt. The [public replay](../route-008/eight_protocol.py)
+also checked the mixed run, including the signed route suffixes and the
+unchanged packet body at every forwarding step.
+
+Each mixed run is compared with a new all-Python run. The comparison keeps
+all local events in order, including their simulated times, port numbers,
+route choices and delivered content digests. It replaces frame hashes with
+transmission ordinals and session IDs with first-seen ordinals. Frame records
+keep the destination and source MACs, length, kind, session ordinal, sequence,
+path, hop index and issue and expiry times when present. Fresh public keys,
+nonces, signatures and ciphertext vary between runs. The comparison is made
+after the mixed run has passed the protocol checks on its actual bytes.
+
+On 2026-12-19, all five comparisons passed in three repetitions. Each set of
+five mixed runs contained 5,452 frames, 11,721 local events and 30 completed
+request and receipt exchanges. The [recorded results](mixed-results.json)
+include SHA-256 of the compact JSON pair of frame records and local events
+from `trace()`, and transmission counts for each Go router in wire kind
+order (HELLO, CHALLENGE, CONFIRM, ROUTE, DATA, RECEIPT). Tests require both
+agreement with the new Python run and agreement with these recorded results.
+
+The first test harness closed the child process at setup and failed to locate
+the Python module under isolated startup. These launch errors were fixed
+before collecting the results. Only Python routers 7 and 13 are subject to
+the scheduled restarts. The Go routers establish fresh links, including
+HELLO retries. Replacement of an active Go session, actual link timing,
+physical devices and independent operators remain untested here.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)

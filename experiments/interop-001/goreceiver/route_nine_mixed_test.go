@@ -24,15 +24,11 @@ func TestRouteNineMixedSession(t *testing.T) {
 	}
 }
 
-func mixedSession(t *testing.T, initiator, pythonRole string) {
+func ninePeer(t *testing.T, script string, args ...string) (func(any), func(any), func()) {
 	t.Helper()
-	local, peer := 1, 3
-	if pythonRole == "endpoint" {
-		local, peer = 3, 1
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "python3", "-I", "-B", "../../route-009/mixed_peer.py", initiator, pythonRole)
+	t.Cleanup(cancel)
+	cmd := exec.CommandContext(ctx, "python3", append([]string{"-I", "-B", "../../route-009/" + script}, args...)...)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -48,8 +44,8 @@ func mixedSession(t *testing.T, initiator, pythonRole string) {
 	}
 	t.Cleanup(func() {
 		stdin.Close()
-		cancel()
 		if cmd.ProcessState == nil {
+			cancel()
 			cmd.Wait()
 		}
 		if errors.Len() != 0 {
@@ -63,6 +59,29 @@ func mixedSession(t *testing.T, initiator, pythonRole string) {
 			t.Fatal(err)
 		}
 	}
+	receive := func(v any) {
+		t.Helper()
+		if err := in.Decode(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	finish := func() {
+		t.Helper()
+		stdin.Close()
+		if err := cmd.Wait(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return write, receive, finish
+}
+
+func mixedSession(t *testing.T, initiator, pythonRole string) {
+	t.Helper()
+	local, peer := 1, 3
+	if pythonRole == "endpoint" {
+		local, peer = 3, 1
+	}
+	write, receive, finish := ninePeer(t, "mixed_peer.py", initiator, pythonRole)
 	type message struct {
 		Roster                 [][]string
 		Frame, Session, Action string
@@ -70,9 +89,7 @@ func mixedSession(t *testing.T, initiator, pythonRole string) {
 	read := func() message {
 		t.Helper()
 		var m message
-		if err := in.Decode(&m); err != nil {
-			t.Fatal(err)
-		}
+		receive(&m)
 		return m
 	}
 
@@ -134,8 +151,5 @@ func mixedSession(t *testing.T, initiator, pythonRole string) {
 			t.Fatal("wrong origin, session or sequence on signed advertisement")
 		}
 	}
-	stdin.Close()
-	if err := cmd.Wait(); err != nil {
-		t.Fatal(err)
-	}
+	finish()
 }

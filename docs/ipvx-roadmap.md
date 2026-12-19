@@ -434,8 +434,13 @@ The candidate also checks agreement at both ends of each of the 52 links
 in all five retained ROUTE-008 recordings. Python and Go processes took turns
 as endpoint and router on one link. All four combinations of device role and
 handshake initiator established a common session for a signed announcement
-over local pipes. The 42-node routing scenarios used in-memory ports. Independent
-implementation and measurements under reordering remain open.
+over local pipes. In the [42-node model](../experiments/route-009/README.md#transit-through-go-routers-in-the-42-node-model),
+two Go transit routers and 40 Python devices completed 30 request and receipt
+exchanges across five schedules. Normalized frame and event histories matched
+fresh Python runs, including the temporary switch to the backup route. The
+scheduled restarts affected only Python routers. Replacement of active Go
+sessions, independent implementation and measurements under reordering remain
+open.
 
 ## Architecture to test
 
