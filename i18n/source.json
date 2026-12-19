@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "14eb78f378c11063",
-      "source": "275 событий по HX-0275; авторы, основания, проверки и ограничения.",
+      "id": "25fba117550a688e",
+      "source": "276 событий по HX-0276; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "8b8cd4adf80c4042",
-      "source": "523.2 КиБ · 12 файлов",
+      "id": "2c2c03165d109f34",
+      "source": "524.7 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "6ae3898c83b3843c",
-      "source": "HX-0275 · Отправители IPvX самостоятельно повторили передачу по второму пути",
+      "id": "f3f5ff41b5f24d74",
+      "source": "HX-0276 · Единая граница срока приёма квитанций в Go и Python",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "a103eae9a6ac18a3",
-      "source": "После остановки узла 7 отправители Go и Python сами дождались истечения срока квитанции. Во всех четырёх опытах повтор начался через 3 795–13 631 мкс после срока. Файлы по 40 961 байту совпали с оригиналами. Счётчики Linux подтвердили 1 190 кадров и 1 446 662 байта в каждом направлении.",
+      "id": "fbc7305e08ca41e7",
+      "source": "В старой реализации Go и двух программах проверки квитанция ровно на границе срока могла считаться своевременной. Теперь после проверки содержимого квитанции отправитель сверяет время со сроком ожидания и сроком разрешения. Оба ограничения строгие. Все 28 прежних записей восстановления прошли повторную проверку. Минимальный запас составил 986 317 мкс.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,84 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "d409d48e84500d29",
-      "source": "Сверили время отправителя, наблюдения стенда и каждый принятый кадр. Продление разрешения на второй путь не изменило срок повтора. До получения записей шесть проверок не нашли входных файлов. После первого запуска прошли все 110 локальных тестов. Записи включены в комплект для производителей без изменения 675 зачётных случаев.",
+      "id": "08fe511a70562941",
+      "source": "В трёх контрольных примерах старые программы приняли граничное время. Исправленные версии принимают последнюю допустимую микросекунду и отклоняют следующую. При нехватке места пять тестов остановились до передачи. После очистки временных копий прошли 197 тестов, проверки Go и четыре теста Linux ARM64.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "87245722e17ba6ad",
+      "source": "experiments/stream-002/actor_linux.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7103dc68980f2f02",
+      "source": "experiments/stream-002/grant_linux_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d4a7898f23afd99",
+      "source": "experiments/stream-002/test_verify.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eb14ae35c6ab272e",
+      "source": "experiments/stream-003/endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1fc3f739ad0fca5b",
+      "source": "experiments/stream-003/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dac470f6b70962f5",
+      "source": "experiments/stream-003/test_audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "701cf5ad9ccb9b1a",
+      "source": "experiments/stream-003/test_endpoint.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c6af4b73cd377aa0",
+      "source": "experiments/interop-009/sender.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "627db7844316cd38",
+      "source": "Исправление bd26d7e9269abc063c8b89d6533e02b3a19c7574. Прежние журналы не содержат времени принятия каждой обычной квитанции. Проверили решения программ и сохранённые записи. Новую передачу гигабайта через Ethernet не запускали.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6ae3898c83b3843c",
+      "source": "HX-0275 · Отправители IPvX самостоятельно повторили передачу по второму пути",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "a103eae9a6ac18a3",
+      "source": "После остановки узла 7 отправители Go и Python сами дождались истечения срока квитанции. Во всех четырёх опытах повтор начался через 3 795–13 631 мкс после срока. Файлы по 40 961 байту совпали с оригиналами. Счётчики Linux подтвердили 1 190 кадров и 1 446 662 байта в каждом направлении.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d409d48e84500d29",
+      "source": "Сверили время отправителя, наблюдения стенда и каждый принятый кадр. Продление разрешения на второй путь не изменило срок повтора. До получения записей шесть проверок не нашли входных файлов. После первого запуска прошли все 110 локальных тестов. Записи включены в комплект для производителей без изменения 675 зачётных случаев.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "77fa191333ad1102",
@@ -5027,19 +5097,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "fefd2b0361681b08",
       "source": "Запуск 127b5f7e8476796bb097c5ad49029d759ea4796a. Одна команда и один контейнер. Стенд задавал пути, разрешения, сведения о файле и время для получателя и узлов. Задержка в независимых сетях неизвестна.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "f05179ea262f9f82",
@@ -5145,11 +5205,6 @@
       "id": "b2f74ac75a6ccb5d",
       "source": "Производитель может проверить выбор пути, сроки повтора и обработку квитанций без доступа к Relcom. Эталоны и проверяющие программы упакованы отдельно.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "c6af4b73cd377aa0",
-      "source": "experiments/interop-009/sender.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "c796a608ea8f5db5",
@@ -5394,11 +5449,6 @@
     {
       "id": "442239040732e4b8",
       "source": "experiments/interop-001/test_reviewer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "eb14ae35c6ab272e",
-      "source": "experiments/stream-003/endpoint.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6237,11 +6287,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "87245722e17ba6ad",
-      "source": "experiments/stream-002/actor_linux.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "dd64cd769d8919bf",
       "source": "experiments/stream-002/grant.go",
       "context": "history.html:text:ul/li/a"
@@ -6252,23 +6297,8 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "7103dc68980f2f02",
-      "source": "experiments/stream-002/grant_linux_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "dac470f6b70962f5",
-      "source": "experiments/stream-003/test_audit.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "c19a150e8f0b78a4",
       "source": "experiments/stream-003/evidence/inputs.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "1fc3f739ad0fca5b",
-      "source": "experiments/stream-003/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6309,11 +6339,6 @@
     {
       "id": "dafff1906dc727af",
       "source": "experiments/stream-002/drive.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "701cf5ad9ccb9b1a",
-      "source": "experiments/stream-003/test_endpoint.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6409,11 +6434,6 @@
     {
       "id": "06e3c4aeb77e23f4",
       "source": "experiments/stream-002/verify.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "5d4a7898f23afd99",
-      "source": "experiments/stream-002/test_verify.py",
       "context": "history.html:text:ul/li/a"
     },
     {

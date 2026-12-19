@@ -4306,5 +4306,11 @@
   "c7789d5a6b58342a": "experiments/interop-008/ports/clock/links.json",
   "a85bc8eff4c7e60f": "experiments/interop-008/ports/check_clock.py",
   "627fc2499f51f79e": "experiments/interop-008/ports/clock_trial.py",
-  "fefd2b0361681b08": "Run 127b5f7e8476796bb097c5ad49029d759ea4796a. One team and one container. The lab supplied paths, grants, file metadata and time for the receiver and relays. Delay across independent networks remains unknown."
+  "fefd2b0361681b08": "Run 127b5f7e8476796bb097c5ad49029d759ea4796a. One team and one container. The lab supplied paths, grants, file metadata and time for the receiver and relays. Delay across independent networks remains unknown.",
+  "25fba117550a688e": "276 events through HX-0276 with contributors, rationale, checks and limitations.",
+  "2c2c03165d109f34": "524.7 KiB · 12 files",
+  "f3f5ff41b5f24d74": "HX-0276 · Consistent ACK deadlines in Go and Python",
+  "fbc7305e08ca41e7": "The old Go implementation and two verifiers could accept an ACK exactly at the deadline. After validating the ACK, the sender now checks both the ACK deadline and the grant expiry. Both limits are exclusive. All 28 recorded recoveries passed replay. The smallest margin was 986,317 µs.",
+  "08fe511a70562941": "The previous verifiers accepted the exact deadline in three control cases. The corrected versions accept the last valid microsecond and reject the next one. Five tests stopped before transfer due to low disk space. After clearing temporary copies, 197 tests, Go checks and four Linux ARM64 tests passed.",
+  "627db7844316cd38": "Fix bd26d7e9269abc063c8b89d6533e02b3a19c7574. The older logs omit acceptance times for ordinary ACKs. We checked program decisions and saved records. No new gigabyte transfer ran over Ethernet."
 }

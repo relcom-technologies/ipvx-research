@@ -4306,5 +4306,11 @@
   "c7789d5a6b58342a": "experiments/interop-008/ports/clock/links.json",
   "a85bc8eff4c7e60f": "experiments/interop-008/ports/check_clock.py",
   "627fc2499f51f79e": "experiments/interop-008/ports/clock_trial.py",
-  "fefd2b0361681b08": "Ejecución 127b5f7e8476796bb097c5ad49029d759ea4796a. Un equipo y un contenedor. El banco de pruebas proporcionó rutas, permisos, metadatos de archivo y tiempos para el receptor y los nodos de tránsito. Se desconoce la demora en redes independientes."
+  "fefd2b0361681b08": "Ejecución 127b5f7e8476796bb097c5ad49029d759ea4796a. Un equipo y un contenedor. El banco de pruebas proporcionó rutas, permisos, metadatos de archivo y tiempos para el receptor y los nodos de tránsito. Se desconoce la demora en redes independientes.",
+  "25fba117550a688e": "276 eventos hasta HX-0276 con autores, motivos, comprobaciones y límites.",
+  "2c2c03165d109f34": "524,7 KiB · 12 archivos",
+  "f3f5ff41b5f24d74": "HX-0276 · Plazos uniformes de confirmación en Go y Python",
+  "fbc7305e08ca41e7": "La versión anterior de Go y dos verificadores podían aceptar una confirmación justo al vencer el plazo. Tras comprobar el contenido, el emisor verifica el plazo de confirmación y la vigencia del permiso. Ambos límites son exclusivos. Las 28 recuperaciones registradas superaron la revisión. El margen mínimo fue de 986 317 µs.",
+  "08fe511a70562941": "En tres casos de control los verificadores anteriores aceptaron el instante exacto del vencimiento. Las versiones corregidas aceptan el último microsegundo válido y rechazan el siguiente. Cinco pruebas se detuvieron antes del envío por falta de espacio. Tras eliminar las copias temporales se superaron 197 pruebas, las comprobaciones de Go y cuatro pruebas en Linux ARM64.",
+  "627db7844316cd38": "Corrección bd26d7e9269abc063c8b89d6533e02b3a19c7574. Los registros previos carecen de las horas de aceptación de las confirmaciones ordinarias. Revisamos las decisiones de los programas y los datos guardados. No se repitió la transferencia de un gigabyte por Ethernet."
 }
