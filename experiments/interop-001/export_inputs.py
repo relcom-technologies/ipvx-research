@@ -163,6 +163,11 @@ def package(revision, read, request):
     files["extra-answer-template.json"] = blank(files[EXTRA], EXTRA_DIGEST, 96)
     files[TRANSIT] = read(TRANSIT)
     files["transit-answer-template.json"] = blank(files[TRANSIT], TRANSIT_DIGEST, 198)
+    return archive(files)
+
+
+def archive(files):
+    files = files.copy()
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()
@@ -182,20 +187,33 @@ def git(*args):
     return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT)
 
 
-def build():
+def snapshot(*extra_programs):
     sha = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
 
     def committed(path):
         return git("cat-file", "blob", sha+":"+path)
 
-    # Refuse local modifications to the two programs used to generate
-    # the request. The emitted request is additionally pinned as a whole.
-    for name in ("export_inputs.py", "kit.py"):
+    # Refuse local modifications to the programs producing the archive.
+    for name in ("export_inputs.py", "kit.py", *extra_programs):
         path = "experiments/interop-001/"+name
         if committed(path) != (ROOT/path).read_bytes():
             raise ValueError("use the exporter and kit from the selected commit")
-    request, _ = materials()
-    return package(sha, committed, encode(request))
+    return sha, committed
+
+
+def request_bytes(read):
+    def load_json(path):
+        data = read(path.relative_to(ROOT).as_posix())
+        if len(data) > 1_000_000:
+            raise ValueError("oversized document")
+        return json.loads(data, object_pairs_hook=unique)
+
+    return encode(materials(load_json)[0])
+
+
+def build():
+    sha, committed = snapshot()
+    return package(sha, committed, request_bytes(committed))
 
 
 def write_new(path, data):

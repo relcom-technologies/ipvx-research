@@ -62,6 +62,22 @@ The exercises are open book. Some historical explanations mention
 specific expected results. Independent authorship must be documented
 separately. This package grants no additional licence.
 
+### Pack the seven offline comparisons for the reviewer
+
+At the same Git commit, run this from the repository root with a new filename.
+
+```sh
+python3 -I -S -B experiments/interop-001/export_reviewer.py ipvx-reviewer.zip
+```
+
+The [reviewer exporter](export_reviewer.py) prints the reviewer ZIP SHA-256.
+Keep this archive separate because it contains expected answers. After
+recording first submissions, open `START.md` in the reviewer archive for
+English and Russian instructions. Check the exact input ZIP SHA-256 and
+revision against `review.json`. The seven comparisons run independently
+with Python 3.13's standard library, without Git or network access.
+ROUTE exercises have separate review procedures.
+
 ### Export only the 91 cases
 
 From this directory use new local file names. The tools refuse to overwrite

@@ -35,6 +35,15 @@ nodes across three trials refused state, including three that had already
 received the new record. Concurrent reads before writer exit, the VM and
 live finalized state remain untested by these trials.
 
+A follow-up paused the writer between writes. At one instant, nodes could
+return different checkpoints (164 and 132). The three-reader variant now
+invalidates a shared publication marker before polling and releases the
+sequence only after all three signed records have been written. Across five
+local trials, all 27 reads during pauses refused state. A prepared receipt
+was refused during the update and denied by policy after withdrawal. This
+checks the read boundary on one host. It cannot cancel an operation already
+in progress or commit three journals atomically.
+
 [STACK-001](../experiments/stack-001/README.md) connects the offline
 experiments in four local processes. Two 1,000,000-byte transfers with
 fresh handshakes, encrypted requests and receipts survived a relay exit.
@@ -476,6 +485,10 @@ without changing the status of an earlier experiment.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.
+   The [separate reviewer archive](../experiments/interop-001/README.md#pack-the-seven-offline-comparisons-for-the-reviewer)
+   binds all seven comparisons to the exact input ZIP and runs offline
+   with the Python standard library. Keep it with the reviewer until the
+   first submissions have been recorded.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,

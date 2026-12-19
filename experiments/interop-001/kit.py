@@ -27,9 +27,9 @@ def encode(value):
                       allow_nan=False).encode("ascii") + b"\n"
 
 
-def materials():
-    frozen = load(SPEC / "vectors.json")["vectors"]
-    local = load(ROOT / "bcp/evidence/offline-checks.json")
+def materials(load_json=load):
+    frozen = load_json(SPEC / "vectors.json")["vectors"]
+    local = load_json(ROOT / "bcp/evidence/offline-checks.json")
     actual = {v["id"]: v for v in local["cases"]}
     if len(frozen) != 50 or set(actual) != {v["id"] for v in frozen}:
         raise ValueError("inconsistent BCP evidence")
@@ -51,10 +51,10 @@ def materials():
                 raise ValueError("broken correction")
             add(dict(task, ethernet=v["ethernet_hex"][:28]+replacement.hex()),
                 dict(code=corrected["corrected_actual"], action="LOCAL_REJECT_NO_APPLICATION_EXECUTION"))
-    for v in load(NAME / "vectors.json"):
+    for v in load_json(NAME / "vectors.json"):
         add(dict(kind="NAME", **{k: item for k, item in v.items() if k not in ("label", "code", "record")}),
             dict(code=v["code"], record=v["record"]))
-    request = dict(schema=1, public_test_material_only=True, bcp_context=load(SPEC / "fixture-context.json"),
+    request = dict(schema=1, public_test_material_only=True, bcp_context=load_json(SPEC / "fixture-context.json"),
                    pending_hello=next(v["bcp_hex"] for v in frozen if v["id"] == "V01-HELLO"),
                    pending_challenge=next(v["bcp_hex"] for v in frozen if v["id"] == "V02-CHALLENGE"),
                    cases=cases)
