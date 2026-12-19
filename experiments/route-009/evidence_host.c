@@ -58,6 +58,45 @@ static size_t read_record(uint8_t *record)
     return 8 + length;
 }
 
+/* Host-only copies. The original event is always retried after both checks. */
+#ifdef IPVX_EVIDENCE_PAIRS
+static unsigned kinds[7], source_edits;
+
+static void try_copy(struct ipvx_observer *obs, const struct ipvx_registry *registry,
+                     const struct ipvx_policy *policy, const uint8_t *event, size_t size,
+                     size_t offset, enum ipvx_check reason)
+{
+    uint8_t before[sizeof *obs], copy[MAX_RECORD], result[201], saved[201];
+    enum ipvx_check check;
+    memcpy(before, obs, sizeof before);
+    memcpy(copy, event, size);
+    copy[offset] ^= 1;
+    memset(result, 0x5a, sizeof result);
+    memcpy(saved, result, sizeof saved);
+    check = ipvx_checked_record(obs, registry, policy, copy, size, result);
+    if (check != reason || memcmp(before, obs, sizeof before) || memcmp(saved, result, sizeof saved)) {
+        fprintf(stderr, "row %u, offset %zu, expected check %d, got %d\n",
+                row + 1, offset, reason, check);
+        stop("copy changed state, output or expected refusal");
+    }
+}
+
+static void pair(struct ipvx_observer *obs, const struct ipvx_registry *registry,
+                 const struct ipvx_policy *policy, const uint8_t *event, size_t size)
+{
+    uint8_t kind;
+    int broadcast;
+    if (size <= 8 + 20) stop("missing frame type");
+    kind = event[8 + 20];
+    if (kind < IPVX_HELLO || kind > IPVX_RECEIPT) stop("unsupported control");
+    broadcast = kind == IPVX_HELLO && event[4] == IPVX_LINK_TX;
+    try_copy(obs, registry, policy, event, size, size - 1, IPVX_CHECK_SIGNATURE);
+    try_copy(obs, registry, policy, event, size, broadcast ? 8 + 11 : 5, IPVX_CHECK_LINK);
+    source_edits += broadcast;
+    ++kinds[kind];
+}
+#endif
+
 #ifdef IPVX_EVIDENCE_TEST
 #ifdef NDEBUG
 #error "Evidence controls require enabled assertions"
@@ -103,6 +142,9 @@ int main(void)
                 size_t size = read_record(event);
                 enum ipvx_check result;
                 if (row >= ROWS) stop("extra record");
+#ifdef IPVX_EVIDENCE_PAIRS
+                if (size > 8) pair(&obs, &registry, &policy, event, size);
+#endif
                 result = ipvx_checked_record(&obs, &registry, &policy, event, size, answers[row]);
                 if (result != IPVX_CHECK_OK) {
                     fprintf(stderr, "row %u, node %u, check %d\n", row + 1, obs.node, result);
@@ -119,6 +161,11 @@ int main(void)
     }
     if (fgetc(stdin) != EOF || ferror(stdin)) stop("trailing bytes or read error");
     if (row != ROWS || frames != FRAME_EVENTS || signatures != SIGNATURES) stop("wrong totals");
+#ifdef IPVX_EVIDENCE_PAIRS
+    fprintf(stderr, "{\"signature\":%u,\"port\":%u,\"source\":%u,"
+            "\"pairs_by_kind\":[%u,%u,%u,%u,%u,%u]}\n", frames, frames - source_edits,
+            source_edits, kinds[1], kinds[2], kinds[3], kinds[4], kinds[5], kinds[6]);
+#endif
     if (fwrite(token, 1, sizeof token, stdout) != sizeof token ||
         fwrite(answers, 1, sizeof answers, stdout) != sizeof answers || fflush(stdout))
         stop("write error");
