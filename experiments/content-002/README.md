@@ -57,3 +57,100 @@ browser-native scheme, bootstrap of a live registry, system-wide absence
 of DNS, independent network or general web compatibility is claimed.
 The mapping and error response are experimental. No other browser or
 installed application is modified.
+
+## Result on 2026-12-19 UTC
+
+The [procedure](https://github.com/relcom-technologies/ipvx-research/tree/13ea51175b6a8a53408280a88558991518eff20e/experiments/content-002)
+preceded the [run](https://github.com/relcom-technologies/ipvx-research/tree/c648b5852c8b34e36c4dcecbefe961e538a3333e/experiments/content-002).
+Both first series finished in Chrome 159.0.8154.108 with Playwright 1.56.1
+and Node 22.20.0. The browser issued HTTP over loopback via a test-only
+host mapping. The [listener](endpoint.mjs) started the [client](dispatch.py)
+on each eligible request. The client passed the requested name and ID
+to B and [verified the capture](check_one.py) and result before supplying
+any bytes to the listener. There was no Playwright response substitution.
+The [browser interface exercise](port.md) describes the client boundary.
+
+| Action per worker | HTTP result | Articles | IPvX frames | Captured Ethernet bytes |
+|---|---:|---:|---:|---:|
+| First load | 200 | 3 | 164 | 177,256 |
+| Reload with conflict | 409 | 0 | 17 | 11,758 |
+| Reload with new fixture | 200 | 3 | 164 | 177,256 |
+| Unknown host | 404 | 0 | 0 | 0 |
+| Unsupported path | 404 | 0 | 0 | 0 |
+
+The [Python](evidence/python/browser.json) and [Go](evidence/go/browser.json)
+labels refer to the permission worker. Each report sits beside three
+directories containing the matching PCAP, supervisor result, progress
+record and any complete page. All six request IDs were different and
+matched the decrypted datagrams. The four complete documents matched the
+original byte for byte. All four full-page PNGs were identical to the
+[saved screenshot](evidence/page.png) and the original CONTENT-001
+desktop render. The interrupted response contained only 46 bytes of
+error text. Both tabs replaced the document after the failed reload.
+The follow-up success used a new container with freshly provisioned
+state. No durable conflict was cleared.
+
+The [first](evidence/python/net-counts.json) and [second](evidence/go/net-counts.json)
+browser logs showed five TCP connection attempts each, all to loopback,
+and zero DNS transaction events. A separate [post-run count](net_counts.py)
+also found five and four UDP connect events respectively, all for port
+443, and zero UDP send events. A socket connect event by itself does not
+establish that a packet was transmitted. These are browser counters.
+There was no host-wide packet capture or independent verification of
+browser internals. The private network logs may contain temporary local
+capabilities and are excluded. The exported counters and screenshot
+are observations. Packet replay can check the IPvX leg, not reconstruct
+the browser's network log or authenticate the author's account.
+
+This single operator used the same Python endpoints, relay, synthetic D2
+registry and clock as the preceding test. The browser address is valid
+only in the disposable profile with the listener running. There is no
+installed protocol handler or public name allocation. Production navigation,
+origin isolation and a real registry cold start without DNS remain open.
+
+## Offline replay
+
+Run from the root with Python 3.13 and the
+[STACK-013 dependencies](../stack-013/README.md#offline-verification).
+Use Node 22 and Go as in the other local experiments. These checks do
+not start a browser, a listener or a container.
+
+```sh
+set -eu
+lab=experiments/content-002
+python3 -I -B "$lab/replay_browser.py"
+python3 -B -m unittest discover -s "$lab" -v
+node --test "$lab/test_endpoint.mjs"
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -count=1 -run '^TestEthernetNavigationReplay$' .)
+```
+
+## Fresh trial on an isolated local test machine
+
+Prepare the local image and variables through the build step in
+[STACK-013](../stack-013/README.md#reproduction-on-a-disposable-local-docker-engine).
+The selected Docker context must use a local Unix socket. Leave environment
+overrides for the Docker host and context unset. Use a private directory
+for results, an installed Chrome executable and a local Playwright 1.56.1
+package accessible to Node. Set `CHROME` to the executable and, if needed,
+`NODE_PATH` to the directory containing the package. Alternatively use
+the Chromium installed for that Playwright build. Keep the browser sandbox
+enabled. The browser and listener run on the host. Each container has
+no network, host mounts or production data. Six invocations are expected.
+
+```bash
+set -euo pipefail
+umask 077
+lab=experiments/content-002
+node "$lab/navigate.mjs" "$out/navigation" "$image"
+python3 -I -B "$lab/replay_browser.py" "$out/navigation/evidence"
+for w in python go; do
+  python3 -I -S -B "$lab/net_counts.py" "$out/navigation/$w.private.json"
+  cmp "$out/navigation/$w-first.png" "$out/navigation/$w-reopened.png"
+done
+shasum -a 256 "$b/portlab"
+```
+
+Never publish the raw run directory. Keep only the reviewed evidence
+subset. Verify the Go port hash against the local build. Compare PNGs on
+the same host, as fonts and browser versions vary. Use a fresh directory
+for each attempt. A failed trial must be reviewed before any new run.

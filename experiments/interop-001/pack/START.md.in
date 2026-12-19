@@ -68,9 +68,11 @@ Then compare taps and interface counters as in
 [STACK-013](experiments/stack-013/README.md). For
 [CONTENT-001](experiments/content-001/README.md), request a document
 by name and interrupt a second transfer after one chunk. Check that
-no incomplete file becomes visible. Only the two descriptions are
-included here. The exact test page and recorded outputs are in the
-source revision. Neither exercise changes the five scores.
+no incomplete file becomes visible. For [CONTENT-002](experiments/content-002/README.md)
+use the [browser boundary](experiments/content-002/port.md). Verify real
+reloads, including a refusal after a successful display. This package
+includes the descriptions only. The exact page and captures are in the
+source revision. These exercises do not change the five scores.
 
 After preserving your first answers, try [the process restart plan](experiments/bootstrap-005/README.md).
 Use your own journal and a disposable test directory. Record the last

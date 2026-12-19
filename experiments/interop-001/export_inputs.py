@@ -26,6 +26,8 @@ NOTES = (
     "experiments/stack-012/README.md",
     "experiments/stack-013/README.md",
     "experiments/content-001/README.md",
+    "experiments/content-002/README.md",
+    "experiments/content-002/port.md",
     "experiments/bootstrap-006/README.md",
     "experiments/interop-004/README.md",
     "experiments/bootstrap-005/README.md",

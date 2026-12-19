@@ -33,6 +33,7 @@ on:
       - 'experiments/stack-012/**'
       - 'experiments/stack-013/**'
       - 'experiments/content-001/**'
+      - 'experiments/content-002/**'
       - 'experiments/wire-001/**'
       - 'experiments/bcp02-net-001-f/raw/run/captures/*/capture.pcap'
       - 'experiments/name-001/**'
@@ -82,6 +83,8 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/stack-012 -v
       - run: python3 -B -m unittest discover -s experiments/stack-013 -v
       - run: python3 -B -m unittest discover -s experiments/content-001 -v
+      - run: python3 -B -m unittest discover -s experiments/content-002 -v
+      - run: node --test experiments/content-002/test_endpoint.mjs
       - run: python3 -B -m unittest discover -s experiments/wire-001 -v
       - name: Compile the freestanding frame decoder for embedded targets
         run: |

@@ -27,7 +27,9 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 76)
+            self.assertEqual(len(set(z.namelist())), 78)
+            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/content-002/")},
+                             {"experiments/content-002/README.md", "experiments/content-002/port.md"})
             for lab in ("stack-013", "content-001"):
                 base = "experiments/"+lab+"/"
                 self.assertEqual([n for n in z.namelist() if n.startswith(base)], [base+"README.md"])
