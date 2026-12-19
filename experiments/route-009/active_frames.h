@@ -7,6 +7,12 @@
 /* The platform signs with this node's local test key using pure Ed25519. */
 extern int ipvx_sign(const uint8_t *message, size_t length, uint8_t signature[64]);
 
+/* Canonical bytes of a fixed-profile exchange. Both node indices have
+ * already been checked. Use disjoint inputs and output. */
+void ipvx_transcript(const struct ipvx_registry *r, const struct ipvx_policy *p,
+                     uint8_t initiator, uint8_t responder, const uint8_t first[32],
+                     const uint8_t second[32], uint8_t b[248]);
+
 /* Build one candidate after admission and the local forwarding decision.
  * The caller supplies separate buffers and an already verified input frame.
  * HELLO and the short ROUTE take NULL, 0. Supply a fresh nonce for those

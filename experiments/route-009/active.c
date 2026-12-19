@@ -58,8 +58,79 @@ static uint8_t peer(unsigned port)
     return observer.node == 7 ? (port ? 13 : 4) : (port ? 19 : 7);
 }
 
+/* One boot per instance. At most 63 timers per port and 200 admitted
+ * peer HELLOs per device in [0, 200 s). The queue sends one CHALLENGE
+ * per HELLO. Enforce both budgets independently even for other inputs.
+ * No eviction. The passive observer's slots are scratch space here. */
+enum { HISTORY_LIMIT = 2 * 63 + 200 };
+struct greeting {
+    uint32_t us;
+    uint8_t port, initiator, value[32];
+};
+struct exchange {
+    uint32_t us;
+    uint16_t greeting;
+    uint8_t sid[32], value[32];
+};
+static struct greeting greetings[HISTORY_LIMIT];
+static struct exchange exchanges[HISTORY_LIMIT];
+static unsigned greeting_count, exchange_count;
+
+/* Project the exact lookups of evidence.c into the reader's work area.
+ * HELLO checks for a duplicate. Both replies require the initiating
+ * HELLO. CHALLENGE rejects either a known SID or a responder nonce
+ * reused by that responder. CONFIRM and traffic look up the SID alone
+ * for the session proof. Only a prior verified entry supplies bytes. */
+static unsigned prepare(unsigned port, const struct ipvx_view *v)
+{
+    struct ipvx_port_proofs *p = &observer.ports[port];
+    const uint8_t *first = ipvx_initiator_nonce(v);
+    unsigned i, index = HISTORY_LIMIT;
+    p->hello_count = p->session_count = 0;
+    if (first) {
+        uint8_t initiator = nft(v->nodes[0]);
+        for (i = 0; i < greeting_count; ++i) {
+            const struct greeting *g = &greetings[i];
+            if (g->port == port && g->initiator == initiator && same(g->value, first, 32)) {
+                struct ipvx_hello_proof *h = &p->hellos[p->hello_count++];
+                h->us = g->us;
+                h->initiator = g->initiator;
+                put(h->nonce, g->value, 32);
+                index = i;
+                break;
+            }
+        }
+    }
+    if (!v->session)
+        return index;
+    for (i = 0; i < exchange_count; ++i) {
+        const struct exchange *x = &exchanges[i];
+        const struct greeting *g = &greetings[x->greeting];
+        uint8_t responder;
+        struct ipvx_session_proof *s;
+        if (g->port != port)
+            continue;
+        responder = g->initiator == observer.node ? peer(port) : observer.node;
+        if (!same(x->sid, v->session, 32) &&
+            !(v->kind == IPVX_CHALLENGE && responder == nft(v->nodes[1]) &&
+              same(x->value, v->nodes[0] + 112, 32)))
+            continue;
+        s = &p->sessions[p->session_count++];
+        s->us = x->us;
+        put(s->sid, x->sid, 32);
+        ipvx_transcript(&registry, &policy, g->initiator, responder,
+                        g->value, x->value, s->transcript);
+        break;
+    }
+    return index;
+}
+
 static enum ipvx_check apply(uint8_t op, uint8_t arg, size_t length)
 {
+    struct ipvx_view v;
+    const struct ipvx_port_proofs *p;
+    enum ipvx_check result;
+    unsigned index;
     record[0] = (uint8_t)(clock_us >> 24);
     record[1] = (uint8_t)(clock_us >> 16);
     record[2] = (uint8_t)(clock_us >> 8);
@@ -68,7 +139,43 @@ static enum ipvx_check apply(uint8_t op, uint8_t arg, size_t length)
     record[5] = arg;
     record[6] = (uint8_t)(length >> 8);
     record[7] = (uint8_t)length;
-    return ipvx_checked_record(&observer, &registry, &policy, record, 8 + length, answer);
+    if (op == IPVX_LINK_BOOT || op == IPVX_LINK_RECOVER)
+        return ipvx_checked_record(&observer, &registry, &policy, record, 8 + length, answer);
+
+    if (arg > 1 || ipvx_parse(record + 8, length, registry.profile, &v) != IPVX_PARSED ||
+        v.kind == IPVX_ERROR)
+        return IPVX_CHECK_FORMAT;
+    index = prepare(arg, &v);
+    if ((v.kind == IPVX_HELLO && greeting_count >= HISTORY_LIMIT) ||
+        (v.kind == IPVX_CHALLENGE && exchange_count >= HISTORY_LIMIT))
+        return IPVX_CHECK_CAPACITY;
+    result = ipvx_checked_record(&observer, &registry, &policy, record, 8 + length, answer);
+    if (result != IPVX_CHECK_OK)
+        return result;
+
+    /* The reader just appended a verified proof, including on an
+     * authenticated but superseded attempt. The link still makes its
+     * own decision. A refused check above leaves both tables unchanged. */
+    p = &observer.ports[arg];
+    if (v.kind == IPVX_HELLO) {
+        const struct ipvx_hello_proof *h = &p->hellos[p->hello_count - 1];
+        struct greeting *g = &greetings[greeting_count++];
+        g->us = h->us;
+        g->port = arg;
+        g->initiator = h->initiator;
+        put(g->value, h->nonce, 32);
+    } else if (v.kind == IPVX_CHALLENGE) {
+        const struct ipvx_session_proof *s = &p->sessions[p->session_count - 1];
+        struct exchange *x;
+        if (index >= greeting_count)
+            return IPVX_CHECK_PROOF;
+        x = &exchanges[exchange_count++];
+        x->us = s->us;
+        x->greeting = (uint16_t)index;
+        put(x->sid, s->sid, 32);
+        put(x->value, s->transcript + 112, 32);
+    }
+    return IPVX_CHECK_OK;
 }
 
 unsigned boot(unsigned node, unsigned recovering, uint32_t us)
@@ -182,6 +289,7 @@ static unsigned receive_frame(unsigned port, size_t length)
         e.receiver = observer.node;
         e.registry = &registry;
         e.policy = &policy;
+        prepare(port, &v);
         if (check_frame(&e, &observer.ports[port], record + 8, length) != IPVX_CHECK_OK)
             return stop(6);
         return POLICY_DENIED;

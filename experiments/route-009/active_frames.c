@@ -112,23 +112,33 @@ static int incoming(const struct ipvx_registry *r, const struct ipvx_policy *p,
            matches(input, v->kind == IPVX_HELLO ? broadcast : p->nodes[node].mac, 6);
 }
 
+void ipvx_transcript(const struct ipvx_registry *r, const struct ipvx_policy *p,
+                     uint8_t initiator, uint8_t responder, const uint8_t first[32],
+                     const uint8_t second[32], uint8_t b[248])
+{
+    unsigned i;
+    for (i = 0; i < 248; ++i)
+        b[i] = 0;
+    b[31] = initiator;
+    b[63] = responder;
+    write64(b + 64, 1);
+    write64(b + 72, 1);
+    append(b + 80, first, 32);
+    append(b + 112, second, 32);
+    append(b + 144, p->nodes[initiator].mac, 6);
+    append(b + 150, p->nodes[responder].mac, 6);
+    append(b + 156, r->checkpoint, 80);
+    b[236] = p->nodes[initiator].roles;
+    b[237] = p->nodes[responder].roles;
+    write64(b + 240, UINT32_C(2000000200));
+}
+
 static int challenge(const struct ipvx_registry *r, const struct ipvx_policy *p,
                      uint8_t node, uint8_t peer, const struct ipvx_view *v,
                      const uint8_t *nonce, uint8_t *b, uint8_t *msg)
 {
     size_t n;
-    b[31] = peer;
-    b[63] = node;
-    write64(b + 64, 1);
-    write64(b + 72, 1);
-    append(b + 80, ipvx_initiator_nonce(v), 32);
-    append(b + 112, nonce, 32);
-    append(b + 144, p->nodes[peer].mac, 6);
-    append(b + 150, p->nodes[node].mac, 6);
-    append(b + 156, r->checkpoint, 80);
-    b[236] = p->nodes[peer].roles;
-    b[237] = p->nodes[node].roles;
-    write64(b + 240, UINT32_C(2000000200));
+    ipvx_transcript(r, p, peer, node, ipvx_initiator_nonce(v), nonce, b);
     n = begin(msg, "session");
     n += append(msg + n, r->profile, 32);
     n += append(msg + n, b, 248);
