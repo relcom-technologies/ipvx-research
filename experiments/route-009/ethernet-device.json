@@ -1,0 +1,44 @@
+{
+  "schema": "ROUTE-009/ethernet-device/1",
+  "capture_revision": "29db3d1d7a29d5165f8f47b88a68b4b701235c82",
+  "exercise": "bc28fd465e48c84be74b0f0cf24b1b998281835be9f26d734e699708ef873602",
+  "operations": 6310,
+  "refusals": 12,
+  "exercise_zip_sha256": "2ce91ebe5c041baf311a56589d43169e241a12c0644630554c28f1d8005c91d1",
+  "review_zip_sha256": "0ed2d0d7f48aa4b7992a4f4a51847c44d15d25d982b8a06063b7798affb028ff",
+  "host": "Darwin ARM64",
+  "host_tools": [
+    "Python 3.13.1",
+    "cryptography 50.0.2",
+    "Apple clang 21.0.0",
+    "Go 1.26.4"
+  ],
+  "host_answers_sha256": {
+    "python": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7",
+    "c99": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7",
+    "go": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7"
+  },
+  "emulation_tools": [
+    "Clang 22.1.8",
+    "ziglang 0.14.1",
+    "pyelftools 0.32",
+    "unicorn 2.1.4"
+  ],
+  "emulated": [
+    {
+      "answer_sha256": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7",
+      "code_sha256": "05cc07a8ca2bd423fedd3cd635a6bc237eeb2dfdf5412cb5bee4b943b3495a4a",
+      "target": "armv7m-none-eabi"
+    },
+    {
+      "answer_sha256": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7",
+      "code_sha256": "bc19e910b7a32df46f3832b08797fce2bd0e7d42ab7b308d593bdad64216185e",
+      "target": "riscv32-none-elf"
+    },
+    {
+      "answer_sha256": "eb16d726981dedb0270b8fb2a78ad503243498dfd17a40c383939840b63b53c7",
+      "code_sha256": "9f0b5fc1038e688ea2cc0a2a3407838e30912b2fd050da27ad6f3e978161111f",
+      "target": "aarch64-none-elf"
+    }
+  ]
+}

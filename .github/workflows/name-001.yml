@@ -87,6 +87,20 @@ jobs:
           python3 -I -B experiments/route-009/late_kit.py "$out/material"
           python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
           python3 -I -B "$out/review/experiments/route-009/late_review.py" --placement "$out/late/javascript-7" > "$out/review.json"
+      - name: Replay isolated Ethernet receipts and compare C99 and Go slot decisions
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B "$lab/ethernet_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/attempt.c" "$lab/answer.c" -o "$out/answer"
+          "$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+          (cd experiments/interop-001/goreceiver && go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/go.bin")
+          cmp "$out/c.bin" "$out/go.bin"
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8

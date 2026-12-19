@@ -551,6 +551,125 @@ For the original project recordings supplied separately to the operator,
 use `late_review.py /path/to/both-placements --recorded` to also require
 the exact 36 original digests. Fresh trials must use fresh keys.
 
+## Delayed replies on isolated Ethernet
+
+After the [queue trials](late-method.md) we repeated the pending and
+installed cases on Linux ARM64 with the Python candidate. The
+[procedure](ethernet-method.md) was fixed at
+`58c42622baa3395a412c1f2397c5ab65b82a2da0` before capture.
+The [receiver fixture](ethernet.py) and [launcher](capture.sh) ran at
+`29db3d1d7a29d5165f8f47b88a68b4b701235c82`. Each container had
+42 routing children, 52 private Ethernet pairs without IP and a real
+monotonic clock. Python 3.12.16 and cryptography 50.0.2 ran in the
+image. No external service supplied keys, time, policy or forwarding.
+
+Each row below covers both reply types and both phases. All 12 delayed
+replies were authentic. Each was presented once and classified as
+superseded. Each trial made one recovery retry on link 7–13. The short
+return ROUTE on the second session arrived by 23.746 s from the common
+origin. Both ends of every link agreed at the end of replay. After
+recovery all four DATA and RECEIPT hops across 7–13 used the second
+session, including traffic in both directions. No rollback was observed.
+
+| Restarted routers | Trials | Ethernet frames | Delay at receiver (ms) | Completed exchanges |
+| --- | ---: | ---: | ---: | ---: |
+| 7 | 4 | 4,354 | 3,191.300–3,204.620 | 24 |
+| 13 | 4 | 4,354 | 3,188.504–3,210.212 | 24 |
+| 7 and 13 | 4 | 4,362 | 3,196.537–3,209.770 | 24 |
+
+The [results](ethernet-results.json) cover 1,008 distinct public keys,
+16 child replacements reported by the watchdogs, 13,070 frames and
+72 exchanges. The two endpoints also made 24 expected refusals before
+discovery. Request to receipt took 13.573–45.777 ms. Each restarted
+child obtained the last required return proof 3.606215–3.620963 s
+after its own new boot. The 6.5 s wait before restarting is separate.
+The `all_retries` field includes 43 discovery retries and the one
+recovery retry per trial. No kernel drops or intentional input loss
+were recorded. While children were absent, their watchdogs discarded
+48 ROUTE frames in total. Eight stale advertisements were rejected and
+16 suffixes were held during recovery.
+
+### Reviewing the evidence
+
+Each [trial tar](ethernet/) holds a PCAP, a roster, 42 signed node
+histories and a supervisor report. The tap supplies the bytes. PCAP
+timestamps reuse the signed receiver clock after `recvfrom`. Delay is
+the interval from that rx event to presentation at resume. The
+`decision_us` interval ends at the logged disposition and includes
+scheduling overhead. Neither measures propagation on a physical link.
+
+The [reader](audit9.py) checks identities, signatures, tap order, link
+counters, deadlines, both attempts and the final data path. A
+[public replay](nine_protocol.py) checks ordinary admission on disposable
+copies at arrival and presentation. It charges the receiving worker's
+control budget once at presentation. The [candidate replay](capture_replay.py)
+also checks current attempts, retirement and agreement on all 52 links.
+Endpoint plaintext digests are signed claims compared to the scheduled
+messages. The reviewer has no decryption keys.
+
+Use the locked BCP Python environment from the repository root. Read
+one archived trial or all twelve. The full report should match byte for
+byte. Use a new directory for new trials. Fresh keys change the hashes.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+python3 -I -B "$lab/audit9.py" "$lab/ethernet" cross-confirm-installed
+python3 -I -B "$lab/audit9.py" "$lab/ethernet" > "$out/replay.json"
+cmp "$out/replay.json" "$lab/ethernet-results.json"
+```
+
+For a new series first build the [disposable lab image](../route-003/README.md)
+and retain its full local ID in `image`. Keep the container isolated.
+Preserve partial output on failure and stop before another trial.
+
+```sh
+mkdir "$out/fresh"
+for mode in single passive cross; do
+  for reply in challenge confirm; do
+    for phase in pending installed; do
+      case_name="$mode-$reply-$phase"
+      bash "$lab/capture.sh" "$image" "$out/fresh" "$case_name"
+      python3 -I -B "$lab/audit9.py" "$out/fresh" "$case_name"
+    done
+  done
+done
+python3 -I -B "$lab/audit9.py" "$out/fresh" > "$out/fresh.json"
+```
+
+### Device exercise from Ethernet
+
+The supplier gets only `exercise.zip`. The [reviewer](ethernet-review.md)
+gets a separate archive with a comparator and source ranges. The format
+is the same as the [earlier device exercise](#device-exercise-and-c99-interface).
+The new input has 6,310 operations including 12 refusals. Each refusal
+must leave all four slots unchanged.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -I -B "$lab/ethernet_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/attempt.c" "$lab/answer.c" -o "$out/answer"
+"$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+(cd experiments/interop-001/goreceiver && go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/go.bin")
+cmp "$out/c.bin" "$out/go.bin"
+python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+```
+
+The Python replay, native C99 and Go produced byte-identical answers.
+The same compiled C source on emulated ARMv7-M, RV32 and AArch64 matched
+every operation using the [CPU procedure](#repeating-the-cpu-checks) with
+this task and review pair. The [record](ethernet-device.json) identifies
+the package, code and response digests. Only local slot functions ran
+on those CPUs. The Ethernet trials used one Python implementation under
+one administration. Physical devices, separate operators, arbitrary
+delivery schedules and a manufacturer implementation remain open.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)
