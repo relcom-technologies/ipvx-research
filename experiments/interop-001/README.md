@@ -26,18 +26,20 @@ the 91-case request, [48 cold-start cases](../interop-002/README.md),
 [40 port histories](../interop-004/README.md),
 [24 recovery histories](../interop-005/README.md),
 [96 supplementary port histories](../interop-006/README.md),
-[198 transit histories](../interop-007/relay.md) and
-[32 file receiver histories](../interop-008/client.md). Eight blank
-answer templates and an unsigned checksum inventory accompany them. Files
+[198 transit histories](../interop-007/relay.md),
+[32 file receiver histories](../interop-008/client.md) and
+[50 file sender histories](../interop-009/sender.md). The nine comparisons
+cover 675 cases. Each has a separate blank answer template. Files
 are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
-The 215 files include four captures and a summary for the unscored
+The input ZIP contains 217 files plus the unsigned inventory `SHA256SUMS.txt`.
+It includes four captures and a summary for the unscored
 [INTEROP-008 frame replay](../interop-008/ports/replay.md). Reconstruct
 two distinct files of 40,961 bytes from 1,204 complete Ethernet frames.
 Check both loss cases in each direction and keep the observations
-separate from the eight comparisons. The trace alone cannot establish
+separate from the nine comparisons. The trace alone cannot establish
 storage on the receiving device.
 
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
@@ -79,10 +81,11 @@ python3 -I -S -B experiments/interop-001/export_reviewer.py ipvx-reviewer.zip
 ```
 
 The [reviewer exporter](export_reviewer.py) prints the reviewer ZIP SHA-256.
+The archive contains 31 files plus `SHA256SUMS.txt`.
 Keep this archive separate because it contains expected answers. After
 recording first submissions, open `START.md` in the reviewer archive for
 English and Russian instructions. Check the exact input ZIP SHA-256 and
-revision against `review.json`. The eight comparisons run independently
+revision against `review.json`. The nine comparisons run independently
 with Python 3.13's standard library, without Git or network access.
 ROUTE exercises have separate review procedures.
 

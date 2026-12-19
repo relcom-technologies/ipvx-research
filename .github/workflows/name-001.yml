@@ -19,6 +19,7 @@ on:
       - 'experiments/interop-006/**'
       - 'experiments/interop-007/**'
       - 'experiments/interop-008/**'
+      - 'experiments/interop-009/**'
       - 'experiments/route-003/**'
       - 'experiments/route-004/**'
       - 'experiments/route-005/**'
@@ -96,6 +97,9 @@ jobs:
           python3 -B -m unittest discover -s transfer -v
           test -z "$(gofmt -l ports/peer.go)"
           python3 -B -m unittest discover -s ports -v
+      - name: Compare both file senders with the public INTEROP-009 histories
+        working-directory: experiments/interop-009
+        run: python3 -B -m unittest -v
       - name: Reopen both local port journals after process replacement
         run: |
           set -eu

@@ -1,4 +1,4 @@
-"""Export five exercises, supplemental port, transit and client checks and notes from HEAD."""
+"""Export five primary and four supplemental INTEROP exercises and notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -27,7 +27,10 @@ TRANSIT = "experiments/interop-007/cases.json"
 TRANSIT_DIGEST = "97ad82c1b33758328903dc1ab7d0c99a1f5287d8226f571157c4803aa3cb3d02"
 CLIENT = "experiments/interop-008/cases.json"
 CLIENT_DIGEST = "7ca410886cab0d5d5f2ad3ce4a6d0b2a19b0ea841e8add22729cb4d16801b3f1"
+SENDER = "experiments/interop-009/cases.json"
+SENDER_DIGEST = "04b230e0c8fec34cca57d2ac6cfdf109f06758570b6ec72760b9a5c9947931fe"
 NOTES = (
+    "experiments/interop-009/sender.md",
     "experiments/interop-008/client.md",
     "experiments/interop-008/ports/replay.md",
     "experiments/interop-008/ports/evidence/results.json",
@@ -125,6 +128,10 @@ def blank(raw, digest, count):
             steps = [dict(code="", p=None, f=None, ack=None, digest=None) for _ in case["records"]]
             rows.append(dict(id=i, steps=steps))
             continue
+        if digest == SENDER_DIGEST:
+            steps = [dict(code="", lane=None, confirmed=None, offsets=[]) for _ in case["events"]]
+            rows.append(dict(id=i, steps=steps))
+            continue
         if digest == RECOVERY_DIGEST:
             sessions = [[dict(exit=0) if step["stop"] else
                          dict(code="", head="", seq=0, tail="", decision="")
@@ -148,7 +155,7 @@ def blank(raw, digest, count):
         rows.append(dict(id=i, code="", **dict.fromkeys(fields, "")))
     if digest == TRANSIT_DIGEST:
         answer = dict(schema="INTEROP-007/answers/1", cases_sha256=digest, answers=rows)
-    elif digest == CLIENT_DIGEST:
+    elif digest in (CLIENT_DIGEST, SENDER_DIGEST):
         answer = dict(cases_sha256=digest, answers=rows)
     else:
         answer = dict(request_sha256=digest, answers=rows)
@@ -180,6 +187,8 @@ def package(revision, read, request):
     files["transit-answer-template.json"] = blank(files[TRANSIT], TRANSIT_DIGEST, 198)
     files[CLIENT] = read(CLIENT)
     files["client-answer-template.json"] = blank(files[CLIENT], CLIENT_DIGEST, 32)
+    files[SENDER] = read(SENDER)
+    files["sender-answer-template.json"] = blank(files[SENDER], SENDER_DIGEST, 50)
     return archive(files)
 
 

@@ -20,6 +20,7 @@ on:
       - 'experiments/interop-006/**'
       - 'experiments/interop-007/**'
       - 'experiments/interop-008/**'
+      - 'experiments/interop-009/**'
       - 'experiments/bootstrap-006/**'
       - 'experiments/stream-001/**'
       - 'experiments/stream-002/**'
@@ -101,6 +102,12 @@ jobs:
         run: |
           node replay.cjs evidence > "$RUNNER_TEMP/port-replay.json"
           cmp first-result.json "$RUNNER_TEMP/port-replay.json"
+      - name: Reproduce the sender built from the two public inputs
+        working-directory: experiments/interop-009
+        run: |
+          node sender.cjs cases.json > "$RUNNER_TEMP/sender-answer.json"
+          cmp expected.json "$RUNNER_TEMP/sender-answer.json"
+          python3 -I -S -B check_sender.py "$RUNNER_TEMP/sender-answer.json"
       - name: Replay the fixed Node client in an offline container
         run: |
           trial=experiments/interop-008/trial/test_trial.py

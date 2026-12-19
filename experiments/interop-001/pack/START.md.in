@@ -21,7 +21,8 @@ This extract deliberately omits executable implementations, comparators
 and completed answer files. Some notes discuss expected outcomes and the
 N29 correction. Source links outside the extract and reviewer commands
 are included for provenance. The kit includes five primary comparisons
-and three supplemental comparisons for the port, relay and file receiver.
+and four supplemental comparisons for the port, relay, file receiver and
+file sender. Together they cover 675 cases with nine blank answer forms.
 
 ## Five separate comparisons
 
@@ -161,6 +162,13 @@ bytes. The file contents need no predefined pattern. Record each of the
 456 steps, including duplicate comparisons, acknowledgements and stops.
 Save a copy of [client-answer-template.json](client-answer-template.json)
 as `client-answer.json`. Record its first digest and score separately.
+
+Implement the [file sender](experiments/interop-009/sender.md) for
+[50 histories](experiments/interop-009/cases.json). Use the supplied
+clock for every event. Record all 509 decisions, including the active
+path, bytes confirmed and offsets sent. Fill a copy of
+[sender-answer-template.json](sender-answer-template.json) as
+`sender-answer.json`. Keep its first digest and score separate.
 
 Then follow the [frame replay](experiments/interop-008/ports/replay.md)
 using the [trial labels and summary](experiments/interop-008/ports/evidence/results.json).

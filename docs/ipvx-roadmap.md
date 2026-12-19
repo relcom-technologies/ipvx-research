@@ -421,6 +421,13 @@ captures. The supervisor supplied time, grants and metadata locally.
 The IXO2 opening still assumes patterned content. An interoperable opening
 for arbitrary files and a test across independent devices remain open.
 
+[INTEROP-009](../experiments/interop-009/README.md) specifies the sender's
+decisions across 50 histories. The Go and Python ports, an executable
+decision table and a Node.js program written from the two public inputs
+agreed on all 509 steps. Thirteen histories completed. In 37 the sender
+had to stop. This checks local decisions after authentication and leaves
+the choice of platform and programming language to the implementer.
+
 [ROUTE-005](../experiments/route-005/results.md) ran 42 separate BCP
 processes with fresh keys on 52 links. After startup, each worker
 managed its own neighbour sessions, advertisements and route cache.
@@ -510,10 +517,10 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates five public exercises and supplementary port, relay and client
+   separates five public exercises and supplementary port, relay, receiver and sender
    checks from implementation code and completed answers.
    The [separate reviewer archive](../experiments/interop-001/README.md#pack-the-offline-comparisons-for-the-reviewer)
-   binds all eight comparisons to the exact input ZIP and runs offline
+   binds all nine comparisons to the exact input ZIP and runs offline
    with the Python standard library. Keep it with the reviewer until the
    first submissions have been recorded.
    A vendor can run them without an account, access to the project lab, a

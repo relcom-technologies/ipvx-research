@@ -1,4 +1,4 @@
-"""Export an offline reviewer for the eight INTEROP submissions from HEAD."""
+"""Export an offline reviewer for the nine INTEROP submissions from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -17,7 +17,7 @@ MATERIALS = (
     "experiments/name-001/vectors.json",
     "bcp/evidence/offline-checks.json",
 )
-CHECKS = ("boot", "link", "port", "recovery", "manual", "transit", "client")
+CHECKS = ("boot", "link", "port", "recovery", "manual", "transit", "client", "sender")
 
 
 def package(revision, read):
@@ -34,9 +34,10 @@ def package(revision, read):
             program = folder + f"check_{name}.py"
             files[program] = read(program)
             cases = files[folder+"cases.json"] = z.read(folder+"cases.json")
-            raw = files[folder+"oracle.json"] = read(folder+"oracle.json")
+            reference = folder + ("expected.json" if name == "sender" else "oracle.json")
+            raw = files[reference] = read(reference)
             oracle = json.loads(raw, object_pairs_hook=unique)
-            field = "cases_sha256" if name in ("transit", "client") else "request_sha256"
+            field = "cases_sha256" if name in ("transit", "client", "sender") else "request_sha256"
             sha = sha256(cases).hexdigest()
             count = len(json.loads(cases)["cases"])
             if (oracle[field] != sha or len(oracle["answers"]) != count

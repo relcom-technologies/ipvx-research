@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZIP_STORED
 
 from export_inputs import (BOOT, BOOT_DIGEST, CLIENT, CLIENT_DIGEST, DIGEST, EXTRA, EXTRA_DIGEST,
                            LINK, LINK_DIGEST, PORT, PORT_DIGEST, RECOVERY, RECOVERY_DIGEST,
-                           TRANSIT, TRANSIT_DIGEST, package, write_new)
+                           SENDER, SENDER_DIGEST, TRANSIT, TRANSIT_DIGEST, package, write_new)
 from kit import ROOT, encode, materials, unique
 
 
@@ -379,7 +379,16 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 215)
+            self.assertEqual(len(set(z.namelist())), 218)
+            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-009/")},
+                             {"experiments/interop-009/sender.md", SENDER})
+            self.assertEqual(sha256(z.read(SENDER)).hexdigest(), SENDER_DIGEST)
+            sender = json.loads(z.read(SENDER))["cases"]
+            self.assertEqual((len(sender), sum(len(x["events"]) for x in sender)), (50, 509))
+            self.assertEqual(json.loads(z.read("sender-answer-template.json")),
+                             dict(cases_sha256=SENDER_DIGEST, answers=[
+                                 dict(id=case["id"], steps=[dict(code="", lane=None, confirmed=None, offsets=[])
+                                                            for _ in case["events"]]) for case in sender]))
             self.assertEqual(sha256(z.read(CLIENT)).hexdigest(), CLIENT_DIGEST)
             client = json.loads(z.read(CLIENT))["cases"]
             self.assertEqual((len(client), sum(len(x["records"]) for x in client)), (32, 456))
@@ -389,10 +398,13 @@ class PublicInputs(unittest.TestCase):
                                                             for _ in case["records"]]) for case in client]))
             for guide in ("START.md", "start-ru.md"):
                 notes = z.read(guide).decode()
-                for path in (CLIENT, "experiments/interop-008/client.md", "client-answer-template.json"):
+                for path in (CLIENT, "experiments/interop-008/client.md", "client-answer-template.json",
+                             SENDER, "experiments/interop-009/sender.md", "sender-answer-template.json"):
                     self.assertIn(f"({path})", notes)
                 self.assertIn("client-answer.json", notes)
+                self.assertIn("sender-answer.json", notes)
             self.assertIn(b"INTEROP-008", z.read("evidence.md"))
+            self.assertIn(b"INTEROP-009", z.read("evidence.md"))
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-007/")},
                              {"experiments/interop-007/relay.md", TRANSIT})
             self.assertEqual(sha256(z.read(TRANSIT)).hexdigest(), TRANSIT_DIGEST)
@@ -487,6 +499,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertNotIn("..", Path(path).parts)
                 self.assertFalse(Path(path).is_absolute())
                 self.assertNotIn("oracle", path)
+                self.assertNotIn(Path(path).name, {"expected.json", "sender-answer.json"})
                 self.assertTrue(path.endswith((".md", ".json")) or path == "SHA256SUMS.txt" or path in captures)
             manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
                                for p in z.namelist() if p != "SHA256SUMS.txt")
@@ -531,7 +544,7 @@ class PublicInputs(unittest.TestCase):
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
-        for path in (BOOT, LINK, PORT, RECOVERY, EXTRA, TRANSIT, CLIENT):
+        for path in (BOOT, LINK, PORT, RECOVERY, EXTRA, TRANSIT, CLIENT, SENDER):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "input revision changed"):
                 package(self.sha, lambda p: self.read(p)+(b" " if p == path else b""), self.raw)
         for rev, data in ((self.sha, self.raw[:-1]), ("HEAD", self.raw)):
