@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "bd40d047a142a151",
-      "source": "288 событий по HX-0288; авторы, основания, проверки и ограничения.",
+      "id": "0df2f765840c9788",
+      "source": "289 событий по HX-0289; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "71c75ed7702db500",
-      "source": "542.4 КиБ · 12 файлов",
+      "id": "7dc7790a543be4b9",
+      "source": "544.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "d9703fab2bc09ffe",
-      "source": "HX-0288 · Узел остановил повтор, когда узнал об отзыве доступа",
+      "id": "d817038d9df2f33c",
+      "source": "HX-0289 · Повторное продление не сдвинуло срок старого разрешения",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "ec51dcdd095fec1e",
-      "source": "В 30 опытах файл уже был у получателя. В 16 случаях один узел узнал об отзыве и остановил сообщение. Ещё в четырёх случаях узел заметил смену версии реестра при прежних правах и тоже остановил сообщение. Восемь проверок без изменений завершились подтверждением. Когда об отзыве не узнал никто, оба отправителя получили подтверждение по старому разрешению.",
+      "id": "629fde77ec0cfdba",
+      "source": "В 16 опытах с модельными часами файл уже был у получателя. В обоих направлениях отправитель принял подтверждение за одну микросекунду до истечения срока и отказался принять его ровно на границе. С данными реестра на секунду новее он принял ответ в тот же момент. Во всех 14 опытах со старым снимком уведомление об отзыве не доставляли. В двух из них подтверждение успело пройти.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,129 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "3ae77e0c17402425",
-      "source": "Отправитель теперь отличает подтверждение от повтора без ответа. До запуска исправили обрезку длинных полей, проверку локального состояния и отката часов. При повторной проверке добавили контроль порядка завершения. Сверили 9 600 кадров открытия, 362 отправки для продления, 8 310 пересылок и 240 итоговых отчётов. Прошли 300 тестов Python и 24 теста Go.",
+      "id": "a218431a82151cff",
+      "source": "Срок определяет более ранний из двух заголовков реестра. После четырёх продлений пятый обмен не добавил времени. Два конечных узла и шесть промежуточных отклонили лишнюю микросекунду в каждом направлении. Повторная проверка охватила 6 240 кадров управления, 4 490 пересылок и 934 пары команд и ответов. Для NET-001-L проверили накопленное отставание часов и повторное открытие по старому снимку.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6272ee83de53d070",
+      "source": "experiments/stream-017/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c8425b56b28cc0b5",
+      "source": "experiments/stream-017/profile.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5f1407112b471657",
+      "source": "experiments/stream-017/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e78b852e028f080a",
+      "source": "experiments/stream-017/build.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f1f9e618d968c28",
+      "source": "experiments/stream-017/registry17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66aae288a04ee8c2",
+      "source": "experiments/stream-017/run17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "34ce4db34702c01f",
+      "source": "experiments/stream-017/verify17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "361163bdd92e47e3",
+      "source": "experiments/stream-017/check_workers17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "80c9c61c0f8969b3",
+      "source": "experiments/stream-017/check_bulk17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9ee99c61e390904c",
+      "source": "experiments/stream-017/test_replay17.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "40567a2a3120ba96",
+      "source": "experiments/stream-017/test_fence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a223da18c3b147a",
+      "source": "experiments/stream-017/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "18f4652fa282280f",
+      "source": "experiments/bcp02-net-001-l/freshness.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf7c8ef3fe38046c",
+      "source": "experiments/bcp02-net-001-l/reader.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8050fa0e6bc6755c",
+      "source": "experiments/interop-007/relay.c",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8ac0ad0f8b33dc4d",
+      "source": "experiments/interop-008/ports/peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7fb4732427ed98e6",
+      "source": "experiments/interop-008/ports/peer.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "45e943233b066170",
+      "source": "План 1e2fc759a73e37e4da765e3cfd6a9ddbb4f7dfd3, код 7a292b1e1bf24e5b67659a9e0d558f6eacd0a242, результаты d879d00bfa7513d25c84366be2662169c25df1e0. Один компьютер и модель реестра. До истечения срока незамеченный отзыв всё ещё допускает передачу. Часы отдельных машин и действующий реестр NET-001-L предстоит проверить.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d9703fab2bc09ffe",
+      "source": "HX-0288 · Узел остановил повтор, когда узнал об отзыве доступа",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "ec51dcdd095fec1e",
+      "source": "В 30 опытах файл уже был у получателя. В 16 случаях один узел узнал об отзыве и остановил сообщение. Ещё в четырёх случаях узел заметил смену версии реестра при прежних правах и тоже остановил сообщение. Восемь проверок без изменений завершились подтверждением. Когда об отзыве не узнал никто, оба отправителя получили подтверждение по старому разрешению.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3ae77e0c17402425",
+      "source": "Отправитель теперь отличает подтверждение от повтора без ответа. До запуска исправили обрезку длинных полей, проверку локального состояния и отката часов. При повторной проверке добавили контроль порядка завершения. Сверили 9 600 кадров открытия, 362 отправки для продления, 8 310 пересылок и 240 итоговых отчётов. Прошли 300 тестов Python и 24 теста Go.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d8a559c0d89cd0b4",
@@ -5057,29 +5172,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "8ac0ad0f8b33dc4d",
-      "source": "experiments/interop-008/ports/peer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "7fb4732427ed98e6",
-      "source": "experiments/interop-008/ports/peer.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f77bc412e13f891a",
       "source": "План 2b220a1c22383b0ef7767cc3fd2522b2e6994ce5, код 606aa59aa5a9731228c13d974ce463e59e4a0aa2, результаты 430e20acb1f62ec888dab51452fe9f40432166ef. Один компьютер и модель реестра. Длительность действия устаревших прав при повторных продлениях, независимые операторы и NET-001-L остаются открытыми вопросами.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2565e32a31b35ed2",
@@ -6794,11 +6889,6 @@
     {
       "id": "e9db602f2198f482",
       "source": "experiments/interop-007/relay.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "8050fa0e6bc6755c",
-      "source": "experiments/interop-007/relay.c",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -9979,11 +10069,6 @@
     {
       "id": "cb62ac653b3d7f34",
       "source": "experiments/bcp02-net-001-l/protocol.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "cf7c8ef3fe38046c",
-      "source": "experiments/bcp02-net-001-l/reader.py",
       "context": "history.html:text:ul/li/a"
     },
     {
