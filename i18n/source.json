@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "8c78272e26546b7f",
-      "source": "274 событий по HX-0274; авторы, основания, проверки и ограничения.",
+      "id": "14eb78f378c11063",
+      "source": "275 событий по HX-0275; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "dd1d4f9150c0251a",
-      "source": "522.0 КиБ · 12 файлов",
+      "id": "8b8cd4adf80c4042",
+      "source": "523.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "f05179ea262f9f82",
-      "source": "HX-0274 · Восстановление передачи после остановки процесса узла 7",
+      "id": "6ae3898c83b3843c",
+      "source": "HX-0275 · Отправители IPvX самостоятельно повторили передачу по второму пути",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "c79ab63419c8732e",
-      "source": "В четырёх опытах стенд останавливал процесс узла 7 между приёмом и пересылкой фрагмента или последней квитанции. Go и Python завершили передачу по второму пути. Оба файла по 40 961 байту совпали с оригиналами. Счётчики Linux подтвердили все 1 190 кадров и 1 446 662 байта.",
+      "id": "a103eae9a6ac18a3",
+      "source": "После остановки узла 7 отправители Go и Python сами дождались истечения срока квитанции. Во всех четырёх опытах повтор начался через 3 795–13 631 мкс после срока. Файлы по 40 961 байту совпали с оригиналами. Счётчики Linux подтвердили 1 190 кадров и 1 446 662 байта в каждом направлении.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,79 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "841db4914fbf4c44",
-      "source": "Сверили хеш последнего принятого кадра с записью об остановке процесса. Проверили отсутствие пересылки по первому пути после остановки. До запуска восстановили отсутствовавший образ Linux. Контрольная серия без отключения снова дала 1 204 кадра. Пройдены 97 локальных тестов.",
+      "id": "d409d48e84500d29",
+      "source": "Сверили время отправителя, наблюдения стенда и каждый принятый кадр. Продление разрешения на второй путь не изменило срок повтора. До получения записей шесть проверок не нашли входных файлов. После первого запуска прошли все 110 локальных тестов. Записи включены в комплект для производителей без изменения 675 зачётных случаев.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "77fa191333ad1102",
+      "source": "experiments/interop-008/ports/clock-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "37065bd858dacf57",
+      "source": "experiments/interop-008/ports/sender-clock.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "119130f51e51f8f8",
+      "source": "experiments/interop-008/ports/clock.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5de3ca513763b8d3",
+      "source": "experiments/interop-008/ports/clock/results.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c7789d5a6b58342a",
+      "source": "experiments/interop-008/ports/clock/links.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a85bc8eff4c7e60f",
+      "source": "experiments/interop-008/ports/check_clock.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "627fc2499f51f79e",
+      "source": "experiments/interop-008/ports/clock_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "fefd2b0361681b08",
+      "source": "Запуск 127b5f7e8476796bb097c5ad49029d759ea4796a. Одна команда и один контейнер. Стенд задавал пути, разрешения, сведения о файле и время для получателя и узлов. Задержка в независимых сетях неизвестна.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f05179ea262f9f82",
+      "source": "HX-0274 · Восстановление передачи после остановки процесса узла 7",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c79ab63419c8732e",
+      "source": "В четырёх опытах стенд останавливал процесс узла 7 между приёмом и пересылкой фрагмента или последней квитанции. Go и Python завершили передачу по второму пути. Оба файла по 40 961 байту совпали с оригиналами. Счётчики Linux подтвердили все 1 190 кадров и 1 446 662 байта.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "841db4914fbf4c44",
+      "source": "Сверили хеш последнего принятого кадра с записью об остановке процесса. Проверили отсутствие пересылки по первому пути после остановки. До запуска восстановили отсутствовавший образ Linux. Контрольная серия без отключения снова дала 1 204 кадра. Пройдены 97 локальных тестов.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e63fedf82be9ad68",
@@ -5017,19 +5082,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "24d1a09175b49b20",
       "source": "Запуск 8e2ce0f3ebc6676447c77de81ad66e739489bbc3. Повтор назначал стенд. Время самостоятельного обнаружения отказа неизвестно. Один контейнер и одна команда. Остановка процесса подтверждена наблюдателем.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "897736c674df37da",

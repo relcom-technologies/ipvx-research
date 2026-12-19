@@ -4293,5 +4293,18 @@
   "93c96ca5c56bcb71": "experiments/interop-008/ports/outage.md",
   "f9c9f3b17e121bf3": "experiments/interop-008/ports/outage/results.json",
   "99e2a928015ceebd": "experiments/interop-008/ports/check_outage.py",
-  "24d1a09175b49b20": "Run 8e2ce0f3ebc6676447c77de81ad66e739489bbc3. The test bench scheduled the retry. Autonomous failure detection time remains unknown. One container and one team. The supervisor confirmed the process exit."
+  "24d1a09175b49b20": "Run 8e2ce0f3ebc6676447c77de81ad66e739489bbc3. The test bench scheduled the retry. Autonomous failure detection time remains unknown. One container and one team. The supervisor confirmed the process exit.",
+  "14eb78f378c11063": "275 events through HX-0275 with contributors, rationale, checks and limitations.",
+  "8b8cd4adf80c4042": "523.2 KiB · 12 files",
+  "6ae3898c83b3843c": "HX-0275 · IPvX senders retried on the alternate path on their own",
+  "a103eae9a6ac18a3": "After node 7 stopped, the Go and Python senders waited for their own ACK deadlines to expire. Across four trials they retried 3,795 to 13,631 µs after the deadline. The 40,961-byte files matched the originals. Linux counters confirmed 1,190 frames and 1,446,662 bytes each way.",
+  "d409d48e84500d29": "We compared sender times, observer records and every incoming frame. Extending permission for the alternate path left the retry deadline unchanged. Six checks initially lacked input files. After the first run all 110 local tests passed. The vendor kit includes the captures and keeps the same 675 scored cases.",
+  "77fa191333ad1102": "experiments/interop-008/ports/clock-plan.md",
+  "37065bd858dacf57": "experiments/interop-008/ports/sender-clock.md",
+  "119130f51e51f8f8": "experiments/interop-008/ports/clock.md",
+  "5de3ca513763b8d3": "experiments/interop-008/ports/clock/results.json",
+  "c7789d5a6b58342a": "experiments/interop-008/ports/clock/links.json",
+  "a85bc8eff4c7e60f": "experiments/interop-008/ports/check_clock.py",
+  "627fc2499f51f79e": "experiments/interop-008/ports/clock_trial.py",
+  "fefd2b0361681b08": "Run 127b5f7e8476796bb097c5ad49029d759ea4796a. One team and one container. The lab supplied paths, grants, file metadata and time for the receiver and relays. Delay across independent networks remains unknown."
 }
