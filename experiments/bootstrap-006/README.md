@@ -44,10 +44,14 @@ in one zero byte and include no line ending.
   `D[n] = H("IPvX/BOOTSTRAP-006/step" || 0x00 || D[n-1] || u64(n) || u64(now) || u16(len(proof)) || proof || u16(len(successor)) || successor)`
   with `D[0] = B`. Lengths count bytes. Time is the original trusted
   observation time in seconds. A retry preserves those bytes.
-* Every request includes `op`, `seq`, `tail`, `now`, `trusted`, `proof`,
+* Every request includes `op`, `seq`, `tail`, `now`, `checked`, `trusted`, `proof`,
   `successor`, `stop`. The time and sequence are integers, trusted is
   boolean and the other fields are strings. An unused binary field is
   the empty string. `stop` is empty during normal operation.
+  At commissioning and on a probe set `checked` equal to `now`. For
+  apply, `now` is the original source time and `checked` is the current
+  trusted delivery time, both unsigned 64-bit seconds. Require
+  commissioned ≤ now ≤ checked. Bind only the original time in D[n].
 * Each reply includes exactly `code`, `head`, `seq`, `tail`, `decision`.
   Only an ACK carries a sequence, 32-byte tail and saved decision. Use
   zero and two empty strings for these fields elsewhere. Only a
@@ -63,11 +67,14 @@ in one zero byte and include no line ending.
 For a structurally valid apply, first recognize an exact repeat of the
 last accepted sequence and digest. Return its saved ACK even if a later
 probe advanced the clock. Never reapply it. Otherwise require exactly
-the next sequence, the recorded predecessor and a time at least as
+the next sequence, the recorded predecessor and a delivery time at least as
 recent as the clock floor. Return NACK on an envelope violation, gap,
 substitution or rollback with no state change. A well-framed invalid
 signature consumes its sequence and advances trusted time with decision
-REJECT. ACK records durable processing, including refusals. It does
+REJECT. The source enforces monotone issuance. Check the installation
+window, signed validity and port clock floor using the actual delivery
+time. Unprocessed entries can wait together in a queue. Retrying one
+cannot backdate an installation. ACK records durable processing, including refusals. It does
 not attest to successful authorization. Save the original decision,
 new digest, sequence, clock floor and any changed evidence in one commit.
 A signed conflict remains terminal even after an ACK was lost.
@@ -113,6 +120,26 @@ fresh probe. Check a further process replacement after reconciliation.
 | Matching state at T + 1 | ACTIVE | ACTIVE with D2 |
 | Other authenticated target at T + 2 | CONFLICT | REJECT |
 | Invalid signature at T + 5 | REJECT | REJECT at T + 4, WAIT_STATE at T + 5 |
+
+Use the second INTEROP-004 history in each slot's block of ten as the
+seed. Take the proof from event 2 and state from event 1 of that history.
+Use the sixth history's second proof input for the other target and
+the fourth history's second event for the invalid signature. Use one-based
+indices throughout. The first delivery needs no prior entries. For the
+state and invalid signature, first process the certificate at T. For a
+conflict, also install the matching state at T + 1. Replay trials use
+the original observation time as delivery time.
+
+## Additional controls specified before measurement
+
+On slot 1 for both readers interrupt the source after saving a conflict
+before delivery (exit 75), and separately after receiving the conflict
+ACK but before recording it (exit 76). Require WAIT_SYNC before recovery
+and REJECT after replay. Test an installation queued at T + 120 with
+an interruption before or after receiver commit. On retry at T + 121
+the uncommitted installation must give EXPIRED. The committed installation
+must repeat the ACTIVE receipt. Probe both at T + 121 and the installed
+one again at T + 1801, when its signed state must be rejected.
 
 Also check a queue with more than one outstanding entry including a
 conflict, incorrect receipts, a sequence gap, a replaced message,
