@@ -146,3 +146,17 @@ with UTC unchanged. Require one verified delivery at the inclusive
 limit and zero writes in each other trial. With two queued frames,
 require both to be discarded on a change of source sequence. Preserve
 any first failure before correcting the implementation.
+
+The [first follow-up](test_pending.py) on the
+[seven-trial revision](https://github.com/relcom-technologies/ipvx-research/tree/761ee563c98829872a91be5458297b29853efb4c/experiments/stack-012)
+stopped at `test_expired_data_with_active_port`. At T + 62 the port
+still reported ACTIVE and the gate returned SENT. The signed DATA had
+expired at T + 61. This was a local sink write. Delivery at B was not
+tested in this failing case.
+
+Revised hypothesis before retry: in addition to the fresh port and
+binding check, validate the queued DATA lifetime and the exact outgoing
+session immediately before emission. Use both signed UTC and the local
+monotonic deadline. Flush outstanding tickets if the source binding
+changes. Run the same follow-up with these checks and repeat the
+original seven trials.
