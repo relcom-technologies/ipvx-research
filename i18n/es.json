@@ -4204,5 +4204,19 @@
   "e8caa6ae395c2175": "HX-0263 · Distribución parcial del estado de NET-001-L a procesos separados",
   "34430a6a2ee93cd8": "En el ensayo de control, tres núcleos separados registraron el segundo punto de control. En otros tres ensayos se cerró un receptor antes de la segunda actualización. Tras la salida del emisor, los seis núcleos restantes denegaron tanto la primera consulta de estado como la siguiente. Tres habían decodificado el nuevo registro antes de ver el fin del canal. Los seis diarios conservaron el primer punto de control.",
   "a473c5d23573f961": "La respuesta a la aplicación y el último registro decodificado se comprueban por separado. Con la misma lectura del reloj antes del envío se podía consultar el punto anterior. Un fallo de escritura en el canal devuelve STATE_UNAVAILABLE y termina el proceso que posee los extremos de escritura. Pasaron las 91 pruebas locales de Python y las seis de Node.js para NET-001-L.",
-  "ccc2721db8abe896": "Un equipo, datos públicos de prueba, tiempo simulado y estado local de la EVM. Las consultas se realizaron después de que terminara el único emisor. Quedan pendientes las consultas durante el envío, la ejecución en la máquina virtual dedicada y la entrega con el estado del registro en vivo."
+  "ccc2721db8abe896": "Un equipo, datos públicos de prueba, tiempo simulado y estado local de la EVM. Las consultas se realizaron después de que terminara el único emisor. Quedan pendientes las consultas durante el envío, la ejecución en la máquina virtual dedicada y la entrega con el estado del registro en vivo.",
+  "401816b1828234b7": "265 eventos hasta HX-0265, con autores, motivos, comprobaciones y limitaciones.",
+  "c06ef1b66d109c8a": "511,1 KiB · 12 archivos",
+  "1e24e9ea4fc9d593": "HX-0265 · Selección de la sesión vigente en un enlace de ROUTE-009",
+  "9a253f8a576511b2": "El enrutador mantiene un intento de negociación por puerto. Para establecer una sesión, la respuesta firmada debe corresponder al vecino, al puerto y al intento vigente. Cinco escenarios con 42 enrutadores simulados produjeron las rutas y las entregas previstas.",
+  "78088761b2e61925": "Si se pierde una confirmación, los vecinos pueden elegir sesiones diferentes. La nueva regla vincula cada respuesta con un intento concreto y conserva la sesión vigente cuando llega una respuesta antigua. Python y Go tomaron las decisiones previstas en los 27 pasos. Al procesar cinco capturas Ethernet se comprobaron 1.041 transmisiones de negociación y la coincidencia de las sesiones finales en los 52 enlaces de cada ensayo.",
+  "2580becafae4903d": "experiments/route-009/README.md",
+  "6f30061269f09ca6": "experiments/route-009/node9.py",
+  "71a41b2b8341bc55": "experiments/route-009/attempts.py",
+  "fe7c39f03de09015": "experiments/route-009/vectors.json",
+  "be336ad843f157bc": "experiments/route-009/test_attempts.py",
+  "49fb0b3155eed4be": "experiments/route-009/capture_replay.py",
+  "66f471520bae052a": "experiments/route-009/replay.json",
+  "a03cdb475ebe51ad": "experiments/interop-001/goreceiver/route_nine_test.go",
+  "71c5e256f2153eb6": "Revisión comprobada e4b061cf29dbe3f7de1026fbbebf9f18f2adcb53. Las capturas proceden de ROUTE-008. La comprobación en Go abarca la regla local. Ambos programas pertenecen al mismo proyecto. Quedan pendientes los ensayos con cambios en el orden de los mensajes y la verificación por un fabricante independiente."
 }

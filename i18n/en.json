@@ -4204,5 +4204,19 @@
   "e8caa6ae395c2175": "HX-0263 · Partial distribution of NET-001-L state to separate processes",
   "34430a6a2ee93cd8": "In the control run three separate cores committed the second registry checkpoint. In three further runs one recipient exited before the second update. After the publisher exited, all six surviving cores across those runs refused state on both the first and the repeated query. Three decoded the new record before seeing end of file. All six journals retained the first checkpoint.",
   "a473c5d23573f961": "The application response and the last decoded record are checked separately. At the same clock reading before publication, the previous checkpoint was readable. A pipe write error now reports STATE_UNAVAILABLE and the process that owns the write ends exits. All 91 local Python checks and six Node.js checks for NET-001-L passed.",
-  "ccc2721db8abe896": "One host, public fixtures, simulated time and local EVM state. The checks ran after the sole writer exited. Queries during publication, operation on the dedicated VM and delivery using live registry state remain open."
+  "ccc2721db8abe896": "One host, public fixtures, simulated time and local EVM state. The checks ran after the sole writer exited. Queries during publication, operation on the dedicated VM and delivery using live registry state remain open.",
+  "401816b1828234b7": "265 events through HX-0265, with authors, rationale, checks and limitations.",
+  "c06ef1b66d109c8a": "511.1 KiB · 12 files",
+  "1e24e9ea4fc9d593": "HX-0265 · Selecting the current session on a link in ROUTE-009",
+  "9a253f8a576511b2": "The router keeps one current handshake attempt per port. To install a session, a signed reply must match the neighbour, the port and that attempt. Five scenarios with 42 simulated routers produced the expected routes and deliveries.",
+  "78088761b2e61925": "When a confirmation is lost, neighbours can select different sessions. The new rule binds each reply to a particular attempt and preserves the installed session when an older reply arrives. Python and Go returned the expected decisions at all 27 steps. Replaying five saved Ethernet captures checked 1,041 handshake transmissions and agreement on the final session on all 52 links in each trial.",
+  "2580becafae4903d": "experiments/route-009/README.md",
+  "6f30061269f09ca6": "experiments/route-009/node9.py",
+  "71a41b2b8341bc55": "experiments/route-009/attempts.py",
+  "fe7c39f03de09015": "experiments/route-009/vectors.json",
+  "be336ad843f157bc": "experiments/route-009/test_attempts.py",
+  "49fb0b3155eed4be": "experiments/route-009/capture_replay.py",
+  "66f471520bae052a": "experiments/route-009/replay.json",
+  "a03cdb475ebe51ad": "experiments/interop-001/goreceiver/route_nine_test.go",
+  "71c5e256f2153eb6": "Verified revision e4b061cf29dbe3f7de1026fbbebf9f18f2adcb53. ROUTE-008 supplied the recordings. The Go check covers the local rule. Both programs come from the same project. Trials with reordered messages and verification by an independent manufacturer remain open."
 }

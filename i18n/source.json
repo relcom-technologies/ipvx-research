@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "e47f0967cfe749c5",
-      "source": "264 событий по HX-0264; авторы, основания, проверки и ограничения.",
+      "id": "401816b1828234b7",
+      "source": "265 событий по HX-0265; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "b754657ad4524901",
-      "source": "509.6 КиБ · 12 файлов",
+      "id": "c06ef1b66d109c8a",
+      "source": "511.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "19ddc2883e8b9560",
-      "source": "HX-0264 · Учёт неудачного опроса готовности Helios в NET-001-L",
+      "id": "1e24e9ea4fc9d593",
+      "source": "HX-0265 · Выбор текущего сеанса на линии в ROUTE-009",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4977,8 +4977,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "3a1d13050e8a2065",
-      "source": "Наблюдатель отмечает ошибку опроса готовности отдельно от ошибки чтения реестра. Анализатор сохраняет последнее незакрытое окно. Проверены окончание ожидания запуска через 120 секунд, потеря ответа после первого контакта и некорректный ответ при запуске.",
+      "id": "9a253f8a576511b2",
+      "source": "Маршрутизатор хранит одну текущую попытку согласования на каждом порту. Чтобы установить сеанс, подписанный ответ должен соответствовать соседу, порту и текущей попытке. Пять сценариев с 42 модельными маршрутизаторами завершились с ожидаемыми маршрутами и доставкой.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4987,14 +4987,89 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "4d494df9f8fbda2d",
-      "source": "Без ответа на опрос неизвестно, было ли окно открыто. Записанная точка и наблюдаемое закрытие окна нужны для разных выводов. Локально прошли все 94 теста Python. Сводка записанной серии 18 декабря воспроизвелась без изменений. После ошибки сборки портала для HX-0263 добавлены переводы и обновлены выгружаемые материалы.",
+      "id": "78088761b2e61925",
+      "source": "При потере подтверждения соседи могут выбрать разные сеансы. Новое правило связывает ответ с конкретной попыткой и сохраняет действующий сеанс при получении устаревшего ответа. Python и Go дали ожидаемые решения на 27 шагах. В пяти сохранённых записях Ethernet проверены 1 041 передача сообщений согласования и совпадение окончательных сеансов на всех 52 линиях каждого опыта.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2580becafae4903d",
+      "source": "experiments/route-009/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f30061269f09ca6",
+      "source": "experiments/route-009/node9.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "71a41b2b8341bc55",
+      "source": "experiments/route-009/attempts.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fe7c39f03de09015",
+      "source": "experiments/route-009/vectors.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "be336ad843f157bc",
+      "source": "experiments/route-009/test_attempts.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "49fb0b3155eed4be",
+      "source": "experiments/route-009/capture_replay.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66f471520bae052a",
+      "source": "experiments/route-009/replay.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a03cdb475ebe51ad",
+      "source": "experiments/interop-001/goreceiver/route_nine_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "71c5e256f2153eb6",
+      "source": "Проверенный код e4b061cf29dbe3f7de1026fbbebf9f18f2adcb53. Записи получены ранее в ROUTE-008. Проверка Go охватывает локальное правило. Обе программы подготовлены в одном проекте. Остаются испытания при перестановке сообщений и проверка независимым производителем.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "19ddc2883e8b9560",
+      "source": "HX-0264 · Учёт неудачного опроса готовности Helios в NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "3a1d13050e8a2065",
+      "source": "Наблюдатель отмечает ошибку опроса готовности отдельно от ошибки чтения реестра. Анализатор сохраняет последнее незакрытое окно. Проверены окончание ожидания запуска через 120 секунд, потеря ответа после первого контакта и некорректный ответ при запуске.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4d494df9f8fbda2d",
+      "source": "Без ответа на опрос неизвестно, было ли окно открыто. Записанная точка и наблюдаемое закрытие окна нужны для разных выводов. Локально прошли все 94 теста Python. Сводка записанной серии 18 декабря воспроизвелась без изменений. После ошибки сборки портала для HX-0263 добавлены переводы и обновлены выгружаемые материалы.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6f5710162187af76",
@@ -5027,19 +5102,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "945ecdee9e1c328e",
       "source": "Новые примеры используют тестовые часы и ответы. Первопричина отказа четвёртого чтения 18 декабря остаётся неизвестной.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "e8caa6ae395c2175",
@@ -5069,11 +5134,6 @@
     {
       "id": "160d3a4a4051686d",
       "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {
