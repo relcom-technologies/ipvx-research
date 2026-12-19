@@ -14,6 +14,7 @@ type policyStep struct {
 	Op, Raw      string
 	Lane, Kind   int
 	First, Until uint64
+	Revision     uint64
 }
 
 type policyWorker struct {
@@ -21,6 +22,8 @@ type policyWorker struct {
 	gate            *NoticeGate
 	initial, update []byte
 	seen            [2]bool
+	grantRevision   [2]uint64
+	staleChecked    bool
 	held            [][]byte
 	egress          *Port
 	outstanding     *lane
@@ -82,10 +85,35 @@ func (w *policyWorker) assigned(id int) *lane {
 
 func (w *policyWorker) permitted(l *lane) bool {
 	w.check(l)
-	return !w.repair.window.expired && w.gate.Allowed()
+	return !w.repair.window.expired && w.gate.Allowed() &&
+		(w.Profile != "STREAM-010" || w.grantRevision[l.ID] == w.gate.Revision())
+}
+
+// Keep the old deadline for IXR4 propagation. Even a keep decision leaves
+// the old bulk grant unusable until the controller renews both directions.
+func (w *policyWorker) stale() {
+	demand(w.Profile == "STREAM-010" && w.gate.Revision() == 2, "wrong grant transition")
+	for _, l := range w.Lanes {
+		demand(w.seen[l.ID] && w.grantRevision[l.ID] == 1 && !w.permitted(l), "expected stale grant")
+	}
+}
+
+func (w *policyWorker) regrant(s policyStep) {
+	demand(w.staleChecked && s.Revision == 2 && w.gate.Allowed(), "invalid regrant")
+	w.stale()
+	// Validate the full set at one instant before publishing any extension.
+	now := w.now()
+	for _, l := range w.Lanes {
+		demand(grantAllowed(l.until.Load(), now, s.Until), "invalid grant")
+	}
+	for _, l := range w.Lanes {
+		l.until.Store(s.Until)
+		w.grantRevision[l.ID] = s.Revision
+	}
 }
 
 func (w *policyWorker) execute(s policyStep) string {
+	demand(s.Revision == 0 || s.Op == "regrant", "unexpected grant revision")
 	if w.repair.decision != "" && !w.repair.collected {
 		demand(s.Op == "collect", "uncollected repair outcome")
 		w.repair.collected = true
@@ -96,10 +124,19 @@ func (w *policyWorker) execute(s policyStep) string {
 	}
 	switch s.Op {
 	case "start":
+		demand(w.gate.Revision() == 1, "wrong initial grant")
 		for _, l := range w.Lanes {
 			w.renew(renewal{ID: l.ID, Until: s.Until})
+			w.grantRevision[l.ID] = 1
 		}
 		w.log.Start = w.now()
+	case "stale":
+		demand(!w.staleChecked, "repeated stale check")
+		w.stale()
+		w.staleChecked = true
+		return "stale"
+	case "regrant":
+		w.regrant(s)
 	case "send":
 		demand(w.Node == w.Source, "not sender")
 		l := w.assigned(s.Lane)
@@ -125,7 +162,8 @@ func (w *policyWorker) execute(s policyStep) string {
 			w.log.Events["queued"] = w.repair.window.queued
 		}
 	case "release":
-		demand(w.Profile == "STREAM-004" && w.Node > 2 && len(w.held) != 0 && w.gate.Revision() == 2, "no pending decision")
+		demand((w.Profile == "STREAM-004" || w.Profile == "STREAM-010") &&
+			w.Node > 2 && len(w.held) != 0 && w.gate.Revision() == 2, "no pending decision")
 		l := w.Lanes[0]
 		if !w.permitted(l) {
 			w.log.Events["refused"] = w.now()
@@ -154,7 +192,7 @@ func (w *policyWorker) execute(s policyStep) string {
 			demand(err != nil && w.gate.Revision() == 1 && !w.permitted(w.Lanes[0]), "revived queue")
 			return "expired"
 		}
-		demand(w.gate.Revision() == 2, "premature probe")
+		demand(w.gate.Revision() == 2 && (w.Profile != "STREAM-010" || w.staleChecked), "premature probe")
 		before := w.gate.Allowed()
 		_, err := w.gate.Install(w.initial)
 		demand(err != nil && w.gate.Revision() == 2 && before == w.gate.Allowed(), "rollback")
@@ -187,6 +225,10 @@ func (w *policyWorker) announce(l *lane, out *Port) {
 	demand(w.gate.Revision() == 2, "no update")
 	frame, err := NoticeFrame(out.out, w.update)
 	must(err)
+	if w.Profile == "STREAM-010" {
+		must(out.sendChecked(frame, func() { w.check(l) }))
+		return
+	}
 	w.write(l, out, frame)
 }
 
@@ -232,6 +274,9 @@ func (w *policyWorker) finish() string {
 	demand(w.gate.Revision() == 2 && len(w.held) == 0, "incomplete policy exercise")
 	for _, l := range w.Lanes {
 		demand(w.seen[l.ID], "missing notice")
+		if w.Profile == "STREAM-010" {
+			demand(w.staleChecked && w.permitted(l) == w.gate.Allowed(), "incomplete grant transition")
+		}
 	}
 	if w.sink != nil {
 		must(w.sink.Close())
@@ -269,6 +314,9 @@ func (w *policyWorker) bounds(first uint64) (uint16, uint64) {
 // Check the local grant and policy at the point of use. The prior ingress
 // decision on a queued frame never authorizes its subsequent forwarding.
 func (w *policyWorker) bulkRead(l *lane, p *Port, want Record) []byte {
+	if w.Profile == "STREAM-010" {
+		demand(w.permitted(l), "bulk ingress denied")
+	}
 	w.awaitFrame(l, p)
 	demand(w.permitted(l), "bulk ingress denied")
 	r, raw := w.read(l, p, want.Kind, want.Hop)
@@ -277,6 +325,10 @@ func (w *policyWorker) bulkRead(l *lane, p *Port, want Record) []byte {
 }
 
 func (w *policyWorker) bulkWrite(l *lane, p *Port, raw []byte) {
+	if w.Profile == "STREAM-010" {
+		must(p.sendChecked(raw, func() { demand(w.permitted(l), "bulk egress denied") }))
+		return
+	}
 	demand(w.permitted(l), "bulk egress denied")
 	w.write(l, p, raw)
 }
@@ -284,10 +336,11 @@ func (w *policyWorker) bulkWrite(l *lane, p *Port, raw []byte) {
 func (w *policyWorker) transmit(l *lane, first uint64) {
 	p := l.Ports[0]
 	count, end := w.bounds(first)
-	var page [Chunk]byte
+	var page [batch]byte
+	data := page[:end-first]
+	w.fillBatch(data, first)
 	for at := first; at < end; at += Chunk {
-		plain := page[:min(Chunk, end-at)]
-		Fill(plain, at)
+		plain := data[at-first : min(at+Chunk, end)-first]
 		r := Record{Kind: 1, Count: count, First: first, Offset: at, Context: l.ctx, Seq: p.tx + 1}
 		raw, err := Seal(l.enc, p.out, r, plain, w.Total)
 		must(err)

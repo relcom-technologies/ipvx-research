@@ -41,7 +41,7 @@ def accounting(rows, control, report, frames, sizes, digests):
     equal(report["links"], links, "kernel counters and drops")
 
 
-def verify_wire(source, lanes, control, rows, calls, revision, report):
+def verify_wire(source, lanes, control, rows, calls, revision, report, *, file_bytes=None):
     """Use the verified command schedule, signed revision and replayed OPENs."""
     check(set(rows) == set(NODES) and all(type(n) is int for n in rows), "worker set")
     check(type(revision) is bytes and len(revision) == 415, "revision length")
@@ -49,7 +49,7 @@ def verify_wire(source, lanes, control, rows, calls, revision, report):
     digests = {edge: sha256() for edge in assigned(source)}
     frames, sizes = Counter(), Counter()
     sealed, nonces = {}, set()
-    obj = bytes(i % 251 for i in range(TOTAL))
+    obj = bytes(i % 251 for i in range(TOTAL)) if file_bytes is None else file_bytes
     delivered = bytearray()
 
     # Each edge can have one outstanding batch, ACK or notice. A relay hold

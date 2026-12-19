@@ -10,10 +10,16 @@ active=$4
 hold=$5
 mode=$6
 loss=${7:-}
-extra=""
-if [[ $# == 7 ]]; then
+extra=()
+variant=""
+if [[ "$loss" == --ixo3 ]]; then
+  variant=ixo3
+  extra=(experiments/stream-006/{opening,exchange}.py experiments/stream-007/{objects,native}.py
+         experiments/stream-009/revision.py experiments/stream-010/{matrix,controller}.py)
+elif [[ $# == 7 ]]; then
   [[ "$loss" == one || "$loss" == both ]] || exit 2
-  extra=experiments/stream-005/sequence.py
+  extra=(experiments/stream-005/sequence.py)
+  variant=$loss
 fi
 [[ "$active" == 0 || "$active" == 1 ]] || exit 2
 [[ "$hold" == data || "$hold" == ack ]] || exit 2
@@ -24,13 +30,13 @@ case "$who" in
   2) label=b ;;
   *) exit 2 ;;
 esac
-archive="$out/$label-$active-$hold-$mode${loss:+-$loss}.tar"
+archive="$out/$label-$active-$hold-$mode${variant:+-$variant}.tar"
 [[ ! -e "$archive" && ! -L "$archive" ]] || exit 2
 COPYFILE_DISABLE=1 tar -cf - \
  bcp/{__init__,build,core,journal,state,wire}.py runners/bcp02/routes.py \
  experiments/route-001/select_path.py experiments/route-003/{topology,mesh,fabric,capture_reader}.py \
  experiments/stream-002/{drive,control,layout}.py experiments/stream-003/endpoint.py \
- experiments/stream-004/{schedule,policy,peer,run}.py ${extra:+"$extra"} -C "$out" worker |
+ experiments/stream-004/{schedule,policy,peer,run}.py ${extra[@]+"${extra[@]}"} -C "$out" worker |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
  --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \
  --pids-limit 192 --memory 512m --cpus 4 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=80m \

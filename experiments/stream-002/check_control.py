@@ -9,10 +9,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "route-003"))
 from capture_reader import HEADER, advertisement, bounded, document, exports
 from mesh import elapsed
-from topology import NOW, PAIRS, PATHS, PROFILE, check, connection, mac, path, state
+from topology import NOW, PAIRS, PATHS, PROFILE, check, connection, edge, mac, path, state
 from verify_mesh import equal, restore_setup
 from bcp import build
-from bcp.wire import decode_ethernet, digest
+from bcp.wire import Reject, decode_ethernet, digest
 from select_path import choose
 
 
@@ -89,7 +89,36 @@ def read_control(case, source, *, schema="STREAM-002/control/1"):
     return d, wires, taps
 
 
-def replay(d, wires, taps, total, checksum, stack, *, ixo3=None):
+def advance(cores, lanes, source, mode, sizes, at):
+    """Reconstruct STREAM-010's latest view while pinning the packet checkpoint."""
+    if str(HERE.parent/"stream-004") not in sys.path:
+        sys.path.insert(0, str(HERE.parent/"stream-004"))
+    from policy import synthetic
+
+    view = synthetic(source, mode)
+    check(view.packet == state().packet and view.latest.checkpoint.number == 2,
+          "revision checkpoint")
+    view.check(PROFILE, state().packet.checkpoint, elapsed(at)["now"])
+    for core in cores.values():
+        check(core.state == state(), "unexpected prior view")
+        core.state = view
+    for index, lane in enumerate(lanes):
+        forward = lane["nodes"]
+        for traffic, nodes in enumerate((forward, forward[::-1])):
+            rule = connection(nodes[0], nodes[-1]), 1
+            edges = tuple((edge(a, b), 1) for a, b in zip(nodes, nodes[1:]))
+            allowed = mode != ("data", "ack")[traffic]
+            for size in (sizes[index][traffic], (1308, 60)[traffic]):
+                try:
+                    cores[nodes[0]].state.authorize_path(nodes, edges, connection=rule,
+                                                         traffic=traffic, size=size, max_hops=7)
+                except Reject as err:
+                    check(not allowed and err.code == "POLICY_DENIED", "unexpected policy denial")
+                else:
+                    check(allowed, "withdrawn direction still authorized")
+
+
+def replay(d, wires, taps, total, checksum, stack, *, ixo3=None, stream10=None):
     source, times = d["source"], d["observed_us"]
     cores, up, receive, fresh = restore_setup(d, wires, stack)
 
@@ -181,11 +210,15 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None):
         contexts = tuple(lane["context"] for lane in lanes)
         ixo3.validate(source, tuple(opens), contexts, tuple(receipts))
 
+    if stream10 is not None:
+        check(len(d["renewals"]) == (4 if stream10 == "keep" else 2), "revision grant count")
     last = times[319]
     for j, item in enumerate(d["renewals"]):
         check(type(item) is dict and set(item) == {"index", "start_us", "end_us"}, "renewal fields")
         index = item["index"]
         check(type(index) is int and index in (0, 1), "renewal path")
+        if stream10 is not None:
+            check(index == j % 2, "revision grant order")
         start = 320 + j*14
         begin, end = instant(item["start_us"]), instant(item["end_us"])
         check(last <= begin <= taps[start] and times[start+13] <= end, "renewal order")
@@ -203,6 +236,8 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None):
             check(not pending, "missing renewal suffix")
         select(index, nodes, end, 0)
         select(index, nodes[::-1], end, 1)
+        if stream10 is not None and j == 1:
+            advance(cores, lanes, source, stream10, sizes, end)
         last = end
 
     phases = cores[source].journal.db.execute("SELECT phase FROM receipts ORDER BY phase").fetchall()
@@ -214,13 +249,17 @@ def replay(d, wires, taps, total, checksum, stack, *, ixo3=None):
 
 
 def verify_control(case: Path, source: int, total: int, checksum: bytes, *,
-                   ixo3=None) -> tuple[dict, list[dict]]:
+                   ixo3=None, stream10=None) -> tuple[dict, list[dict]]:
     """Check both grants and all renewals before returning any lane material."""
     check(type(source) is int and source in (1, 2) and type(total) is int and
           1 <= total <= 1_000_000_000 and type(checksum) is bytes and len(checksum) == 32,
           "stream parameters")
     schema = "STREAM-002/control/1" if ixo3 is None else "STREAM-007/control/1"
+    if stream10 is not None:
+        check(ixo3 is not None and stream10 in ("keep", "data", "ack") and total == 40961,
+              "STREAM-010 control profile")
+        schema = "STREAM-010/control/1"
     d, wires, taps = read_control(case, source, schema=schema)
     with ExitStack() as stack:
-        lanes = replay(d, wires, taps, total, checksum, stack, ixo3=ixo3)
+        lanes = replay(d, wires, taps, total, checksum, stack, ixo3=ixo3, stream10=stream10)
     return d, lanes

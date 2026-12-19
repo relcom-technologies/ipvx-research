@@ -33,24 +33,28 @@ def envelope(case, source, profile):
     return report, document(files["run.json"]), rows
 
 
-def records(case, source, active, hold, mode):
-    report, run, rows = envelope(case, source, "STREAM-004")
+def records(case, source, active, hold, mode, *, file_bytes=None):
+    profile = "STREAM-004" if file_bytes is None else "STREAM-010"
+    report, run, rows = envelope(case, source, profile)
+    extra = "" if file_bytes is None else " renewal_us decided_us new_deadline"
     fields(run, "schema source active hold mode initial deadline calls issued_us ready_us "
-                "revision size reopened complete done_us")
-    numbers(run, "source active deadline issued_us ready_us size done_us")
-    check(run["schema"] == "STREAM-004/run/1" and run["complete"] is True and
+                "revision size reopened complete done_us"+extra)
+    numbers(run, "source active deadline issued_us ready_us size done_us"+extra)
+    check(run["schema"] == profile+"/run/1" and run["complete"] is True and
           (run["source"], run["active"], run["hold"], run["mode"]) == (source, active, hold, mode)
           and run["done_us"] <= report["elapsed_us"], "trial identity")
     size = TOTAL if mode == "keep" else (2 if hold == "data" else 3)*BATCH
-    check(run["size"] == size and run["reopened"] == sha256(bytes(i % 251 for i in range(size))).hexdigest(),
+    obj = bytes(i % 251 for i in range(TOTAL)) if file_bytes is None else file_bytes
+    check(run["size"] == size and run["reopened"] == sha256(obj[:size]).hexdigest(),
           "reopened object")
+    digest = sha256(obj).hexdigest()
     for n, r in rows.items():
         full = mode == "keep" and n <= 2
         fields(r, "node status start_us end_us bytes duplicates events ports samples "
                   "user_us system_us rss_kib" + (" digest" if full else ""))
         numbers(r, "node start_us end_us bytes duplicates user_us system_us rss_kib")
         check(r["node"] == n and r["status"] == ("complete" if mode == "keep" else "revoked")
-              and not r["duplicates"] and (not full or r["digest"] == checksum_for(TOTAL).hex()),
+              and not r["duplicates"] and (not full or r["digest"] == digest),
               "worker outcome")
         keys = "observed refused" if n == (7, 27)[active] and mode != "keep" else "observed"
         fields(r["events"], keys)
@@ -76,14 +80,17 @@ def admission(source, mode, control, lanes, run):
     return initial, revision, gates, last, deadline
 
 
-def replay(args, control, lanes, run, rows):
+def replay(args, control, lanes, run, rows, *, stream10=None):
     source, active, hold, mode = args
-    initial, revision, gates, last, deadline = admission(source, mode, control, lanes, run)
+    # STREAM-010 keeps the original deadline as a bound even after regrant.
+    original = control if stream10 is None else dict(control, renewals=control["renewals"][:2])
+    initial, revision, gates, last, deadline = admission(source, mode, original, lanes, run)
+    schedule, response = (steps, expected) if stream10 is None else (stream10.steps, stream10.expected)
     position = {n: 0 for n in NODES}
     origin = run["issued_us"]
     times = {}
     check(type(run["calls"]) is list, "command ledger")
-    for (n, step), item in zip(steps(*args), run["calls"], strict=True):
+    for (n, step), item in zip(schedule(*args), run["calls"], strict=True):
         check(type(item) is list and len(item) == 5, "command shape")
         equal(item[:2], [n, step], "command order")
         before, reply, after = item[2:]
@@ -94,7 +101,7 @@ def replay(args, control, lanes, run, rows):
               "command time")
         row, gate = rows[n], gates[n]
         updated = gate.revision == 2
-        status = expected(step, mode, updated)
+        status = response(step, mode, updated)
         check(reply["status"] == status, "unexpected response")
         if op == "start":
             check(before <= row["start_us"] <= now, "worker start")
@@ -106,6 +113,8 @@ def replay(args, control, lanes, run, rows):
                       "update time")
             else:
                 check(n == 3-source and op == "update", "unexpected duplicate")
+        elif op in ("stale", "regrant"):
+            check(updated and (op != "regrant" or gate.allowed), "grant revision")
         elif op == "probe":
             try:
                 gate.install(initial)

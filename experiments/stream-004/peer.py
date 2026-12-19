@@ -1,4 +1,4 @@
-"""STREAM-004 Python endpoint on the two admitted STREAM-003 channels."""
+"""Python endpoint for STREAM-004, STREAM-005 and STREAM-010 policy trials."""
 import base64
 import hmac
 import json
@@ -12,7 +12,8 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"stream-003")]
-from endpoint import BATCH, CHUNK, FILE, Receiver, config_lanes, key, pattern, require, source_digest
+from endpoint import (BATCH, CHUNK, FILE, OpaqueReceiver, Receiver, config_lanes, key, octets,
+                      require, source_batch, source_digest)
 from policy import Gate
 
 
@@ -33,19 +34,33 @@ class Worker:
         self.lanes = config_lanes(config)
         self.total = config["Total"]
         require(self.total == 40961 and config["Node"] == 2
-                and config["Profile"] in ("STREAM-004", "STREAM-005"))
+                and config["Profile"] in ("STREAM-004", "STREAM-005", "STREAM-010"))
         self.echo = config["Profile"] == "STREAM-005"
-        self.digest = key(config["Hash"])
+        self.versioned = config["Profile"] == "STREAM-010"
+        self.seed = None
+        if self.versioned:
+            require("Fault" not in config)
+            self.digest = octets(config.get("Hash"), 32)
+            if self.sender:
+                self.seed = octets(config.get("Seed"), 16)
+            else:
+                require("Seed" not in config)
+        else:
+            self.digest = key(config["Hash"])
         self.origin = config["Origin"]
-        self.receiver = None if self.sender else Receiver(file, self.total, self.digest)
+        receiver = OpaqueReceiver if self.versioned else Receiver
+        self.receiver = None if self.sender else receiver(file, self.total, self.digest)
         if self.sender:
-            require(source_digest(self.total) == self.digest)
+            require(source_digest(self.total, self.seed) == self.digest)
         pair = tuple(key(c) for c in config["Pair"])
         require(pair == tuple(lane.tx.context for lane in self.lanes))
         self.gate = Gate(config["Source"], pair, bytes.fromhex(config["Base"]), key(config["Public"]))
         self.base = bytes.fromhex(config["Initial"])
         require(self.gate.install(self.base) == "base")
         self.update = None
+        self.seen = set()
+        self.grant_revision = [0, 0]
+        self.stale_checked = False
         self.events = {}
         self.samples = []
         self.position = 0
@@ -63,10 +78,23 @@ class Worker:
     def live(self, lane):
         require(0 <= self.now() < lane.until)
 
-    def send(self, lane, frame, *, admin=False):
+    def permitted(self, lane):
         self.live(lane)
-        require(self.gate.allowed or admin and self.update is not None and
-                frame == notice(lane.tx, self.update))
+        return self.gate.allowed and (not self.versioned or
+                                      self.grant_revision[lane.id] == self.gate.revision)
+
+    def stale(self):
+        require(self.versioned and self.gate.revision == 2 and self.seen == {0, 1})
+        for lane in self.lanes:
+            require(self.grant_revision[lane.id] == 1 and not self.permitted(lane))
+
+    def send(self, lane, frame, *, admin=False):
+        if admin:
+            # Only the signed update may cross a live but stale bulk grant.
+            require(self.update is not None and frame == notice(lane.tx, self.update))
+            self.live(lane)
+        else:
+            require(self.permitted(lane))
         require(lane.sock.send(frame) == len(frame))
         lane.tx.record(frame)
 
@@ -80,10 +108,10 @@ class Worker:
         return raw
 
     def data(self, lane):
-        require(self.gate.allowed)
+        require(self.permitted(lane))
         raw = self.read(lane)
         result = lane.rx.unseal(self.total, raw)
-        self.live(lane)
+        require(self.permitted(lane))
         lane.rx.record(raw)
         return result
 
@@ -98,10 +126,13 @@ class Worker:
 
     def act(self, cmd):
         op = cmd["Op"]
+        if self.versioned:
+            require(("Revision" in cmd) == (op == "regrant"))
         if op == "start":
-            require(self.start is None)
+            require(self.start is None and self.gate.revision == 1)
             for lane in self.lanes:
                 lane.grant(cmd["Until"], self.now())
+                self.grant_revision[lane.id] = 1
             self.start = self.now()
             return "ok"
         require(self.start is not None)
@@ -110,6 +141,25 @@ class Worker:
         if op == "install":
             require(self.sender and self.update is None)
             return self.install(bytes.fromhex(cmd["Raw"]))
+        if op == "stale":
+            require(not self.stale_checked)
+            self.stale()
+            self.stale_checked = True
+            return "stale"
+        if op == "regrant":
+            require(self.stale_checked and self.gate.allowed and type(cmd["Revision"]) is int
+                    and cmd["Revision"] == 2)
+            self.stale()
+            # Both lanes share the same old deadline, grant limits and clock sample.
+            require(self.lanes[0].until == self.lanes[1].until)
+            now = self.now()
+            for lane in self.lanes:
+                lane.grant(cmd["Until"], now)
+                self.grant_revision[lane.id] = cmd["Revision"]
+            return "ok"
+        if self.versioned and op in ("probe", "finish"):
+            require(self.stale_checked and all(self.permitted(lane) == self.gate.allowed
+                                               for lane in self.lanes))
         if op == "probe":
             before = self.gate.allowed
             try:
@@ -128,42 +178,50 @@ class Worker:
             else:
                 require(self.position < self.total)
             return self.save()
+        if self.versioned:
+            require(type(cmd["Lane"]) is int and cmd["Lane"] in (0, 1))
         lane = self.lanes[cmd["Lane"]]
         if op == "announce":
-            require(self.sender and self.update is not None)
+            require(self.sender and self.update is not None and lane.id not in self.seen)
             self.send(lane, notice(lane.tx, self.update), admin=True)
+            if self.versioned:
+                self.seen.add(lane.id)
             return "ok"
         if op == "update":
-            require(not self.sender)
+            require(not self.sender and lane.id not in self.seen)
             frame = self.read(lane)
             status = self.install(extract(lane.rx, frame))
             lane.rx.record(frame)
+            if self.versioned:
+                self.seen.add(lane.id)
             if self.echo:
                 require(status != "duplicate")
                 other = self.lanes[1-lane.id]
                 self.send(other, notice(other.tx, self.update), admin=True)
             return status
-        if not self.gate.allowed:
+        if not self.permitted(lane):
             return "denied"
         first = cmd["First"]
         end = min(first+BATCH, self.total)
         require(first == self.position and first < end)
         if op == "send":
             require(self.sender and self.pending is None)
+            data = source_batch(self.total, first, self.seed)
             for pos in range(first, end, CHUNK):
-                payload = pattern(pos, min(CHUNK, end-pos))
+                payload = data[pos-first:pos-first+CHUNK]
                 self.send(lane, lane.tx.seal(self.total, first, pos, payload))
             self.pending = (lane.id, first)
         elif op == "receipt":
             require(self.sender and self.pending == (lane.id, first))
             require(self.data(lane) == (first, end, self.digest if end == self.total else b""))
+            require(self.permitted(lane))
             self.position, self.pending = end, None
         elif op == "deliver":
             require(not self.sender)
             for pos in range(first, end, CHUNK):
                 start, offset, plain = self.data(lane)
                 require((start, offset) == (first, pos))
-                self.live(lane)
+                require(self.permitted(lane))
                 body = self.receiver.accept(lane.id, self.now(), start, offset, plain)
                 require((body is None) == (pos+CHUNK < end))
             require(self.receiver.frontier == end and self.receiver.duplicates == 0)
@@ -198,7 +256,8 @@ def main():
     require(all(int(flags[k], 16) == 0 for k in ("CapEff", "CapPrm", "CapInh")))
     require(int(flags["NoNewPrivs"]) == 1)
     cfg = json.loads(sys.stdin.buffer.readline(16384))
-    file = None if cfg["Source"] == 2 else open(FILE, "x+b", buffering=0)
+    file = None if cfg["Source"] == 2 else open(
+        FILE, "x+b", buffering=0, opener=lambda path, flags: os.open(path, flags, 0o600))
     try:
         worker = Worker(cfg, file)
         print("READY", flush=True)

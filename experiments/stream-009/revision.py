@@ -1,7 +1,8 @@
-"""Serialized STREAM-009 controller using public synthetic state and in-memory BCP."""
+"""Serialized IXO3 policy checks with a public synthetic registry."""
 from copy import copy
 from pathlib import Path
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent/"stream-007"), str(HERE.parent/"stream-004")]
@@ -18,20 +19,20 @@ LEASE_US = 4_500_000
 CEILING_US = 190_000_000
 
 
-class RevisionControl(OfflineControl, NativeControl):
-    """Use OfflineControl's clock and NativeControl's authenticated IXO3 pair.
+class EthernetControl(NativeControl):
+    """Authorize one command at a time on the supplied STREAM-010 circuit."""
 
-    One command runs to completion at a time. This controller makes local
-    grant decisions only. It models neither notice transport nor worker clocks.
-    """
-
-    def __init__(self, source, stack):
-        super().__init__(source, MemoryCircuit(), stack)
-        self.report["schema"] = "STREAM-009/control/1"
+    def __init__(self, source, circuit, stack):
+        super().__init__(source, circuit, stack)
+        self.report["schema"] = "STREAM-010/control/1"
         self.view = policy.synthetic(source, "base")
         self.gate = None
         self._grants = {}
         self._last_us = 0
+
+    def us(self):
+        # Match the worker commands' integer microsecond origin exactly.
+        return time.monotonic_ns()//1000 - self.start//1000
 
     def _consistent(self):
         check(self.view is not None and self.view.packet == self.snap and
@@ -46,7 +47,7 @@ class RevisionControl(OfflineControl, NativeControl):
         self._last_us = now
 
     def prepare(self, total, checksum):
-        check(total == 40961 and checksum == checksum_for(total), "STREAM-009 fixture")
+        check(total == 40961 and checksum == checksum_for(total), "IXO3 policy fixture")
         self._consistent()
         lanes, size, digest = super().prepare(total, checksum)
         self.contexts = tuple(lane["context"] for lane in lanes)
@@ -130,3 +131,11 @@ class RevisionControl(OfflineControl, NativeControl):
         except ValueError:
             return False
         return self.gate.revision == grant_revision and self.us() < until <= CEILING_US
+
+
+class RevisionControl(OfflineControl, EthernetControl):
+    """STREAM-009 retains its in-memory links, synthetic clock and HELLO spacing."""
+
+    def __init__(self, source, stack):
+        super().__init__(source, MemoryCircuit(), stack)
+        self.report["schema"] = "STREAM-009/control/1"

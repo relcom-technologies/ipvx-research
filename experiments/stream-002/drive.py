@@ -174,9 +174,14 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False, ixo3=Fa
         report["schema"] = "INTEROP-007/supervisor/1"
     if withdrawal:
         report["schema"] = ("STREAM-005" if len(withdrawal) == 5 else "STREAM-004")+"/supervisor/1"
-    if ixo3:
-        check(not transit and not withdrawal and
-              (mode == "prefix7" or (mode == "final" and total == 40961)), "IXO3 scope")
+    if ixo3 and withdrawal:
+        check(not transit and not mode and total == 40961 and len(withdrawal) == 4 and
+              source == withdrawal[0] and withdrawal[1] in (0, 1) and
+              withdrawal[2] in ("data", "ack") and withdrawal[3] in ("keep", "data", "ack"),
+              "IXO3 withdrawal scope")
+        report["schema"] = "STREAM-010/supervisor/1"
+    elif ixo3:
+        check(not transit and (mode == "prefix7" or (mode == "final" and total == 40961)), "IXO3 scope")
         report["schema"] = "STREAM-007/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
@@ -191,11 +196,11 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False, ixo3=Fa
         cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), mode, *map(str, fds)]
         if transit:
             cmd.append("--transit")
-        if ixo3:
-            cmd.append("--ixo3")
         if withdrawal:
             cmd = [sys.executable, "-I", "-B", str(HERE.parent/"stream-004"/"run.py"),
                    *map(str, withdrawal), *map(str, fds)]
+        if ixo3:
+            cmd.append("--ixo3")
         with subprocess.Popen(cmd, pass_fds=fds, env={}, stdin=subprocess.DEVNULL,
                               stdout=subprocess.DEVNULL) as runner:
             try:

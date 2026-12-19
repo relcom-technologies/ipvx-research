@@ -32,7 +32,7 @@ type config struct {
 	Seed     json.RawMessage
 	Lanes    []*lane
 	// Only the lab relay receives a fault injection instruction.
-	Fault string
+	FaultValue json.RawMessage `json:"Fault"`
 	// Endpoint behavior profile, independent of the chosen fault.
 	Profile string
 	// STREAM-004 pins the initial policy and both OPEN contexts locally.
@@ -68,15 +68,15 @@ type result struct {
 
 type actor struct {
 	config
-	log      result
-	stop     atomic.Bool
-	links    [2]*lane
-	ports    []*Port
-	Hash     string
-	checksum [32]byte
-	seed     fileSeed
-	sink     *Sink
-	buf      [1515]byte
+	log         result
+	stop        atomic.Bool
+	links       [2]*lane
+	ports       []*Port
+	Hash, Fault string
+	checksum    [32]byte
+	seed        fileSeed
+	sink        *Sink
+	buf         [1515]byte
 }
 
 func demand(ok bool, why string) {
@@ -111,10 +111,16 @@ func (a *actor) now() uint64 {
 
 func (a *actor) canResume() bool { return a.Profile == "STREAM-003" || a.Profile == "STREAM-007" }
 
+func (a *actor) fileObject() bool { return a.Profile == "STREAM-007" || a.Profile == "STREAM-010" }
+
 func (a *actor) setupObject() {
+	if a.FaultValue != nil {
+		demand(a.Profile != "STREAM-010", "unexpected fault field")
+		must(json.Unmarshal(a.FaultValue, &a.Fault))
+	}
 	demand(a.Fault == "" || a.Node == 7, "unexpected fault instruction")
 	demand(a.Total >= 40961 && a.Total <= wireLimit && a.Source >= 1 && a.Source <= 2 && a.Node >= 1 && a.Node <= 42, "config")
-	if a.Profile != "STREAM-007" {
+	if !a.fileObject() {
 		demand(a.Profile == "" || a.Profile == "STREAM-003" && a.Node == 1 ||
 			(a.Profile == "STREAM-004" || a.Profile == "STREAM-005") && a.Fault == "", "unexpected endpoint profile")
 		demand(a.Seed == nil, "unexpected generator seed")
@@ -124,8 +130,13 @@ func (a *actor) setupObject() {
 	}
 
 	// IXO3 supplies the actual digest only to the two endpoints. Python owns node 2.
-	demand(a.Node != 2 && (a.Total == 40961 || a.Total == wireLimit), "STREAM-007 worker")
-	demand(a.Node != 7 || a.Fault == "prefix7" || a.Fault == "final", "STREAM-007 fault")
+	demand(a.Node != 2, "unexpected Go file endpoint")
+	if a.Profile == "STREAM-010" {
+		demand(a.Total == 40961 && a.Fault == "", "STREAM-010 object")
+	} else {
+		demand(a.Total == 40961 || a.Total == wireLimit, "STREAM-007 worker")
+		demand(a.Node != 7 || a.Fault == "prefix7" || a.Fault == "final", "STREAM-007 fault")
+	}
 	if a.Node > 2 {
 		demand(a.Expected == nil && a.Seed == nil, "unexpected transit metadata")
 		return
@@ -145,11 +156,19 @@ func (a *actor) setupObject() {
 
 func (a *actor) verifySource() {
 	digest := ObjectDigest
-	if a.Profile == "STREAM-007" {
+	if a.fileObject() {
 		digest = a.seed.digest
 	}
 	demand(digest(a.Total) == a.checksum, "source digest")
 	a.log.Digest = a.Hash
+}
+
+func (a *actor) fillBatch(data []byte, first uint64) {
+	if a.fileObject() {
+		a.seed.fill(data, first)
+	} else {
+		Fill(data, first)
+	}
 }
 
 func (a *actor) setup() {
@@ -322,11 +341,7 @@ func (a *actor) source() string {
 		due, recovery := ackDeadlines(start, end == a.Total)
 		// Generate once per batch. A retry seals the same bytes on the other lane.
 		data := page[:end-pos]
-		if a.Profile == "STREAM-007" {
-			a.seed.fill(data, pos)
-		} else {
-			Fill(data, pos)
-		}
+		a.fillBatch(data, pos)
 		for attempt := 0; attempt < 2; attempt++ {
 			p := l.Ports[0]
 			for at := pos; at < end; at += Chunk {
@@ -448,7 +463,7 @@ func main() {
 	a := new(actor)
 	must(d.Decode(&a.config))
 	a.setup()
-	if a.Profile == "STREAM-004" || a.Profile == "STREAM-005" {
+	if a.Profile == "STREAM-004" || a.Profile == "STREAM-005" || a.Profile == "STREAM-010" {
 		a.revocationTrial(d)
 		return
 	}

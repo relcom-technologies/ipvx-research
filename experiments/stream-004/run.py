@@ -1,4 +1,4 @@
-"""Scheduled STREAM-004 and STREAM-005 measurements on private Ethernet."""
+"""Scheduled STREAM-004, STREAM-005 and opt-in STREAM-010 on private Ethernet."""
 from contextlib import ExitStack
 from hashlib import sha256
 import os
@@ -18,10 +18,13 @@ from topology import check, state
 from capture_reader import document
 
 
-def play(args, lab, ports, log, stack, repair=None):
+def play(args, lab, ports, log, stack, repair=None, *, native=None):
     source, active, hold, mode = args[:4]
-    checksum = checksum_for(TOTAL)
-    lanes = lab.prepare(TOTAL, checksum)
+    if native:
+        lanes, total, checksum = native.prepare(lab)
+    else:
+        total, checksum = TOTAL, checksum_for(TOTAL)
+        lanes = lab.prepare(total, checksum)
     contexts = tuple(l["context"] for l in lanes)
     origin = lab.start//1000
 
@@ -29,16 +32,21 @@ def play(args, lab, ports, log, stack, repair=None):
         return time.monotonic_ns()//1000-origin
 
     base = state().packet.checkpoint.encode()
-    initial = issue(source, contexts, "base")
-    guard = Gate(source, contexts, base, PUBLIC)
-    check(guard.install(initial) == "base" and all(rights(source, "base")), "opening state")
+    if native:
+        initial = lab.initial
+    else:
+        initial = issue(source, contexts, "base")
+        guard = Gate(source, contexts, base, PUBLIC)
+        check(guard.install(initial) == "base" and all(rights(source, "base")), "opening state")
     log["initial"] = initial.hex()
     tasks = {}
     for n in NODES:
-        cfg, fds = configuration(n, source, lanes, ports, TOTAL, checksum, origin)
+        cfg, fds = configuration(n, source, lanes, ports, total, checksum, origin)
         cfg.update(Profile="STREAM-005" if repair else "STREAM-004",
                    Base=base.hex(), Pair=[c.hex() for c in contexts],
                    Public=PUBLIC.hex(), Initial=initial.hex())
+        if native:
+            native.configure(cfg)
         cmd = ([sys.executable, "-I", "-B", str(HERE/"peer.py")] if n == 2
                else ["/opt/stream/worker"])
         worker = subprocess.Popen(cmd, pass_fds=fds, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -52,20 +60,30 @@ def play(args, lab, ports, log, stack, repair=None):
         check(select.select([worker.stdout], [], [], 5)[0] and
               worker.stdout.readline(32) == b"READY\n", f"worker {n} startup")
 
-    deadline = min(lab.renew(0), lab.renew(1))+4_500_000
+    if native:
+        old = native.grants(lab, 1)
+        deadline = min(old)
+    else:
+        deadline = min(lab.renew(0), lab.renew(1))+4_500_000
     check(now() < deadline-4_000_000, "late grant")
     log.update(deadline=deadline, calls=[])
     updated = set()
-    for n, step in (repair.steps if repair else steps)(*args):
+    schedule = native.matrix if native else repair
+    for n, step in (schedule.steps if schedule else steps)(*args):
         op = step["Op"]
         cmd = dict(step)
         if op == "start":
             cmd["Until"] = deadline
+        if op == "regrant":
+            cmd["Until"] = log["new_deadline"]
         if op == "install":
             log["issued_us"] = now()
             revision = issue(source, contexts, mode)
-            check(guard.install(revision) == mode and guard.allowed == all(rights(source, mode)),
-                  "projection mismatch")
+            if native:
+                native.install(lab, revision, mode, old)
+            else:
+                check(guard.install(revision) == mode and guard.allowed == all(rights(source, mode)),
+                      "projection mismatch")
             log.update(ready_us=now(), revision=revision.hex())
             cmd["Raw"] = revision.hex()
         worker = tasks[n]
@@ -83,51 +101,72 @@ def play(args, lab, ports, log, stack, repair=None):
         check(raw.endswith(b"\n"), f"worker {n} stopped at {step}")
         answer = document(raw)
         log["calls"].append([n, step, before, answer, after])
-        status = repair.expected(args, n, step, n in updated) if repair else expected(step, mode, n in updated)
+        if repair:
+            status = repair.expected(args, n, step, n in updated)
+        else:
+            status = (native.matrix.expected if native else expected)(step, mode, n in updated)
         check(answer["status"] == status,
               f"worker {n} at {step} unexpected reply {answer}")
         if op in ("update", "install", "back", "omit") or (op == "collect" and status != "expired"):
             updated.add(n)
         check(answer["revision"] == 1+(n in updated) and before <= answer["us"] <= after < deadline,
               "revision or clock")
-        if op in ("probe", "release", "collect") or (op == "send" and mode != "keep" and updated):
+        if op == "stale" and n == NODES[-1]:
+            native.decide(lab, mode, log, now)
+        if op in ("stale", "regrant", "probe", "release", "collect") or (
+                op == "send" and mode != "keep" and updated):
             check(after-log["issued_us"] <= 500000, "withdrawal bound")
     for n, worker in tasks.items():
         check(worker.wait(timeout=2) == 0 and not worker.stdout.read(1), f"worker {n} shutdown")
     obj = Path("received.bin").read_bytes()
     size = TOTAL if mode == "keep" and args[4:] != ("both",) else (2 if hold == "data" else 3)*BATCH
-    check(obj == bytes(i % 251 for i in range(size)), "reopened file")
+    expected_file = native.prefix(size) if native else bytes(i % 251 for i in range(size))
+    check(obj == expected_file, "reopened file")
     log.update(size=size, reopened=sha256(obj).hexdigest(), done_us=now())
 
 
-def drive(args, fds, repair=None):
+def drive(args, fds, repair=None, *, native=None):
     drop()
     source, active, hold, mode = args[:4]
     check(len(fds) == 236, "lab descriptors")
     log = dict(schema="STREAM-004/run/1", source=source, active=active, hold=hold, mode=mode)
     if repair:
         log.update(schema="STREAM-005/run/1", loss=args[4])
+    if native:
+        check(not repair and args in native.matrix.CASES, "IXO3 policy case")
+        log["schema"] = "STREAM-010/run/1"
     with ExitStack() as stack:
-        lab = Control(source, Circuit(fds[:208], stack), stack)
+        controller = native.EthernetControl if native else Control
+        lab = controller(source, Circuit(fds[:208], stack), stack)
         try:
             ports = dict(zip(assigned(source), fds[208:], strict=True))
-            play(args, lab, ports, log, stack, repair)
+            play(args, lab, ports, log, stack, repair, native=native)
             log["complete"] = True
         finally:
             store("control.json", lab.report)
             store("run.json", log)
 
 
-if __name__ == "__main__":
-    check(len(sys.argv) in (5, 6, 241, 242), "arguments")
-    args = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
-    repair = None
-    if len(sys.argv) in (6, 242):
+def main(argv):
+    native = repair = None
+    if argv[-1:] == ["--ixo3"]:
+        argv = argv[:-1]
+        check(len(argv) in (4, 240), "IXO3 arguments")
+        sys.path.insert(0, str(HERE.parent/"stream-010"))
+        import controller as native
+    check(len(argv) in (4, 5, 240, 241), "arguments")
+    args = int(argv[0]), int(argv[1]), argv[2], argv[3]
+    if len(argv) in (5, 241):
         sys.path.insert(0, str(HERE.parent/"stream-005"))
         import sequence as repair
-        args += (sys.argv[5],)
-    check(args in (repair.CASES if repair else CASES), "not a planned case")
-    if len(sys.argv) == len(args)+1:
-        supervise(args[0], TOTAL, withdrawal=args)
+        args += (argv[4],)
+    schedule = native.matrix if native else repair
+    check(args in (schedule.CASES if schedule else CASES), "not a planned case")
+    if len(argv) == len(args):
+        supervise(args[0], TOTAL, withdrawal=args, ixo3=native is not None)
     else:
-        drive(args, list(map(int, sys.argv[len(args)+1:])), repair)
+        drive(args, list(map(int, argv[len(args):])), repair, native=native)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
