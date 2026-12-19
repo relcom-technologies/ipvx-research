@@ -61,3 +61,26 @@ RECEIPT from both sides after recovery as well as a verified handshake.
 Replay each recording with the original data reviewer. Check fresh public
 registrations across the extra trials and keep failures. Do not treat
 success as independent external participation.
+
+## Correction to the extra link counter
+
+On review of the first measurement at
+`72520a41b0802f702d212cfb103990fdd89e34c7`,
+the additional link counter used observations at the entrance to the
+queue as delivered handshakes. In this model `rx` can be followed by
+`loss` or `drop` for exactly the same message. The participant never
+receives such an input. The original reviewer already distinguishes
+these events. Preserve the original recordings, hashes and controller
+observations.
+
+Before replaying, predict nine transmitted CONFIRMs per placement,
+three omitted before the participant (`single`, `passive` and `cross`)
+and six delivered. The other three scheduled omissions affect ROUTE.
+Expect `both` to have two delivered CONFIRMs, since only its return
+traffic is omitted. Require a matching participant receive observation
+for accepted inputs. Ignore suppressed HELLOs when matching a challenge.
+Exclude lost, dropped or refused confirmations from session selection.
+Check all four DATA and RECEIPT transmissions after restart against the
+last accepted confirmation. Any loss or refusal of these four invalidates
+the trial. Test that excluding the final CONFIRM breaks this check.
+The predicted number of completed exchanges stays unchanged.
