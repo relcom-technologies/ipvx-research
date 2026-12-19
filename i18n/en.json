@@ -4955,5 +4955,12 @@
   "00f5b15f103810b8": "experiments/stream-020/README.md",
   "2607482aa9cfef73": "experiments/stream-020/evidence/observed.json",
   "2f469ef9d784dcef": "experiments/stream-020/verify20.py",
-  "ec0821f94eb8b88d": "One operator, one kernel and a test registry. The records include 53,760 payload bytes per gigabyte. The full file was checked during each trial. Autonomous route refresh and operation between sites remain unconfirmed."
+  "ec0821f94eb8b88d": "One operator, one kernel and a test registry. The records include 53,760 payload bytes per gigabyte. The full file was checked during each trial. Autonomous route refresh and operation between sites remain unconfirmed.",
+  "b75b943b3d447602": "323 events through HX-0323 with authors, rationale, checks and limitations.",
+  "5385580e8463a4ee": "583.0 KiB · 12 files",
+  "bfffc48c5aa2fe1e": "HX-0323 · When the router started withholding acknowledgements",
+  "447be6c7666a58ed": "We clarified the order of events in STREAM-020. The router started withholding acknowledgements 6,770 to 7,603 µs before the last chunk of the group arrived at the recipient. The recipient had written the whole group by the start of the retry.",
+  "788f7a4be5339f59": "A new check compares the times of the first hold, receipt of the last forwarded chunk, confirmed termination and the start of the retry in all eight interrupted transfers.",
+  "b425cab0be6a99fc": "experiments/stream-020/test_record20.py",
+  "6e086290add84913": "We used the original records and a shared lab clock. Measurements and acceptance conditions are unchanged."
 }

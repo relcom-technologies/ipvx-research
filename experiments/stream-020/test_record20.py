@@ -1,4 +1,5 @@
 """Check the evidence boundary on real short records, with no lab privileges."""
+from base64 import b64decode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -6,6 +7,38 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import verify20 as v
+
+
+class Observation(unittest.TestCase):
+    def test_archived_overlap(self):
+        # Describes only the published runs. New captures may interleave
+        # the two processes differently under the same plan.
+        for mode, extent, extremes in (("prefix7", 8960, (49, 222)),
+                                       ("ackgroup", 327680, (6770, 7603))):
+            intervals = []
+            for total in (v.SHORT, v.LARGE):
+                for source in (1, 2):
+                    name = f"{source}-{total}-{mode}.tar.xz"
+                    with TemporaryDirectory() as work:
+                        case = Path(work)
+                        v.unpack(v.HERE/"evidence"/name, case)
+                        _, run, rows = v.records(case, source, total, mode)
+                    sender = rows[source]["events"]
+                    hold = rows[7]["events"]["hold"]
+                    receiver = rows[3-source]
+                    boundary = sender["offset"] + extent
+                    self.assertEqual(receiver["events"]["frontier"], boundary)
+                    # The last forwarded primary chunk is retained at
+                    # either extent. Its replay arrives after the retry.
+                    last, = (sample["us"] for sample in receiver["samples"]
+                             if sample["us"] < sender["retry"] and
+                             int.from_bytes(b64decode(sample["raw"], validate=True)[62:70],
+                                            "big") == boundary - 1280)
+                    self.assertLess(hold, last)
+                    self.assertLess(last, run["killed_us"])
+                    self.assertLess(run["killed_us"], sender["retry"])
+                    intervals.append(last - hold)
+            self.assertEqual((min(intervals), max(intervals)), extremes)
 
 
 class Recorded(unittest.TestCase):

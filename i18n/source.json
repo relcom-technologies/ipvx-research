@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "8ebec05aa2480109",
-      "source": "322 событий по HX-0322; авторы, основания, проверки и ограничения.",
+      "id": "b75b943b3d447602",
+      "source": "323 событий по HX-0323; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "1ce366e166319362",
-      "source": "582.2 КиБ · 12 файлов",
+      "id": "5385580e8463a4ee",
+      "source": "583.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,9 +4962,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "cdc84b409273397c",
-      "source": "HX-0322 · Повтор группы через запасной маршрут в Ethernet",
+      "id": "bfffc48c5aa2fe1e",
+      "source": "HX-0323 · Когда маршрутизатор начал удерживать подтверждения",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2ccdb3e3ca5897bf",
+      "source": "Уточнение",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "03b04b5868d2f37f",
@@ -4972,8 +4977,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "38b663f57133eeac",
-      "source": "В STREAM-020 завершились все 12 передач. В каждом направлении передали миллиард байт без сбоя, при обрыве после семи фрагментов и при потере всех 32 подтверждений. Получатель сверил до 327 680 повторных байт без второй записи.",
+      "id": "447be6c7666a58ed",
+      "source": "Уточнили порядок событий в описании STREAM-020. Маршрутизатор начал удерживать подтверждения за 6 770–7 603 мкс до приёма последнего фрагмента группы. К началу повтора получатель уже записал всю группу.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,8 +4987,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "f157eb76f02f2c77",
-      "source": "Проверили шесть коротких и шесть больших передач по плану 686f451d. Код d54b3098 использует отдельные процессы и реальные часы. В ROUTE-005 повторно сверили выбор пути на Python и Go. Исправили команду проверки. Голосование за маршрут не требовалось.",
+      "id": "788f7a4be5339f59",
+      "source": "Новая проверка сопоставляет время первого удержания, приёма последнего переданного фрагмента, подтверждения остановки и начала повтора во всех восьми прерванных передачах.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4992,18 +4997,53 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "aefaf14b8a29fb57",
-      "source": "experiments/stream-020/plan.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "00f5b15f103810b8",
       "source": "experiments/stream-020/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
+      "id": "b425cab0be6a99fc",
+      "source": "experiments/stream-020/test_record20.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
       "id": "2607482aa9cfef73",
       "source": "experiments/stream-020/evidence/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6e086290add84913",
+      "source": "Использованы исходные записи и общие часы стенда. Измерения и условия приёмки сохранены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "cdc84b409273397c",
+      "source": "HX-0322 · Повтор группы через запасной маршрут в Ethernet",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "38b663f57133eeac",
+      "source": "В STREAM-020 завершились все 12 передач. В каждом направлении передали миллиард байт без сбоя, при обрыве после семи фрагментов и при потере всех 32 подтверждений. Получатель сверил до 327 680 повторных байт без второй записи.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f157eb76f02f2c77",
+      "source": "Проверили шесть коротких и шесть больших передач по плану 686f451d. Код d54b3098 использует отдельные процессы и реальные часы. В ROUTE-005 повторно сверили выбор пути на Python и Go. Исправили команду проверки. Голосование за маршрут не требовалось.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "aefaf14b8a29fb57",
+      "source": "experiments/stream-020/plan.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5027,19 +5067,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "ec0821f94eb8b88d",
       "source": "Один оператор, общее ядро и тестовый реестр. На каждый гигабайт в записи доступны 53 760 байт содержимого. Полный файл сверяли во время опыта. Автономное обновление путей и работа между площадками ещё не подтверждены.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "3cab1ab707451c80",
@@ -5210,11 +5240,6 @@
       "id": "8ee9b12758f1831e",
       "source": "HX-0317 · Исправление запуска проверки двух наборов",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "2ccdb3e3ca5897bf",
-      "source": "Уточнение",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "01a1eacc50c68cc1",

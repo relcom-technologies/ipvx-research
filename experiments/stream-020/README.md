@@ -1,10 +1,10 @@
 # STREAM-020 · A group of 32 batches over Ethernet
 
 Both endpoints delivered a billion bytes in each of three conditions.
-The first used only the primary path. The second lost that path after
-the receiver had written seven chunks of a group. The third lost all
-32 replies after the receiver had written the whole group. In the
-latter two cases the sender repeated 327,680 bytes on the alternate path.
+The first used only the primary path. In the second the relay forwarded
+seven chunks of the affected group and withheld the rest. In the third
+it forwarded the entire group and withheld all 32 replies as they arrived.
+In both cases the sender repeated 327,680 bytes on the alternate path.
 The receiver compared 8,960 or 327,680 bytes with the existing file
 and appended only new data. All four interrupted large transfers
 completed their repeated group within 1.028 seconds of the first attempt,
@@ -27,6 +27,16 @@ interrupted trials. Neither endpoint received instructions to switch.
 The sender chose the existing alternate once when the entire group
 had no replies. There was no route discovery or registry update during
 that switch. Both controls at each size stayed on the primary.
+
+The [archived timestamps](test_record20.py) distinguish the start of
+the relay's hold from its termination. In the four partial deliveries
+the relay began withholding DATA 49 to 222 µs before the recipient
+read the seventh chunk. In the four reply losses the relay began
+withholding ACKs 6,770 to 7,603 µs before the recipient read the last
+chunk of the group. In each case that read preceded confirmation of
+process death. On retry the recipient reported the corresponding file
+extent. All observations used one local clock. The relative timing may
+change on another system.
 
 ## Measurements
 
