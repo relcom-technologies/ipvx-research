@@ -1,0 +1,124 @@
+# BOOTSTRAP-006 · Recover an unacknowledged port decision
+
+## Question
+
+[BOOTSTRAP-005](../bootstrap-005/README.md) left an earlier identity
+available after a process died before recording a conflict. Can a
+separate durable source prevent use of that identity until a replacement
+process has actually handled the missing input?
+
+This proposal defines a local experiment for device authors. It keeps
+the [INTEROP-004](../interop-004/README.md) signature checks and time
+limits. It changes when an application can read the result. It gives
+no packet permission, public EtherType, consensus rule or new BCP version.
+
+## Trust boundary
+
+A device owner commissions one trusted local sequencer per port and
+protects the private request and reply channels. It is the only way for
+the application to query the port. It can run with all external services
+offline. The sequencer durably orders observations before delivery and
+uses its own authoritative clock. The port verifies the original signed
+evidence. The sequencer must never manufacture missing witness votes.
+A checksum can detect accidental changes. It cannot authenticate either
+end of an untrusted link.
+
+This is a fixed 32-entry journal for one handover with no truncation
+or wrap. No remote write access or secret material is needed. A source
+that never received an observation, two rolled-back stores, a dishonest
+sequencer and loss before the source's own commit remain outside scope.
+
+## Local contract
+
+UTF-8 JSON, one object per LF-terminated line, at most 8,192 bytes.
+No extra fields or duplicate keys. Binary fields are lowercase hex
+without a prefix. All integers use exact unsigned values. In the hash
+inputs use raw bytes and unsigned big-endian integers. Use SHA-256 for
+H. The two literal UTF-8 prefixes use the Latin letters in IPvX, end
+in one zero byte and include no line ending.
+
+* Provision the same `slot`, `local`, `policy`, `old` and `commissioned`
+  as INTEROP-004. Initialize sequence zero with
+  `B = H("IPvX/BOOTSTRAP-006/start" || 0x00 || u8(slot) || H(local) || H(policy) || H(old) || u64(commissioned))`.
+* For entry n, use
+  `D[n] = H("IPvX/BOOTSTRAP-006/step" || 0x00 || D[n-1] || u64(n) || u64(now) || u16(len(proof)) || proof || u16(len(successor)) || successor)`
+  with `D[0] = B`. Lengths count bytes. Time is the original trusted
+  observation time in seconds. A retry preserves those bytes.
+* Every request includes `op`, `seq`, `tail`, `now`, `trusted`, `proof`,
+  `successor`, `stop`. The time and sequence are integers, trusted is
+  boolean and the other fields are strings. An unused binary field is
+  the empty string. `stop` is empty during normal operation.
+* Each reply includes exactly `code`, `head`, `seq`, `tail`, `decision`.
+  Only an ACK carries a sequence, 32-byte tail and saved decision. Use
+  zero and two empty strings for these fields elsewhere. Only a
+  successful probe may expose an identity, as 32 bytes in `head`.
+  The other replies always have an empty head.
+
+| Operation | Input | Effect |
+|---|---|---|
+| commission | Sequence zero, empty tail, proof and successor, trusted commissioning time | Verify the seed and create the initial state once. ACK with 0, B and INITIAL. |
+| apply | Sequence 1–32, prior digest, trusted time, IXR4 proof up to 830 bytes and/or IXU2 successor up to 1,003 bytes | Verify and commit one step, then ACK with n, D[n] and the resulting code. |
+| probe | Current source sequence 0–32 and digest, time and trust flag, no evidence | Require the same durable sequence and digest. Revalidate at query time and return only the current decision. |
+
+For a structurally valid apply, first recognize an exact repeat of the
+last accepted sequence and digest. Return its saved ACK even if a later
+probe advanced the clock. Never reapply it. Otherwise require exactly
+the next sequence, the recorded predecessor and a time at least as
+recent as the clock floor. Return NACK on an envelope violation, gap,
+substitution or rollback with no state change. A well-framed invalid
+signature consumes its sequence and advances trusted time with decision
+REJECT. ACK records durable processing, including refusals. It does
+not attest to successful authorization. Save the original decision,
+new digest, sequence, clock floor and any changed evidence in one commit.
+A signed conflict remains terminal even after an ACK was lost.
+
+On probe, a mismatched pair gives WAIT_SYNC. A matching pair with an
+untrusted clock or rollback gives REJECT. Use an empty INTEROP-004
+observation for a matching pair with a trusted clock. Never let a probe
+overwrite the last receipt. Missing, damaged or wrongly bound local
+storage gives STORAGE with no head. A fresh process must open existing
+evidence. Never initialize on a read error.
+
+## Source and application rules
+
+Serialize append, delivery and application queries per port. Commit each
+entry at the source before forwarding it. Retain the oldest outstanding
+entry until the ACK names its exact sequence and digest. After a lost
+reply or restart, read the queue from disk and retry that entry. A
+missing, malformed or mismatched ACK cannot retire it. The source must
+not present any head while unreachable, damaged, busy or awaiting an ACK.
+When caught up, pass its actual latest pair and a trusted current time
+to the port under the same exclusion. Only INITIAL and ACTIVE with the
+matching identity may disclose a head. The returned identity is valid
+only for the checked observation. Avoid caching it across transitions.
+
+## Procedure recorded before measurement
+
+Use temporary private directories and anonymous local pipes on one
+POSIX host. Use Python 3.13 and the local Go toolchain with the same
+synthetic inputs as INTEROP-004. Run Python then Go, each on slots
+1 through 4. For each slot interrupt each of four deliveries twice,
+in the order below. Use a fresh installation per trial. Terminate the
+worker before commit (exit 73) or after commit but before returning
+its ACK (exit 74). Require no reply. Reopen both journals and require
+the application to see WAIT_SYNC before redelivery. A receiver one
+entry behind must itself give WAIT_SYNC when shown the source tail.
+Replay the outstanding input twice, discarding the first ACK. Require
+identical receipts, commit the second at the source and verify the
+fresh probe. Check a further process replacement after reconciliation.
+
+| Delivery | Required durable decision | Allowed probe after replay |
+|---|---|---|
+| First certificate at T | WAIT_STATE | WAIT_STATE |
+| Matching state at T + 1 | ACTIVE | ACTIVE with D2 |
+| Other authenticated target at T + 2 | CONFLICT | REJECT |
+| Invalid signature at T + 5 | REJECT | REJECT at T + 4, WAIT_STATE at T + 5 |
+
+Also check a queue with more than one outstanding entry including a
+conflict, incorrect receipts, a sequence gap, a replaced message,
+untrusted time, absence of the source and expiry while waiting for
+recovery. Compare the public traces from both implementations. Stop
+at the first unexpected outcome, keep the progress log and record any
+revised hypothesis before a repeat. These are local process failures.
+Actual power loss, live forwarding and independently administered
+operators require separate evidence.
