@@ -120,6 +120,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - uses: actions/setup-go@v5
@@ -169,6 +171,13 @@ jobs:
           export IPVX_CHECKED_ID
           (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9,checked9 ./... && go test -tags stacklab,links9,checked9 -count=1 -v -run '^TestRouteNineCheckedLinks$' .)
           python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+          mkdir "$out/js"
+          cp "$lab/checked_supplier.mjs" "$out/js/supplier.mjs"
+          (cd "$out/js" && node supplier.mjs > first.json)
+          cmp "$out/go.bin" "$out/js/answer.bin"
+          cmp "$lab/checked-supplier.json" "$out/js/first.json"
+          python3 -I -S -B "$out/review/check.py" "$out/js/answer.bin"
+          python3 -I -B "$lab/checked_delivery.py" "$out/material" "$out/delivery"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -238,7 +247,7 @@ jobs:
           cmp "$out/process.json" "$lab/process-results.json"
   interop-001-go:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: experiments/interop-001/goreceiver

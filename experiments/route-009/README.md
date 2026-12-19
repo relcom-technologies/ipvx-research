@@ -1033,6 +1033,29 @@ memory measurements above exclude this verification layer. Independent
 operators, real-time resource budgets and live authorization changes
 remain separate requirements.
 
+### Additional reader and supplier handoff
+
+The [Linux setup failures and first JS result](checked-observations.md)
+identify the original source and the interpretation of two ambiguities.
+The [delivery builder](checked_delivery.py) wraps the unchanged exercise
+with [English](checked-guide-en.md) and [Russian](checked-guide-ru.md)
+notes. The separate [reviewer guide](checked-guide-review.md) explains
+the CSV of 62 refusals. Send a participant only the supplier package.
+
+After the signed task commands above, use Node 22 and a fresh output
+directory for the project comparison. Do not execute code returned by
+a participant. Only the project's reviewed source runs here.
+
+```sh
+mkdir "$out/js"
+cp "$lab/checked_supplier.mjs" "$out/js/supplier.mjs"
+(cd "$out/js" && node supplier.mjs > first.json)
+cmp "$out/go.bin" "$out/js/answer.bin"
+cmp "$lab/checked-supplier.json" "$out/js/first.json"
+python3 -I -S -B "$out/review/check.py" "$out/js/answer.bin"
+python3 -I -B "$lab/checked_delivery.py" "$out/material" "$out/delivery"
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

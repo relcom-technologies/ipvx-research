@@ -20,12 +20,12 @@ type checkedMessage struct {
 	body []byte
 }
 
-type checkedPort struct {
+type nineEvidencePort struct {
 	hellos, challenges map[id]checkedMessage
 	transcripts        map[id]session
 }
 
-func (p *checkedPort) init() {
+func (p *nineEvidencePort) init() {
 	p.hellos = make(map[id]checkedMessage)
 	p.challenges = make(map[id]checkedMessage)
 	p.transcripts = make(map[id]session)
@@ -33,7 +33,7 @@ func (p *checkedPort) init() {
 
 // The state copy faces the destination of this Ethernet transmission. All
 // transcript references are borrowed only from the immutable task bytes.
-func (p *checkedPort) authenticate(s state, us uint64, from, to int, raw []byte) string {
+func (p *nineEvidencePort) authenticate(s state, us uint64, from, to int, raw []byte) string {
 	f, code := decode(raw, s.profile)
 	if code != "" {
 		return code
@@ -154,7 +154,7 @@ func checkedTaskID(folder string, body []byte) ([]byte, error) {
 // Test a separate local copy before any state is admitted to the observer.
 func checkLocalRefusals(t *testing.T, s state, us uint64, from, other, to int, raw []byte) {
 	t.Helper()
-	var scratch checkedPort
+	var scratch nineEvidencePort
 	scratch.init()
 	changed := bytes.Clone(raw)
 	changed[len(changed)-1] ^= 1
@@ -226,7 +226,7 @@ func TestRouteNineCheckedLinks(t *testing.T) {
 				t.Fatal("invalid local event count")
 			}
 			var d twoPortDevice
-			var ports [2]checkedPort
+			var ports [2]nineEvidencePort
 			var last uint64
 			for i := range count {
 				header := take(8)
