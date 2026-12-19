@@ -167,6 +167,9 @@ class Speaker:
         if k == 5:
             self.send(j, 6)
 
+    def omit_ingress(self, at, peer, raw):
+        return False
+
     def rx(self, peer):
         raw, addr = self.ports[peer].recvfrom(1515)
         at = self.us()
@@ -174,6 +177,9 @@ class Speaker:
               addr[2] in (0, 1) and raw[6:12] == mac(peer), "unexpected ingress")
         h = digest(raw).hex()
         self.event(at, "rx", peer, h)
+        if self.omit_ingress(at, peer, raw):
+            self.event(self.us(), "loss", peer, h)
+            return
         result = self.core.receive(raw, **elapsed(at))
         frame = result.frame
         f = frame.fields

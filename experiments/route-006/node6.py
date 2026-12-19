@@ -26,6 +26,12 @@ class Router(worker.Speaker):
     def discover(self, peer):
         return initiates(self.n, peer)
 
+    def needs_probe(self, peer):
+        return self.discover(peer) and peer not in self.sessions
+
+    def ready(self):
+        return set(self.sessions) == set(self.ports)
+
     def first_probe(self):
         return self.started+HELLO
 
@@ -73,8 +79,7 @@ class Router(worker.Speaker):
             timers = sorted([(self.started+t, "send", j) for j, t in enumerate(ATTEMPTS)] +
                             [(self.started+t, "export", j) for j, t in enumerate(REFRESH)])
         while (now := self.us()) < stop:
-            pending = [peer for peer in self.ports if self.discover(peer)
-                       and peer not in self.sessions]
+            pending = [peer for peer in self.ports if self.needs_probe(peer)]
             if pending and now >= probe:
                 check(now-probe <= SLACK, "late discovery")
                 for peer in pending:
@@ -92,7 +97,7 @@ class Router(worker.Speaker):
             due = min(stop, probe if pending else stop, timers[0][0] if timers else stop)
             for s in select.select(list(by_port), [], [], (due-now)/1e6)[0]:
                 self.rx(by_port[s])
-        check(not timers and set(self.sessions) == set(self.ports), "incomplete generation")
+        check(not timers and self.ready(), "incomplete generation")
         self.event(self.us(), "halt" if crash else "finish", generation)
 
 

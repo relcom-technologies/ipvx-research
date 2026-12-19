@@ -20,9 +20,9 @@ def identities():
     return keys, [worker.public_keys(*pair) for pair in keys]
 
 
-def simulate(mode, *, skew=None):
+def simulate(mode, *, skew=None, router=Router):
     """Return public state, unsigned reports and frames from a synthetic timer queue."""
-    failed = FAIL[mode]
+    failed = router.failures[mode]
     if skew is None:
         skew = {}
     check(set(skew) <= set(failed) and
@@ -75,7 +75,7 @@ def simulate(mode, *, skew=None):
             now, _, n, action, arg = heappop(jobs)
             if action == "boot":
                 config = dict(origin=0, roster=roster, restart=n in failed)
-                actor = Router(n, keys[n-1], links[n], config, journals[n])
+                actor = router(n, keys[n-1], links[n], config, journals[n])
                 actors[n] = actor
                 actor.boot(arg)
                 if arg:
@@ -89,12 +89,11 @@ def simulate(mode, *, skew=None):
             elif action == "hello":
                 actor = actors[n]
                 for peer in links[n]:
-                    if actor.discover(peer) and peer not in actor.sessions:
+                    if actor.needs_probe(peer):
                         actor.hello(peer)
                 for peer, key in blocked.pop(n, []):
                     ingest(n, peer, key)
-                if now+RETRY < END and any(actor.discover(p) and p not in actor.sessions
-                                           for p in links[n]):
+                if now+RETRY < END and any(actor.needs_probe(p) for p in links[n]):
                     schedule(now+RETRY, n, "hello")
             elif action == "rx":
                 peer, key = arg
@@ -110,7 +109,7 @@ def simulate(mode, *, skew=None):
                 actors[n].export()
             else:
                 actor = actors.pop(n)
-                check(set(actor.sessions) == set(links[n]), "incomplete generation")
+                check(actor.ready(), "incomplete generation")
                 events[n].extend(actor.log["events"])
                 if action == "halt":
                     events[n].extend([[now, "halt", 0], [now+500, "down", 9]])
@@ -119,7 +118,7 @@ def simulate(mode, *, skew=None):
                     check(action == "finish", "unknown timer")
                     events[n].append([now, "finish", int(n in failed)])
     point = state.packet.checkpoint.encode().hex()
-    rows = {n: dict(schema="ROUTE-007/node/1", node=n, checkpoint=point, restart=n in failed,
+    rows = {n: dict(schema=router.schema, node=n, checkpoint=point, restart=n in failed,
                     events=events[n]) for n in PEERS}
     return state, rows, wires
 

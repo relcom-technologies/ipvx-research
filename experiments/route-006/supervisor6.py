@@ -37,6 +37,7 @@ class Exercise(NamedTuple):
     schema: str
     program: Path
     failures: dict
+    ingress: object = None
 
 
 DEFAULT = Exercise("ROUTE-006", HERE/"node6.py", FAIL)
@@ -49,8 +50,9 @@ def launch(mode, sockets, stack, report, exercise=DEFAULT):
         selected = [sockets[n, peer] for peer in PEER_LINKS[n]]
         fds = tuple(sock.fileno() for sock in selected)
         cmd = [sys.executable, "-I", "-B", str(exercise.program), str(n), *map(str, fds)]
+        env = exercise.ingress(mode, n) if exercise.ingress is not None else {}
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             env={}, pass_fds=fds, start_new_session=True)
+                             env=env, pass_fds=fds, start_new_session=True)
         stack.callback(stop, p)
         wrappers[n] = p
         for sock in selected:

@@ -169,7 +169,7 @@ class Recovery(Generation):
               "crossing or stale control coverage")
 
 
-def replay(state, n, events, wires, journal, seen, failed, due):
+def replay(state, n, events, wires, journal, seen, failed, due, recovery=Recovery):
     stages = [("boot", 0), ("finish", int(n in failed))]
     if n in failed:
         stages[1:1] = [("halt", 0), ("down", 9), ("boot", 1)]
@@ -186,7 +186,7 @@ def replay(state, n, events, wires, journal, seen, failed, due):
             check((op, *args) == stages.pop(0) and type(args[0]) is int, "generation order")
             if op == "boot":
                 core = PublicCore(PROFILE, n, mac(n), state, journal)
-                active = Recovery(core, seen, failed, due, previous, tested, bool(args[0]))
+                active = recovery(core, seen, failed, due, previous, tested, bool(args[0]))
             elif op != "down":
                 active.complete()
                 active = None
@@ -211,7 +211,7 @@ def replay(state, n, events, wires, journal, seen, failed, due):
     return len(tested)
 
 
-def verify(state, rows, wires):
+def verify(state, rows, wires, *, recovery=Recovery):
     """Replay joined reports and return the number of stale-session negative controls."""
     check(set(rows) == set(PEERS), "worker roster")
     failed = {n for n in PEERS if rows[n]["restart"]}
@@ -223,6 +223,6 @@ def verify(state, rows, wires):
     seen, probes = set(), 0
     for n in PEERS:
         with closing(Journal()) as journal:
-            probes += replay(state, n, rows[n]["events"], wires, journal, seen, failed, due)
+            probes += replay(state, n, rows[n]["events"], wires, journal, seen, failed, due, recovery)
     check(probes == sum(a in failed or b in failed for a, b in PAIRS), "probe count")
     return probes
