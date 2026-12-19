@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "97636ee7bbde46a4",
-      "source": "284 событий по HX-0284; авторы, основания, проверки и ограничения.",
+      "id": "9532c8fdcecfe987",
+      "source": "285 событий по HX-0285; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e1795c53add12546",
-      "source": "536.0 КиБ · 12 файлов",
+      "id": "d589500379d0eb3c",
+      "source": "537.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,9 +4962,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "86fbebf7f509783b",
-      "source": "HX-0284 · Проверка срока после обработки подтверждения и восстановление передачи при остановке узла",
+      "id": "ba441cd29bfe688d",
+      "source": "HX-0285 · Отправитель выбирает два пути до открытия передачи файла",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "03b04b5868d2f37f",
@@ -4972,8 +4977,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "ee73f74262b904dd",
-      "source": "В локальных опытах с отдельными часами на обоих концах завершились все шесть передач по 40 961 байту. При задержке повтора после последнего перехода отправители Python и Go приняли подтверждение через 6,216875 и 6,233448 секунды. Во всех записях проверили 1 743 перехода кадров между узлами.",
+      "id": "2250611d19f4d321",
+      "source": "На 42 узлах в памяти отправитель учёл размер блоков и обоих ответов. Если у второй стороны нет обратного пути, сеанс не открывается. Все 56 примеров выбора совпали в Python, Go и C99. Собрали код на C для четырёх целевых архитектур.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4987,104 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "b639e43fab183f94",
-      "source": "Оба отправителя отмечали время до проверки подлинности ответа. Теперь они снова проверяют срок после обработки ответа и только затем сохраняют прогресс. Пограничные тесты и 286 тестов Python прошли. В комплект разработчика включили шесть записей кадров и 306 отметок времени без готовых решений.",
+      "id": "a892f8895d564b57",
+      "source": "При первом запуске тест ошибочно ограничил сразу два правила. Исправили подготовку данных. Отдельно воспроизвели и исправили потерю ошибки состояния, возврат устаревших путей при откате часов и замену отозванного обратного правила при обновлении. В комплекте разработчика доступны входы без ответов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "990b35d7cdab0a3e",
+      "source": "experiments/stream-013/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3f92fe9db29a3c82",
+      "source": "experiments/stream-013/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "882efff7e4b56651",
+      "source": "experiments/stream-013/choice.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ff8ca8ad56ece55c",
+      "source": "experiments/stream-013/fixture13.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "df636b82135ba3e9",
+      "source": "experiments/stream-013/test_source.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c8bb95c193be407a",
+      "source": "experiments/stream-013/cases.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e5549ba331e53274",
+      "source": "experiments/stream-013/rank.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f1d0999ec4c3394b",
+      "source": "experiments/stream-013/rank.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "20e0e212731a522c",
+      "source": "experiments/stream-013/rank.c",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "09a7035de4f088f6",
+      "source": "experiments/stream-013/test_device.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3b11496e9bc94d9f",
+      "source": "experiments/route-001/select_path.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ee903151b3a32bde",
+      "source": "experiments/interop-001/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6bd1a583e3ff231a",
+      "source": "План 8d7c520fd22d2a8ed1a6f12fdaf425211a12d535, код aedf93504b4595cb2da00f88b70912e0a321f058, комплект f8c3744f3c89625e8e784850c41c99bb6f6d710e. Три реализации выбора внутри одной команды. Сеанс открывал Python. На физических платах код не запускали. Обновление прав во время передачи по выбранным путям ещё предстоит проверить.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "86fbebf7f509783b",
+      "source": "HX-0284 · Проверка срока после обработки подтверждения и восстановление передачи при остановке узла",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "ee73f74262b904dd",
+      "source": "В локальных опытах с отдельными часами на обоих концах завершились все шесть передач по 40 961 байту. При задержке повтора после последнего перехода отправители Python и Go приняли подтверждение через 6,216875 и 6,233448 секунды. Во всех записях проверили 1 743 перехода кадров между узлами.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b639e43fab183f94",
+      "source": "Оба отправителя отмечали время до проверки подлинности ответа. Теперь они снова проверяют срок после обработки ответа и только затем сохраняют прогресс. Пограничные тесты и 286 тестов Python прошли. В комплект разработчика включили шесть записей кадров и 306 отметок времени без готовых решений.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "3dbb4fa7022b9ff3",
@@ -5022,19 +5117,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f723e90641ca96c6",
       "source": "Запуск 2fe212d9c5f10cd3474f97af142d14d08193715f, записи f32e04fca84ab860995f76e89fad9486de43af2d, комплект 9c348f4240f2b1006152c402bfaab3dd2da75223. По старым записям нельзя установить, принимался ли когда-либо просроченный ответ. Один оператор, локальные каналы, заранее заданные права. Независимые сети и реальный реестр ещё не проверены.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1cd70dadd4c622e7",
@@ -5642,11 +5727,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ee903151b3a32bde",
-      "source": "experiments/interop-001/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "d4f733c208567641",
       "source": "Версия 43d773dd795c8aa187df4e1f8768ea4a6de0893a. В локальных сериях пройдены 77 тестов. Для общей серии нужен пакет cryptography. В опыте с отправителем квитанции созданы на стенде. Независимый производитель ещё не участвовал.",
       "context": "history.html:text:details/ul/li"
@@ -5790,11 +5870,6 @@
       "id": "e28c60b6f5ebd47c",
       "source": "HX-0268 · Проверка исполняемого файла до сетевых запросов NET-001-L",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "8b2d55a21f519e3d",
@@ -9539,11 +9614,6 @@
     {
       "id": "45d2af9b3f3aacc5",
       "source": "experiments/route-001/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "3b11496e9bc94d9f",
-      "source": "experiments/route-001/select_path.py",
       "context": "history.html:text:ul/li/a"
     },
     {
