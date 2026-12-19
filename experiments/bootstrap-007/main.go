@@ -22,16 +22,20 @@ func command(args []string, input []byte) ([]byte, error) {
 		if len(args) == 1 {
 			return questions(input)
 		}
-	case "check", "assemble":
+	case "check", "assemble", "check-split", "assemble-split":
 		if len(args) < 2 || (args[1] != "1" && args[1] != "2") || len(input) < 312 {
 			return nil, rejected
 		}
 		source := args[1][0] - '0'
-		if args[0] == "assemble" && len(args) == 2 && len(input) >= 1488 {
-			return assemble(input[:312], input[312:1488], input[1488:], source)
+		if (args[0] == "assemble" || args[0] == "assemble-split") && len(args) == 2 && len(input) >= 1488 {
+			votes, err := parseVotes(input[1488:], args[0] == "assemble-split")
+			if err != nil {
+				return nil, err
+			}
+			return assemble(input[:312], input[312:1488], votes, source)
 		}
-		if args[0] == "check" && len(args) == 3 {
-			return inspect(input[:312], input[312:], source, args[2])
+		if (args[0] == "check" || args[0] == "check-split") && len(args) == 3 {
+			return inspect(input[:312], input[312:], source, args[2], args[0] == "check-split")
 		}
 	}
 	return nil, rejected

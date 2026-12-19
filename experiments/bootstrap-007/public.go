@@ -146,49 +146,80 @@ func checkedStatements(local, enroll []byte, source byte) ([2][]byte, []byte, er
 	return statements(local, enroll, source)
 }
 
-func certificates(local, votes []byte, bodies [2][]byte) ([2][]byte, error) {
-	var sorted [4][]byte
-	var cert [2][]byte
-	if len(votes) != 3*129 && len(votes) != 4*129 {
-		return cert, rejected
+// Both inputs become two groups of slot/signature records. The original
+// command pairs votes by slot. Split groups each carry their own count.
+func parseVotes(raw []byte, split bool) ([2][]byte, error) {
+	var votes [2][]byte
+	if split {
+		for i := range votes {
+			if len(raw) == 0 || (raw[0] != 3 && raw[0] != 4) {
+				return [2][]byte{}, rejected
+			}
+			end := 1 + 65*int(raw[0])
+			if len(raw) < end {
+				return [2][]byte{}, rejected
+			}
+			votes[i], raw = raw[1:end], raw[end:]
+		}
+		if len(raw) != 0 {
+			return [2][]byte{}, rejected
+		}
+		return votes, nil
 	}
-	mask := byte(0)
+	if len(raw) != 3*129 && len(raw) != 4*129 {
+		return votes, rejected
+	}
+	for len(raw) > 0 {
+		for i := range votes {
+			votes[i] = append(votes[i], raw[0])
+			votes[i] = append(votes[i], raw[1+i*64:1+(i+1)*64]...)
+		}
+		raw = raw[129:]
+	}
+	return votes, nil
+}
+
+func certificate(local, votes, body []byte) ([]byte, error) {
+	if len(votes) != 3*65 && len(votes) != 4*65 {
+		return nil, rejected
+	}
+	var sorted [4][]byte
+	var mask byte
 	for len(votes) > 0 {
 		slot := int(votes[0]) - 1
 		if slot < 0 || slot >= 4 || sorted[slot] != nil {
-			return cert, rejected
+			return nil, rejected
 		}
 		mask |= 1 << slot
-		sorted[slot] = votes[1:129]
-		votes = votes[129:]
+		sorted[slot] = votes[1:65]
+		votes = votes[65:]
 	}
-	for j, body := range bodies {
-		signed := append([]byte(checkpointDomain), body...)
-		record := append(bytes.Clone(body), mask)
-		for slot, v := range sorted {
-			if v == nil {
-				continue
-			}
-			sig := v[64*j : 64*(j+1)]
-			key := local[56+32*slot : 88+32*slot]
-			if !ed25519.Verify(key, signed, sig) {
-				return [2][]byte{}, rejected
-			}
-			record = append(record, sig...)
+	signed := append([]byte(checkpointDomain), body...)
+	record := append(bytes.Clone(body), mask)
+	for slot, sig := range sorted {
+		if sig == nil {
+			continue
 		}
-		cert[j] = record
+		key := local[56+32*slot : 88+32*slot]
+		if !ed25519.Verify(key, signed, sig) {
+			return nil, rejected
+		}
+		record = append(record, sig...)
 	}
-	return cert, nil
+	return record, nil
 }
 
-func assemble(local, enroll, votes []byte, source byte) ([]byte, error) {
+func assemble(local, enroll []byte, votes [2][]byte, source byte) ([]byte, error) {
 	bodies, proofs, err := checkedStatements(local, enroll, source)
 	if err != nil {
 		return nil, err
 	}
-	cert, err := certificates(local, votes, bodies)
-	if err != nil {
-		return nil, err
+	var cert [2][]byte
+	for j, body := range bodies {
+		cert[j], err = certificate(local, votes[j], body)
+		if err != nil {
+			return nil, err
+		}
 	}
 	data := []byte{0xd4, 0xc3, 0xb2, 0xa1, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 1, 0, 0, 0}
 	index := uint32(0)
@@ -225,7 +256,7 @@ func assemble(local, enroll, votes []byte, source byte) ([]byte, error) {
 
 // Recover only the candidate enrollment and signatures at fixed offsets.
 // Reconstruct every byte, including duplicate broadcasts, before returning.
-func inspect(local, pcap []byte, source byte, approval string) ([]byte, error) {
+func inspect(local, pcap []byte, source byte, approval string, split bool) ([]byte, error) {
 	sum, err := fixedHex(approval, 32)
 	if err != nil || len(local) != 312 || sha256.Sum256(local) != [32]byte(sum) || len(pcap) > 22974 || len(pcap) < 1700 {
 		return nil, rejected
@@ -238,25 +269,41 @@ func inspect(local, pcap []byte, source byte, approval string) ([]byte, error) {
 		at += 326
 	}
 	const offset = 16 + 14 + 8 + 168
-	mask := pcap[at+offset]
-	n := bits.OnesCount8(mask)
-	if mask > 15 || n < 3 {
-		return nil, rejected
-	}
-	length := offset + 1 + 64*n + 256 + 300
-	if len(pcap) != at+7*length {
-		return nil, rejected
-	}
-	var votes []byte
-	p := at + offset + 1
-	for i := 0; i < 4; i++ {
-		if mask&(1<<i) == 0 {
-			continue
+	var votes [2][]byte
+	var ends [2]int
+	var initialMask byte
+	for j, copies := range [2]int{4, 3} {
+		end := at + offset
+		if end >= len(pcap) {
+			return nil, rejected
 		}
-		votes = append(votes, byte(i+1))
-		votes = append(votes, pcap[p:p+64]...)
-		votes = append(votes, pcap[p+4*length:p+4*length+64]...)
-		p += 64
+		mask := pcap[end]
+		n := bits.OnesCount8(mask)
+		if mask > 15 || n < 3 {
+			return nil, rejected
+		}
+		if j == 0 {
+			initialMask = mask
+		} else if !split && mask != initialMask {
+			return nil, rejected
+		}
+		length := offset + 1 + 64*n + 256 + 300
+		at += copies * length
+		if at > len(pcap) {
+			return nil, rejected
+		}
+		ends[j] = end
+		p := end + 1
+		for i := 0; i < 4; i++ {
+			if mask&(1<<i) != 0 {
+				votes[j] = append(votes[j], byte(i+1))
+				votes[j] = append(votes[j], pcap[p:p+64]...)
+				p += 64
+			}
+		}
+	}
+	if at != len(pcap) {
+		return nil, rejected
 	}
 	expected, err := assemble(local, enroll, votes, source)
 	if err != nil || !bytes.Equal(expected, pcap) {
@@ -266,7 +313,7 @@ func inspect(local, pcap []byte, source byte, approval string) ([]byte, error) {
 	prof := profileOf(local)
 	result["profile"] = hex.EncodeToString(prof[:])
 	for j, name := range []string{"initial", "final"} {
-		end := at + offset + 4*j*length
+		end := ends[j]
 		h := sha256.Sum256(append([]byte(checkpointDomain), pcap[end-168:end]...))
 		result[name] = hex.EncodeToString(h[:])
 	}
