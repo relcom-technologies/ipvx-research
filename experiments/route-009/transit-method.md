@@ -61,3 +61,15 @@ a trial. Preserve build and controller failures separately. Record
 any revised prediction before repeating. The wall-clock limit is
 for the harness only. No path diversity, general loss tolerance,
 performance, physical interfaces or independent operators are claimed.
+
+## Ordering within a clock tick
+
+Before execution, check transmission order separately from delivery
+order. A receipt must not overtake another request held on the same
+central direction. For the two concurrent round trips issue both
+requests and deliver both before emitting either receipt. Keep origin
+order 1 then 2 within each phase. In even rounds resume both requests
+before either receipt. In odd rounds complete both requests before
+holding the receipts. The last two exchanges in each round are serial.
+This resolves a scheduling ambiguity during implementation, before
+measurement. No such reordering was tested or observed.
