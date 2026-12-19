@@ -1,4 +1,4 @@
-"""Export five public exercises and implementation notes from HEAD."""
+"""Export five exercises, supplemental port checks and notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -21,7 +21,10 @@ PORT = "experiments/interop-004/cases.json"
 PORT_DIGEST = "2aff4c155703a4716409352bc1abfdb344a4ac4aeaa6ef07fe01c82816cca1df"
 RECOVERY = "experiments/interop-005/cases.json"
 RECOVERY_DIGEST = "68cea2a357de6a943b041836b50476c0c3274a41e5fe1e09ccbc263eec9da0d2"
+EXTRA = "experiments/interop-006/cases.json"
+EXTRA_DIGEST = "91c26b044d7c6f746105947fa96cd418b9064765e242cba2b79b4f85e657d91e"
 NOTES = (
+    "experiments/interop-006/README.md",
     "experiments/interop-005/README.md",
     "experiments/stack-012/README.md",
     "experiments/stack-013/README.md",
@@ -78,7 +81,7 @@ def blank(raw, digest, count):
                          for step in group] for group in case["sessions"]]
             rows.append(dict(id=i, sessions=sessions))
             continue
-        if digest == PORT_DIGEST:
+        if digest in (PORT_DIGEST, EXTRA_DIGEST):
             steps = [dict(code="", head="") for _ in case["events"]]
             rows.append(dict(id=i, steps=steps))
             continue
@@ -115,6 +118,8 @@ def package(revision, read, request):
     files["port-answer-template.json"] = blank(files[PORT], PORT_DIGEST, 40)
     files[RECOVERY] = read(RECOVERY)
     files["recovery-answer-template.json"] = blank(files[RECOVERY], RECOVERY_DIGEST, 24)
+    files[EXTRA] = read(EXTRA)
+    files["extra-answer-template.json"] = blank(files[EXTRA], EXTRA_DIGEST, 96)
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()

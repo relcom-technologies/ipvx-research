@@ -24,8 +24,9 @@ and Russian starting instructions, an evidence form, specifications,
 the 91-case request, [48 cold-start cases](../interop-002/README.md),
 [96 link cases](../interop-003/README.md),
 [40 port histories](../interop-004/README.md),
-[24 recovery histories](../interop-005/README.md), five empty answer templates
-and an unsigned checksum inventory. Files
+[24 recovery histories](../interop-005/README.md) and
+[96 supplementary port histories](../interop-006/README.md). Six blank
+answer templates and an unsigned checksum inventory accompany them. Files
 are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.

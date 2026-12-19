@@ -69,18 +69,29 @@ def request():
     return dict(cases=[dict(id=i, **row) for i, row in enumerate(rows, 1)])
 
 
-def replay(row):
+def binary(text):
+    raw = bytes.fromhex(text)
+    if raw.hex() != text:
+        raise ValueError("noncanonical hex")
+    return raw
+
+
+def replay(row, *, allow_failed_commission=False):
     with tempfile.TemporaryDirectory() as work:
-        args = (Path(work)/"state.db", bytes.fromhex(row["local"]),
-                bytes.fromhex(row["policy"]), row["slot"])
-        provision(*args, bytes.fromhex(row["old"]), now=row["commissioned"], trusted=True)
+        try:
+            args = (Path(work)/"state.db", binary(row["local"]), binary(row["policy"]), row["slot"])
+            provision(*args, binary(row["old"]), now=row["commissioned"], trusted=True)
+        except ValueError:
+            if not allow_failed_commission:
+                raise
+            return dict(id=row["id"], steps=[dict(code="REJECT", head="") for _ in row["events"]])
         steps = []
         for event in row["events"]:
             # observe reopens on every call, even without a restart flag.
             try:
                 result = observe(*args, now=event["now"], trusted=event["trusted"],
-                                 proof=bytes.fromhex(event["proof"]) or None,
-                                 successor=bytes.fromhex(event["successor"]) or None)
+                                 proof=binary(event["proof"]) or None,
+                                 successor=binary(event["successor"]) or None)
             except ValueError:
                 steps.append(dict(code="REJECT", head=""))
             else:

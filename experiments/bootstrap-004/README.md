@@ -73,6 +73,8 @@ into a quorum.
    Check the policy against that file. Require slot 1 through 4 and
    trusted local UTC time in the inclusive interval T through T + 120.
    Reject T equal to zero and any overflow of unsigned 64-bit time.
+   In particular T must be at most 2^64 − 121. Reject an all-zero
+   D1, incoming group hash or signed IXB1 time.
 2. Parse [the IXU2 frames](../bootstrap-002/README.md#fixed-binary-test-format)
    as Ethernet without FCS from issuer slot 5 to the specified device.
    Require exactly 939 or 1,003 bytes per frame, selector zero, correct

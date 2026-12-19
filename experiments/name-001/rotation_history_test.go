@@ -115,15 +115,29 @@ func (p historyPort) target(h LinkHead, raw []byte) (historyTarget, bool) {
 	return historyTarget{next, dest}, true
 }
 
+// Malformed observation text must never reach the clock or certificate checks.
+func historyHex(text string) bool {
+	if len(text)%2 != 0 {
+		return false
+	}
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
 func (p historyPort) step(s *historySnapshot, e historyEvent) historyDecision {
 	reject := historyDecision{Code: "REJECT"}
-	if !e.Trusted || e.Now < s.Floor || s.Binding != p.binding {
+	if !e.Trusted || e.Now < s.Floor || s.Binding != p.binding || len(s.Conflict) > 0 {
+		return reject
+	}
+	if !historyHex(e.Proof) || !historyHex(e.Successor) {
 		return reject
 	}
 	s.Floor = e.Now
-	if len(s.Conflict) > 0 {
-		return reject
-	}
 	first, ok := p.first(s.Old, e.Now)
 	if !ok {
 		return reject
@@ -187,6 +201,9 @@ func (p historyPort) step(s *historySnapshot, e historyEvent) historyDecision {
 }
 
 func prepareHistory(c portHistory) (historyPort, historySnapshot, bool) {
+	if !historyHex(c.Local) || !historyHex(c.Policy) || !historyHex(c.Old) {
+		return historyPort{}, historySnapshot{}, false
+	}
 	local, localErr := hex.DecodeString(c.Local)
 	pins, pinsErr := LocalBootTrust(local)
 	policy, policyErr := hex.DecodeString(c.Policy)

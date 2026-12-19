@@ -13,9 +13,13 @@ ANSWERS = "bb6a5360ce9c0797d6e3c9f2fc8098ea498e4948b2c7e67d23d3a30aef150650"
 
 
 def grade(report):
-    files = (HERE/"cases.json", HERE/"oracle.json")
+    return grade_histories(report, HERE, DIGEST, ANSWERS)
+
+
+def grade_histories(report, directory, request_sha, answer_sha):
+    files = (directory/"cases.json", directory/"oracle.json")
     request, oracle = map(load, files)
-    if tuple(sha256(path.read_bytes()).hexdigest() for path in files) != (DIGEST, ANSWERS):
+    if tuple(sha256(path.read_bytes()).hexdigest() for path in files) != (request_sha, answer_sha):
         raise ValueError("input or comparator changed")
     result = compare(request, oracle["answers"], report)
     # A history only passes when every observation, including the empty

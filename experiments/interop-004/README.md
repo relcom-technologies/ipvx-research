@@ -16,6 +16,16 @@ in order within their own histories. Do not sort by timestamp. Times
 are unsigned integer seconds since the Unix epoch. Binary fields are
 lowercase hex without a prefix.
 
+Decode integer seconds exactly through 2^64 − 1. Decimal numbers above
+2^53 can lose precision in a binary64 conversion. Read the original
+decimal token or use a lossless parser. At the JSON boundary require
+even-length strings of lowercase hex digits without spaces. A malformed
+event encoding yields `REJECT` with no head before processing the clock,
+proof or state. Valid hex carrying bad bytes still reaches the ordered
+procedure below. Invalid commissioning prevents every event from
+returning a head. The [supplemental cases](../interop-006/README.md)
+exercise such failures separately.
+
 1. Provision the port identified by `slot` with the supplied 312-byte
    [IXP3](../bootstrap-003/README.md#local-input) in `local` and 116-byte
    [IXP4](../bootstrap-004/README.md#inputs-for-equipment-developers)
@@ -42,7 +52,8 @@ valid but incomplete change. The exercise assumes atomic commits. Return
 a decision only after committing its state.
 
 1. Reject untrusted time and time below the committed floor. Reject every
-   observation after a recorded conflict. Otherwise persist the new clock
+   observation after a recorded conflict, leaving the entire snapshot
+   including its clock floor unchanged. Otherwise persist the new clock
    floor, including when input validation later fails. Revalidate initial
    evidence at the earlier of now and T.
 2. Before T return `INITIAL` with D1 when both inputs are empty.

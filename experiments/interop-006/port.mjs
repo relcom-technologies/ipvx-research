@@ -196,7 +196,7 @@ function frame(text, plan, now, change = null) {
   requireValid(body.readBigUInt64BE(36) === (change ? 2n : 1n))
   requireValid(body.subarray(52, 84).equals(change ? plan.initial : plan.start))
   const timestamp = body.readBigUInt64BE(44)
-  requireValid(timestamp <= now && now - timestamp <= AGE_LIMIT)
+  requireValid(timestamp > 0n && timestamp <= now && now - timestamp <= AGE_LIMIT)
   if (change) {
     requireValid(timestamp === plan.change)
   } else {
@@ -231,6 +231,10 @@ const reject = () => decision('REJECT')
 
 function observe(plan, state, event) {
   requireValid(state.binding === plan.binding && !state.conflict && event.trusted === true)
+  // Invalid text has no equivalent byte event, so it cannot change the clock.
+  for (const text of [event.proof, event.successor]) {
+    requireValid(typeof text === 'string' && text.length % 2 === 0 && !/[^0-9a-f]/.test(text))
+  }
   const now = time(event.now)
   requireValid(now >= state.floor)
   // Even a later validation failure must commit this observation's time.

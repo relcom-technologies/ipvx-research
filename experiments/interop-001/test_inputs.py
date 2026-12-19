@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
-from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, LINK, LINK_DIGEST, PORT,
+from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, EXTRA, EXTRA_DIGEST, LINK, LINK_DIGEST, PORT,
                            PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, package, write_new)
 from kit import ROOT, encode, materials
 
@@ -27,7 +27,16 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 80)
+            self.assertEqual(len(set(z.namelist())), 83)
+            self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
+                             {"experiments/interop-006/README.md", EXTRA})
+            self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
+            extra = json.loads(z.read(EXTRA))["cases"]
+            self.assertEqual((len(extra), sum(len(x["events"]) for x in extra)), (96, 364))
+            self.assertEqual(json.loads(z.read("extra-answer-template.json")),
+                             dict(request_sha256=EXTRA_DIGEST, answers=[
+                                 dict(id=case["id"], steps=[dict(code="", head="") for _ in case["events"]])
+                                 for case in extra]))
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/content-003/")},
                              {"experiments/content-003/README.md", "experiments/content-003/provision.json"})
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/content-002/")},

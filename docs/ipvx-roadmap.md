@@ -96,6 +96,14 @@ two local readers agreed on 232 steps across 40 port histories, including
 92 requested restarts. Python reopened SQLite. Go simulated restart from
 serialized state. The Go Ethernet actor itself has no persistent journal.
 
+[INTEROP-006](../experiments/interop-006/README.md) tested whether a new
+port reader could be written from the distributed documents. The JavaScript
+reader matched the 40 histories and 88 more before a boundary test exposed
+an unspecified zero timestamp. It accepted two histories the other readers
+rejected. With the timestamp rule explicit and applied, all three matched
+364 decisions on 96 supplemental histories. They remain under one operator.
+No independent implementation or release credit follows from these runs.
+
 [BOOTSTRAP-005](../experiments/bootstrap-005/README.md) repeated the 40
 histories with actual process replacement on local disk. Each reader
 matched all 232 decisions across 92 forced restarts. A signed conflict
@@ -337,7 +345,8 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates five public exercises from implementation code and completed answers.
+   separates five public exercises and supplementary port checks from
+   implementation code and completed answers.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,

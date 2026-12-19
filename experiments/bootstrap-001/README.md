@@ -42,6 +42,12 @@ and exactly one 64-byte signature per set bit in ascending slot order.
 The bitmap is excluded from the digest. A different subset endorsing the
 same statement cannot create a new state. No trailing bytes are allowed.
 
+The signed timestamp must be strictly positive. Reject zero even with
+valid signatures, a later positive trusted clock and unexpired names.
+Profile, predecessor, execution state commitment, registry and name
+root must each contain a nonzero octet. These constraints also apply
+when IXB1 is embedded inside IXU2.
+
 Admit only the next height extending the saved digest. Reject stale, future,
 skipped, unsigned, misbound and malformed statements. A valid conflicting
 statement at the saved height or a signed fork at the next height stops the
