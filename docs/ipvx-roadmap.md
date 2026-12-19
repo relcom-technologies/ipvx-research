@@ -157,6 +157,17 @@ delivery was sampled 1499 model milliseconds after withdrawal. The old
 grant expired at 1500 ms. That interval depends on its age at withdrawal.
 No guarantee about real time, hardware reboots or notice latency follows.
 
+[BOOTSTRAP-014](../experiments/bootstrap-014/README.md) measured elapsed
+time on one host. Four paths ran concurrently while three local witnesses
+signed a change. Each path still sent three probes in the affected
+direction during signing. After issuance, delaying the full update by
+700 ms allowed 14 late sends across two trials. An immediate signed
+notice prevented those sends but held up 14 permitted reverse probes.
+With unchanged device keys and name proofs, a 412-byte update reconstructed
+the full 939-byte record without a reverse refusal. A cache miss required
+both frames. The controller scheduled fallback. Receiver-driven recovery,
+changes to the evidence and independently observed delivery remain open.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -745,6 +756,9 @@ without changing the status of an earlier experiment.
    single signed time estimate. Three internal readers agreed on 160 cases.
    [Separate kits](../experiments/bootstrap-013/README.md#manufacturer-exercise)
    let a reviewer compare submitted data without running the vendor's code.
+   The [IXN4 exercise](../experiments/bootstrap-014/README.md#manufacturer-exercise)
+   adds authentication of a checkpoint notice. Internal C, Go and Python
+   readers agreed on 56 cases. A notice cannot grant permission.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
