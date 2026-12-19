@@ -77,6 +77,36 @@ one batch outstanding. It excludes general reordering, congestion,
 malicious storage, untrusted key provisioning and crash recovery of the
 endpoints themselves.
 
+## Worker deadline check after the trials
+
+The controller's signature checks and timestamps do not establish when
+a worker processes a queued grant. For each lane keep its last exclusive
+deadline D in monotonic microseconds, initially zero. At local processing
+time T require 0 ≤ T < U ≤ 190000000 and U − T ≤ 4500000 for the supplied
+deadline U. Require U > D. If D is nonzero also require T < D. On failure
+stop processing the transfer. Never clear a deadline to accept a late
+renewal. An expired context requires a new opening. Expiration of one
+lane does not authorize or invalidate a separately granted lane.
+
+The initial Go predicate accepted a delayed extension at or after D.
+The Python endpoint already rejected it. To reproduce the difference,
+read the `renewals` lists in the twelve portable schedules. Use
+`start_us + 4500000` for U and first test processing at `end_us`.
+For each extension independently substitute T = D − 1, D and D + 1
+from the same prior state. Only the first substitution may succeed.
+All 107 controller observations were timely. The 83 extensions give
+249 synthetic boundary decisions. The original Go predicate accepted
+166 late substitutions. The corrected predicate and Python reject all
+166 and accept the 83 timely substitutions. A Linux ARM64 test also
+invoked the worker's actual renewal handler with an expired primary and
+a valid alternate. It rejected the late grant and preserved both deadlines.
+Run `go test -count=1 -run TestLease -v .` inside `experiments/stream-002`
+on Linux for the worker, limit and schedule tests. Other hosts run the
+last two. Run `python3 -B -m unittest test_audit.Recovery.test_worker_grant_boundaries`
+inside `experiments/stream-003` for the Python schedule. These are offline tests.
+The Ethernet results below retain the original binary identity. They
+do not measure queue delay at individual workers or exercise this fix.
+
 ## Replay contract
 
 Use the [portable schedules](evidence/inputs.json) and the associated

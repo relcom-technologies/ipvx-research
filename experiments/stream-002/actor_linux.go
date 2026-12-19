@@ -158,10 +158,11 @@ func (a *actor) setup() {
 // The driver supplies the locally verified renewal deadline over an
 // inherited control pipe. A grant cannot extend any earlier session.
 func (a *actor) renew(u renewal) {
+	demand(u.ID >= 0 && u.ID <= 1 && a.links[u.ID] != nil, "invalid grant lane")
+	l := a.links[u.ID]
 	now := a.now()
-	demand(u.ID >= 0 && u.ID <= 1 && a.links[u.ID] != nil && u.Until > now && u.Until <= now+4500000 &&
-		u.Until <= 190000000 && u.Until > a.links[u.ID].until.Load(), "invalid grant")
-	a.links[u.ID].until.Store(u.Until)
+	demand(grantAllowed(l.until.Load(), now, u.Until), "invalid grant")
+	l.until.Store(u.Until)
 }
 
 func (a *actor) watch(d *json.Decoder) {
