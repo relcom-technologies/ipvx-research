@@ -1213,6 +1213,88 @@ go test -tags stacklab -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -c -
 shasum -a 256 "$out/nine"
 ```
 
+## Verification inside the device image
+
+[Procedure for WebAssembly](portable-method.md) · [CPU procedure](portable-cpu-method.md) ·
+[WebAssembly measurements](portable-results.json) · [CPU measurements](portable-cpu-results.json) ·
+[Build observations](portable-observations.md)
+
+The [C adapter](portable.c) links the existing two-port observer and
+wire reader with a [Zig 0.14.1 provider](portable.zig). The same image
+constructs each registry checkpoint and checks SHA-256 and Ed25519
+using the Zig standard library. The earlier CPU exercise delegated
+those operations to the host. This version has no host callbacks.
+The loader checks the digest and identifier of the whole signed
+exercise and supplies 42 key pairs per section, then one record at
+a time. The [build step](portable_policy.py) uses the pinned public
+configuration to generate the active policy and registry template.
+Global key uniqueness across sections relies on the task pin.
+
+All four targets returned the same 3,989 original rows including both
+port states. Each processed 82 local histories in order, 136 boots and
+3,853 signed frames, with 10,113 successful signature checks and 3,345
+frame digests. These are the same retained records replayed on each
+target. The counts do not represent additional Ethernet trials.
+
+### WebAssembly controls
+
+The import-free module occupies 198,760 bytes on disk in the first
+local build. The fixed 256 KiB linear memory includes a 128 KiB stack
+reserve, the policy, observer, registry, verification workspace and
+buffers. The module file, Node runtime and host buffers are outside
+this budget. A separate clean build and an extracted source package
+produced identical module bytes on the same host.
+
+The [controls](portable_controls.mjs) checked provisioning, reset,
+non-overlapping buffers, the memory cap and both reply deadlines. On a
+separate pass the [loader](portable_run.mjs) inserted two altered
+copies before each original frame. The module refused all 3,853
+signature changes, 3,623 port changes and 230 source changes without
+altering the observer or the answer buffer. Both completed files
+passed the original reviewer separately.
+
+### Freestanding CPU replay
+
+The [loader](portable_cpu.py) calls locally built ARMv7-M, RV32 and
+AArch64 images in Unicorn 2.1.4. The first section matched the 97-row
+reviewer prefix on each target before the full runs. Rebuilding the
+extracted example also reproduced the loaded image digests and
+first-section results. The table gives bytes in the original full runs.
+
+| Target | Code | Read-only data | Static writable data | Observed stack write span |
+| --- | ---: | ---: | ---: | ---: |
+| armv7m-none-eabi | 239,340 | 48,492 | 16,668 | 11,256 |
+| riscv32-none-elf | 385,380 | 46,232 | 16,672 | 11,060 |
+| aarch64-none-elf | 148,804 | 54,512 | 16,684 | 9,512 |
+
+The write span records the deepest changed byte in a prefilled 128 KiB
+stack. It is a lower bound. Read-only data includes any loaded unwind
+tables. The sizes exclude section gaps, the emulator, loader and
+unloaded ELF metadata. These builds do not include startup firmware,
+network drivers or a live source of registration state. CPU timings,
+physical RAM limits and independent operation remain open.
+
+### Reproduce from source
+
+Keep the [supplier task and reviewer](#public-verification-of-both-ports)
+separate. After recording a supplier's first answer, build the optional
+example at the repository root and follow [START.md](portable-example.md)
+in the extracted directory. The archive has an explicit source allowlist,
+a compiler lock and file hashes. It carries no tasks, answers or binaries.
+
+```sh
+out=$(mktemp -d)
+python3 -IB experiments/route-009/portable_kit.py "$out/ipvx-route-009-portable.zip"
+python3 -ISB -m zipfile -e "$out/ipvx-route-009-portable.zip" "$out/example"
+(cd "$out/example" && shasum -a 256 -c SHA256SUMS.txt)
+```
+
+The example ZIP SHA-256 at
+`0fcc286404705c1e2363762c9bb062c336835be6` is
+`eb01348d4d753d0c63b17dfe67d3b1592edc7269381404ffffc54a433f3e1ab9`.
+Reusing the sources tests one implementation under one operator.
+The package changes no wire rules, admission rights or release status.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

@@ -528,6 +528,10 @@ without changing the status of an earlier experiment.
    add host and emulated C comparisons with host cryptography. Each of C
    and Python refused 7,706 edited copies across all six observed kinds.
    The separate supplier supplement contains only data and instructions.
+   The optional [C and Zig example](../experiments/route-009/README.md#verification-inside-the-device-image)
+   checks signatures and constructs registry checkpoints inside the target.
+   WebAssembly and three emulated CPU targets each reproduced all 3,989
+   original rows from the same public task under one operator.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
