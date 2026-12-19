@@ -1,0 +1,119 @@
+"""Check complete test traces without starting either endpoint or the relay."""
+from hashlib import sha256
+import hmac
+from io import BytesIO
+import json
+from pathlib import Path
+import struct
+import sys
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fixture import BATCH, CASES, CHUNK, GRANT, PACKET, PCAP, TOTAL, fixtures, payload, require
+
+
+def schedule(fault):
+    """Expected lane, logical start and first byte, derived before reading the trace."""
+    first = 20480 if fault == "prefix7" else 40960
+    lane, now = 0, 1000
+    for start in range(0, TOTAL, BATCH):
+        yield lane, now, start
+        if start == first:
+            lane = 1
+            now += 5_000_000 if fault == "final" else 1_000_000
+            yield lane, now, start
+        now += 1000
+
+
+class Trace:
+    def __init__(self, raw, source, label):
+        require(0 < len(raw) < 500_000, "trace size")
+        self.raw = BytesIO(raw)
+        require(self.raw.read(len(PCAP)) == PCAP, "PCAP header")
+        self.paths, self.ends = fixtures(source, label)
+        self.sequences = [[0, 0], [0, 0]]
+        self.nonces = set()
+        self.frames = self.octets = 0
+        self.deadlines = [GRANT, GRANT]
+
+    def group(self, lane, side, at, first, position, plain):
+        """One issued record, captured once per edge in the direction of travel."""
+        path = self.paths[lane]
+        require(0 <= at < self.deadlines[lane], "grant")
+        nodes = path["nodes"][::-1] if side else path["nodes"]
+        keys = path["reverse"][::-1] if side else path["forward"]
+        self.sequences[lane][side] += 1
+        seq = self.sequences[lane][side]
+        count = min(8, (TOTAL-first+CHUNK-1)//CHUNK)
+        sealed = None
+        for hop in range(7):
+            size = 138 + len(plain)
+            sec, usec = divmod(at, 1_000_000)
+            require(self.raw.read(16) == PACKET.pack(sec, usec, size, size), "PCAP packet")
+            frame = self.raw.read(size)
+            require(len(frame) == size, "truncated edge")
+            eth = struct.pack(">5sB5sBH", b"\x02", nodes[hop+1], b"\x02", nodes[hop], 0x88b6)
+            header = struct.pack(">4sBBH32sQQQ", b"IXB2", 1+side, hop, count,
+                                 path["context"], first, position, seq)
+            require(frame[:78] == eth+header, "address, hop or header")
+            require(hmac.compare_digest(frame[-32:], hmac.digest(keys[hop], frame[:-32], "sha256")),
+                    "link authenticator")
+            if hop == 0:
+                sealed = frame[78:-32]
+                nonce = sealed[:12]
+                require((lane, side, nonce) not in self.nonces, "repeated nonce")
+                self.nonces.add((lane, side, nonce))
+                cipher = AESGCM(self.ends[lane]["ack" if side else "data"])
+                opened = cipher.decrypt(nonce, sealed[12:], header[:5]+header[6:56])
+                require(opened == plain, "unexpected content")
+            else:
+                require(sealed == frame[78:-32], "payload changed in transit")
+            self.frames += 1
+            self.octets += size
+
+
+def audit(raw, source, fault, label):
+    require((source, fault) in CASES, "unknown scenario")
+    trace = Trace(raw, source, label)
+    data = payload(source)
+    digest = sha256(data).digest()
+    for lane, now, first in schedule(fault):
+        if lane == 1 and fault == "final":
+            trace.deadlines[1] = 6_000_000
+        end = min(first+BATCH, TOTAL)
+        for pos in range(first, end, CHUNK):
+            trace.group(lane, 0, now, first, pos, data[pos:pos+CHUNK])
+        if lane == 0 and fault == "prefix7" and first == 20480:
+            continue
+        trace.group(lane, 1, now+1, first, end, digest if end == TOTAL else b"")
+    require(not trace.raw.read(1), "trailing packet or octet")
+    counts = [sum(pair[i] for pair in trace.sequences) for i in range(2)]
+    require(counts == ([41, 5] if fault == "prefix7" else [34, 6]), "record counts")
+    return dict(data=counts[0], acks=counts[1], edges=trace.frames, octets=trace.octets,
+                sha256=digest.hex(), pcap_sha256=sha256(raw).hexdigest())
+
+
+def check(directory):
+    index = json.loads((directory/"results.json").read_bytes())
+    require(len(index) == len(CASES), "case count")
+    ids = set()
+    for (source, fault), row in zip(CASES, index, strict=True):
+        label = bytes.fromhex(row["label"])
+        require(label not in ids, "reused run label")
+        ids.add(label)
+        pcap = directory/f"{source}-{fault}.pcap"
+        with pcap.open("rb") as stream:
+            observed = audit(stream.read(500_000), source, fault, label)
+        require(row["trace"] == observed and row["sender"] == source and row["fault"] == fault,
+                "trace result")
+        # These fields come from the supervisor and cannot be inferred from PCAP.
+        require(row["file_sha256"] == observed["sha256"] and row["accepted_acks"] == 5
+                and row["compared_bytes"] == (8960 if fault == "prefix7" else 1), "worker report")
+    return sum(row["trace"]["edges"] for row in index)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("usage: check_frames.py EVIDENCE_DIRECTORY")
+    print(check(Path(sys.argv[1])), "edge frames checked")

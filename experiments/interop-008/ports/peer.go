@@ -1,0 +1,372 @@
+// Offline port for node 1. Build with STREAM-002 wire.go, switch.go, object.go and grant.go.
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/cipher"
+	"crypto/sha256"
+	"crypto/sha3"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+const total = 40961
+
+type fields map[string]json.RawMessage
+type reply map[string]any
+
+// The local driver sends one operation per line. Keep exact field names and
+// distinguish omitted fields and nulls from legitimate zero offsets or times.
+func (m *fields) UnmarshalJSON(raw []byte) error {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if start, err := d.Token(); err != nil || start != json.Delim('{') {
+		return errWire
+	}
+	out := fields{}
+	for d.More() {
+		name, err := d.Token()
+		key, ok := name.(string)
+		var value json.RawMessage
+		if err != nil || !ok || out[key] != nil || d.Decode(&value) != nil || bytes.Equal(value, []byte("null")) {
+			return errWire
+		}
+		out[key] = value
+	}
+	if end, err := d.Token(); err != nil || end != json.Delim('}') {
+		return errWire
+	}
+	*m = out
+	return nil
+}
+
+func (m fields) get(key string, target any) bool {
+	return json.Unmarshal(m[key], target) == nil
+}
+
+func (m fields) binary(key string, dst []byte) bool {
+	var value string
+	if !m.get(key, &value) || len(value) != 2*len(dst) {
+		return false
+	}
+	_, err := hex.Decode(dst, []byte(value))
+	return err == nil && hex.EncodeToString(dst) == value
+}
+
+type lane struct {
+	context               [32]byte
+	in, out               Link
+	data, ack             cipher.AEAD
+	until, sent, received uint64
+}
+
+func (l *lane) setup(m fields, peer byte, used map[[32]byte]bool) error {
+	var neighbor byte
+	if len(m) != 7 || !m.get("peer", &neighbor) || neighbor != peer ||
+		!m.get("until", &l.until) || !grantAllowed(0, 0, l.until) {
+		return errWire
+	}
+	l.in = Link{From: peer, To: 1}
+	l.out = Link{From: 1, To: peer}
+	var data, ack [32]byte
+	for name, dst := range map[string]*[32]byte{
+		"context": &l.context, "data": &data, "ack": &ack, "read": &l.in.Key, "send": &l.out.Key,
+	} {
+		if !m.binary(name, dst[:]) || *dst == [32]byte{} || used[*dst] {
+			return errWire
+		}
+		used[*dst] = true
+	}
+	var err error
+	l.data, err = AEAD(data)
+	if err != nil {
+		return err
+	}
+	l.ack, err = AEAD(ack)
+	return err
+}
+
+// Each worker has a single role, hence exactly one frame kind per direction.
+func (l *lane) seal(a cipher.AEAD, r Record, body []byte) (string, error) {
+	r.Context, r.Seq = l.context, l.sent+1
+	raw, err := Seal(a, l.out, r, body, total)
+	if err != nil {
+		return "", err
+	}
+	l.sent++
+	return hex.EncodeToString(raw), nil
+}
+
+func (l *lane) open(a cipher.AEAD, kind byte, frame string) (Record, []byte, error) {
+	raw, err := hex.DecodeString(frame)
+	if err != nil || hex.EncodeToString(raw) != frame {
+		return Record{}, nil, errWire
+	}
+	r, err := Check(raw, l.in, l.context, kind, 6, l.received+1, total)
+	if err != nil {
+		return Record{}, nil, err
+	}
+	body, err := Open(a, raw)
+	if err != nil {
+		return Record{}, nil, err
+	}
+	l.received++
+	return r, body, nil
+}
+
+type session struct {
+	lanes       [2]lane
+	now         uint64
+	digest      [32]byte
+	rx          *Receiver
+	lingerUntil uint64
+	// Sender state. The first unacknowledged offset survives a lane change.
+	seed            [16]byte
+	active          int
+	first, deadline uint64
+	waiting, retry  bool
+}
+
+func (s *session) batch(first uint64) []byte {
+	seed := binary.BigEndian.AppendUint32(s.seed[:], uint32(first))
+	return sha3.SumSHAKE256(seed, int(min(receiveBatch, total-first)))
+}
+
+func (s *session) init(m fields, mode string) error {
+	var op string
+	var source, size uint64
+	var config []fields
+	if !m.get("op", &op) || op != "init" || !m.get("source", &source) ||
+		!m.get("total", &size) || size != total || !m.binary("sha256", s.digest[:]) ||
+		!m.get("lanes", &config) || len(config) != 2 {
+		return errWire
+	}
+	used := make(map[[32]byte]bool)
+	for i, peer := range []byte{3, 23} {
+		if err := s.lanes[i].setup(config[i], peer, used); err != nil {
+			return err
+		}
+	}
+	if mode == "send" {
+		if source != 1 || len(m) != 6 || !m.binary("seed", s.seed[:]) {
+			return errWire
+		}
+		h := sha256.New()
+		for first := uint64(0); first < total; first += receiveBatch {
+			h.Write(s.batch(first))
+		}
+		if !bytes.Equal(h.Sum(nil), s.digest[:]) {
+			return errWire
+		}
+		return nil
+	}
+	if mode != "receive" || source != 2 || len(m) != 5 {
+		return errWire
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	sink, err := NewSink(filepath.Join(dir, "received"), total, s.digest)
+	if err != nil {
+		return err
+	}
+	s.rx = NewReceiver(sink)
+	return nil
+}
+
+func (s *session) send() (reply, error) {
+	l := &s.lanes[s.active]
+	if s.first >= total || s.waiting || s.now >= l.until {
+		return nil, errWire
+	}
+	// A replacement batch inherits an absolute deadline from the initial
+	// attempt. A delay after switching cannot extend it.
+	if !s.retry {
+		s.deadline = s.now + 1_000_000
+		if s.first+receiveBatch >= total {
+			s.deadline = s.now + 5_000_000
+		}
+	}
+	if s.now >= s.deadline {
+		return nil, errWire
+	}
+	body := s.batch(s.first)
+	count := uint16((len(body) + Chunk - 1) / Chunk)
+	frames := make([]string, 0, count)
+	for pos := 0; pos < len(body); pos += Chunk {
+		r := Record{Kind: 1, Count: count, First: s.first, Offset: s.first + uint64(pos)}
+		frame, err := l.seal(l.data, r, body[pos:min(pos+Chunk, len(body))])
+		if err != nil {
+			return nil, err
+		}
+		frames = append(frames, frame)
+	}
+	s.waiting = true
+	return reply{"lane": s.active, "frames": frames}, nil
+}
+
+func (s *session) ack(m fields) (reply, error) {
+	var id int
+	var frame string
+	l := &s.lanes[s.active]
+	if !s.waiting || s.now >= s.deadline || !m.get("lane", &id) || id != s.active ||
+		s.now >= l.until || !m.get("frame", &frame) {
+		return nil, errWire
+	}
+	r, body, err := l.open(l.ack, 2, frame)
+	end := min(s.first+receiveBatch, total)
+	if err != nil || r.First != s.first || r.Offset != end || uint64(r.Count) != (end-s.first+Chunk-1)/Chunk ||
+		(end == total && !bytes.Equal(body, s.digest[:])) {
+		return nil, errWire
+	}
+	s.first, s.waiting, s.retry = end, false, false
+	return reply{"end": end, "digest": hex.EncodeToString(body)}, nil
+}
+
+func (s *session) timeout() (reply, error) {
+	if !s.waiting || s.active != 0 || s.now < s.deadline || s.now >= s.lanes[1].until {
+		return nil, errWire
+	}
+	if s.first+receiveBatch >= total {
+		s.deadline += 2_000_000
+	} else {
+		s.deadline += 1_000_000
+	}
+	if s.now >= s.deadline {
+		return nil, errWire
+	}
+	s.active, s.waiting, s.retry = 1, false, true
+	return reply{"lane": 1}, nil
+}
+
+func (s *session) receive(m fields) (reply, error) {
+	var id int
+	var frames []string
+	if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("frames", &frames) ||
+		len(frames) < 1 || len(frames) > 8 || s.now >= s.lanes[id].until ||
+		(s.lingerUntil != 0 && s.now >= s.lingerUntil) {
+		return nil, errWire
+	}
+	l := &s.lanes[id]
+	rx := s.rx
+	matches := 0
+	ack := ""
+	for i, frame := range frames {
+		r, body, err := l.open(l.data, 1, frame)
+		if err != nil {
+			return nil, err
+		}
+		ready, duplicate, err := rx.Accept(id, r, body)
+		if err != nil || (ready && i != len(frames)-1) {
+			return nil, errWire
+		}
+		if duplicate {
+			matches++
+		}
+		if !ready {
+			continue
+		}
+		var payload []byte
+		if rx.cursor == total {
+			sum, err := rx.sink.Finish()
+			if err != nil {
+				return nil, err
+			}
+			payload = sum[:]
+			if id == 0 {
+				s.lingerUntil = s.now + 6_000_000
+			}
+		}
+		response := Record{Kind: 2, First: r.First, Count: r.Count, Offset: rx.cursor}
+		ack, err = l.seal(l.ack, response, payload)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return reply{"p": rx.cursor, "f": rx.sink.Next(), "matches": matches, "ack": ack}, nil
+}
+
+func (s *session) step(m fields) (reply, error) {
+	var op string
+	var now uint64
+	if !m.get("op", &op) || !m.get("now", &now) || now < s.now {
+		return nil, errWire
+	}
+	s.now = now
+	switch {
+	case op == "grant" && len(m) == 4:
+		var id int
+		var until uint64
+		if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("until", &until) ||
+			!grantAllowed(s.lanes[id].until, now, until) {
+			return nil, errWire
+		}
+		s.lanes[id].until = until
+		return reply{"granted": true}, nil
+	case op == "finish" && len(m) == 2:
+		if s.rx != nil {
+			if !s.rx.sink.sealed || s.rx.cursor != total || s.rx.sink.Close() != nil {
+				return nil, errWire
+			}
+		} else if s.first != total || s.waiting {
+			return nil, errWire
+		}
+		return reply{"done": true}, nil
+	case s.rx != nil && op == "data" && len(m) == 4:
+		return s.receive(m)
+	case s.rx == nil && op == "send" && len(m) == 2:
+		return s.send()
+	case s.rx == nil && op == "ack" && len(m) == 4:
+		return s.ack(m)
+	case s.rx == nil && op == "timeout" && len(m) == 2:
+		return s.timeout()
+	default:
+		return nil, errWire
+	}
+}
+
+func run() error {
+	if len(os.Args) != 2 {
+		return errWire
+	}
+	in := bufio.NewReaderSize(os.Stdin, 65536)
+	out := json.NewEncoder(os.Stdout)
+	var s session
+	for first := true; ; first = false {
+		line, err := in.ReadSlice('\n')
+		var m fields
+		if err != nil || json.Unmarshal(line, &m) != nil {
+			return errWire
+		}
+		var result reply
+		if first {
+			if err := s.init(m, os.Args[1]); err != nil {
+				return err
+			}
+			if s.rx != nil {
+				defer s.rx.sink.Close()
+			}
+			result = reply{"ready": true}
+		} else {
+			result, err = s.step(m)
+			if err != nil {
+				return err
+			}
+		}
+		if err := out.Encode(result); err != nil || result["done"] == true {
+			return err
+		}
+	}
+}
+
+func main() {
+	if run() != nil {
+		fmt.Println(`{"error":"STOP"}`)
+		os.Exit(1)
+	}
+}
