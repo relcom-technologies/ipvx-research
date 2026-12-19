@@ -88,6 +88,12 @@ byte for byte. The [kit](../interop-001/README.md) includes the six
 control captures and this index. It omits the worker reports and
 the reference implementation.
 
+In [two internal trials](trial/README.md), separate agents used only
+the implementer ZIP. One reconstructed the short files and the other
+checked coverage from timing and frame headers. Both first answers
+matched the recorded ranges and recovery times for all six transfers.
+Both agents belong to this project team.
+
 Use Python 3.13 with [the pinned dependencies](../../bcp/requirements.lock).
 From the repository root run the following without any network privileges.
 
