@@ -132,6 +132,14 @@ counters and offline replay. These trials share a relay implementation,
 operator and synthetic clock. Physical interfaces, setup through the
 gate and revocations beyond the second checkpoint remain open.
 
+[CONTENT-001](../experiments/content-001/README.md) requested a static
+page by the local name `one.lab` over two private Ethernet links. Both
+port workers allowed 38 chunks and 38 receipts for a 4,788-byte document.
+After a conflict between chunks the receiver produced no file. An offline
+browser rendered both complete files identically to the original at
+two viewport sizes. Name resolution ran in the IPvX client. Browser
+navigation by name and a general web origin policy remain open.
+
 [INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
 histories across 68 process sessions. Both local readers matched all
 256 commands, including 16 interruptions. A retry of a committed decision

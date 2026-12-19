@@ -64,6 +64,14 @@ For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.
 
+Then compare taps and interface counters as in
+[STACK-013](experiments/stack-013/README.md). For
+[CONTENT-001](experiments/content-001/README.md), request a document
+by name and interrupt a second transfer after one chunk. Check that
+no incomplete file becomes visible. Only the two descriptions are
+included here. The exact test page and recorded outputs are in the
+source revision. Neither exercise changes the five scores.
+
 After preserving your first answers, try [the process restart plan](experiments/bootstrap-005/README.md).
 Use your own journal and a disposable test directory. Record the last
 durable decision on both sides of each interrupted write. Keep these
