@@ -4282,5 +4282,16 @@
   "a19f8c959ac82093": "experiments/interop-008/ports/ethernet.md",
   "f6a885c84ed8fee6": "experiments/interop-008/ports/ethernet/links.json",
   "27b700f31effdb10": "experiments/interop-008/ports/check_links.py",
-  "c905ab787077c3ca": "Run 6fe8a3f59d21412cef11f8ba27807fabafc1278c. One team and one isolated container. The lab supplied the protocol clock and grants. It withheld selected frames after the final link. No physical router was disconnected."
+  "c905ab787077c3ca": "Run 6fe8a3f59d21412cef11f8ba27807fabafc1278c. One team and one isolated container. The lab supplied the protocol clock and grants. It withheld selected frames after the final link. No physical router was disconnected.",
+  "8c78272e26546b7f": "274 events through HX-0274 with authors, rationale, checks and limitations.",
+  "dd1d4f9150c0251a": "522.0 KiB · 12 files",
+  "f05179ea262f9f82": "HX-0274 · Transfer recovery after the node 7 process stopped",
+  "c79ab63419c8732e": "In four trials the test bench stopped the node 7 process after receiving a chunk or the final acknowledgement and before forwarding it. Go and Python completed the transfers on the second path. Both 40,961-byte files matched the originals. Linux counters confirmed all 1,190 frames and 1,446,662 bytes.",
+  "841db4914fbf4c44": "We matched the last incoming frame hash to the process exit record and verified that forwarding ceased on the primary path. We rebuilt the missing Linux image before launch. The control series with all relays running again yielded 1,204 frames. All 97 local tests passed.",
+  "e63fedf82be9ad68": "experiments/interop-008/ports/outage-plan.md",
+  "b73f702b4e41da80": "experiments/interop-008/ports/relay-stop.md",
+  "93c96ca5c56bcb71": "experiments/interop-008/ports/outage.md",
+  "f9c9f3b17e121bf3": "experiments/interop-008/ports/outage/results.json",
+  "99e2a928015ceebd": "experiments/interop-008/ports/check_outage.py",
+  "24d1a09175b49b20": "Run 8e2ce0f3ebc6676447c77de81ad66e739489bbc3. The test bench scheduled the retry. Autonomous failure detection time remains unknown. One container and one team. The supervisor confirmed the process exit."
 }
