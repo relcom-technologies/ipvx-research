@@ -16,10 +16,10 @@ class PortTest(unittest.TestCase):
         cls.tools = build(Path(temp.name))
 
     @contextmanager
-    def pair(self, source, label=None, wrong_digest=False):
+    def pair(self, source, label=None, wrong_digest=False, *, receive7=False):
         with tempfile.TemporaryDirectory() as work, bounded(), ExitStack() as children:
             yield Pair(self.tools, work, source, os.urandom(16) if label is None else label,
-                       children, wrong_digest)
+                       children, wrong_digest, receive7=receive7)
 
     def stop(self, worker, **fields):
         self.assertEqual(worker.request(**fields), {"error": "STOP"})

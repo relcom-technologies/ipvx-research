@@ -72,13 +72,16 @@ class Worker:
 
 
 @contextmanager
-def worker(go, directory, source, sending, setup, auto=False):
+def worker(go, directory, source, sending, setup, auto=False, *, receive7=False):
     is_go = (source == "go") == sending
     command = [go] if is_go else [sys.executable, "-I", "-B", HERE/"peer.py"]
     mode = "send" if sending else "receive"
     if auto:
         require(sending, "only the sender supports auto mode")
         mode = "auto"
+    if receive7:
+        require(not sending, "only the receiver supports receive7 mode")
+        mode = "receive7"
     with subprocess.Popen([*command, mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           env={}, cwd=directory) as process:
         try:
@@ -92,7 +95,7 @@ def worker(go, directory, source, sending, setup, auto=False):
 
 class Pair:
     def __init__(self, tools, directory, source, label, resources, wrong_digest=False, hop=None,
-                 outage=None, auto=False, clock=None):
+                 outage=None, auto=False, clock=None, *, receive7=False):
         go, library = tools
         paths, keys = fixtures(source, label)
         self.paths = paths
@@ -107,7 +110,8 @@ class Pair:
         if wrong_digest:
             other = "go" if source == "python" else "python"
             setup["sha256"] = FILES[other][1]
-        self.rx = resources.enter_context(worker(go, self.rx_dir, source, False, setup))
+        self.rx = resources.enter_context(worker(go, self.rx_dir, source, False, setup,
+                                                 receive7=receive7))
         self.capture = bytearray(PCAP)
 
     def route(self, lane, side, at, frame):

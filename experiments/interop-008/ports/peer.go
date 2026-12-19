@@ -16,8 +16,6 @@ import (
 	"time"
 )
 
-const total = 40961
-
 type fields map[string]json.RawMessage
 type reply map[string]any
 
@@ -92,7 +90,7 @@ func (l *lane) setup(m fields, peer byte, used map[[32]byte]bool) error {
 }
 
 // Each worker has a single role, hence exactly one frame kind per direction.
-func (l *lane) seal(a cipher.AEAD, r Record, body []byte) (string, error) {
+func (l *lane) seal(a cipher.AEAD, r Record, body []byte, total uint64) (string, error) {
 	r.Context, r.Seq = l.context, l.sent+1
 	raw, err := Seal(a, l.out, r, body, total)
 	if err != nil {
@@ -102,7 +100,7 @@ func (l *lane) seal(a cipher.AEAD, r Record, body []byte) (string, error) {
 	return hex.EncodeToString(raw), nil
 }
 
-func (l *lane) open(a cipher.AEAD, kind byte, frame string) (Record, []byte, error) {
+func (l *lane) open(a cipher.AEAD, kind byte, frame string, total uint64) (Record, []byte, error) {
 	raw, err := hex.DecodeString(frame)
 	if err != nil || hex.EncodeToString(raw) != frame {
 		return Record{}, nil, errWire
@@ -122,8 +120,10 @@ func (l *lane) open(a cipher.AEAD, kind byte, frame string) (Record, []byte, err
 type session struct {
 	lanes       [2]lane
 	now         uint64
+	total       uint64
 	digest      [32]byte
 	rx          *Receiver
+	receive7    bool // STREAM-008, selected only by the command line.
 	lingerUntil uint64
 	// Sender state. The first unacknowledged offset survives a lane change.
 	seed            [16]byte
@@ -134,16 +134,20 @@ type session struct {
 
 func (s *session) batch(first uint64) []byte {
 	seed := binary.BigEndian.AppendUint32(s.seed[:], uint32(first))
-	return sha3.SumSHAKE256(seed, int(min(receiveBatch, total-first)))
+	return sha3.SumSHAKE256(seed, int(min(receiveBatch, s.total-first)))
 }
 
 func (s *session) init(m fields, mode string) error {
 	var op string
-	var source, size uint64
+	var source uint64
 	var config []fields
 	if !m.get("op", &op) || op != "init" || !m.get("source", &source) ||
-		!m.get("total", &size) || size != total || !m.binary("sha256", s.digest[:]) ||
+		!m.get("total", &s.total) || !m.binary("sha256", s.digest[:]) ||
 		!m.get("lanes", &config) || len(config) != 2 {
+		return errWire
+	}
+	// Only receive7 can use the two-chunk final batch fixture.
+	if s.total != 40_961 && (mode != "receive7" || s.total != 43_520) {
 		return errWire
 	}
 	used := make(map[[32]byte]bool)
@@ -157,7 +161,7 @@ func (s *session) init(m fields, mode string) error {
 			return errWire
 		}
 		h := sha256.New()
-		for first := uint64(0); first < total; first += receiveBatch {
+		for first := uint64(0); first < s.total; first += receiveBatch {
 			h.Write(s.batch(first))
 		}
 		if !bytes.Equal(h.Sum(nil), s.digest[:]) {
@@ -165,31 +169,32 @@ func (s *session) init(m fields, mode string) error {
 		}
 		return nil
 	}
-	if mode != "receive" || source != 2 || len(m) != 5 {
+	if (mode != "receive" && mode != "receive7") || source != 2 || len(m) != 5 {
 		return errWire
 	}
 	dir, err := os.Getwd()
 	if err != nil {
 		return err
 	}
-	sink, err := NewSink(filepath.Join(dir, "received"), total, s.digest)
+	sink, err := NewSink(filepath.Join(dir, "received"), s.total, s.digest)
 	if err != nil {
 		return err
 	}
 	s.rx = NewReceiver(sink)
+	s.receive7 = mode == "receive7"
 	return nil
 }
 
 func (s *session) send() (reply, error) {
 	l := &s.lanes[s.active]
-	if s.first >= total || s.waiting || s.now >= l.until {
+	if s.first >= s.total || s.waiting || s.now >= l.until {
 		return nil, errWire
 	}
 	// A replacement batch inherits an absolute deadline from the initial
 	// attempt. A delay after switching cannot extend it.
 	if !s.retry {
 		s.deadline = s.now + 1_000_000
-		if s.first+receiveBatch >= total {
+		if s.first+receiveBatch >= s.total {
 			s.deadline = s.now + 5_000_000
 		}
 	}
@@ -201,7 +206,7 @@ func (s *session) send() (reply, error) {
 	frames := make([]string, 0, count)
 	for pos := 0; pos < len(body); pos += Chunk {
 		r := Record{Kind: 1, Count: count, First: s.first, Offset: s.first + uint64(pos)}
-		frame, err := l.seal(l.data, r, body[pos:min(pos+Chunk, len(body))])
+		frame, err := l.seal(l.data, r, body[pos:min(pos+Chunk, len(body))], s.total)
 		if err != nil {
 			return nil, err
 		}
@@ -219,10 +224,10 @@ func (s *session) ack(m fields) (reply, error) {
 		s.now >= l.until || !m.get("frame", &frame) {
 		return nil, errWire
 	}
-	r, body, err := l.open(l.ack, 2, frame)
-	end := min(s.first+receiveBatch, total)
+	r, body, err := l.open(l.ack, 2, frame, s.total)
+	end := min(s.first+receiveBatch, s.total)
 	if err != nil || r.First != s.first || r.Offset != end || uint64(r.Count) != (end-s.first+Chunk-1)/Chunk ||
-		(end == total && !bytes.Equal(body, s.digest[:])) {
+		(end == s.total && !bytes.Equal(body, s.digest[:])) {
 		return nil, errWire
 	}
 	s.first, s.waiting, s.retry = end, false, false
@@ -233,7 +238,7 @@ func (s *session) timeout() (reply, error) {
 	if !s.waiting || s.active != 0 || s.now < s.deadline || s.now >= s.lanes[1].until {
 		return nil, errWire
 	}
-	if s.first+receiveBatch >= total {
+	if s.first+receiveBatch >= s.total {
 		s.deadline += 2_000_000
 	} else {
 		s.deadline += 1_000_000
@@ -258,7 +263,7 @@ func (s *session) receive(m fields) (reply, error) {
 	matches := 0
 	ack := ""
 	for i, frame := range frames {
-		r, body, err := l.open(l.data, 1, frame)
+		r, body, err := l.open(l.data, 1, frame, s.total)
 		if err != nil {
 			return nil, err
 		}
@@ -273,20 +278,23 @@ func (s *session) receive(m fields) (reply, error) {
 			continue
 		}
 		var payload []byte
-		if rx.cursor == total {
+		if rx.cursor == s.total {
 			sum, err := rx.sink.Finish()
 			if err != nil {
 				return nil, err
 			}
 			payload = sum[:]
-			if id == 0 {
-				s.lingerUntil = s.now + 6_000_000
-			}
 		}
 		response := Record{Kind: 2, First: r.First, Count: r.Count, Offset: rx.cursor}
-		ack, err = l.seal(l.ack, response, payload)
+		ack, err = l.seal(l.ack, response, payload, s.total)
 		if err != nil {
 			return nil, err
+		}
+		if id == 0 && rx.cursor == s.total {
+			s.lingerUntil = s.now + 6_000_000
+			if s.receive7 {
+				s.lingerUntil = s.now + 7_000_000
+			}
 		}
 	}
 	return reply{"p": rx.cursor, "f": rx.sink.Next(), "matches": matches, "ack": ack}, nil
@@ -310,6 +318,15 @@ func (s *session) step(m fields) (reply, error) {
 		return nil, errWire
 	}
 	s.now = now
+	// Each command is atomic at now. Test the old grant before an extension.
+	// After closure only finish is legal, and it still requires a full batch.
+	if s.receive7 && s.rx.sink.sealed {
+		alternateDone := s.rx.lane == 1 && s.rx.cursor == s.total
+		closed := alternateDone || now >= min(s.lingerUntil, s.lanes[1].until)
+		if (op == "finish") != closed {
+			return nil, errWire
+		}
+	}
 	switch {
 	case op == "grant" && len(m) == 4:
 		if _, _, err := s.grant(m); err != nil {
@@ -318,10 +335,10 @@ func (s *session) step(m fields) (reply, error) {
 		return reply{"granted": true}, nil
 	case op == "finish" && len(m) == 2:
 		if s.rx != nil {
-			if !s.rx.sink.sealed || s.rx.cursor != total || s.rx.sink.Close() != nil {
+			if !s.rx.sink.sealed || s.rx.cursor != s.total || s.rx.sink.Close() != nil {
 				return nil, errWire
 			}
-		} else if s.first != total || s.waiting {
+		} else if s.first != s.total || s.waiting {
 			return nil, errWire
 		}
 		return reply{"done": true}, nil
@@ -405,7 +422,7 @@ func (s *session) auto(in *bufio.Reader, out *json.Encoder) error {
 			commands <- m
 		}
 	}()
-	for s.first < total {
+	for s.first < s.total {
 		s.now = uint64(time.Since(origin).Microseconds())
 		result, err := s.send()
 		if err != nil {

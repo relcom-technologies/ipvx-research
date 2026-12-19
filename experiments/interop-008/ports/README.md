@@ -7,6 +7,10 @@ forwarding process before it can release a selected frame. A
 [fourth trial](sender-clock.md) lets the sender detect a missing ACK
 and retry on its own clock. The results below describe the first pipe trial.
 
+The separate [STREAM-008 receiver proposal](../../stream-008/final-ack.md)
+adds an explicit `receive7` option for offline tests of delayed final
+ACKs. The original `receive` behavior and captures are unchanged.
+
 The [procedure](plan.md) was fixed at
 `ac754d9602758bbbfe560eba66ec602dc5011531` before the first run.
 It records the earlier timing correction. The first run on 2026-12-19

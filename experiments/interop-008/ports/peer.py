@@ -80,9 +80,10 @@ def decode(value, size=None):
 
 
 class Port:
-    def __init__(self, config, peer, sending):
+    def __init__(self, config, peer, sending, total):
         require(config.keys() == {"peer", "until", "data", "ack", "context", "send", "read"})
         require(type(config["peer"]) is int and config["peer"] == peer)
+        self.total = total
         self.until = None
         self.grant(0, config["until"])
         context = key(config["context"])
@@ -97,13 +98,13 @@ class Port:
         self.until = until
 
     def seal(self, first, position, data):
-        raw = self.tx.seal(TOTAL, first, position, data)
+        raw = self.tx.seal(self.total, first, position, data)
         self.tx.record(raw)
         return raw.hex()
 
     def unseal(self, frame):
         raw = decode(frame)
-        result = self.rx.unseal(TOTAL, raw)
+        result = self.rx.unseal(self.total, raw)
         self.rx.record(raw)
         return result
 
@@ -188,9 +189,18 @@ def auto_send(sender, ports, control):
 
 
 class Receiver:
-    def __init__(self, file, digest):
-        self.rx = OpaqueReceiver(file, TOTAL, digest)
+    def __init__(self, file, total, digest, *, receive7=False):
+        self.rx = OpaqueReceiver(file, total, digest)
+        self.receive7 = receive7
         self.repeat_until = None
+
+    def check_retention(self, op, now, ports):
+        # STREAM-008 evaluates each command at one logical instant, before
+        # any grant change. A partial retry can never pass finish().
+        if self.receive7 and self.rx.verified:
+            alternate_done = self.rx.lane == 1 and self.rx.position == self.rx.total
+            closed = alternate_done or now >= min(self.repeat_until, ports[1].until)
+            require((op == "finish") == closed)
 
     def process(self, op, now, ports, message):
         require(op == "data")
@@ -206,27 +216,29 @@ class Receiver:
             require(body is None or index == len(frames)-1)
         ack = "" if body is None else port.seal(first, self.rx.position, body)
         if lane == 0 and self.rx.verified:
-            self.repeat_until = now + 6_000_000
+            self.repeat_until = now + (7_000_000 if self.receive7 else 6_000_000)
         return dict(p=self.rx.position, f=self.rx.frontier,
                     matches=self.rx.duplicates-previous, ack=ack)
 
     def finish(self):
-        require(self.rx.verified and self.rx.first == self.rx.position == self.rx.frontier == TOTAL)
+        require(self.rx.verified and self.rx.first == self.rx.position == self.rx.frontier == self.rx.total)
 
 
 def run():
-    require(sys.argv[1:] in (["send"], ["receive"], ["auto"]))
-    sending = sys.argv[1] != "receive"
+    require(sys.argv[1:] in (["send"], ["receive"], ["receive7"], ["auto"]))
+    sending = sys.argv[1] in ("send", "auto")
+    receive7 = sys.argv[1] == "receive7"
     control = AutoInput() if sys.argv[1] == "auto" else None
     init = control.read() if control else command()
     fields = {"op", "source", "total", "sha256", "lanes"}
     require(init["op"] == "init" and init.keys() == (fields | {"seed"} if sending else fields))
-    require(type(init["total"]) is int and init["total"] == TOTAL)
+    total = init["total"]
+    require(type(total) is int and (total == TOTAL or receive7 and total == 43_520))
     require(type(init["source"]) is int and init["source"] == (2 if sending else 1))
     digest = decode(init["sha256"], 32)
     lanes = init["lanes"]
     require(type(lanes) is list and len(lanes) == 2 and all(type(x) is dict for x in lanes))
-    ports = [Port(config, peer, sending) for config, peer in zip(lanes, NEIGHBOURS, strict=True)]
+    ports = [Port(config, peer, sending, total) for config, peer in zip(lanes, NEIGHBOURS, strict=True)]
     require(len({x[k] for x in lanes for k in ("data", "ack", "context", "send", "read")}) == 10)
     with ExitStack() as stack:
         if sending:
@@ -234,7 +246,7 @@ def run():
         else:
             file = stack.enter_context(open("received", "xb+",
                                             opener=lambda path, flags: os.open(path, flags, 0o600)))
-            worker = Receiver(file, digest)
+            worker = Receiver(file, total, digest, receive7=receive7)
         reply(dict(ready=True))
         if control:
             return auto_send(worker, ports, control)
@@ -247,6 +259,8 @@ def run():
             clock = now
             if "lane" in message:
                 require(type(message["lane"]) is int and message["lane"] in (0, 1))
+            if not sending:
+                worker.check_retention(op, now, ports)
             if op == "grant":
                 ports[message["lane"]].grant(now, message["until"])
                 reply(dict(granted=True))
