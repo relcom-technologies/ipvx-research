@@ -111,9 +111,10 @@ Use the same Python environment as above and Go 1.26.
 
 The [five schedules](../route-008/profile8.py) retain their original
 restarts and ingress omissions. The Python queue supplies timer events.
-Go uses microseconds for the ingress budget and milliseconds for handshake
-age. It uses the same absolute deadline as Python. The older STACK profile
-keeps its relative deadline. Each endpoint first records an expected refusal
+The recorded Go implementation used microseconds for the ingress budget
+and milliseconds for handshake age. The [updated Go timer](#go-reply-lifetime-in-microseconds)
+uses microseconds for both. The absolute deadline matches Python.
+The older STACK profile keeps its relative deadline. Each endpoint first records an expected refusal
 before route discovery. The next three requests in each direction and their
 receipts cross seven links each.
 
@@ -796,7 +797,7 @@ the route selector. Retain the source revision with their hashes.
 The watchdog and worker share a synthetic test identity. Signatures
 support data consistency checks. They do not prove which process ran,
 which executable was loaded or how the OS terminated it. The Go reader
-shares protocol code with the project worker. Go expiry checks use
+shares protocol code with the project worker. The recorded Go worker measured handshake age in
 elapsed milliseconds. These trials cannot establish microsecond expiry
 behaviour, arbitrary network reordering, hardware timing, implementation
 by an outside manufacturer or agreement between independent operators.
@@ -1079,8 +1080,8 @@ and both port states. Each run checked 10,113 signatures and used 3,345
 SHA-256 calls. The [host controls](test_evidence.c) accepted both replies
 at exactly 5,000,000 microseconds from their respective predecessors and
 rejected them one microsecond later. They also checked two consecutive
-recovery boots, capacity and failed public checks. No active Go timer
-or previous exercise was changed.
+recovery boots, capacity and failed public checks. This C comparison
+preceded the separate change to the Go timer.
 
 | Emulated target | Linked code bytes | Constant bytes | Observed stack write span in bytes |
 | --- | ---: | ---: | ---: |
@@ -1134,6 +1135,83 @@ python3 -IB "$lab/evidence_kit.py" "$out/task" "$out/supplement"
 The example instructions include optional CPU replay. The project CI
 runs the native builds and compares the original C answer with Go and
 the reviewer. The Python cross-check uses the project registry view.
+
+## Go reply lifetime in microseconds
+
+For each port, remember the local monotonic time T when the current
+HELLO or CHALLENGE is queued for sending. The relevant predecessor for a
+CHALLENGE is that HELLO, and for a CONFIRM it is that CHALLENGE.
+A new attempt starts its own clock. Receiving a frame or retrying a
+check never extends it. Validate the signature, binding, peer, absolute
+expiry and registry separately. A reply still needs the matching slot.
+
+The [active Go router](../interop-001/goreceiver/lab_route_nine.go)
+now compares the original microseconds before installing a session.
+The shared STACK builder retains its millisecond check. An authenticated
+reply beyond five seconds is outside the attempt. It produces
+`superseded`, no code and no frame. Charge one control credit. Preserve
+both ports including any installed session, pending reply, sequence
+floors and original start time. A new send can replace the pending slot.
+A bad signature still produces `reject` with `AUTH_FAILED` in this
+experiment. No new wire values are required.
+
+### Boundary cases for implementers
+
+Run each row with a fresh registration set. Test both reply kinds at
+T = 2,000,000 plus each of 0, 1, 500 and 999 microseconds. Use the
+7 to 13 link. Node 7 sends HELLO at T for CHALLENGE tests, at T − 100
+for CONFIRM tests. Node 13 answers 100 microseconds later. In CONFIRM
+tests node 7 processes that answer at T + 100. Present the reply being
+tested at the specified age after T. Keep ordinary expiry in the future.
+
+| Age in microseconds | Expected action on a valid matching reply | Cases passed |
+| ---: | --- | ---: |
+| 4,999,999 | Install and retire the slot | 8 |
+| 5,000,000 | Install and retire the slot | 8 |
+| 5,000,001 | Preserve state, superseded | 8 |
+| 5,001,000 | Preserve state, superseded | 8 |
+
+These are simulated event times. In the [Go tests](../interop-001/goreceiver/route_nine_clock_test.go),
+each of the 16 elapsed cases first checks a copy with an invalid signature.
+A separate replacement case retains the old session and a pending attempt
+on a second port. A fresh attempt then completes at exactly five seconds,
+replaces the session once and receives its return announcement. The initial
+run and three repetitions passed. The [procedure](deadline-method.md)
+retains the initial expectation and the correction to use the existing
+port disposition before running the comparisons.
+
+```sh
+cd experiments/interop-001/goreceiver
+export GOPROXY=off GOTOOLCHAIN=local
+go vet -tags stacklab,clock9 ./...
+go test -tags stacklab,clock9 -count=1 -v -run '^TestRouteNineReplyClock' .
+```
+
+### Worker provenance
+
+The original 24 mixed Ethernet trials used the earlier timer. Go 1.26.4
+on macOS ARM64 reproduced the old Linux ARM64 executable from
+`319b54db8413c85e69c3f3e11f2861c88261906f` with SHA-256
+`f4e9d180ff135067019eaab7d58ce3081731a33a4a63eefacee259cbd5d8abe6`.
+The build from `1edf9b7b09e846e7b6d9ad09a0df435caa1b028f`
+produced `b77fb4f814a03cfc049dc0b5c7b81f3acd9fdde1cd4fcef1ee10d026c630cb3a`.
+The second digest establishes a build only. Only the original digest
+applies to the retained Ethernet recordings. The timer starts at the
+queue event. Physical transmission time and hardware timing remain
+unmeasured. Use either full revision in the following command at the
+repository root to reproduce the respective executable without Docker.
+
+```sh
+set -eu
+rev=319b54db8413c85e69c3f3e11f2861c88261906f
+out=$(mktemp -d)
+git archive "$rev" experiments/name-001 experiments/interop-001/goreceiver | tar -xf - -C "$out"
+cd "$out/experiments/interop-001/goreceiver"
+export GOPROXY=off GOTOOLCHAIN=local GOOS=linux GOARCH=arm64 CGO_ENABLED=0
+go version
+go test -tags stacklab -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -c -o "$out/nine" .
+shasum -a 256 "$out/nine"
+```
 
 ## Draft history
 
