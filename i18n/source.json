@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "319c0ad2b2ea0dcf",
-      "source": "290 событий по HX-0290; авторы, основания, проверки и ограничения.",
+      "id": "58b43e62ef8476cf",
+      "source": "291 событий по HX-0291; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "2c05bbc3b3ef77b5",
-      "source": "546.1 КиБ · 12 файлов",
+      "id": "0bd11483e9139f55",
+      "source": "548.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "73b25b4a024f701d",
-      "source": "HX-0290 · Один узел остановил выдачу из очереди, пока остальные семь разрешали передачу",
+      "id": "d2937e1ccab7449d",
+      "source": "HX-0291 · Устройства и свидетели собрали тестовый реестр без общего секретного ключа",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "ce8543d31fa6011d",
-      "source": "Во всех 22 опытах файл уже был у получателя. В 12 случаях один узел остановил повторную передачу, в шести задержал подтверждение до закрытия очереди. В четырёх контрольных случаях подтверждение дошло. Все восемь проверяли разрешение по собственным модельным часам. Реализации на C99 и Go совпали с моделью Python во всех 151 последовательностях. Для стороннего разработчика и проверяющего подготовлены разные архивы.",
+      "id": "7a923055426fbe7d",
+      "source": "В двух локальных опытах четыре устройства и четыре свидетеля создавали ключи по отдельности. Для каждого направления отзыва проверили все четыре тройки свидетелей и полный состав. В пределах одного опыта все пять вариантов дали одинаковые идентификаторы двух состояний. После удаления временных хранилищ прежние программы на Python и Go приняли все десять записей и отклонили чужие данные доверия.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,144 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "3aadfd6c8bb20d4d",
-      "source": "Перед выдачей из очереди узел заново учитывает срок и результат чтения реестра. Повторная проверка восстановила 8 580 кадров управления, 6 188 пересылок и 2 012 местных команд. До серии тест неверно ожидал ошибку доступности при неверной подписи. Исправили ожидание и проверили закрытие очереди при обеих ошибках. Локально прошли 349 тестов стека и 124 проверки NET-001-L.",
+      "id": "2b5be31d121c03d4",
+      "source": "Сборщику хватило открытых записей и подписей. В каждом опыте прошли 49 команд и 36 проверок отказа, включая все пары свидетелей. Перепроверили 150 сформированных кадров, оба имени и права передачи в обе стороны. Программа на Node.js, написанная другим агентом той же команды только по выданному описанию и входным данным, с первой попытки совпала с эталоном во всех 44 случаях. Сборка Go из отдельного архива совпала с исходной побайтно.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3f7f2c1616250dcc",
+      "source": "experiments/bootstrap-007/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e3f0f26af8131379",
+      "source": "experiments/bootstrap-007/profile.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "075b6e52c7f4e987",
+      "source": "experiments/bootstrap-007/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c05f95badb32d2d7",
+      "source": "experiments/bootstrap-007/main.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "86bc4f24795fa4ea",
+      "source": "experiments/bootstrap-007/private.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "061cd694482d0308",
+      "source": "experiments/bootstrap-007/public.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e21e185ef5df74fd",
+      "source": "experiments/bootstrap-007/checkpoint.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ee887e06765d19f5",
+      "source": "experiments/bootstrap-007/rehearse.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "011a9eee9b67df76",
+      "source": "experiments/bootstrap-007/actions.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "31887f6784a35750",
+      "source": "experiments/bootstrap-007/audit7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "24b85230621c54ca",
+      "source": "experiments/bootstrap-007/verify7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8ee31f909c5ba909",
+      "source": "experiments/bootstrap-007/review.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8a2f792b7737ed57",
+      "source": "experiments/bootstrap-007/manual.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "45ee449878fb72f4",
+      "source": "experiments/bootstrap-007/exercise7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "dfe38f60aa827366",
+      "source": "experiments/bootstrap-007/producer.cjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2eba974455c92432",
+      "source": "experiments/bootstrap-007/comparison.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ddc3ae16b9530818",
+      "source": "experiments/bootstrap-007/check7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ab28443aa52d6414",
+      "source": "experiments/bootstrap-007/export7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f9a7d49930f9fd4",
+      "source": "experiments/bootstrap-007/operator.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0b471c323faa8c0f",
+      "source": "experiments/bootstrap-007/portable7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f6e5817fbe112cf8",
+      "source": "План 4f91d8bd7ea24573c6e942913e78b897eb19e92c, код 38e1691c286a44f08ad8dd8d3cb1a4e3d994bc40, результаты 710017a4bc03f6e3cdc8758f4aeb80bbf1dc3f24. Один оператор на одном компьютере заранее согласовал оба состояния. Независимость владельцев, подтверждение отзыва после запуска и работа с действующим реестром остаются открытыми вопросами.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "73b25b4a024f701d",
+      "source": "HX-0290 · Один узел остановил выдачу из очереди, пока остальные семь разрешали передачу",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "ce8543d31fa6011d",
+      "source": "Во всех 22 опытах файл уже был у получателя. В 12 случаях один узел остановил повторную передачу, в шести задержал подтверждение до закрытия очереди. В четырёх контрольных случаях подтверждение дошло. Все восемь проверяли разрешение по собственным модельным часам. Реализации на C99 и Go совпали с моделью Python во всех 151 последовательностях. Для стороннего разработчика и проверяющего подготовлены разные архивы.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3aadfd6c8bb20d4d",
+      "source": "Перед выдачей из очереди узел заново учитывает срок и результат чтения реестра. Повторная проверка восстановила 8 580 кадров управления, 6 188 пересылок и 2 012 местных команд. До серии тест неверно ожидал ошибку доступности при неверной подписи. Исправили ожидание и проверили закрытие очереди при обеих ошибках. Локально прошли 349 тестов стека и 124 проверки NET-001-L.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "798dfb52daf2d653",
@@ -5092,19 +5222,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "32bd4c2785ce704f",
       "source": "План d43773e83a9c5f99b4530e5a801617dda1835026, код f6a7c78a678f2ba73db019b5fd1d3ef91de88863, результаты 721cab25ffca4139e02793455442a574cc9dc3bf. На одном компьютере с моделью реестра нельзя измерить задержку доставки отзыва. Внешняя реализация, независимые операторы и испытания на устройствах ещё нужны.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d817038d9df2f33c",
