@@ -41,6 +41,9 @@ on:
       - 'experiments/stream-015/**'
       - 'experiments/stream-016/**'
       - 'experiments/stream-017/**'
+      - 'experiments/stream-018/**'
+      - 'experiments/bcp02-net-001-l/reader.py'
+      - 'adapters/bcp02/requirements.lock'
       - 'experiments/bcp02-net-001-l/freshness.py'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
@@ -78,6 +81,23 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  stream-018-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/stream-018
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../adapters/bcp02/requirements.lock
+      - name: Build both local responders and run offline unit tests
+        run: |
+          python3 -I -B build18.py "$RUNNER_TEMP/stream-018-tools"
+          python3 -B -m unittest discover -s . -v
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5
