@@ -4246,5 +4246,11 @@
   "6382da456d858489": "On the previous attempt the service had already contacted the sources when it discovered the execution restriction. All 107 local Python tests, including 9 setup tests, and all 6 Node.js tests passed.",
   "aea7a2c70292d998": "experiments/bcp02-net-001-l/preflight/launch.py",
   "3692851c65243861": "experiments/bcp02-net-001-l/test_launch.py",
-  "e5e0efe20ec62ac5": "Revision 2d837c601d7e05a4de94cea8cac35cbd6ae64da9. The tests used a stand-in executable. Actual Helios 0.12.0 command output remains unconfirmed. No new VM or registry access occurred."
+  "e5e0efe20ec62ac5": "Revision 2d837c601d7e05a4de94cea8cac35cbd6ae64da9. The tests used a stand-in executable. Actual Helios 0.12.0 command output remains unconfirmed. No new VM or registry access occurred.",
+  "1ae9a730369dd99b": "270 events through HX-0270 with authors, rationale, checks and limitations.",
+  "8dadef7a1f61ff5d": "517.2 KiB · 12 files",
+  "bb3f9443430c0f98": "HX-0270 · Replaying the client in isolated Linux",
+  "31b01e9910c32d2d": "In GitHub Actions the Node.js 22.24.0 permission model denied fsync. A shared file showed different permissions on Linux and macOS. An offline container now receives only the client and inputs on a read-only mount. The reviewer checks the data and permissions reported by Linux. Both tests passed locally in the container and on the original Node.js 22.20.0.",
+  "4e4478f2ceb7a477": "The receiver must finish synchronization before acknowledgement. The original client code, first answer and all file checks were preserved.",
+  "46ff35a05dce5baf": "Revision f539b9be59e15f5f66ffe256ba75506b4143b65a. Temporary storage cannot establish durability after power loss."
 }
