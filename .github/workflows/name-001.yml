@@ -246,6 +246,8 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.26.x', cache: false}
       - run: python3 -m pip install -r bcp/requirements.lock
+      - run: |
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
       - name: Compare both ports after every recorded local event
         run: |
           set -eu
@@ -303,6 +305,39 @@ jobs:
           python3 -IB "$lab/evidence_cross.py" "$out/task" > "$out/python.json"
           python3 -ISB "$lab/evidence_check.py" "$out"
           python3 -IB "$lab/evidence_kit.py" "$out/task" "$out/supplement"
+          python3 -IB "$lab/portable_kit.py" "$out/example.zip"
+          python3 -ISB -m zipfile -e "$out/example.zip" "$out/example"
+          (cd "$out/example" && sha256sum -c SHA256SUMS.txt)
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          example="$out/example/$lab"
+          for build in first second; do
+            ZIG_GLOBAL_CACHE_DIR="$out/$build-global" ZIG_LOCAL_CACHE_DIR="$out/$build-local" \
+              bash "$example/portable_build.sh" "$out/task" "$out/$build"
+          done
+          cmp "$out/first/observer.wasm" "$out/second/observer.wasm"
+          node "$example/portable_controls.mjs" "$out/first/observer.wasm" "$out/task/task.bin" > "$out/controls.json"
+          node "$example/portable_run.mjs" "$out/first/observer.wasm" "$out/task/task.bin" "$out/module" > "$out/module.json"
+          for file in answer retry; do
+            cmp "$out/module/$file.bin" "$out/c.bin"
+            python3 -ISB "$out/review/check.py" "$out/module/$file.bin"
+          done
+          python3 -ISB - "$lab/portable-results.json" "$out" <<'PY'
+          import json, pathlib, sys
+          expected = json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          root = pathlib.Path(sys.argv[2])
+          measured = json.loads((root / "module.json").read_bytes())
+          controls = json.loads((root / "controls.json").read_bytes())
+          if controls != expected["controls"]:
+              sys.exit("Changed provision or deadline controls")
+          for key in ("task_id", "task_sha256", "memory_bytes", "observer_bytes",
+                      "policy_bytes", "registry_bytes", "passes"):
+              if measured[key] != expected[key]:
+                  sys.exit("Changed portable measurement " + key)
+          print("ROUTE-009 wasm32", json.dumps(measured, sort_keys=True))
+          PY
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8
