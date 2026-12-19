@@ -212,11 +212,11 @@ func (t *trial19) change(until uint64) error {
 		return errors.New("no authorized alternate or unaligned offset")
 	}
 	t.Cut = t.Confirmed
-	t.active, t.standby = t.standby, nil
 	if until+timeout19 >= guard19 {
 		t.Result = "guard"
 		return t.tick(until)
 	}
+	t.active, t.standby = t.standby, nil
 	if err := t.tick(until + timeout19); err != nil {
 		return err
 	}

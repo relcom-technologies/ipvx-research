@@ -1,0 +1,89 @@
+{
+  "binaries": {
+    "group19": {
+      "bytes": 3276898,
+      "sha256": "9563c4b5615424774358a68e93ffffcd6da497f447efa8c31212b20cde6eb53d",
+      "target": {
+        "GOARCH": "arm64",
+        "GOOS": "darwin"
+      }
+    },
+    "group19-linux": {
+      "bytes": 3454059,
+      "sha256": "d38deabc071033839d832dd3e99a9163790fe27b70d7a9d2269761c712909aee",
+      "target": {
+        "GOAMD64": "v1",
+        "GOARCH": "amd64",
+        "GOOS": "linux"
+      }
+    }
+  },
+  "build_flags": [
+    "-trimpath",
+    "-buildvcs=false"
+  ],
+  "checks": [
+    [
+      "gofmt",
+      "-l",
+      "file_source.go",
+      "gate18.go",
+      "group19.go",
+      "group19_test.go",
+      "main19.go",
+      "object.go",
+      "path19.go",
+      "path19_test.go",
+      "permit19.go",
+      "permit19_test.go",
+      "wire.go"
+    ],
+    [
+      "go",
+      "vet",
+      "."
+    ],
+    [
+      "go",
+      "test",
+      "-count=1",
+      "."
+    ]
+  ],
+  "environment": {
+    "CGO_ENABLED": "0",
+    "GOENV": "off",
+    "GOPROXY": "off",
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off"
+  },
+  "go_version": "go version go1.26.4 darwin/arm64",
+  "package": {
+    "file_source.go": "ef856fcd55cde21c5412b9d8d6439b4875467cbfe09d95d7df1ca306f8b7bb97",
+    "gate18.go": "7c096410d151245a981bd4626e6ebf2b35a8e3ac1910b8bc6d342f832187cc83",
+    "go.mod": "4b0730ee17ff41f05e8cc7d63f314482966ec82cb8049514fc814148e283a7a3",
+    "group19.go": "4382ae17272e584a42046e9169deaad65e6a0e5f2d4264756cf4ac9b95bf3c70",
+    "group19_test.go": "bc75b138d9df0d978ae3d07127d4512c74a53a711b6f0e10d385b91abe5ca5ea",
+    "main19.go": "f0693c2a754e55db4af8f0bf32d2e5dcc32fd33edbe860cda3d61b3549092376",
+    "object.go": "568663819f6c39899895fa392ce5d34e6ed23c6114dfc00744b40c8c935c05fe",
+    "path19.go": "a208dd1d355da56fa4c33dfe0eb22ceae61caf0c86ab310ccbca997ce358e124",
+    "path19_test.go": "aa2b162af5b7ef0ebcd3f7b9a0d0cb143b7d9ed618139905b49a4ebc34b1cd8b",
+    "permit19.go": "af18f7af8ed343c30fa108777dc2aba4a0510975c822fdead5800f8cdef46820",
+    "permit19_test.go": "e641eae7659c28142980f790521b430d6d49bfffb255a3ed93d2a6baab2d9070",
+    "wire.go": "af2090de7df6faaf8147a9e67f13e302d21542bae76fb3fbd3fc9c7cdb3cd2d9"
+  },
+  "sources": {
+    "stream-002/file_source.go": "ef856fcd55cde21c5412b9d8d6439b4875467cbfe09d95d7df1ca306f8b7bb97",
+    "stream-002/object.go": "568663819f6c39899895fa392ce5d34e6ed23c6114dfc00744b40c8c935c05fe",
+    "stream-002/wire.go": "af2090de7df6faaf8147a9e67f13e302d21542bae76fb3fbd3fc9c7cdb3cd2d9",
+    "stream-018/gate18.go": "7450762119e047577f99e40be7fb07be221182c908d7595248048030bce8571b",
+    "stream-019/build19.py": "c20d55ed7225fbb096e0068cf049eec3de39bb837d2651e58652537512f080d2",
+    "stream-019/group19.go": "4382ae17272e584a42046e9169deaad65e6a0e5f2d4264756cf4ac9b95bf3c70",
+    "stream-019/group19_test.go": "bc75b138d9df0d978ae3d07127d4512c74a53a711b6f0e10d385b91abe5ca5ea",
+    "stream-019/main19.go": "f0693c2a754e55db4af8f0bf32d2e5dcc32fd33edbe860cda3d61b3549092376",
+    "stream-019/path19.go": "a208dd1d355da56fa4c33dfe0eb22ceae61caf0c86ab310ccbca997ce358e124",
+    "stream-019/path19_test.go": "aa2b162af5b7ef0ebcd3f7b9a0d0cb143b7d9ed618139905b49a4ebc34b1cd8b",
+    "stream-019/permit19.go": "af18f7af8ed343c30fa108777dc2aba4a0510975c822fdead5800f8cdef46820",
+    "stream-019/permit19_test.go": "e641eae7659c28142980f790521b430d6d49bfffb255a3ed93d2a6baab2d9070"
+  }
+}

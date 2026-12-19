@@ -9,12 +9,18 @@ import (
 
 func runCases19(series string) error {
 	size := uint64(small19)
+	sources := []byte{1, 2}
 	modes := []string{"control", "loss", "revoked", "unavailable", "ack"}
 	switch series {
 	case "short":
-	case "large":
+	case "large", "large-1", "large-2":
 		size = wireLimit
 		modes = modes[:2]
+		if series == "large-1" {
+			sources = sources[:1]
+		} else if series == "large-2" {
+			sources = sources[1:]
+		}
 	default:
 		return fmt.Errorf("unknown series")
 	}
@@ -28,7 +34,7 @@ func runCases19(series string) error {
 		return err
 	}
 	writer := json.NewEncoder(os.Stdout)
-	for _, src := range []byte{1, 2} {
+	for _, src := range sources {
 		for _, w := range []uint64{1, 16, 32} {
 			for _, d := range []uint64{1000, 25000} {
 				for _, m := range modes {
@@ -48,7 +54,7 @@ func runCases19(series string) error {
 }
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: group19 short|large")
+		fmt.Fprintln(os.Stderr, "usage: group19 short|large|large-1|large-2")
 		os.Exit(2)
 	}
 	if err := runCases19(os.Args[1]); err != nil {

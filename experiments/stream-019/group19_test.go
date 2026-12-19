@@ -63,6 +63,39 @@ func TestGuard19(t *testing.T) {
 		}
 	}
 }
+func TestFailoverBudget19(t *testing.T) {
+	// A loss has already consumed the group. The timeout must fit before
+	// the alternate can replace the original path, including at equality.
+	for _, until := range []uint64{guard19 - timeout19 - 1, guard19 - timeout19, guard19 - timeout19 + 1} {
+		c := spec19{1, 32, 25000, small19, "loss"}
+		first, err := pathFor19(c, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		other, err := pathFor19(c, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tr := trial19{outcome19: outcome19{spec19: c, Confirmed: batch19}, active: first, standby: other}
+		if err := tr.tick(until - c.Wait); err != nil {
+			t.Fatal(err)
+		}
+		if err := first.transit.stage([]byte("held")); err != nil {
+			t.Fatal(err)
+		}
+		if err := tr.change(until); err != nil {
+			t.Fatal(err)
+		}
+		if until+timeout19 >= guard19 {
+			if tr.Result != "guard" || tr.active != first || tr.standby != other || tr.Switches != 0 || tr.Scheduled != until || other.base != 0 {
+				t.Fatal("selected alternate without time for timeout", tr.outcome19)
+			}
+		} else if tr.Result != "" || tr.active != other || tr.standby != nil || tr.Switches != 1 || tr.Scheduled != until+timeout19 || other.base != batch19 {
+			t.Fatal("did not resume at the confirmed offset", tr.outcome19)
+		}
+	}
+}
+
 func TestBadSpec19(t *testing.T) {
 	for _, c := range []spec19{{3, 1, 1000, 1, "control"}, {1, 0, 1000, 1, "control"}, {1, 33, 1000, 1, "control"}, {1, 1, 1, 1, "control"}, {1, 1, 1000, 0, "control"}, {1, 1, 1000, wireLimit + 1, "control"}, {1, 1, 1000, 1, "unknown"}} {
 		if _, e := c.run(t.TempDir()); e == nil {
