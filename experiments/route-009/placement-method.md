@@ -97,3 +97,47 @@ c→d, d→e and g→f on the backup at that tick. At 1,250,000 initiate
 backup b→a and g→h, then f→e on primary and backup in that order.
 There have been no live trials of the original ordering. The times of
 all data, announcements and confirmations of delivery remain unchanged.
+
+## First result and plan for the role exchanges
+
+The [first local series](path-first.json) at
+`dff95d77f188d7646b4820c2a826b94647e30fc9` completed all 108 trials.
+The single 246,601-byte image built with Zig 0.14.1 from
+`9c1c5ca06deb057dfd17b05079f5f36bb7da82a3` had SHA-256
+`558f3dd872b75892f32f740766a906190d0ae0113fd44bc3b16ccac5576c9d1a`.
+The raw summary had SHA-256
+`f08d0df4ece0290a45e00293af23103187a97170b985561ce83239e0b57007a3`.
+All 972 exchanges completed, counting each logical message once.
+The controller observed 72 SIGKILL exits and 360 clean exits.
+The receivers classified 36 repeated deliveries as DUPLICATE,
+all after an omitted receipt. Every reconstructed object matched
+the original. Public replay checked 21,708 transmissions. The
+previous 18 transit trials also passed on their own guest after
+sharing the channel and reader code.
+
+In this first series the check of ordinary path selection at
+3,250,000 came from the offline replay. The live sender queried
+only its retry policy at expiry. The last actual block was sent
+750,000 microseconds into the two-second hold. No packet shows
+what the sender would do once that hold expires.
+
+Before repeating, rotate all four implementation indices by one,
+then by two modulo three. Keep the same paths, direction, mode,
+packet schedule and normalization. Each slot in each scenario
+should now see all three implementations across the three series.
+Require the same public and controller digests as the original,
+the same content and process outcomes, fresh keys and new raw
+hashes. Count all nine ordered pairs on each path separately.
+For the live sender also ask for its ordinary selection at the
+deadline. Expect the primary in every mode. After the last block,
+query the next choice without sending anything at 5,249,999,
+5,250,000 and 5,250,001. In a stop trial expect backup, primary,
+primary. In steady expect the primary throughout. At the exact
+boundary the old signed route is still recent. A primary choice
+at that point would say nothing about the relay having recovered.
+
+Use an extracted reviewer on all series. Check separately that
+it refuses an altered receive marker, a changed signature on the
+omitted send, a missing frame and an inconsistent assignment on
+copies of public records. Preserve both loss kinds. These are
+controls on fixture consistency. No device receives such inputs.
