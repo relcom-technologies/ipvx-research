@@ -34,7 +34,7 @@ are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
-The input ZIP contains 233 files plus the unsigned inventory `SHA256SUMS.txt`.
+The input ZIP contains 241 files plus the unsigned inventory `SHA256SUMS.txt`.
 It includes four captures and a summary for the unscored
 [INTEROP-008 frame replay](../interop-008/ports/replay.md). Reconstruct
 two distinct files of 40,961 bytes from 1,204 complete Ethernet frames.
@@ -54,6 +54,13 @@ group in each of four captures ends at relay 7. Identify the last frame
 to reach that relay, check its SHA-256 against the intervention report
 and follow the retry on the alternate path. Reconcile all 1,190 frames
 with the Linux counters. Only the supervisor reports the process exit.
+
+For the fourth unscored [replay](../interop-008/ports/clock.md), check
+the sender's retry deadlines against the times recorded by an observer.
+Use the four captures and reports in `ports/clock/`. Match each frame
+to its batch and check when the alternate grant changed. The records
+let you check timing consistency within one lab. They cannot establish
+which process made the decision to retry.
 
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
 supplies three independent resets. For each reset it includes the

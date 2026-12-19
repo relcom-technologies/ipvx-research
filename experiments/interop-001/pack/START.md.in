@@ -197,6 +197,14 @@ Trace the retry on the alternate path. Compare the 1,190 frames and
 Record the supervisor's account of the process exit separately from
 what you can verify in the captures. This replay is unscored.
 
+For the [sender clock replay](experiments/interop-008/ports/clock.md)
+use the four new captures in [attempt order](experiments/interop-008/ports/clock/attempts.jsonl).
+Calculate the retry window from the first send of the interrupted batch.
+Compare the [sender and observer times](experiments/interop-008/ports/clock/results.json)
+with the ingress time of each frame. Check the alternate grant and
+reconcile the captures with the [Linux counters](experiments/interop-008/ports/clock/links.json).
+Keep these observations separate from the scored sender histories.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

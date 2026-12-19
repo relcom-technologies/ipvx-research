@@ -35,12 +35,13 @@ NOTES = (
     "experiments/interop-008/ports/replay.md",
     "experiments/interop-008/ports/ethernet.md",
     "experiments/interop-008/ports/outage.md",
+    "experiments/interop-008/ports/clock.md",
     *(f"experiments/interop-008/ports/{series}/{name}"
-      for series in ("ethernet", "outage")
+      for series in ("ethernet", "outage", "clock")
       for name in ("attempts.jsonl", "links.json", "results.json")),
     "experiments/interop-008/ports/evidence/results.json",
     *(f"experiments/interop-008/ports/{series}/{sender}-{fault}.pcap"
-      for series in ("evidence", "ethernet", "outage")
+      for series in ("evidence", "ethernet", "outage", "clock")
       for sender in ("python", "go") for fault in ("prefix7", "final")),
     "experiments/interop-007/relay.md",
     "experiments/stream-005/README.md",

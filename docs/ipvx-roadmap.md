@@ -436,6 +436,13 @@ transfers recovered on the second path. The exact final ingress and
 used a simulated timeout. The billion-byte acceptance exercise still
 requires autonomous recovery on independent networks.
 
+In a [separate repeat](../experiments/interop-008/ports/sender-clock.md)
+both senders detected missing ACKs with local monotonic clocks. The
+four retries began 3,795 to 13,631 µs after their original deadlines.
+The alternate grant was extended during both final ACK waits. Both
+files matched on disk. A single supervisor still supplied the paths,
+grants, receiver and relay times, and file metadata.
+
 [INTEROP-009](../experiments/interop-009/README.md) specifies the sender's
 decisions across 50 histories. The Go and Python ports, an executable
 decision table and a Node.js program written from the two public inputs

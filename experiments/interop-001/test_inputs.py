@@ -380,14 +380,63 @@ class PublicInputs(unittest.TestCase):
             yield frame
             pos += 16 + size
 
-    def check_outage_inputs(self, z, ports):
-        folder, documents, instructions = self.check_replay_documents(z, ports, "outage", {
-            "attempts.jsonl": "260eb12313bf7562a4346378af180be6540cc58cfd2e672a43f2d6eb827fd5da",
-            "links.json": "0f9de73a69eaa3b5efbbcb31a04fca587c0f3761522db757c167d1323650b8d1",
-            "results.json": "9dcad93d21ebe8ec333ac091ab0a0dc4169cfdccd1c4f837e09dc09ccc7b6a5e",
-        })
+    def check_sender_time(self, row, trial):
+        timing = row["timing"]
+        self.assertEqual(set(timing), {"stopped", "renewed", "finished", "events"})
+        final = row["fault"] == "final"
+        cut = 40960 if final else 20480
+        events = timing["events"]
+        self.assertEqual(len(events), 12 if final else 11)
+        at = seen = 0
+        for event in events:
+            self.assertLessEqual(at, event["at"])
+            self.assertLessEqual(seen, event["seen"])
+            at, seen = event["at"], event["seen"]
+            self.assertTrue(0 <= seen-at <= 150_000)
+        self.assertTrue(seen < timing["finished"] <= min(10_000_000, trial["elapsed_us"]))
+
+        lane = 0
+        expiry = 4_000_000
+        stream = iter(events)
+        for first in range(0, 40961, 10240):
+            batch = next(stream)
+            self.assertEqual((batch["op"], batch["lane"], batch["first"]), ("batch", lane, first))
+            self.assertLess(batch["at"], expiry)
+            deadline = batch["at"] + (5_000_000 if first == 40960 else 1_000_000)
+            self.assertEqual(batch["deadline"], deadline)
+            if first == cut:
+                self.assertTrue(batch["seen"] < timing["stopped"] < expiry)
+                if final:
+                    grant = next(stream)
+                    self.assertEqual((grant["op"], grant["lane"]), ("granted", 1))
+                    self.assertEqual(grant["until"], 6_700_000)
+                    self.assertTrue(timing["stopped"] < timing["renewed"] < grant["seen"])
+                    self.assertTrue(2_500_000 <= timing["renewed"] < expiry)
+                    self.assertTrue(grant["until"]-4_500_000 <= grant["at"] < expiry)
+                    expiry = grant["until"]
+                else:
+                    self.assertIsNone(timing["renewed"])
+                lane = 1
+                retry = next(stream)
+                self.assertEqual((retry["op"], retry["lane"], retry["first"]), ("batch", lane, first))
+                self.assertLess(timing["stopped"], retry["seen"])
+                limit = batch["at"] + (7_000_000 if final else 2_000_000)
+                self.assertTrue(deadline <= retry["at"] < min(limit, expiry))
+                self.assertEqual(retry["deadline"], limit)
+                deadline = limit
+            ack = next(stream)
+            self.assertEqual((ack["op"], ack["end"]), ("accepted", min(40961, first+10240)))
+            self.assertEqual(ack["digest"], row["file_sha256"] if first == 40960 else "")
+            self.assertLess(ack["at"], min(deadline, expiry))
+
+    def check_interrupted_inputs(self, z, ports, series, checksums):
+        folder, documents, instructions = self.check_replay_documents(z, ports, series, checksums)
         self.assertIn("(ethernet.md)", instructions)
-        self.assertIn(b"INTEROP-008 relay interruption replay (unscored)", z.read("evidence.md"))
+        if series == "clock":
+            self.assertIn("(outage.md)", instructions)
+            self.assertIn(b"INTEROP-008 sender clock replay (unscored)", z.read("evidence.md"))
+        else:
+            self.assertIn(b"INTEROP-008 relay interruption replay (unscored)", z.read("evidence.md"))
 
         log = [json.loads(line, object_pairs_hook=unique)
                for line in z.read(folder+"attempts.jsonl").splitlines()]
@@ -395,8 +444,11 @@ class PublicInputs(unittest.TestCase):
         rows = json.loads(z.read(folder+"results.json"), object_pairs_hook=unique)
         previous = json.loads(z.read(ports+"ethernet/results.json"))
         original = json.loads(z.read(ports+"evidence/results.json"))
-        self.assertEqual(len({r["label"] for r in original + previous + rows}), 12)
-        self.assertEqual(links["schema"], "INTEROP-008/outage/1")
+        prior = original + previous
+        if series == "clock":
+            prior += json.loads(z.read(ports+"outage/results.json"))
+        self.assertEqual(len({r["label"] for r in prior + rows}), len(prior)+4)
+        self.assertEqual(links["schema"], f"INTEROP-008/{series}/1")
         planned = [("python", "prefix7", 4, 319, 398813), ("python", "final", 3, 276, 325142),
                    ("go", "prefix7", 3, 318, 397395), ("go", "final", 4, 277, 325312)]
         captures = set()
@@ -408,12 +460,12 @@ class PublicInputs(unittest.TestCase):
             self.assertEqual(attempt, dict(sender=sender, fault=fault, label=row["label"]))
             self.assertEqual((trial["sender"], trial["fault"]), (sender, fault))
             name = f"{sender}-{fault}.pcap"
-            self.assertIn(f"(outage/{name})", instructions)
+            self.assertIn(f"({series}/{name})", instructions)
             captures.add(folder+name)
             raw = z.read(folder+name)
             digest = sha256(raw).hexdigest()
             self.assertEqual(trial["pcap_sha256"], digest)
-            self.assertNotEqual(old["trace"]["pcap_sha256"], digest)
+            self.assertNotIn(digest, {r["trace"]["pcap_sha256"] for r in prior})
 
             groups = []
             for frame in self.framed_packets(raw):
@@ -436,7 +488,11 @@ class PublicInputs(unittest.TestCase):
             outage = dict(node=7, signal=9, side=side, offset=offset, ingress_hop=short-1,
                           input_sha256=sha256(stopped).hexdigest())
             trace = dict(old["trace"], pcap_sha256=digest, edges=count, octets=size)
-            self.assertEqual(row, dict(old, label=attempt["label"], outage=outage, trace=trace))
+            expected = dict(old, label=attempt["label"], outage=outage, trace=trace)
+            if series == "clock":
+                self.check_sender_time(row, trial)
+                expected["timing"] = row["timing"]
+            self.assertEqual(row, expected)
             self.assertEqual(len(trial["link_deltas"]), 104)
             self.assertEqual(trial["loopback_delta"], [0]*6)
         self.assertEqual((frames, octets), (1190, 1446662))
@@ -483,9 +539,22 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual((edges, len(set(digests.values()))), (1204, 2))
         documents, ethernet = self.check_ethernet_inputs(z, root + "ports/")
         captures.update(ethernet)
-        extra, outage = self.check_outage_inputs(z, root + "ports/")
-        documents.update(extra)
-        captures.update(outage)
+        checksums = {
+            "outage": {
+                "attempts.jsonl": "260eb12313bf7562a4346378af180be6540cc58cfd2e672a43f2d6eb827fd5da",
+                "links.json": "0f9de73a69eaa3b5efbbcb31a04fca587c0f3761522db757c167d1323650b8d1",
+                "results.json": "9dcad93d21ebe8ec333ac091ab0a0dc4169cfdccd1c4f837e09dc09ccc7b6a5e",
+            },
+            "clock": {
+                "attempts.jsonl": "8f0a5c7aadddda1921c279d88c1a5c8f72157532f22bb70a3fc20ae176599539",
+                "links.json": "e3860d6945662b7ebd28487036d9c2cb4cb1da0546d01755c53a29278ddaf6ce",
+                "results.json": "682305779beee943f1b2e7b6e562071892aca1e924902cb1c8adff7384cfed70",
+            },
+        }
+        for series, digests in checksums.items():
+            extra, files = self.check_interrupted_inputs(z, root + "ports/", series, digests)
+            documents.update(extra)
+            captures.update(files)
         self.assertEqual({name for name in z.namelist() if name.startswith(root)},
                          {root + "client.md", CLIENT, replay, index} | documents | captures)
         return captures
@@ -495,7 +564,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 234)
+            self.assertEqual(len(set(z.namelist())), 242)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-009/")},
                              {"experiments/interop-009/sender.md", SENDER})
             self.assertEqual(sha256(z.read(SENDER)).hexdigest(), SENDER_DIGEST)
@@ -618,7 +687,8 @@ class PublicInputs(unittest.TestCase):
                 self.assertNotIn(Path(path).name, {"expected.json", "sender-answer.json"})
                 self.assertTrue(path.endswith((".md", ".json")) or path in captures or
                                 path in ("SHA256SUMS.txt", "experiments/interop-008/ports/ethernet/attempts.jsonl",
-                                         "experiments/interop-008/ports/outage/attempts.jsonl"))
+                                         "experiments/interop-008/ports/outage/attempts.jsonl",
+                                         "experiments/interop-008/ports/clock/attempts.jsonl"))
             manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)
