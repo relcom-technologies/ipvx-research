@@ -73,6 +73,17 @@ zero-based indices into the original document, primary then backup.
 Both valid decisions exit 0. Keep malformed input distinct from absence
 of a pair. This interface is only for cross-checking the rank decision.
 
+The [input file](cases.json) is UTF-8 JSON with schema
+`STREAM-013/cases/1`. Its `cases` array contains 56 independent rows.
+For each row decode `bytes` from lowercase hexadecimal and run one
+decision with fresh state. Do not repair malformed documents. Preserve
+the first results before consulting project answers. Report the SHA-256
+of the input file as `cases_sha256` in lowercase hex and an `answers`
+array in original order. Each answer has the original integer `id`,
+integer exit status `exit` and lowercase hex `bytes` for standard
+output (empty string on failure). Use schema `STREAM-013/expected/1`.
+This exercise has no effect on the nine scored comparisons.
+
 ## Checks fixed before the experiment
 
 - Compare separate Go and Python readers, including reordered offers,

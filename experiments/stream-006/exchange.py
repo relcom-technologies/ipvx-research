@@ -88,6 +88,13 @@ class IXO3Control(Control):
         check(sessions[0] == route.session, "selected opening session")
         return got.plaintext, context, tuple(sessions)
 
+    def opening_route(self, lane, picked, size, paths):
+        """Retain the fixed selection check for the original fixture."""
+        route = self._choose(self.source, picked, 0, size,
+                             disjoint_from=paths[0] if lane else None)
+        check(route.nodes == path((3, 23)[lane], 0, self.source), "rank or disjointness")
+        return route
+
     def open_pair(self, total, digest, stream, keys):
         """Publish paths only after verifying both receipts for the same object."""
         check(not self.frames and type(keys) is tuple and len(keys) == 4, "fresh opening")
@@ -102,9 +109,7 @@ class IXO3Control(Control):
             picked = self.us()
             # As in STREAM-002, bind both directions to the lane selection time.
             self.open_issued = elapsed(picked)["now"]
-            route = self._choose(source, picked, 0, len(raw)+16,
-                                 disjoint_from=paths[0] if lane else None)
-            check(route.nodes == path((3, 23)[lane], 0, source), "rank or disjointness")
+            route = self.opening_route(lane, picked, len(raw)+16, paths)
             opened, context, sessions = self.deliver(route, 5, message, request, raw)
             manifest = opening.parse(opened, lane)
             if lane == 0:

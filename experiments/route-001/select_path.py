@@ -13,9 +13,9 @@ class Path:
     session: bytes
 
 
-def choose(core, *, destination, connection, up, traffic, size, now, monotonic, clock_trusted,
-           via=None, disjoint_from=None):
-    """The caller holds the state/journal guard and supplies current local liveness."""
+def admitted(core, *, destination, connection, up, traffic, size, now, monotonic, clock_trusted,
+             via=None, disjoint_from=None):
+    """Iterate all permitted first edges while the caller holds the state/journal guard."""
     require(type(traffic) is int and 0 <= traffic <= 2 and type(size) is int and size >= 16,
             "POLICY_DENIED")
     require(type(now) is int and now >= 0 and clock_trusted is True, "TIME_UNTRUSTED")
@@ -25,8 +25,13 @@ def choose(core, *, destination, connection, up, traffic, size, now, monotonic, 
     state.check(core.profile, state.packet.checkpoint, now)
     state.node(source, role=1)
     state.node(destination, role=1)
-    best = None
-    for frame in core.routes(now=now, monotonic=monotonic, clock_trusted=clock_trusted):
+    routes = core.routes(now=now, monotonic=monotonic, clock_trusted=clock_trusted)
+    if not routes:
+        # Core.routes filters individual rejections. An empty set can also
+        # mean that the whole view conflicts with our saved checkpoint.
+        # Check it after the core has validated the local clock.
+        core.journal.checkpoint(state.latest.checkpoint, state.attestation.latest_extends_saved)
+    for frame in routes:
         f = frame.fields
         first = f["path"][0]
         if f["path"][-1] != destination or first not in up or f["session"] not in up[first]:
@@ -53,8 +58,15 @@ def choose(core, *, destination, connection, up, traffic, size, now, monotonic, 
                 if err.code not in ("POLICY_DENIED", "KEY_REVOKED", "ROUTE_INVALID"):
                     raise
                 continue
-            candidate = Path(cost, len(edges), path, edges, f["session"])
-            if best is None or candidate < best:
-                best = candidate
+            yield Path(cost, len(edges), path, edges, f["session"])
+
+
+def choose(core, *, destination, connection, up, traffic, size, now, monotonic, clock_trusted,
+           via=None, disjoint_from=None):
+    """The caller holds the state/journal guard and supplies current local liveness."""
+    best = min(admitted(core, destination=destination, connection=connection, up=up,
+                        traffic=traffic, size=size, now=now, monotonic=monotonic,
+                        clock_trusted=clock_trusted, via=via, disjoint_from=disjoint_from),
+               default=None)
     require(best is not None, "NO_AUTHORIZED_ROUTE")
     return best

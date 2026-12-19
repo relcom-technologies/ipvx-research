@@ -20,6 +20,7 @@ on:
       - 'experiments/interop-007/**'
       - 'experiments/interop-008/**'
       - 'experiments/interop-009/**'
+      - 'experiments/route-001/**'
       - 'experiments/route-003/**'
       - 'experiments/route-004/**'
       - 'experiments/route-005/**'
@@ -35,6 +36,7 @@ on:
       - 'experiments/stream-010/**'
       - 'experiments/stream-011/**'
       - 'experiments/stream-012/**'
+      - 'experiments/stream-013/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -121,6 +123,15 @@ jobs:
           python3 -I -B run12.py --test-go
           python3 -B -m unittest discover -s . -v
           python3 -I -B summary.py
+      - name: Compare local IXO3 path pairs and require authenticated receipts
+        working-directory: experiments/stream-013
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l rank.go rank_test.go)"
+          go test -count=1 rank.go rank_test.go
+          go vet rank.go rank_test.go
+          python3 -B -m unittest discover -s . -v
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
         run: python3 -B -m unittest -v
