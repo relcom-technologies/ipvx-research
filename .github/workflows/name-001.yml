@@ -115,6 +115,32 @@ jobs:
           export IPVX_NINE_RECORDINGS="$out/inner"
           python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
           (cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
+  route-009-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Compare both ports after every recorded local event
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -B -m unittest discover -s "$lab" -p test_links.py -v
+          python3 -I -B "$lab/link_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/link.c" "$lab/link_answer.c" "$lab/attempt.c" experiments/wire-001/ipvx.c -o "$out/answer"
+          "$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+          export IPVX_LINKS_TASK="$out/task/task.bin" IPVX_LINKS_ANSWER="$out/go.bin"
+          (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9 ./... && go test -tags stacklab,links9 -run '^TestRouteNineDeviceLinks$' -count=1 -v .)
+          cmp "$out/c.bin" "$out/go.bin"
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8
