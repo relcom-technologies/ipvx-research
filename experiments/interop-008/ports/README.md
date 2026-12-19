@@ -2,7 +2,9 @@
 
 The [Linux follow-up](linux.md) repeats this schedule over virtual
 Ethernet pairs. Its [counter exercise](ethernet.md) uses a separate
-set of four captures. The results below describe the first pipe trial.
+set of four captures. A [third trial](relay-stop.md) stops one live
+forwarding process before it can release a selected frame. The results
+below describe the first pipe trial.
 
 The [procedure](plan.md) was fixed at
 `ac754d9602758bbbfe560eba66ec602dc5011531` before the first run.

@@ -325,14 +325,8 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual({name for name in z.namelist() if name.startswith(root)}, files | captures)
         return captures
 
-    def check_ethernet_inputs(self, z, ports):
-        manual = ports + "ethernet.md"
-        folder = ports + "ethernet/"
-        checksums = {
-            "attempts.jsonl": "97e6d696201a9e41300b41d41ef5d3e81c1aa9174fdd637dfa730bae2a4b9338",
-            "links.json": "8438594952237de07e9522e9e573f7ae72beb2417fb2fef1d5731cee30bbeaaf",
-            "results.json": "f32f524cd08b02140055acd2cfd084eb36f4f108493500f8b9802dd5df5239b7",
-        }
+    def check_replay_documents(self, z, ports, series, checksums):
+        manual, folder = ports + series + ".md", ports + series + "/"
         documents = {manual} | {folder + name for name in checksums}
         for guide in ("START.md", "start-ru.md"):
             notes = z.read(guide).decode()
@@ -340,10 +334,18 @@ class PublicInputs(unittest.TestCase):
                 self.assertIn(f"({path})", notes)
         instructions = z.read(manual).decode()
         self.assertIn("(replay.md)", instructions)
-        self.assertIn(b"INTEROP-008 Linux Ethernet replay (unscored)", z.read("evidence.md"))
         for name, digest in checksums.items():
-            self.assertIn(f"(ethernet/{name})", instructions)
+            self.assertIn(f"({series}/{name})", instructions)
             self.assertEqual(sha256(z.read(folder+name)).hexdigest(), digest)
+        return folder, documents, instructions
+
+    def check_ethernet_inputs(self, z, ports):
+        folder, documents, instructions = self.check_replay_documents(z, ports, "ethernet", {
+            "attempts.jsonl": "97e6d696201a9e41300b41d41ef5d3e81c1aa9174fdd637dfa730bae2a4b9338",
+            "links.json": "8438594952237de07e9522e9e573f7ae72beb2417fb2fef1d5731cee30bbeaaf",
+            "results.json": "f32f524cd08b02140055acd2cfd084eb36f4f108493500f8b9802dd5df5239b7",
+        })
+        self.assertIn(b"INTEROP-008 Linux Ethernet replay (unscored)", z.read("evidence.md"))
 
         log = [json.loads(line) for line in z.read(folder+"attempts.jsonl").splitlines()]
         trials = json.loads(z.read(folder+"links.json"))["trials"]
@@ -364,6 +366,81 @@ class PublicInputs(unittest.TestCase):
                                    "trace": {**old["trace"], "pcap_sha256": digest}})
             self.assertEqual(len(trial["link_deltas"]), 104)
             self.assertEqual(trial["loopback_delta"], [0]*6)
+        return documents, captures
+
+    def framed_packets(self, raw):
+        self.assertEqual(unpack_from("<IHHIIII", raw), (0xa1b2c3d4, 2, 4, 0, 0, 1514, 1))
+        pos = 24
+        while pos < len(raw):
+            _, _, size, original = unpack_from("<IIII", raw, pos)
+            self.assertTrue(138 <= size == original <= 1418)
+            frame = raw[pos+16:pos+16+size]
+            self.assertEqual(len(frame), size)
+            self.assertEqual(frame[12:18], b"\x88\xb6IXB2")
+            yield frame
+            pos += 16 + size
+
+    def check_outage_inputs(self, z, ports):
+        folder, documents, instructions = self.check_replay_documents(z, ports, "outage", {
+            "attempts.jsonl": "260eb12313bf7562a4346378af180be6540cc58cfd2e672a43f2d6eb827fd5da",
+            "links.json": "0f9de73a69eaa3b5efbbcb31a04fca587c0f3761522db757c167d1323650b8d1",
+            "results.json": "9dcad93d21ebe8ec333ac091ab0a0dc4169cfdccd1c4f837e09dc09ccc7b6a5e",
+        })
+        self.assertIn("(ethernet.md)", instructions)
+        self.assertIn(b"INTEROP-008 relay interruption replay (unscored)", z.read("evidence.md"))
+
+        log = [json.loads(line, object_pairs_hook=unique)
+               for line in z.read(folder+"attempts.jsonl").splitlines()]
+        links = json.loads(z.read(folder+"links.json"), object_pairs_hook=unique)
+        rows = json.loads(z.read(folder+"results.json"), object_pairs_hook=unique)
+        previous = json.loads(z.read(ports+"ethernet/results.json"))
+        original = json.loads(z.read(ports+"evidence/results.json"))
+        self.assertEqual(len({r["label"] for r in original + previous + rows}), 12)
+        self.assertEqual(links["schema"], "INTEROP-008/outage/1")
+        planned = [("python", "prefix7", 4, 319, 398813), ("python", "final", 3, 276, 325142),
+                   ("go", "prefix7", 3, 318, 397395), ("go", "final", 4, 277, 325312)]
+        captures = set()
+        frames = octets = 0
+        for case, attempt, row, trial, old in zip(planned, log, rows, links["trials"], previous,
+                                                 strict=True):
+            sender, fault, short, count, size = case
+            self.assertRegex(row["label"], r"^[0-9a-f]{32}\Z")
+            self.assertEqual(attempt, dict(sender=sender, fault=fault, label=row["label"]))
+            self.assertEqual((trial["sender"], trial["fault"]), (sender, fault))
+            name = f"{sender}-{fault}.pcap"
+            self.assertIn(f"(outage/{name})", instructions)
+            captures.add(folder+name)
+            raw = z.read(folder+name)
+            digest = sha256(raw).hexdigest()
+            self.assertEqual(trial["pcap_sha256"], digest)
+            self.assertNotEqual(old["trace"]["pcap_sha256"], digest)
+
+            groups = []
+            for frame in self.framed_packets(raw):
+                if frame[19] == 0:
+                    groups.append([])
+                self.assertTrue(groups)
+                self.assertEqual(frame[19], len(groups[-1]))
+                groups[-1].append(frame)
+            observed = sum(map(len, groups)), sum(len(frame) for group in groups for frame in group)
+            self.assertEqual(observed, (count, size))
+            self.assertEqual(observed, (trial["frames"], trial["octets"]))
+            frames += observed[0]
+            octets += observed[1]
+            self.assertEqual(Counter(map(len, groups)), {7: count//7, short: 1})
+            stopped = next(group[-1] for group in groups if len(group) == short)
+            side, offset, seq = (0, 29440, 24) if fault == "prefix7" else (1, 40961, 5)
+            self.assertEqual((stopped[11], stopped[5], stopped[18]),
+                             (13 if short == 4 else 4, 7, side+1))
+            self.assertEqual(unpack_from(">QQ", stopped, 62), (offset, seq))
+            outage = dict(node=7, signal=9, side=side, offset=offset, ingress_hop=short-1,
+                          input_sha256=sha256(stopped).hexdigest())
+            trace = dict(old["trace"], pcap_sha256=digest, edges=count, octets=size)
+            self.assertEqual(row, dict(old, label=attempt["label"], outage=outage, trace=trace))
+            self.assertEqual(len(trial["link_deltas"]), 104)
+            self.assertEqual(trial["loopback_delta"], [0]*6)
+        self.assertEqual((frames, octets), (1190, 1446662))
+        self.assertEqual((frames, octets), (links["frames"], links["octets"]))
         return documents, captures
 
     def check_framed_inputs(self, z):
@@ -393,17 +470,10 @@ class PublicInputs(unittest.TestCase):
             self.assertEqual(sha256(raw).hexdigest(), trace["pcap_sha256"])
             self.assertEqual(trace["sha256"], row["file_sha256"])
             self.assertEqual(digests.setdefault(sender, trace["sha256"]), trace["sha256"])
-            self.assertEqual(unpack_from("<IHHIIII", raw), (0xa1b2c3d4, 2, 4, 0, 0, 1514, 1))
-            counts, pos, octets = Counter(), 24, 0
-            while pos < len(raw):
-                _, _, size, original = unpack_from("<IIII", raw, pos)
-                self.assertTrue(138 <= size == original <= 1418)
-                frame = raw[pos+16:pos+16+size]
-                self.assertEqual(len(frame), size)
-                self.assertEqual(frame[12:18], b"\x88\xb6IXB2")
+            counts, octets = Counter(), 0
+            for frame in self.framed_packets(raw):
                 counts[frame[18], frame[19]] += 1
-                octets += size
-                pos += 16 + size
+                octets += len(frame)
             data, acks = (41, 5) if fault == "prefix7" else (34, 6)
             self.assertEqual(counts, {(kind, hop): n for kind, n in ((1, data), (2, acks))
                                       for hop in range(7)})
@@ -413,6 +483,9 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual((edges, len(set(digests.values()))), (1204, 2))
         documents, ethernet = self.check_ethernet_inputs(z, root + "ports/")
         captures.update(ethernet)
+        extra, outage = self.check_outage_inputs(z, root + "ports/")
+        documents.update(extra)
+        captures.update(outage)
         self.assertEqual({name for name in z.namelist() if name.startswith(root)},
                          {root + "client.md", CLIENT, replay, index} | documents | captures)
         return captures
@@ -422,7 +495,7 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 226)
+            self.assertEqual(len(set(z.namelist())), 234)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-009/")},
                              {"experiments/interop-009/sender.md", SENDER})
             self.assertEqual(sha256(z.read(SENDER)).hexdigest(), SENDER_DIGEST)
@@ -544,7 +617,8 @@ class PublicInputs(unittest.TestCase):
                 self.assertNotIn("oracle", path)
                 self.assertNotIn(Path(path).name, {"expected.json", "sender-answer.json"})
                 self.assertTrue(path.endswith((".md", ".json")) or path in captures or
-                                path in ("SHA256SUMS.txt", "experiments/interop-008/ports/ethernet/attempts.jsonl"))
+                                path in ("SHA256SUMS.txt", "experiments/interop-008/ports/ethernet/attempts.jsonl",
+                                         "experiments/interop-008/ports/outage/attempts.jsonl"))
             manifest = "".join(f"{sha256(z.read(p)).hexdigest()}  {p}\n"
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)

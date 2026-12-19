@@ -428,6 +428,14 @@ counters matched all 1,204 frames and 1,457,778 bytes. Unused links
 and loopback stayed idle. One supervisor still scheduled the exchanges
 and withheld the chosen records after the last link.
 
+In the [relay interruption trial](../experiments/interop-008/ports/relay-stop.md)
+the supervisor stopped the process for node 7 after it accepted a DATA
+frame or final ACK and before it released the next frame. The four
+transfers recovered on the second path. The exact final ingress and
+1,190 captured frames matched the plan. These 40,961-byte transfers
+used a simulated timeout. The billion-byte acceptance exercise still
+requires autonomous recovery on independent networks.
+
 [INTEROP-009](../experiments/interop-009/README.md) specifies the sender's
 decisions across 50 histories. The Go and Python ports, an executable
 decision table and a Node.js program written from the two public inputs

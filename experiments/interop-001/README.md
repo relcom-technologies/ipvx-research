@@ -34,7 +34,7 @@ are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
-The input ZIP contains 225 files plus the unsigned inventory `SHA256SUMS.txt`.
+The input ZIP contains 233 files plus the unsigned inventory `SHA256SUMS.txt`.
 It includes four captures and a summary for the unscored
 [INTEROP-008 frame replay](../interop-008/ports/replay.md). Reconstruct
 two distinct files of 40,961 bytes from 1,204 complete Ethernet frames.
@@ -48,6 +48,12 @@ second series' own labels and summaries. Reconstruct the traffic on
 each of the 104 interfaces per trial, then compare the packet and byte
 counts with the recorded Linux counters. Check unused links, drops and
 loopback traffic separately. The offline exercise requires no Linux host.
+
+In the third unscored [replay](../interop-008/ports/outage.md), one
+group in each of four captures ends at relay 7. Identify the last frame
+to reach that relay, check its SHA-256 against the intervention report
+and follow the retry on the alternate path. Reconcile all 1,190 frames
+with the Linux counters. Only the supervisor reports the process exit.
 
 For the unscored [ROUTE-005](../route-005/README.md) exercise the kit
 supplies three independent resets. For each reset it includes the

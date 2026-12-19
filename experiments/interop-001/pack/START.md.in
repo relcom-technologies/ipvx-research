@@ -188,6 +188,15 @@ frames, then compare them with the
 Include all 104 interfaces, unused links, drops and loopback. Keep this
 unscored observation separate from the first replay.
 
+For the [relay interruption replay](experiments/interop-008/ports/outage.md)
+use the four captures in [attempt order](experiments/interop-008/ports/outage/attempts.jsonl).
+In each capture one group ends at relay 7. Hash the last frame in that
+group with SHA-256, then check the [intervention report](experiments/interop-008/ports/outage/results.json).
+Trace the retry on the alternate path. Compare the 1,190 frames and
+1,446,662 Ethernet bytes with the [Linux counters](experiments/interop-008/ports/outage/links.json).
+Record the supervisor's account of the process exit separately from
+what you can verify in the captures. This replay is unscored.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.
