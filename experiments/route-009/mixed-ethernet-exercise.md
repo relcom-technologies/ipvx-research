@@ -40,9 +40,14 @@ production key or live registry. The reviewer receives data only.
 The reference envelope uses Linux arm64, a read-only root, no external
 network, 4 CPUs, 2560 MiB of memory, at most 192 tasks and a 96 MiB
 `/tmp` tmpfs with `noexec,nosuid,nodev`. The outer timeout is 88 seconds
-with 2 seconds for termination. At worker entry check the disposable
-container, read-only root, `NoNewPrivs=1`, `Seccomp=2` and zero capabilities
-in `CapEff`, `CapPrm`, `CapInh` and `CapAmb`. Stop if checks fail.
+with 2 seconds for termination. The operator supplies a fresh isolated
+container per trial and records its limits. At worker entry require
+`/.dockerenv`, the read-only flag on the root filesystem and the
+following values in `/proc/self/status` after trimming whitespace.
+Require `NoNewPrivs=1`, `Seccomp=2` and sixteen hexadecimal zeroes for
+each of `CapEff`, `CapPrm`, `CapInh` and `CapAmb`. Stop on missing or
+inconsistent fields. These local checks cannot establish whether the
+operator reused a container.
 
 The existing launcher invokes the following executable and argument.
 
@@ -144,6 +149,13 @@ Record nondecreasing integer microseconds. Trusted UTC in seconds is
    observed exit. The same boot allowance applies. There is no fixed
    restart timestamp of 20,100,500 us in this exercise.
 
+The local allowances and the trial-wide deadlines below all apply.
+They cannot be added to extend a deadline. For example, a stop observed
+at 13,900,000 us and a new boot at 20,650,000 us would delay the first
+recovery HELLO until 21,050,000 us. That already misses the 20,950,000 us
+return deadline on the other recovering link. Record a failed trial if
+any deadline is missed. Keep the 400,000 us wait and retry spacing fixed.
+
 ## One delayed input per trial
 
 The receiver fixture holds the first frame from `Sender` with BCP kind
@@ -164,8 +176,11 @@ reply to the second attempt.
 
 Record `resume` at presentation. Use the ordinary verified receive path
 at that time. The fixture requires presentation strictly before the first
-recovery HELLO transmission time plus 5,000,000 us. This scheduling bound
-leaves the protocol's inclusive deadline in NOTES.md intact. Require an
+recovery HELLO transmission time plus 5,000,000 us. The offline reviewer
+compares the initiator's signed transmission time with the receiver's
+signed resume time. A responder only observes its local HELLO arrival.
+Do not infer a peer transmission timestamp or modify the wire format.
+The worker uses its ordinary inclusive deadline from NOTES.md. Require an
 authenticated `superseded` decision with no output. Preserve the current
 attempt, active session, sequence state, routes, provisional and answered
 flags and readiness. Only the budget and clock advance. A signature error
@@ -258,8 +273,14 @@ return proof by 20,950,000 us on other recovering links. Require one
 recovery retry and return proof by 23,950,000 us on link 7–13. Verify
 the second session in both directions, including one DATA and one RECEIPT
 in each direction after recovery. Each trial has six completed endpoint
-exchanges and two initial route refusals. Startup retries and real clock
-observations can vary. Each placement covers 12 trials, eight local
+exchanges and two initial route refusals. Before discovery each endpoint
+(1 and 2) records one `[t,"choose",0,5,[],0,0]` for its first DATA
+attempt with no available path. The endpoint sends no DATA for that
+attempt. The transit worker emits no event for it. In particular these
+refusals do not count as a local `reject`.
+
+Startup retries and real clock observations can vary. Each placement
+covers 12 trials, eight local
 restarts, 20 signed generation receipts and six delayed inputs at your
 worker. The full series uses 2,016 distinct public keys. Preserve failed
 trials separately and record the reason for a repeat before running it.
