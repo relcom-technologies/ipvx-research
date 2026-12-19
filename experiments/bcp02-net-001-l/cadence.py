@@ -59,10 +59,11 @@ def summarize(rows):
     elapsed = -1
     utc = start["utc"]
     previous_tick = previous_read = None
-    opened = pending = None
+    opened = pending = failed_probe = None
     windows, periods, gaps, margins, deltas = [], [], [], [], []
     probes = startups = 0
     for row in samples:
+        check(failed_probe is None, "sample after failed probe")
         check(isinstance(row, dict) and "event" in row, "event type")
         kind = row["event"]
         if kind == "verified":
@@ -70,6 +71,8 @@ def summarize(rows):
                    "age", "profile", "binding", "bootstrap_block")
         elif kind == "probe":
             fields(row, "elapsed_ms", "ready")
+        elif kind == "probe_failed":
+            fields(row, "elapsed_ms", "cause")
         else:
             check(kind == "starting", "unexpected event")
             fields(row, "elapsed_ms")
@@ -113,6 +116,12 @@ def summarize(rows):
             check(probes == 0 and t < 120000, "startup after contact")
             startups += 1
             continue
+        if kind == "probe_failed":
+            check(stopped and row["cause"] in ("rpc", "invalid_status"),
+                  "probe failure must terminate the series")
+            check(row["cause"] != "rpc" or probes > 0 or t >= 120000, "early startup failure")
+            failed_probe = dict(elapsed_ms=t, cause=row["cause"], stopped_utc=end["utc"])
+            continue
         probes += 1
         check(type(row["ready"]) is bool, "probe type")
         if row["ready"] and opened is None:
@@ -126,10 +135,12 @@ def summarize(rows):
     # Keep it separate from successes. A truncated file is never a failure report.
     failed = None
     if stopped:
-        check(pending is not None and 0 <= end["utc"]-utc <= 31, "missing failed opening")
-        if windows:
-            periods.append(pending - windows[-1]["first_ready_ms"])
-        failed = dict(first_ready_ms=pending, reason=end["reason"], stopped_utc=end["utc"])
+        check(0 <= end["utc"]-utc <= 31, "stop time")
+        if failed_probe is None:
+            check(pending is not None, "missing failed opening")
+            if windows:
+                periods.append(pending - windows[-1]["first_ready_ms"])
+            failed = dict(first_ready_ms=pending, reason=end["reason"], stopped_utc=end["utc"])
     elif cutoff:
         # A cutoff is an explicit, incomplete 35-minute observation.
         # Never infer one from a missing terminal record.
@@ -148,6 +159,9 @@ def summarize(rows):
     if cutoff:
         summary["unclosed_window"] = opened
         summary["unverified_opening_ms"] = pending
+    if failed_probe is not None:
+        summary["failed_probe"] = failed_probe
+        summary["unclosed_window"] = opened
     return summary
 
 

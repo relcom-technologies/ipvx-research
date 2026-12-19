@@ -83,6 +83,24 @@ class TestCadence(unittest.TestCase):
         self.assertEqual(result["max_read_ms"], 500)
         self.assertEqual(result["windows"][0]["sampled_duration_ms"], 5000)
 
+    def test_probe_failure_after_verified_read_never_closes_that_window(self):
+        rows = list(sample())[:3]
+        start = rows[0]["utc"]
+        failure = dict(event="probe_failed", utc=start+5, elapsed_ms=5000, cause="rpc")
+        end = dict(event="stopped", utc=start+6, reason="STATE_UNAVAILABLE")
+        result = summarize([*rows, failure, end])
+        self.assertEqual(result["outcome"], "STOPPED")
+        self.assertEqual(result["windows"], [])
+        self.assertEqual(result["unclosed_window"]["block"], 1001)
+        self.assertNotIn("sampled_duration_ms", result["unclosed_window"])
+        self.assertIsNone(result["failed_opening"])
+        for invalid in ([*rows, end], [*rows, failure],
+                        [*rows, failure, failure, end], [*rows, dict(failure, cause="unknown"), end],
+                        [*rows[:2], failure, end],
+                        [rows[0], dict(failure, utc=start, elapsed_ms=0), end]):
+            with self.assertRaises(ValueError):
+                summarize(invalid)
+
     def test_repeated_block_counts_as_another_window_but_not_a_refresh(self):
         rows = list(sample())
         first, second, *_ = [r for r in rows if r["event"] == "verified"]

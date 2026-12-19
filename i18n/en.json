@@ -4194,5 +4194,15 @@
   "83f500d551c7dfae": "experiments/route-008/test_deadlines.py",
   "ca43c987999e1547": "experiments/route-008/test_confirmation.py",
   "24174f09cc4b0844": "experiments/route-008/test_handout8.py",
-  "21fd534db4e647df": "Run 3b22943ce773b4233fb7852030371a172df93702, verification 65dfea9f4a9fdbce8e3ce47e630261f3df1f96ce. The reader was corrected using the original captures. It overlooked retries after simultaneous HELLOs and could mistake downtime for an omission. With two lost confirmations the model exceeded the deadline. One operator and controlled ingress omissions. The participant program did not verify signatures. Reordering and large transfers still need testing."
+  "21fd534db4e647df": "Run 3b22943ce773b4233fb7852030371a172df93702, verification 65dfea9f4a9fdbce8e3ce47e630261f3df1f96ce. The reader was corrected using the original captures. It overlooked retries after simultaneous HELLOs and could mistake downtime for an omission. With two lost confirmations the model exceeded the deadline. One operator and controlled ingress omissions. The participant program did not verify signatures. Reordering and large transfers still need testing.",
+  "e47f0967cfe749c5": "264 events through HX-0264 with authors, rationale, checks and limitations.",
+  "b754657ad4524901": "509.6 KiB · 12 files",
+  "19ddc2883e8b9560": "HX-0264 · Recording a failed Helios readiness probe in NET-001-L",
+  "3a1d13050e8a2065": "The observer records a failed readiness probe separately from a failed registry read. The analyzer retains the most recent window whose closure was not observed. Tests covered startup timing out after 120 seconds, loss of a response after initial contact and an invalid response at startup.",
+  "4d494df9f8fbda2d": "Without a probe response, the window status is unknown. A recorded checkpoint and an observed closure support different conclusions. All 94 local Python tests passed. Replaying the December 18 series produced the original summary. After the portal build error for HX-0263, translations and updated downloads were added.",
+  "945ecdee9e1c328e": "The new cases use simulated clocks and responses. The underlying cause of the fourth failed read on December 18 remains unknown.",
+  "e8caa6ae395c2175": "HX-0263 · Partial distribution of NET-001-L state to separate processes",
+  "34430a6a2ee93cd8": "In the control run three separate cores committed the second registry checkpoint. In three further runs one recipient exited before the second update. After the publisher exited, all six surviving cores across those runs refused state on both the first and the repeated query. Three decoded the new record before seeing end of file. All six journals retained the first checkpoint.",
+  "a473c5d23573f961": "The application response and the last decoded record are checked separately. At the same clock reading before publication, the previous checkpoint was readable. A pipe write error now reports STATE_UNAVAILABLE and the process that owns the write ends exits. All 91 local Python checks and six Node.js checks for NET-001-L passed.",
+  "ccc2721db8abe896": "One host, public fixtures, simulated time and local EVM state. The checks ran after the sole writer exited. Queries during publication, operation on the dedicated VM and delivery using live registry state remain open."
 }

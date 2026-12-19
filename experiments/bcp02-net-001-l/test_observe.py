@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from bcp.wire import Reject
+from cadence import PIN, summarize
 from lightclient.bcp02.tests.test_light import LightChain
 import observe
 
@@ -47,8 +48,39 @@ class ObserverTests(unittest.TestCase):
         self.probe.side_effect = [Reject("STATE_UNAVAILABLE"), [{"x": 1}], Reject("STATE_UNAVAILABLE")]
         with self.assertRaises(Reject):
             self.sample()
-        self.assertEqual([r["event"] for r in self.events], ["starting", "probe"])
+        self.assertEqual([r["event"] for r in self.events], ["starting", "probe", "probe_failed"])
         self.assertEqual(self.elapsed, 10)
+        summary = self.stopped_summary()
+        self.assertIsNone(summary["failed_opening"])
+        self.assertEqual(summary["failed_probe"],
+                         dict(elapsed_ms=10000, cause="rpc", stopped_utc=self.start+10))
+        self.assertEqual(summary["probes"], 1)
+
+    def stopped_summary(self):
+        begin = dict(event="start", utc=self.start, mode="read-only-preflight", transactions=0,
+                     checkpoint="0x"+"01"*32, binary=PIN["helios_binary_sha256"])
+        stop = dict(event="stopped", utc=self.start + self.elapsed, reason="STATE_UNAVAILABLE")
+        return summarize([begin, *self.events, stop])
+
+    def test_startup_timeout_is_a_failed_probe_without_an_opening(self):
+        self.probe.side_effect = Reject("STATE_UNAVAILABLE")
+        with self.assertRaises(Reject):
+            self.sample()
+        summary = self.stopped_summary()
+        self.assertEqual(summary["startup_samples"], 24)
+        self.assertEqual(summary["failed_probe"]["elapsed_ms"], 120000)
+        self.assertEqual(summary["probes"], 0)
+        self.assertIsNone(summary["failed_opening"])
+        self.read.assert_not_called()
+
+    def test_invalid_first_status_does_not_retry_until_startup_timeout(self):
+        self.probe.return_value = [True]
+        with self.assertRaises(Reject):
+            self.sample()
+        summary = self.stopped_summary()
+        self.assertEqual(summary["failed_probe"]["cause"], "invalid_status")
+        self.assertEqual(self.probe.call_count, 1)
+        self.read.assert_not_called()
 
     def test_cutoff_is_not_a_completed_series(self):
         self.probe.return_value = [{"x": 1}]

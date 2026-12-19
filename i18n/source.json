@@ -87,31 +87,6 @@
       "context": "account.html:text:header/div/a"
     },
     {
-      "id": "5bd57038dbadd651",
-      "source": "Язык",
-      "context": "account.html:attribute:aria-label"
-    },
-    {
-      "id": "6da140fdd4be0189",
-      "source": "Русский",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "ba118bf7fc9c1aed",
-      "source": "English",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "801cfe0fa1182664",
-      "source": "Deutsch",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "94b382b61b9dde0f",
-      "source": "Español",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
       "id": "20f6203b19297010",
       "source": "Участник исследования",
       "context": "account.html:text:main/div/h1"
@@ -1037,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "617f188a1b964681",
-      "source": "262 событий по HX-0262; авторы, основания, проверки и ограничения.",
+      "id": "e47f0967cfe749c5",
+      "source": "264 событий по HX-0264; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "590895abe62a124f",
-      "source": "506.5 КиБ · 12 файлов",
+      "id": "b754657ad4524901",
+      "source": "509.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,9 +4962,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "9e9f4710e0c56f85",
-      "source": "HX-0262 · Восстановление связи после потери подтверждения в ROUTE-008",
+      "id": "19ddc2883e8b9560",
+      "source": "HX-0264 · Учёт неудачного опроса готовности Helios в NET-001-L",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "03b04b5868d2f37f",
@@ -4997,8 +4977,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "c40b7540cd30e6e0",
-      "source": "В пяти опытах на локальном Ethernet стенд записал 5 452 кадра и намеренно пропустил шесть из них перед обработкой. Перезапущенный маршрутизатор ждал подписанного объявления соседа в новом сеансе. Когда потерялся только ответ, обычное объявление восстановило связь за 905,353 мс. В остальных четырёх опытах потребовалось заново согласовать сеанс. Восстановление после запуска заняло от 3 608,718 до 3 615,615 мс.",
+      "id": "3a1d13050e8a2065",
+      "source": "Наблюдатель отмечает ошибку опроса готовности отдельно от ошибки чтения реестра. Анализатор сохраняет последнее незакрытое окно. Проверены окончание ожидания запуска через 120 секунд, потеря ответа после первого контакта и некорректный ответ при запуске.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +4987,114 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "067fa12407c2fffb",
-      "source": "Если последнее подтверждение потеряно, соседи могут считать действующими разные сеансы. Проверка обратного сообщения позволила завершить все 30 обменов. Программы на Python и Go дали одинаковое время для шести перезапусков. При повторной проверке 22 прежних объявления принимались только в исходных сеансах. По заданию с открытыми данными программа той же команды воспроизвела 40 решений о маршрутах и пять сводок.",
+      "id": "4d494df9f8fbda2d",
+      "source": "Без ответа на опрос неизвестно, было ли окно открыто. Записанная точка и наблюдаемое закрытие окна нужны для разных выводов. Локально прошли все 94 теста Python. Сводка записанной серии 18 декабря воспроизвелась без изменений. После ошибки сборки портала для HX-0263 добавлены переводы и обновлены выгружаемые материалы.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6f5710162187af76",
+      "source": "experiments/bcp02-net-001-l/observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d925dcb88b9b6f84",
+      "source": "experiments/bcp02-net-001-l/cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c3118e15ff6bd946",
+      "source": "experiments/bcp02-net-001-l/test_observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "85fecd9fda6384e2",
+      "source": "experiments/bcp02-net-001-l/test_cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6bf5eecfa2ae38ef",
+      "source": "experiments/bcp02-net-001-l/test_preflight.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "945ecdee9e1c328e",
+      "source": "Новые примеры используют тестовые часы и ответы. Первопричина отказа четвёртого чтения 18 декабря остаётся неизвестной.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e8caa6ae395c2175",
+      "source": "HX-0263 · Частичная рассылка состояния NET-001-L в отдельные процессы",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "34430a6a2ee93cd8",
+      "source": "В контрольном прогоне три отдельных ядра приняли вторую точку реестра. Ещё в трёх прогонах по одному получателю завершали перед второй рассылкой. После выхода процесса чтения все шесть оставшихся ядер отказали в выдаче состояния при первой и повторной проверках. Три из них разобрали новую запись до конца канала. Журналы всех шести сохранили первую точку.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a473c5d23573f961",
+      "source": "Ответ приложения и последняя разобранная запись проверяются отдельно. На тех же часах перед рассылкой прежняя точка была пригодна для чтения. Ошибка записи в канал теперь выражается штатным отказом STATE_UNAVAILABLE, после которого владелец концов для записи завершает работу. Локально прошли 91 проверка Python и 6 проверок Node.js для NET-001-L.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "8f30daa42bb2a2b2",
+      "source": "experiments/bcp02-net-001-l/state_pipe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b7e07db39102837a",
+      "source": "experiments/bcp02-net-001-l/pipe_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "160d3a4a4051686d",
+      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ccc2721db8abe896",
+      "source": "Один компьютер, публичные тестовые данные, модельное время и локальное состояние EVM. Проверки проводились после завершения единственного процесса записи. Обращения во время рассылки, работа на выделенной ВМ и доставка по живому реестру остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "9e9f4710e0c56f85",
+      "source": "HX-0262 · Восстановление связи после потери подтверждения в ROUTE-008",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c40b7540cd30e6e0",
+      "source": "В пяти опытах на локальном Ethernet стенд записал 5 452 кадра и намеренно пропустил шесть из них перед обработкой. Перезапущенный маршрутизатор ждал подписанного объявления соседа в новом сеансе. Когда потерялся только ответ, обычное объявление восстановило связь за 905,353 мс. В остальных четырёх опытах потребовалось заново согласовать сеанс. Восстановление после запуска заняло от 3 608,718 до 3 615,615 мс.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "067fa12407c2fffb",
+      "source": "Если последнее подтверждение потеряно, соседи могут считать действующими разные сеансы. Проверка обратного сообщения позволила завершить все 30 обменов. Программы на Python и Go дали одинаковое время для шести перезапусков. При повторной проверке 22 прежних объявления принимались только в исходных сеансах. По заданию с открытыми данными программа той же команды воспроизвела 40 решений о маршрутах и пять сводок.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6a861d88859dd13f",
@@ -5107,11 +5187,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "83a8bc444bc1c369",
       "source": "experiments/route-008/evidence/both/report.json",
       "context": "history.html:text:ul/li/a"
@@ -5137,19 +5212,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "21fd534db4e647df",
       "source": "Запуск 3b22943ce773b4233fb7852030371a172df93702, проверка 65dfea9f4a9fdbce8e3ce47e630261f3df1f96ce. Анализатор исправили на исходных записях. Он не учитывал повтор после встречных приветствий и мог принять простой за потерю. В модели при двух потерянных подтверждениях восстановление вышло за срок. Один оператор, контролируемые пропуски на входе. Программа участника не проверяла подписи. Испытания при перестановке кадров и передаче больших файлов ещё нужны.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "61c41eca711bb74c",
@@ -6320,36 +6385,6 @@
       "id": "a1ba816d02295733",
       "source": "Чтение подтверждает состояние на момент проверки. Для измерения длительности доступности нужно также увидеть переход к занятости. Я сохранил незавершённое окно отдельно и запретил учитывать поздние ответы. Повторный разбор записи от 18 декабря дал прежний результат STOPPED.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "6f5710162187af76",
-      "source": "experiments/bcp02-net-001-l/observe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d925dcb88b9b6f84",
-      "source": "experiments/bcp02-net-001-l/cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "c3118e15ff6bd946",
-      "source": "experiments/bcp02-net-001-l/test_observe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "85fecd9fda6384e2",
-      "source": "experiments/bcp02-net-001-l/test_cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "6bf5eecfa2ae38ef",
-      "source": "experiments/bcp02-net-001-l/test_preflight.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "734bd915eaa8af34",
@@ -7527,11 +7562,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "cbc3295f2355bd95",
       "source": "Связал 53 строки с условиями допуска, 24 хешами вызовов и четырьмя проверяемыми точками. Проверил в памяти пути к транзакциям и квитанциям, события контрактов, порядок, пределы затрат и точность суммы свыше 2⁵³. Прошли 81 тест Python и 6 тестов Node.js.",
       "context": "history.html:text:section/details/p"
@@ -8027,11 +8057,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "160d3a4a4051686d",
-      "source": "experiments/bcp02-net-001-l/test_cycle_l.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "3b8c60c27ae91c88",
       "source": "Исправление a124fba51dddab68d770e67a7f39efd96c29014e касается только тестов. Пределы времени и контрольная сумма NET-001-F сохранены.",
       "context": "history.html:text:details/ul/li"
@@ -8469,16 +8494,6 @@
     {
       "id": "2c1ae93a1d37c801",
       "source": "experiments/bcp02-net-001-l/inclusion.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "8f30daa42bb2a2b2",
-      "source": "experiments/bcp02-net-001-l/state_pipe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "b7e07db39102837a",
-      "source": "experiments/bcp02-net-001-l/pipe_fixture.py",
       "context": "history.html:text:ul/li/a"
     },
     {

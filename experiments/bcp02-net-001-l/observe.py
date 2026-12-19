@@ -61,11 +61,15 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
                 status, = transport.batch([("eth_syncing", [])], 3.0)
             except Reject as err:
                 if reached or elapsed >= 120 or err.code != "STATE_UNAVAILABLE":
+                    if err.code == "STATE_UNAVAILABLE":
+                        emit(dict(tick, event="probe_failed", cause="rpc"))
                     raise
                 emit(dict(tick, event="starting"))
             else:
                 reached = True
-                require(status is False or (type(status) is dict and bool(status)), "STATE_UNAVAILABLE")
+                if status is not False and not (type(status) is dict and bool(status)):
+                    emit(dict(tick, event="probe_failed", cause="invalid_status"))
+                    raise Reject("STATE_UNAVAILABLE")
                 if monotonic()-start >= seconds:
                     break
                 available = status is False
