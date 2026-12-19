@@ -887,6 +887,72 @@ The first sandboxed emulator invocation exited with status 132 before
 producing any answer. A fresh run outside that sandbox completed all three
 targets. The cause of the first exit is unconfirmed.
 
+## Two-port session exercise
+
+A device can now process both ports from complete Ethernet bytes.
+The [standalone contract](link-exercise.md) specifies how to handle
+local events after the enclosing stack checks their origin and policy.
+The [C99 interface](link.h) retains 248 bytes across calls on the
+three measured targets. Applications must serialize calls and supply
+authenticated inputs, one successful-send event per committed send,
+and the correct boot mode. A refusal leaves both ports unchanged.
+
+The [procedure](link-method.md) projects 82 device histories from the
+41 retained loss and delay trials. The [observations](link-observations.md)
+distinguish the 3,989 recorded events from 51 rows for separate controls.
+Native C, Go, Rust and the same C on three emulated CPUs matched every
+decision and state byte. See [measurements and digests](link-results.json)
+and the [review instructions](link-review.md). All participants used
+one operator.
+
+### Recreate the two-port task
+
+Use the repository root with the BCP dependencies, Python 3.13,
+a C99 compiler, Rust 1.96 and Go 1.26. The [exporter](link_kit.py) verifies the
+original evidence before producing the archives. Give only
+`exercise.zip` to an implementer. Keep the matching `review.zip`
+and the first answer. A reviewer needs only Python 3.10 or later
+with the standard library. The following commands include this
+project's implementations for a local control run.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -B -m unittest discover -s "$lab" -p test_links.py -v
+python3 -I -B "$lab/link_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/link.c" "$lab/link_answer.c" "$lab/attempt.c" experiments/wire-001/ipvx.c -o "$out/answer"
+"$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+export IPVX_LINKS_TASK="$out/task/task.bin" IPVX_LINKS_ANSWER="$out/go.bin"
+(cd experiments/interop-001/goreceiver && go test -tags stacklab,links9 -run '^TestRouteNineDeviceLinks$' -count=1 -v .)
+cmp "$out/c.bin" "$out/go.bin"
+rustc --edition 2021 -D warnings "$lab/link_answer.rs" -o "$out/rust"
+"$out/rust" < "$out/task/task.bin" > "$out/rust.bin"
+cmp "$out/c.bin" "$out/rust.bin"
+python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+python3 -I -B "$lab/link_examples.py" "$out/examples.zip"
+```
+
+The optional [examples archive](link-examples.md) lets a reviewer
+compile C and Rust offline outside the repository. Distribute this
+source only after the specification-only comparison.
+
+With the same emulator dependencies as in [the CPU checks](#repeating-the-cpu-checks)
+and a Clang that targets all three architectures, create the CPU
+environment under the new output directory and run the [two-port harness](link_cpu.py).
+
+```sh
+python3 -m venv "$out/cpu-env"
+"$out/cpu-env/bin/python" -m pip install unicorn==2.1.4 pyelftools==0.32 ziglang==0.14.1
+"$out/cpu-env/bin/python" -I -B "$lab/link_cpu.py" "$out/task" "$out/cpu"
+for file in "$out/cpu/"*.bin; do
+  python3 -I -S -B "$out/review/check.py" "$file"
+done
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

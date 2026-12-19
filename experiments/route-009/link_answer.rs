@@ -354,18 +354,29 @@ fn main() -> io::Result<()> {
     let mut profile = [0; 32];
     input.read_exact(&mut task_id)?;
     input.read_exact(&mut profile)?;
-    output.write_all(&task_id)?;
+    let mut first = true;
 
     let mut device = Device::default();
-    let mut frame = Vec::new();
+    let mut buffer = [0; 1514];
     while !input.fill_buf()?.is_empty() {
         let mut header = [0; 4];
         input.read_exact(&mut header)?;
         let [op, arg, high, low] = header;
-        frame.resize(u16::from_be_bytes([high, low]) as usize, 0);
-        input.read_exact(&mut frame)?;
-        let decision = device.event(op, arg, &frame, &profile);
+        let size = u16::from_be_bytes([high, low]) as usize;
+        if size > buffer.len() || (first && (op > 1 || arg > 3 || size != 0)) {
+            return Err(io::Error::from(io::ErrorKind::InvalidData));
+        }
+        let frame = &mut buffer[..size];
+        input.read_exact(frame)?;
+        if first {
+            output.write_all(&task_id)?;
+            first = false;
+        }
+        let decision = device.event(op, arg, frame, &profile);
         output.write_all(&device.snapshot(decision))?;
+    }
+    if first {
+        return Err(io::Error::from(io::ErrorKind::UnexpectedEof));
     }
     output.flush()
 }

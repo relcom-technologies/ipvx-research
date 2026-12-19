@@ -140,6 +140,19 @@ jobs:
           export IPVX_LINKS_TASK="$out/task/task.bin" IPVX_LINKS_ANSWER="$out/go.bin"
           (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9 ./... && go test -tags stacklab,links9 -run '^TestRouteNineDeviceLinks$' -count=1 -v .)
           cmp "$out/c.bin" "$out/go.bin"
+          rustc --edition 2021 -D warnings "$lab/link_answer.rs" -o "$out/rust"
+          "$out/rust" < "$out/task/task.bin" > "$out/rust.bin"
+          cmp "$out/c.bin" "$out/rust.bin"
+          python3 -I -B "$lab/link_examples.py" "$out/examples.zip"
+          python3 -I -S -B - "$lab/link-results.json" "$out/material" <<'PY'
+          from hashlib import sha256
+          import json, pathlib, sys
+          results = json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          for package in ("exercise", "review"):
+              blob = (pathlib.Path(sys.argv[2]) / (package + ".zip")).read_bytes()
+              if sha256(blob).hexdigest() != results[package + "_zip_sha256"]:
+                  sys.exit("Changed two-port archive " + package)
+          PY
           python3 -I -S -B "$out/review/check.py" "$out/go.bin"
   route-009-js:
     runs-on: ubuntu-latest

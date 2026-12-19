@@ -517,7 +517,12 @@ without changing the status of an earlier experiment.
    or between transfers. All 36 trials kept the second attempt's session
    for transit after recovery. The first Go runs exposed a difference
    in refusal reporting. One operator and simulated timing limit this result.
-   Physical and independently authored implementations remain open.
+   The [two-port exercise](../experiments/route-009/README.md#two-port-session-exercise)
+   also covers recovery, route readiness, counters and full Ethernet inputs
+   after caller verification. Native C, Go, Rust and C on three emulated CPUs
+   matched 3,989 projected events and 51 control rows. All implementations
+   share an operator. Physical and independently authored implementations
+   remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.
