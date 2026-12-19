@@ -77,3 +77,38 @@ bytes of handshakes, 796 for the two short returns, 11,620 for fresh
 announcements and 104,650 for the five extra exchanges. These arithmetic
 predictions use the existing two-path recordings. No reboot trial
 contributed to the estimates.
+
+## Mixed run and next comparison
+
+The [first mixed series](rejoin-first.json) at
+`b9da2d6fc4764f3f66528a6d3be8c37d3bad2eae` completed all 144 trials.
+Every implementation restarted 48 times. The controllers observed
+144 exits by SIGKILL and 576 clean exits. All four live workers
+reached readiness. Each restarted worker needed both signed local
+returns. All 2,016 exchanges completed with 72 duplicate deliveries
+after missed receipts and no repeated application write. Every
+early case retained the primary at 6,500,001. In all 72 late cases
+neither endpoint could select a route at that time. All cases sent
+the final two exchanges via the recovered primary in opposite directions.
+
+Public replay in the extracted package verified 42,552 sends with
+51,455,664 recorded bytes and one omitted receive per case. The three
+rotations matched on public traces and declared controller outcomes.
+For each rotation the manifest is SHA-256 of lines of the form
+`HEX  NAME.json` with two spaces, LF and lexicographic filename order.
+Use the exact measured.json digest for the first captures. Randomized
+repetitions have different raw digests.
+
+Next use the same scheduled queue with only one implementation at
+all four positions. First WebAssembly, then JavaScript, then Go. Give
+the supplier reader 48 public recordings per implementation without
+a controller report or rotation prefix. Before each trial verify the
+build, keep the first outcomes and require new test keys across all
+288 cases. Expect the same normalized 48-case public and controller
+digests as the mixed runs. Expect each 48-case group to have 48
+restarts, 192 clean exits, 24 repeated deliveries, 672 completed
+exchanges, 14,184 sends, 17,151,888 bytes and 4,032 public keys.
+Use separate controller summaries to compare live observations.
+Keep all source changes to the task wording, queue and reader distinct
+by package hash. Preserve earlier versions. A single team exercises
+the supplier procedure. Other manufacturers still have to reproduce it.
