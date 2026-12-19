@@ -224,6 +224,12 @@ canonical INTEROP-005 inputs. Earlier Python parsing accepted additional
 text encodings and negative zero. Go could provision uppercase hex
 in the seed. Both readers must refuse these before commissioning.
 
+On 2026-12-19 UTC the [corrected workers and source](https://github.com/relcom-technologies/ipvx-research/tree/a07f135ea5b46200407c53de068b175835ba0f1f/experiments/bootstrap-006)
+passed the additional controls, including reproduction of the single
+source rollback limitation. Replaying the original BOOTSTRAP-006 runs
+and [INTEROP-005](../interop-005/README.md) with that revision reproduced
+both result digests byte for byte.
+
 ## Reproduction
 
 Use a private working directory on macOS or Linux with the same

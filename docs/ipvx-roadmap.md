@@ -110,7 +110,17 @@ were missing. Repeated delivery of a conflict blocked the port even
 after a further restart. Two extra source exits per reader recovered
 the same way. All application queries must pass through the trusted
 source. Direct access to an out-of-date receiver can expose old state.
+The [additional controls](../experiments/bootstrap-006/README.md#follow-up-controls)
+require a fresh channel after timeout and preserve time during a backlog.
+Restoring only the source to a snapshot taken before an unsent conflict
+can still erase that conflict. An independent record is needed to detect it.
 The source and the Ethernet actors have not yet been integrated.
+
+[INTEROP-005](../experiments/interop-005/README.md) supplies 24 receiver
+histories across 68 process sessions. Both local readers matched all
+256 commands, including 16 interruptions. A retry of a committed decision
+can return its receipt even when a fresh identity query must fail.
+Local comparison does not establish independent implementation.
 
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can
@@ -282,7 +292,7 @@ without changing the status of an earlier experiment.
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
-   separates four public exercises from implementation code and completed answers.
+   separates five public exercises from implementation code and completed answers.
    A vendor can run them without an account, access to the project lab, a
    Relcom-issued secret or a proprietary SDK.
 3. Public procedures to bootstrap an independent registry and trust roots,

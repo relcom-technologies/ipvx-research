@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile, ZIP_STORED
 
 from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, LINK, LINK_DIGEST, PORT,
-                           PORT_DIGEST, package, write_new)
+                           PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, package, write_new)
 from kit import ROOT, encode, materials
 
 
@@ -27,7 +27,10 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 69)
+            self.assertEqual(len(set(z.namelist())), 73)
+            self.assertIn("experiments/bootstrap-006/README.md", z.namelist())
+            self.assertFalse(any(name.startswith("experiments/bootstrap-006/evidence/")
+                                 for name in z.namelist()))
             self.assertIn("experiments/bootstrap-005/README.md", z.namelist())
             self.assertFalse(any(name.startswith("experiments/bootstrap-005/evidence/")
                                  for name in z.namelist()))
@@ -69,6 +72,22 @@ class PublicInputs(unittest.TestCase):
                                for p in z.namelist() if p != "SHA256SUMS.txt")
             self.assertEqual(z.read("SHA256SUMS.txt").decode(), manifest)
             self.assertIn(self.sha, z.read("START.md").decode())
+            self.assertEqual(sha256(z.read(RECOVERY)).hexdigest(), RECOVERY_DIGEST)
+            recovery = json.loads(z.read("recovery-answer-template.json"))
+            self.assertEqual(recovery["request_sha256"], RECOVERY_DIGEST)
+            self.assertEqual(len(recovery["answers"]), 24)
+            count = exits = 0
+            for case, template in zip(json.loads(z.read(RECOVERY))["cases"], recovery["answers"], strict=True):
+                self.assertEqual(case["id"], template["id"])
+                for session, blank in zip(case["sessions"], template["sessions"], strict=True):
+                    for cmd, reply in zip(session, blank, strict=True):
+                        if cmd["stop"]:
+                            self.assertEqual(reply, {"exit": 0})
+                            exits += 1
+                        else:
+                            self.assertEqual(reply, dict(code="", head="", seq=0, tail="", decision=""))
+                        count += 1
+            self.assertEqual((count, exits), (256, 16))
             self.assertEqual(sha256(z.read(PORT)).hexdigest(), PORT_DIGEST)
             cases = json.loads(z.read(PORT))["cases"]
             self.assertEqual(len(cases), 40)
@@ -92,6 +111,8 @@ class PublicInputs(unittest.TestCase):
                     self.assertEqual(row, dict(id=i, code="", **dict.fromkeys(fields, "")))
 
     def test_changed_input_or_revision(self):
+        with self.assertRaises(ValueError):
+            package(self.sha, lambda p:self.read(p)+(b" " if p==RECOVERY else b""), self.raw)
         with self.assertRaises(ValueError):
             package(self.sha, lambda p:self.read(p)+(b" " if p==PORT else b""), self.raw)
         def changed(path):

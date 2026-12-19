@@ -20,9 +20,9 @@ Relcom service is required. Do not send traffic to a public network.
 This extract deliberately omits executable implementations, comparators
 and completed answer files. Some notes discuss expected outcomes and the
 N29 correction. Source links outside the extract and reviewer commands
-are included for provenance. The four inputs below are ready to use.
+are included for provenance. The five inputs below are ready to use.
 
-## Four separate comparisons
+## Five separate comparisons
 
 1. Read the Inputs and Outputs sections of [INTEROP-001](experiments/interop-001/README.md).
    Process [request.json](request.json) in case order, restoring initial
@@ -46,11 +46,17 @@ are included for provenance. The four inputs below are ready to use.
    [40 port histories](experiments/interop-004/cases.json). Complete
    [port-answer-template.json](port-answer-template.json) as `port-answer.json`.
    Preserve the order of the 232 steps. Report how you handled restarts.
+5. Use [INTEROP-005](experiments/interop-005/README.md) to check
+   [24 delivery histories](experiments/interop-005/cases.json) with
+   [local receipts](experiments/bootstrap-006/README.md#local-contract).
+   Complete [recovery-answer-template.json](recovery-answer-template.json)
+   as `recovery-answer.json`. Use a disposable test harness for the
+   interruptions. Never expose a process stop command on the network.
 
 Keep the input digest, field set and order of each response. Record all
 initial answer digests and complete [evidence.md](evidence.md) before
 comparison. Preserve the first failure and record later fixes separately.
-Keep the four scores separate. Record independent authorship separately.
+Keep the five scores separate. Document who wrote the implementation.
 
 ## Further experiments
 
@@ -74,7 +80,7 @@ Try [STACK-010](experiments/stack-010/README.md#equipment-exercise)
 on recorded Ethernet traffic. It includes two successful transfers
 and a split between two trust groups. The four IXP3 files are public
 test configurations. The captures contain no private keys or plaintext
-files. Keep the results separate from the four scored exercises.
+files. Keep the results separate from the five scored exercises.
 
 The [handover exercise](experiments/stack-011/README.md#equipment-exercise)
 includes two transfers with a change of witnesses. Pin local.bin and
@@ -85,7 +91,7 @@ cover identical checkpoint bodies.
 The [optional readiness proposal](experiments/compact-003/README.md)
 includes [seven signed examples](experiments/compact-003/examples.json).
 Use these to test the transition from full frames to compact records.
-Readiness is a separate offline experiment outside the four scored inputs.
+Readiness is a separate offline experiment outside the five scored inputs.
 For the mixed-version Ethernet procedure and results see
 [COMPACT-004](experiments/compact-004/README.md). Its test EtherTypes
 are confined to a disconnected lab.

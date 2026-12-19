@@ -15,6 +15,7 @@ on:
       - 'experiments/interop-002/**'
       - 'experiments/interop-003/**'
       - 'experiments/interop-004/**'
+      - 'experiments/interop-005/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -80,6 +81,16 @@ jobs:
           cmp "$out/run.log" "$lab/evidence/run.log"
           for worker in python go; do
             cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+          done
+      - name: Check the portable receiver histories in separate processes
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../interop-005
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/replay.py" "$out/answers"
+          for worker in python go; do
+            cmp "$out/answers/$worker.json" "$lab/oracle.json"
           done
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |

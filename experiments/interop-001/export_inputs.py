@@ -1,4 +1,4 @@
-"""Export four public exercises and implementation notes from HEAD."""
+"""Export five public exercises and implementation notes from HEAD."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -19,7 +19,11 @@ LINK = "experiments/interop-003/cases.json"
 LINK_DIGEST = "e2a1b0d1e7f9e510f37dd9907d121def9a96201137634cac571c3ddb3a0f70d9"
 PORT = "experiments/interop-004/cases.json"
 PORT_DIGEST = "2aff4c155703a4716409352bc1abfdb344a4ac4aeaa6ef07fe01c82816cca1df"
+RECOVERY = "experiments/interop-005/cases.json"
+RECOVERY_DIGEST = "68cea2a357de6a943b041836b50476c0c3274a41e5fe1e09ccbc263eec9da0d2"
 NOTES = (
+    "experiments/interop-005/README.md",
+    "experiments/bootstrap-006/README.md",
     "experiments/interop-004/README.md",
     "experiments/bootstrap-005/README.md",
     "docs/ipvx-roadmap.md",
@@ -61,6 +65,12 @@ def blank(raw, digest, count):
     for i, case in enumerate(cases, 1):
         if type(case["id"]) is not int or case["id"] != i:
             raise ValueError("case order")
+        if digest == RECOVERY_DIGEST:
+            sessions = [[dict(exit=0) if step["stop"] else
+                         dict(code="", head="", seq=0, tail="", decision="")
+                         for step in group] for group in case["sessions"]]
+            rows.append(dict(id=i, sessions=sessions))
+            continue
         if digest == PORT_DIGEST:
             steps = [dict(code="", head="") for _ in case["events"]]
             rows.append(dict(id=i, steps=steps))
@@ -96,6 +106,8 @@ def package(revision, read, request):
     files["link-answer-template.json"] = blank(files[LINK], LINK_DIGEST, 96)
     files[PORT] = read(PORT)
     files["port-answer-template.json"] = blank(files[PORT], PORT_DIGEST, 40)
+    files[RECOVERY] = read(RECOVERY)
+    files["recovery-answer-template.json"] = blank(files[RECOVERY], RECOVERY_DIGEST, 24)
     files["SHA256SUMS.txt"] = "".join(
         f"{sha256(raw).hexdigest()}  {path}\n" for path, raw in sorted(files.items())
     ).encode()

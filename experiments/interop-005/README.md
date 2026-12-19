@@ -80,3 +80,13 @@ for worker in python go; do
   cmp "$out/answers/$worker.json" "$lab/oracle.json"
 done
 ```
+
+## Local results
+
+On 2026-12-19 UTC the two reference workers processed the
+[fixed matrix and expected paths](https://github.com/relcom-technologies/ipvx-research/tree/9285f6db468c2df8c2e9f7ae3e1480448255a689/experiments/interop-005)
+on macOS ARM64. Each matched all 24 histories. The two canonical response
+files were byte-identical to the review key, SHA-256
+`217793dda645bde0b328e327e33779eacfe4efe158eedfdad4e919dc74c74691`.
+Both programs share authorship and a laboratory operator. Independent
+implementation, physical failure and production forwarding remain open.
