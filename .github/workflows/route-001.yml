@@ -4,6 +4,7 @@ on:
     paths:
       - 'experiments/route-001/**'
       - 'experiments/route-002/**'
+      - 'experiments/route-003/**'
       - 'experiments/compact-001/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
@@ -58,6 +59,7 @@ jobs:
       - run: python3 -m pip install -r adapters/bcp02/requirements.lock
       - run: python3 -B -m unittest discover -s experiments/route-001 -v
       - run: python3 -B -m unittest discover -s experiments/route-002 -v
+      - run: python3 -B -m unittest discover -s experiments/route-003 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v

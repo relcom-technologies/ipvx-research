@@ -60,6 +60,13 @@ Keep the five scores separate. Document who wrote the implementation.
 
 ## Further experiments
 
+Replay the two [ROUTE-003](experiments/route-003/README.md) captures
+with the [test registry and schedule](experiments/route-003/evidence/inputs.json).
+Use [direction A](experiments/route-003/evidence/a/transfer.pcap), then
+[direction B](experiments/route-003/evidence/b/transfer.pcap).
+Record the choices among twelve paths and show which change stops
+the last eligible path. The exercise adds no score.
+
 After freezing the original port answer, apply the same procedure to the
 [96 additional port histories](experiments/interop-006/cases.json).
 Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of

@@ -293,6 +293,15 @@ it at 3,584 bytes and the relay refused all eight queued packets.
 The issuer controlled when the update arrived. Network-wide revocation
 delay remains unmeasured.
 
+[ROUTE-003](../experiments/route-003/README.md) used 42 logical nodes on
+52 virtual Ethernet links. Both directions learned twelve seven-hop paths.
+After a controlled cut at both ends of the preferred group, each sender
+received the backup receipt within 7.5 ms of carrier confirmation. Six
+successive changes of synthetic transit rights removed all remaining
+paths. A separate control under the original permissions could still
+select a path. All actors shared a host, one event loop and an operator.
+No independent domains, route aggregation or wide-area timing were tested.
+
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
 retries and peak process RSS below 24 MB. Encryption, failover and transport
