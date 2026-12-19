@@ -1,8 +1,10 @@
 from base64 import b64decode
+from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+from struct import unpack_from
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -263,12 +265,72 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual({name for name in z.namelist() if name.startswith(root)}, inputs | captures)
         return captures
 
+    def check_route_capture(self, raw, frames, links, wave, deliveries):
+        self.assertEqual(raw[:24], bytes.fromhex("d4c3b2a1020004000000000000000000ffff000001000000"))
+        self.assertIs(type(frames), list)
+        last, sent, kinds = (0, 0), {}, Counter()
+        offset = 24
+        for row in frames:
+            self.assertIs(type(row), list)
+            self.assertEqual(len(row), 4)
+            self.assertTrue(all(type(v) is int for v in row))
+            a, b, tx, rx = row
+            self.assertIn((a, b), links)
+            self.assertTrue(sent.get((a, b), 0) <= tx <= rx < 18_400_000)
+            self.assertLessEqual(last, (rx, b))
+            sent[a, b], last = tx, (rx, b)
+            self.assertLessEqual(offset+16, len(raw))
+            sec, usec, size, original = unpack_from("<IIII", raw, offset)
+            self.assertEqual((sec-2_000_000_000, usec), divmod(rx, 1_000_000))
+            self.assertTrue(21 <= size == original <= 1514)
+            frame = raw[offset+16:offset+16+size]
+            self.assertEqual(len(frame), size)
+            kind = frame[20]
+            target = b"\xff"*6 if kind == 1 else bytes([2, 0, 0, 0, 0, b])
+            self.assertEqual(frame[:14], target+bytes([2, 0, 0, 0, 0, a, 136, 181]))
+            kinds[kind] += 1
+            offset += 16+size
+        self.assertEqual(offset, len(raw))
+        self.assertEqual(kinds, {1: 52, 2: 52, 3: 52, 4: 272+wave, 5: 7*deliveries, 6: 7*deliveries})
+
+    def check_route_inputs(self, z, schedules):
+        root = "experiments/route-005/"
+        links = {(r["source"], r["destination"]) for r in json.loads(schedules)["edges"]}
+        files, captures, seen = {root+"README.md"}, set(), set()
+        for mode, wave, deliveries in (("full", 136, 6), ("primary", 97, 6), ("both", 58, 4)):
+            folder = root+"evidence/"+mode+"/"
+            setup, capture, index = (folder+n for n in ("bootstrap.json", "frames.pcap", "inputs.json"))
+            files.update((setup, index))
+            captures.add(capture)
+            roster = json.loads(z.read(setup), object_pairs_hook=unique)
+            self.assertEqual(set(roster), {"schema", "mode", "roster"})
+            self.assertEqual((roster["schema"], roster["mode"]), ("ROUTE-005/setup/1", mode))
+            self.assertIs(type(roster["roster"]), list)
+            self.assertEqual(len(roster["roster"]), 42)
+            for pair in roster["roster"]:
+                self.assertIs(type(pair), list)
+                self.assertEqual(len(pair), 2)
+                for key in pair:
+                    self.assertRegex(key, r"^[0-9a-f]{64}\Z")
+                    self.assertNotEqual(key, "00"*32)
+                    self.assertNotIn(key, seen)
+                    seen.add(key)
+            data = json.loads(z.read(index), object_pairs_hook=unique)
+            self.assertEqual(set(data), {"schema", "mode", "setup_sha256", "capture_sha256", "frames"})
+            self.assertEqual((data["schema"], data["mode"]), ("ROUTE-005/input/1", mode))
+            wire = z.read(capture)
+            self.assertEqual(data["setup_sha256"], sha256(z.read(setup)).hexdigest())
+            self.assertEqual(data["capture_sha256"], sha256(wire).hexdigest())
+            self.check_route_capture(wire, data["frames"], links, wave, deliveries)
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)}, files | captures)
+        return captures
+
     def test_exact_inputs_and_empty_forms(self):
         blob = package(self.sha, self.read, self.raw)
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 196)
+            self.assertEqual(len(set(z.namelist())), 206)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-007/")},
                              {"experiments/interop-007/relay.md", TRANSIT})
             self.assertEqual(sha256(z.read(TRANSIT)).hexdigest(), TRANSIT_DIGEST)
@@ -328,6 +390,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertEqual(sha256(z.read(name)).hexdigest(), trial["sha256"])
                 self.assertEqual(len(trial["observed_us"]), count)
                 captures.add(name)
+            captures.update(self.check_route_inputs(z, schedules))
             captures.update(self.check_bulk_inputs(z, schedules))
             captures.update(self.check_recovery_inputs(z, schedules))
             captures.update(self.check_withdrawal_inputs(z, schedules))

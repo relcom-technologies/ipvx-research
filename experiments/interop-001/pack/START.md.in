@@ -73,8 +73,37 @@ captures with a silent relay. Check the last visible hop, the retry
 deadline, the absence of shared transit nodes and the number of unique
 deliveries. Report a missed request and a missed receipt separately.
 
-For [STREAM-002](experiments/stream-002/README.md), use the same initial
-registry. The [input file](experiments/stream-002/evidence/inputs.json)
+Use fresh public identities for each [ROUTE-005](experiments/route-005/README.md)
+capture. Check [full](experiments/route-005/evidence/full/inputs.json),
+[primary](experiments/route-005/evidence/primary/inputs.json) and
+[both](experiments/route-005/evidence/both/inputs.json) in separate sessions.
+
+1. For each index verify `setup_sha256` over the adjacent `bootstrap.json`
+   and `capture_sha256` over `frames.pcap`. The two JSON files must agree
+   on `mode`. Replace the initial ROUTE-003 node keys with the 42 pairs
+   in `roster`, in node order 1 through 42. Each pair holds Ed25519 and
+   X25519 public keys as lowercase hex. Ignore ROUTE-003 key seeds and
+   updates. Recompute the initial checkpoint from these modified tables
+   as in [STREAM-004](experiments/stream-004/README.md#state-and-issuance).
+   Keep both registry views at this checkpoint.
+2. Pair each row of `frames` with one Ethernet PCAP record, in file order.
+   The fields are sender, receiver, transmit time and receive time. Both
+   times count microseconds since the common start. PCAP timestamps use
+   the receive time plus 2,000,000,000 seconds. Preserve ties in file order.
+   Use the indicated receiver even for broadcast. Reconstruct each node's
+   state using its local event times. Check handshake transcripts,
+   signatures, sequences, route extensions and immutable packet bytes.
+3. Before reading the reported outcomes, derive the candidate sets in
+   both directions at each scheduled attempt. Apply the local age limit
+   separately from the advertised expiry. Compare your predicted paths
+   with the DATA and receipt hops. Record the last usable advertisements
+   and the first missing export on each affected branch. Silence alone
+   cannot prove an explicit refusal. The kit omits private keys, signed
+   worker logs and supervisor verdicts. Distinguish your predictions from
+   local decisions and plaintext deliveries a capture alone cannot prove.
+
+For [STREAM-002](experiments/stream-002/README.md), restore the original
+ROUTE-003 registry. The [input file](experiments/stream-002/evidence/inputs.json)
 pairs four control captures with bulk frames grouped by receiving node.
 Check both route openings and each renewal before using a grant.
 Authenticate the packets and locate the first batch retried on the

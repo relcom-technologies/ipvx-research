@@ -48,6 +48,10 @@ NOTES = (
     "experiments/stream-002/evidence/inputs.json",
     *("experiments/stream-002/evidence/"+case+"/control.pcap"
       for case in ("a-40961", "b-40961", "a-1000000000", "b-1000000000")),
+    "experiments/route-005/README.md",
+    *(f"experiments/route-005/evidence/{mode}/{name}"
+      for mode in ("full", "primary", "both")
+      for name in ("bootstrap.json", "frames.pcap", "inputs.json")),
     "experiments/route-004/README.md",
     "experiments/route-004/evidence/inputs.json",
     *("experiments/route-004/evidence/"+case+"/transfer.pcap"

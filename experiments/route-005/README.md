@@ -88,3 +88,74 @@ connections. One time base for measurement, with synthetic UTC second
 Stop on the first discrepancy. Retain the failed evidence and publish
 a revised procedure in the working branch before retrying. Do not
 replace a missing observation with a planned result.
+
+## Evidence format and replay
+
+Work from the repository root with the BCP Python dependencies installed.
+The public exercise uses the [ROUTE-003](../route-003/README.md)
+topology and [STREAM-004 state encoding](../stream-004/README.md#state-and-issuance).
+Replace only the signing and encryption keys, in node order 1 through 42,
+with the lowercase hexadecimal pairs in each `bootstrap.json`. Recompute
+the state root and checkpoint. The portal and registry are unnecessary.
+
+Each `inputs.json` binds the raw bootstrap and PCAP bytes by SHA-256.
+In PCAP order its rows are `[sender, receiver, tx_us, rx_us]`, measured
+locally before socket send and after socket receive on the common host
+clock. The PCAP contains the bytes observed on a separate socket at the
+receiving port. Its timestamps come from the **worker receive logs**,
+ordered by time, receiving node, then local event position. Timestamps
+are synthetic UTC with microsecond resolution. Preserve ties. The
+passive socket supplies no independent latency measurement.
+
+The full log for node N is `node-N.json`. To verify its Ed25519 signature
+remove the signature member, sort object keys, encode compact ASCII JSON
+with no trailing newline and prepend the ASCII string
+`IPvX/ROUTE-005/report` followed by one zero byte. The files on disk have
+one final LF. Each event starts with microseconds since the common origin.
+The remaining fields in order are as follows.
+
+| Event | Fields |
+| --- | --- |
+| tx, rx | neighbour, SHA-256 of Ethernet frame |
+| omit | intended recipient, SHA-256 of received advertisement |
+| choose | zero-based attempt, frame kind, path, cost, unique candidate count |
+| deliver | zero-based attempt, frame kind, plaintext SHA-256, local disposition |
+
+An empty choice with cost and count both zero records a refusal. The
+supervisor records physical interface counters and process lifecycle
+separately. Its file hashes allow consistency checks within the evidence.
+The trusted public roster and supervisor originate from the same lab.
+The signed event logs and supervisor records stay with the reviewer.
+
+```sh
+set -eu
+lab=experiments/route-005
+python3 -B -m unittest discover -s "$lab" -v
+for mode in full primary both; do
+  python3 -I -B "$lab/audit_routes.py" "$lab/evidence/$mode" "$mode"
+done
+(cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -run '^TestEthernetRouteFive -v .)
+```
+
+The [first observations](results.md) are for review after recording
+predictions. For a fresh measurement, prepare the same image as in
+ROUTE-003. The build may need package repositories. The experiments
+use only that local image, without external networking. Use a disposable
+Linux Docker environment. Keep the output directory including any
+partial archive on failure. Each startup creates new key pairs.
+
+```sh
+set -eu
+lab=experiments/route-005
+out=$(mktemp -d)
+mkdir "$out/build"
+COPYFILE_DISABLE=1 tar -cf - experiments/wire-001/ipvx.c experiments/wire-001/ipvx.h \
+  experiments/wire-001/capture.c bcp/requirements.lock | tar xf - -C "$out/build"
+cp experiments/stack-002/ethernet.Dockerfile "$out/build/Dockerfile"
+image=$(docker build --platform linux/arm64 --quiet "$out/build")
+for mode in full primary both; do
+  bash "$lab/capture.sh" "$image" "$out" "$mode"
+  python3 -I -S -B "$lab/unpack.py" "$out/$mode.tar" "$out/$mode"
+  python3 -I -B "$lab/audit_routes.py" "$out/$mode" "$mode" --write-inputs
+done
+```

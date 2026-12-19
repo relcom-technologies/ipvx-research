@@ -32,6 +32,13 @@ are selected explicitly from the Git commit. The generated BCP and NAME
 request and the committed inputs must match their pinned digests.
 Stored ZIP entries have fixed order, metadata and timestamps.
 
+The 206 files include an unscored [ROUTE-005](../route-005/README.md)
+exercise. For each of three independent resets the kit supplies the
+public roster, a capture and the transmission and reception times.
+Reconstruct routing from signed frames and record the first predictions
+before consulting the full worker reports. Captures alone cannot prove
+local refusals, successful decryption or independent operation.
+
 Keep the reference source, comparison tools and answers with the reviewer.
 The exercises are open book. Some historical explanations mention
 specific expected results. Independent authorship must be documented
