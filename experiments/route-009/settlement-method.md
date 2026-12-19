@@ -81,3 +81,103 @@ implementation. Verify public signed recordings separately. Repeat with
 fresh packet IDs. This is one project operator. A replay can check
 the signed encrypted bytes and model the local reports. Actual plaintext,
 writes, install times and clocks still require local evidence.
+
+## Results from the first two series
+
+Method and client instructions at `2408509568c5f26ba0d07d1ab2f073da6eff27d9`.
+The sender, queue, reader of signed frames and C99 source were fixed
+at `1c5d92f7cd22ca3d69c8ab318af83160684fe018`. The [first run](settlement-first.json)
+used that revision. The repeat used its temporary combination with
+#92 at `6324a3353dca881e820c2ae90131d221d508bf54`. The local EVM reproduced the pinned
+contract input and the preceding 32 contract cases. The
+[public review](settlement_review.py) and [checks](test_settlement.py)
+are at `00aaa8a5dc3e860ace62f049b626a8d26842e68d`.
+
+### What the client knew
+
+Counts below are per series. The 160 trials represent 152 different
+combinations of source, return timing, phase and registry update.
+When both X replies are lost, either choice of first branch gives
+the same schedule. Those eight pairs were retained as specified.
+Different schedules can give the same visible client inputs.
+
+| Final state for X | First reply | Completion | Trials |
+| --- | --- | --- | ---: |
+| COMPLETED | On time | On time | 48 |
+| COMPLETED | On time | Late | 4 |
+| COMPLETED | Late | Late | 46 |
+| ACCEPTED | On time | Unobserved | 12 |
+| ACCEPTED | Late | Unobserved | 10 |
+| UNKNOWN | Unobserved | Unobserved | 40 |
+
+Of 64 timely X first replies, 48 established completion by the limit.
+Another 56 X first replies arrived late. All 32 timely B replies
+selected B for Y. The remaining 128 Y requests used P. In the 80
+enrollment controls Y completed on time. In the 80 withdrawals Y's
+receipt reached a sender that could no longer accept it and Y ended
+UNKNOWN. The recipient had recorded Y in all 160 cases.
+
+* In 32 trials, 36 authorized receipts for X arrived while Y was
+  waiting. All 36 left Y active. Another 20 arrived after Y completed.
+  None changed Y's result. The second command was explicit even though
+  X and Y had identical 208-byte payloads and request hashes.
+* Case 3 accepted X at 1,999,999 µs. Y completed at 2,500,000 µs.
+  X then completed at 2,750,000 µs. X kept its timely first response
+  and recorded a late completion.
+* In case 59 the retry completed X one microsecond after the deadline.
+  An older ACCEPTED for X arrived at 2,400,000 µs while Y waited.
+  X remained completed late. Y completed on its own receipt.
+* In case 60 the same earlier completion survived a subsequent local
+  withdrawal. The two remaining arrivals were refused. Y remained
+  in WAIT at 4,100,000 µs and became UNKNOWN one microsecond later.
+
+### Observations and reproducibility
+
+Each series sent 22,400 frames (19,897,920 Ethernet bytes).
+Of 480 final receipt hops, 112 had no arrival, 136 were refused and
+232 produced a receipt event. All 160 second deliveries of X were
+classified DUPLICATE. The application appended exactly 320 blocks
+in memory, one per explicit ID, and the recipient journals agreed.
+Expiry itself never triggered a transmission. The single X retry
+retained its original ID, bytes and deadline.
+
+A separate context of this assistant used only the task and events.
+The [C99 implementation](settlement.c) built on Darwin arm64 with
+Apple Clang 21.0.0. Its [first answer](settlement-first.txt) was
+retained before comparison. All 2,312 rows (87,362 bytes) matched
+both participant runs and the reader's separate reconstruction from
+event prefixes. The C program assumes well-formed LF input, timestamps
+fitting unsigned long long and the canonical decimal fields in the
+exercise. It models only the sender's reporting interface.
+
+| SHA-256 input | Value |
+| --- | --- |
+| First recording manifest | `6b1f66f4323d87d907447f964fbd16c9141453102c401d32957cd85b2d551681` |
+| Repeat recording manifest | `afcbafe55f4465799db4b698754dbf3bf60cd8ebf513204adda023a7b69a7347` |
+| Normalized public sends | `afbe4d825fc923a3811a47cb2524b0c0eceb6582f2266d72d180956d25d7707c` |
+| Device events | `ce79d905e999cfb2edf50f27a2e0ff9b2f0f256165907c6632ddce20f14f7671` |
+| Frozen answer | `451dea6ef000f3ba19cc3fdf9746fb35d0b69041427ff8fd13a58c1784e6b2b8` |
+
+The [consistency checks](settlement_controls.py) on copies of case 59
+detected changes to the installation time, write count, arrival time,
+request label, active slot, timing label, frame count and file structure.
+
+### Limits
+
+The [client](settlement.py) uses a single ordered clock and two retained
+records. It reads a verified phase from the local journal under the
+same lock as the BCP core. The first and completion times depend on the
+ordered callbacks. The journal stores the strongest phase and result
+hash. It cannot recover those times after a restart. No crash, lost
+application callback, interrupted write or unbounded queue was tested.
+The in-memory append and the journal are separate operations. The
+experiment makes no exactly-once guarantee across interruption.
+
+This scheduled comparison deliberately delivers all DATA transmissions.
+Its figures are not estimates of network loss or real registry delay.
+The original 176 unconfirmed requests remain a separate observation.
+The [signed-frame reader](settlement_wire.py) checks identities, packet
+bindings, path selection and grants under declared observations. It
+models plaintext and journal effects using test inputs. A capture alone
+cannot prove the phase, actual write, clock or installation. One operator
+performed all runs. External implementation and acceptance remain open.

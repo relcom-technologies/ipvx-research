@@ -2083,6 +2083,60 @@ python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
 python3 -IB "$lab/propagation_controls.py" "$out/records"
 ```
 
+## Late receipts and a new request
+
+The proposed [client report](settlement-exercise.md) distinguishes
+a timely first reply, completion and the current transmission. In
+[160 trials](settlement-method.md) the two application commands carried
+identical bytes and different message IDs. The 36 old replies received
+while the new request waited all left its slot intact. All 160 retries
+produced a duplicate delivery decision, with no second write for that ID.
+There were 64 timely first replies to X and 48 timely completions of X.
+Two project implementations agreed on every report. Timing and local
+policy changes were scheduled. Restart and durable application recovery
+are open.
+
+### Give another team the client exercise
+
+Send only `exercise.zip` from the [builder](settlement_kit.py).
+It contains the description, 2,312 local events and their inventory.
+Keep the first answer, target and implementation details before sharing
+the [review instructions](settlement-tools.md). Compare data only.
+The implementer needs no project code, account or access to a registry.
+
+| Archive | SHA-256 at `00aaa8a5` |
+| --- | --- |
+| exercise.zip | `87bc47d05e82fabd961e574f3f784e2247dab523dcca4a3ff3e529f24f0f11ef` |
+| review.zip | `c546fced2ec30b95eeeebe28a5d77787ff91f9d455ec76cf126fb6f063708356` |
+| reader.zip | `462660764b9681d8b4654e452131d5efc63672e3935cf294a62746d2f172d076` |
+
+With #92 at `6324a3353dca881e820c2ae90131d221d508bf54` the first two archives
+were identical. Only `experiments/route-001/select_path.py` and the
+reader inventory changed. That reader had SHA-256
+`208de8c6e59220e38c10a6700dbdb860a67d3805eeee4f75c7bd82259ccb9a1c`.
+
+### Reproduce the client comparison
+
+Use Python 3.13 with the locked BCP environment, Node.js 22, a C99
+compiler and shasum. Run from the checkout root. Install contract
+dependencies once before the offline steps. The [check script](settlement_check.sh)
+builds the three handoffs, runs the participant trial and verifies
+the signed records using the separate reader.
+
+```sh
+set -eu
+umask 077
+ulimit -c 0
+out=$(mktemp -d)
+lab=experiments/route-009
+(cd contracts/bcp02 && npm ci --ignore-scripts --no-audit --no-fund)
+python3 -IB "$lab/grant_evm.py" "$out/evm"
+cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
+sh "$lab/settlement_check.sh" "$out/evm/effective.json" "$out/client"
+python3 -IB "$lab/settlement_run.py" "$out/evm/effective.json" "$out/repeat"
+python3 -IB "$out/client/reader/$lab/settlement_review.py" "$out/client/records" "$out/repeat"
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

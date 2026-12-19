@@ -591,6 +591,12 @@ without changing the status of an earlier experiment.
    matched the signed trials on all 512 rows in C99. The first attempt
    used only the description and timing table. This is still one operator.
    Live state distribution delays and external implementation remain open.
+   The [two-request client](../experiments/route-009/README.md#late-receipts-and-a-new-request)
+   reported acceptance and completion separately. Across 160 scheduled
+   trials, 36 old replies arrived while another ID with identical data
+   was waiting. All left the new request active. The first C99 answer
+   matched 2,312 local reports. The experiment used two in-memory records
+   per flow. It leaves recovery after an interrupted write open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from
    implementation code and completed answers.
