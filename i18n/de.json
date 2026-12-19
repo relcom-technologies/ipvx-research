@@ -4035,5 +4035,14 @@
   "c19a150e8f0b78a4": "experiments/stream-003/evidence/inputs.json",
   "2f068823da574f8e": "experiments/stream-003/evidence/a-1000000000-prefix7/report.json",
   "e1d943a113ffedf4": "experiments/stream-003/evidence/b-1000000000-final/report.json",
-  "83ed344445708b18": "Lauf 8049e929ded2953f0750331ddc6ed4f6e3f25d31, Prüfung 4df882e1f356f65df7d7e1d18c700c49716b07b3. Ein Betreiber und ein Team. Gemeinsame Steuerung, Zwischenknoten und Testregister. Die Aufzeichnungen decken nur 33.280 Byte jeder großen Datei direkt ab. Parallele Datenströme, Neustart des Empfängers und unabhängige Implementierungen sind noch zu prüfen."
+  "83ed344445708b18": "Lauf 8049e929ded2953f0750331ddc6ed4f6e3f25d31, Prüfung 4df882e1f356f65df7d7e1d18c700c49716b07b3. Ein Betreiber und ein Team. Gemeinsame Steuerung, Zwischenknoten und Testregister. Die Aufzeichnungen decken nur 33.280 Byte jeder großen Datei direkt ab. Parallele Datenströme, Neustart des Empfängers und unabhängige Implementierungen sind noch zu prüfen.",
+  "6e2ac245c7788ec6": "255 Einträge bis HX-0255 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "6b1cc847bf147878": "492,9 KiB · 12 Dateien",
+  "2527ecdf2d76f3ad": "HX-0255 · Ablehnung einer Verlängerung nach Ablauf der Freigabe",
+  "d521873c13ec48b0": "Ich fand einen Unterschied zwischen Go und Python bei verspäteten Verlängerungen. Für 83 Verlängerungen aus den Aufzeichnungen von STREAM-003 prüfte ich je drei Ankunftszeiten. Die frühere Go-Prüfung akzeptierte 166 verspätete Fälle. Nach der Korrektur akzeptieren beide Programme die 83 Fälle eine Mikrosekunde vor Ablauf und lehnen alle Fälle bei oder nach Ablauf ab.",
+  "e4182bb460e02cbb": "Eine rechtzeitige Prüfung in der Steuerung garantiert nicht, dass der Prozess die Nachricht rechtzeitig aus der Warteschlange liest. Go prüft nun bei der Verarbeitung auch die vorherige Frist. Ein gesonderter Test unter Linux ARM64 lehnte eine verspätete Verlängerung für den Hauptweg ab und ließ beide Fristen unverändert.",
+  "dd64cd769d8919bf": "experiments/stream-002/grant.go",
+  "e5e545b71ec3c757": "experiments/stream-002/grant_test.go",
+  "7103dc68980f2f02": "experiments/stream-002/grant_linux_test.go",
+  "b9ae7e993038b8ce": "Korrektur 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Die Verzögerungen wurden bei der Wiedergabe eingefügt. Alle 107 ursprünglichen Freigaben waren laut Uhr der Steuerung rechtzeitig. Die Lesezeitpunkte der einzelnen Prozesse wurden nicht erfasst. Die Netzversuche in HX-0254 verwendeten die frühere Go-Version."
 }

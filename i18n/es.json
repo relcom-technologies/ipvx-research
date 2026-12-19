@@ -4035,5 +4035,14 @@
   "c19a150e8f0b78a4": "experiments/stream-003/evidence/inputs.json",
   "2f068823da574f8e": "experiments/stream-003/evidence/a-1000000000-prefix7/report.json",
   "e1d943a113ffedf4": "experiments/stream-003/evidence/b-1000000000-final/report.json",
-  "83ed344445708b18": "Ejecución 8049e929ded2953f0750331ddc6ed4f6e3f25d31, verificación 4df882e1f356f65df7d7e1d18c700c49716b07b3. Un operador y un equipo. Controlador, nodos intermedios y registro de prueba compartidos. Las capturas solo cubren directamente 33 280 bytes de cada archivo grande. Quedan por probar los flujos simultáneos, el reinicio del receptor y las implementaciones independientes."
+  "83ed344445708b18": "Ejecución 8049e929ded2953f0750331ddc6ed4f6e3f25d31, verificación 4df882e1f356f65df7d7e1d18c700c49716b07b3. Un operador y un equipo. Controlador, nodos intermedios y registro de prueba compartidos. Las capturas solo cubren directamente 33 280 bytes de cada archivo grande. Quedan por probar los flujos simultáneos, el reinicio del receptor y las implementaciones independientes.",
+  "6e2ac245c7788ec6": "255 entradas hasta HX-0255 con autores, motivos, comprobaciones y límites.",
+  "6b1cc847bf147878": "492,9 KiB · 12 archivos",
+  "2527ecdf2d76f3ad": "HX-0255 · Rechazo de renovaciones tras la caducidad del permiso",
+  "d521873c13ec48b0": "Encontré una diferencia entre Go y Python al procesar una renovación tardía. Probé tres momentos de llegada para cada una de las 83 renovaciones registradas en STREAM-003. La comprobación anterior de Go aceptó 166 casos fuera de plazo. Tras la corrección ambos programas aceptan las 83 llegadas un microsegundo antes de la caducidad y rechazan todas las que llegan al vencer el plazo o después.",
+  "e4182bb460e02cbb": "Una comprobación a tiempo en el controlador no garantiza que el proceso lea el mensaje de la cola a tiempo. Go ahora comprueba también el plazo anterior en el momento de procesarlo. Una prueba separada en Linux ARM64 rechazó una renovación tardía de la ruta principal y conservó ambos plazos.",
+  "dd64cd769d8919bf": "experiments/stream-002/grant.go",
+  "e5e545b71ec3c757": "experiments/stream-002/grant_test.go",
+  "7103dc68980f2f02": "experiments/stream-002/grant_linux_test.go",
+  "b9ae7e993038b8ce": "Corrección 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Los retrasos se introdujeron al reproducir las capturas. Los 107 permisos originales llegaron a tiempo según el reloj del controlador. No se registraron los tiempos de lectura de cada proceso. Las pruebas de red de HX-0254 usaron la versión anterior de Go."
 }
