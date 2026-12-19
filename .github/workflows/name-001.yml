@@ -18,6 +18,7 @@ on:
       - 'experiments/bootstrap-010/**'
       - 'experiments/bootstrap-011/**'
       - 'experiments/bootstrap-012/**'
+      - 'experiments/bootstrap-013/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -89,6 +90,45 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  bootstrap-013-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-013
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Recover eligibility after process loss and replay signed time rounds
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l clock13.go clock13_test.go)"
+          go vet clock13.go clock13_test.go
+          go test -count=1 clock13.go clock13_test.go
+          go build -trimpath -o "$out/clock13" clock13.go
+          export CLOCK13="$out/clock13"
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -v
+          python3 -I -B repeat13.py "$CLOCK13" > "$out/repeat.json"
+          python3 -I -B repeat13.py "$CLOCK13" --delayed > "$out/delay-repeat.json"
+          python3 -I -B kit13.py "$CLOCK13" "$out/kits" > "$out/kit.json"
+          cmp kit.json "$out/kit.json"
+          for role in implementer reviewer; do
+            unzip -q "$out/kits/bootstrap-013-$role.zip" -d "$out/$role"
+          done
+          python3 -I -S -B "$out/implementer/collect13.py" "$CLOCK13" "$out/go.json"
+          python3 -I -S -B "$out/implementer/collect13.py" "$PWD/manual/reader13.mjs" "$out/js.json"
+          cmp manual/first.json "$out/js.json"
+          cmp "$out/go.json" "$out/js.json"
+          python3 -I -S -B "$out/reviewer/judge13.py" "$out/implementer" "$out/js.json" > "$out/checked.json"
+          cmp manual/checked.json "$out/checked.json"
   bootstrap-012-offline:
     runs-on: ubuntu-latest
     timeout-minutes: 5

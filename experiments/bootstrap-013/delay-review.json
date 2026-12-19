@@ -1,0 +1,258 @@
+{
+  "after_withdrawal": {
+    "EXPIRED": 2,
+    "POLICY_DENIED": 8,
+    "SENT": 16,
+    "UNAVAILABLE": 38
+  },
+  "data_probes": 192,
+  "independent_operators": false,
+  "measured_utc": false,
+  "outcomes": {
+    "EXPIRED": 4,
+    "POLICY_DENIED": 8,
+    "SENT": 104,
+    "UNAVAILABLE": 76
+  },
+  "paths": [
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "UNAVAILABLE": 7
+      },
+      "late_offsets_ms": [],
+      "mode": "prompt",
+      "observations": 40,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 9,
+        "UNAVAILABLE": 14
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 9,
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "UNAVAILABLE": 7
+      },
+      "late_offsets_ms": [],
+      "mode": "split",
+      "observations": 40,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 9,
+        "UNAVAILABLE": 14
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 9,
+        "REJECT": 3
+      },
+      "sink_frames": 9,
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "SENT": 3,
+        "UNAVAILABLE": 4
+      },
+      "late_offsets_ms": [
+        0,
+        2,
+        749
+      ],
+      "mode": "delayed",
+      "observations": 46,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 15,
+        "UNAVAILABLE": 8
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 15,
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "EXPIRED": 1,
+        "POLICY_DENIED": 1,
+        "SENT": 5,
+        "UNAVAILABLE": 1
+      },
+      "late_offsets_ms": [
+        0,
+        2,
+        749,
+        750,
+        1499
+      ],
+      "mode": "last",
+      "observations": 50,
+      "outcomes": {
+        "EXPIRED": 2,
+        "POLICY_DENIED": 1,
+        "SENT": 19,
+        "UNAVAILABLE": 2
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 19,
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "UNAVAILABLE": 7
+      },
+      "late_offsets_ms": [],
+      "mode": "prompt",
+      "observations": 40,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 9,
+        "UNAVAILABLE": 14
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 9,
+      "source": 2
+    },
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "UNAVAILABLE": 7
+      },
+      "late_offsets_ms": [],
+      "mode": "split",
+      "observations": 40,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 9,
+        "UNAVAILABLE": 14
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 9,
+        "REJECT": 3
+      },
+      "sink_frames": 9,
+      "source": 2
+    },
+    {
+      "after_withdrawal": {
+        "POLICY_DENIED": 1,
+        "SENT": 3,
+        "UNAVAILABLE": 4
+      },
+      "late_offsets_ms": [
+        0,
+        2,
+        749
+      ],
+      "mode": "delayed",
+      "observations": 46,
+      "outcomes": {
+        "POLICY_DENIED": 1,
+        "SENT": 15,
+        "UNAVAILABLE": 8
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 15,
+      "source": 2
+    },
+    {
+      "after_withdrawal": {
+        "EXPIRED": 1,
+        "POLICY_DENIED": 1,
+        "SENT": 5,
+        "UNAVAILABLE": 1
+      },
+      "late_offsets_ms": [
+        0,
+        2,
+        749,
+        750,
+        1499
+      ],
+      "mode": "last",
+      "observations": 50,
+      "outcomes": {
+        "EXPIRED": 2,
+        "POLICY_DENIED": 1,
+        "SENT": 19,
+        "UNAVAILABLE": 2
+      },
+      "probes": 24,
+      "refreshes": 4,
+      "relay": 4,
+      "restarts": 1,
+      "rounds": {
+        "ACCEPT": 12
+      },
+      "sink_frames": 19,
+      "source": 2
+    }
+  ],
+  "physical_links": false,
+  "profiles": [
+    "63124b01502bcff06e2dc52409b139416a009312b1ae6f1d5640f094e85d65df",
+    "536124bce4f7ed74077665374b0ae90ec1b8988405574b134d6a76bccbabd82a"
+  ],
+  "public_replay_decrypts": false,
+  "public_replay_proves_process_loss": false,
+  "release_after_withdrawal": 16,
+  "restarts": 8,
+  "rounds": {
+    "ACCEPT": 90,
+    "REJECT": 6
+  },
+  "sha256": {
+    "1-delayed.json": "d40d1392e8012949eae8d15f47fcd83452a4bd050a14625d303914bdeadb8e1d",
+    "1-last.json": "8a8975652715790ddcc375377452ff999bba98464b56e30f308a96b6d5311c82",
+    "1-prompt.json": "40dd8e29ed8a50bcb8c5065680cb32edb227f3acdf10b3af4393f1902b4838ec",
+    "1-split.json": "844dc8c191b752f4ea9a468b812d70d12c72cff8dcc81d90c6c9d4fc70c2845c",
+    "2-delayed.json": "e02895e4d698e5135479f4060aa259c6cec83ce7b6e0126ad7bd5f77d53f7236",
+    "2-last.json": "7db3283ca3b8de1d8a99282f0dfb7f739acdc06a60014ee02a6608999270b6cf",
+    "2-prompt.json": "6053ed350b6a7d213e51071f752295df6f3f4305962477120df57687b97012bd",
+    "2-split.json": "b13e2cfea7a8cd9cf8f2568d4e8320c506b6da8fd4433fc11c57bf0c3ba8f565",
+    "chain-1.json": "59190faf3d2a059b768dd54a51f1ae4d15e1175e45353b2ac1a0a4c0465014eb",
+    "chain-2.json": "7d605e5c2ed92dc4a512c484a282f3b5f657ed19a4b3fd191dbc46e9d64d41e5"
+  }
+}
