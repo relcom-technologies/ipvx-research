@@ -1,4 +1,4 @@
-"""STREAM-003 lab endpoint. Only the supervisor opens network devices."""
+"""STREAM-003 and STREAM-007 lab endpoint. Only the supervisor opens network devices."""
 
 import base64
 import hashlib
@@ -24,12 +24,19 @@ FILE = "/tmp/received.bin"
 
 def require(condition):
     if not condition:
-        raise ValueError("invalid STREAM-003 input or state")
+        raise ValueError("invalid stream endpoint input or state")
+
+
+def octets(value, size):
+    require(type(value) is str and len(value) == 2 * size)
+    raw = bytes.fromhex(value)
+    require(value == raw.hex())
+    return raw
 
 
 def key(value):
-    raw = bytes.fromhex(value)
-    require(len(raw) == 32 and any(raw) and value == raw.hex())
+    raw = octets(value, 32)
+    require(any(raw))
     return raw
 
 
@@ -38,10 +45,17 @@ def pattern(position, length):
     return PATTERN[start:start + length]
 
 
-def source_digest(total):
+def source_batch(total, first, seed):
+    length = min(BATCH, total - first)
+    if seed is None:
+        return pattern(first, length)
+    return hashlib.shake_256(seed + first.to_bytes(4, "big")).digest(length)
+
+
+def source_digest(total, seed=None):
     digest = hashlib.sha256()
     for first in range(0, total, BATCH):
-        digest.update(pattern(first, min(BATCH, total - first)))
+        digest.update(source_batch(total, first, seed))
     return digest.digest()
 
 
@@ -170,6 +184,8 @@ class OpaqueReceiver:
             self.file.flush()
             os.fsync(self.file.fileno())
             with open(self.file.name, "rb") as check:
+                require(check.seek(0, os.SEEK_END) == self.total)
+                check.seek(0)
                 require(hashlib.file_digest(check, "sha256").digest() == self.digest)
             self.verified = True
         return self.digest
@@ -211,12 +227,25 @@ def messages():
 
 
 class Endpoint:
+    seed = None
+    receiver = Receiver
+
     def __init__(self, config, controls):
         self.lanes = config_lanes(config)
         self.controls = controls
         self.node = config["Node"]
         self.total, self.origin = config["Total"], config["Origin"]
-        self.digest = key(config["Hash"])
+        if config.get("Profile") == "STREAM-007":
+            require(self.node == 2 and "Fault" not in config)
+            self.digest = octets(config.get("Hash"), 32)
+            if self.node == config["Source"]:
+                self.seed = octets(config.get("Seed"), 16)
+            else:
+                require("Seed" not in config)
+                self.receiver = OpaqueReceiver
+        else:
+            require(config.get("Profile", "") in ("", "STREAM-003") and "Seed" not in config)
+            self.digest = key(config["Hash"])
         self.samples, self.events = [], {}
         self.duplicates = 0
         cut = self.total // (2 * BATCH) * BATCH
@@ -283,10 +312,11 @@ class Endpoint:
             timeout = 5_000_000 if end == self.total else 1_000_000
             attempt = self.now()
             deadline = attempt + timeout
+            data = source_batch(self.total, first, self.seed)
             while True:
                 for pos in range(first, end, CHUNK):
-                    self.send(index, first, pos, pattern(pos, min(CHUNK, end - pos)),
-                              deadline=deadline)
+                    offset = pos - first
+                    self.send(index, first, pos, data[offset:offset + CHUNK], deadline=deadline)
                 packet = self.receive(deadline)
                 if packet is not None:
                     lane, _, start, next_byte, body = packet
@@ -306,7 +336,7 @@ class Endpoint:
                 index = 1
 
     def store(self, file):
-        state = Receiver(file, self.total, self.digest)
+        state = self.receiver(file, self.total, self.digest)
         while True:
             waiting = state.verified
             packet = self.receive(self.now() + (6_000_000 if waiting else 7_000_000))
@@ -324,7 +354,7 @@ class Endpoint:
 
     def run(self, source):
         if self.node == source:
-            require(source_digest(self.total) == self.digest)
+            require(source_digest(self.total, self.seed) == self.digest)
             self.start()
             self.transmit()
             status = "sent"

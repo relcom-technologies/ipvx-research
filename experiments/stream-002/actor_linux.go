@@ -27,8 +27,10 @@ type lane struct {
 type config struct {
 	Node, Source  int
 	Total, Origin uint64
-	Hash          string
-	Lanes         []*lane
+	// Distinguish an omitted field from an empty or null value on a relay.
+	Expected json.RawMessage `json:"Hash"`
+	Seed     json.RawMessage
+	Lanes    []*lane
 	// Only the lab relay receives a fault injection instruction.
 	Fault string
 	// Endpoint behavior profile, independent of the chosen fault.
@@ -70,7 +72,9 @@ type actor struct {
 	stop     atomic.Bool
 	links    [2]*lane
 	ports    []*Port
+	Hash     string
 	checksum [32]byte
+	seed     fileSeed
 	sink     *Sink
 	buf      [1515]byte
 }
@@ -87,10 +91,16 @@ func must(err error) {
 	}
 }
 
-func readKey(s string) [32]byte {
+func readDigest(s string) [32]byte {
 	b, e := hex.DecodeString(s)
-	demand(e == nil && len(b) == 32 && hex.EncodeToString(b) == s && [32]byte(b) != [32]byte{}, "invalid key or context")
+	demand(e == nil && len(b) == 32 && hex.EncodeToString(b) == s, "invalid 32-byte value")
 	return [32]byte(b)
+}
+
+func readKey(s string) [32]byte {
+	b := readDigest(s)
+	demand(b != [32]byte{}, "invalid key or context")
+	return b
 }
 
 func (a *actor) now() uint64 {
@@ -99,12 +109,51 @@ func (a *actor) now() uint64 {
 	return n - a.Origin
 }
 
-func (a *actor) setup() {
+func (a *actor) canResume() bool { return a.Profile == "STREAM-003" || a.Profile == "STREAM-007" }
+
+func (a *actor) setupObject() {
 	demand(a.Fault == "" || a.Node == 7, "unexpected fault instruction")
-	demand(a.Profile == "" || a.Profile == "STREAM-003" && a.Node == 1 ||
-		(a.Profile == "STREAM-004" || a.Profile == "STREAM-005") && a.Fault == "", "unexpected endpoint profile")
 	demand(a.Total >= 40961 && a.Total <= wireLimit && a.Source >= 1 && a.Source <= 2 && a.Node >= 1 && a.Node <= 42, "config")
-	a.checksum = readKey(a.Hash)
+	if a.Profile != "STREAM-007" {
+		demand(a.Profile == "" || a.Profile == "STREAM-003" && a.Node == 1 ||
+			(a.Profile == "STREAM-004" || a.Profile == "STREAM-005") && a.Fault == "", "unexpected endpoint profile")
+		demand(a.Seed == nil, "unexpected generator seed")
+		must(json.Unmarshal(a.Expected, &a.Hash))
+		a.checksum = readKey(a.Hash)
+		return
+	}
+
+	// IXO3 supplies the actual digest only to the two endpoints. Python owns node 2.
+	demand(a.Node != 2 && (a.Total == 40961 || a.Total == wireLimit), "STREAM-007 worker")
+	demand(a.Node != 7 || a.Fault == "prefix7" || a.Fault == "final", "STREAM-007 fault")
+	if a.Node > 2 {
+		demand(a.Expected == nil && a.Seed == nil, "unexpected transit metadata")
+		return
+	}
+	must(json.Unmarshal(a.Expected, &a.Hash))
+	a.checksum = readDigest(a.Hash)
+	if a.Node == a.Source {
+		var seed string
+		must(json.Unmarshal(a.Seed, &seed))
+		b, err := hex.DecodeString(seed)
+		demand(err == nil && len(b) == len(a.seed) && hex.EncodeToString(b) == seed, "invalid generator seed")
+		a.seed = fileSeed(b)
+	} else {
+		demand(a.Seed == nil, "unexpected receiver seed")
+	}
+}
+
+func (a *actor) verifySource() {
+	digest := ObjectDigest
+	if a.Profile == "STREAM-007" {
+		digest = a.seed.digest
+	}
+	demand(digest(a.Total) == a.checksum, "source digest")
+	a.log.Digest = a.Hash
+}
+
+func (a *actor) setup() {
+	a.setupObject()
 	a.log.Node = a.Node
 	a.log.Events = make(map[string]uint64)
 	for _, l := range a.Lanes {
@@ -149,8 +198,7 @@ func (a *actor) setup() {
 			}
 		}
 		if a.Node == a.Source {
-			demand(ObjectDigest(a.Total) == a.checksum, "source digest")
-			a.log.Digest = a.Hash
+			a.verifySource()
 		} else {
 			var err error
 			a.sink, err = NewSink("/tmp/received.bin", a.Total, a.checksum)
@@ -266,24 +314,30 @@ func (a *actor) checkSender(l *lane, due uint64) uint64 {
 
 func (a *actor) source() string {
 	l := a.links[0]
-	var page [Chunk]byte
+	var page [batch]byte
 	for pos := uint64(0); pos < a.Total; {
 		count := uint16(min(8, (a.Total-pos+Chunk-1)/Chunk))
 		end := min(a.Total, pos+batch)
 		start := a.now()
 		due, recovery := ackDeadlines(start, end == a.Total)
+		// Generate once per batch. A retry seals the same bytes on the other lane.
+		data := page[:end-pos]
+		if a.Profile == "STREAM-007" {
+			a.seed.fill(data, pos)
+		} else {
+			Fill(data, pos)
+		}
 		for attempt := 0; attempt < 2; attempt++ {
 			p := l.Ports[0]
 			for at := pos; at < end; at += Chunk {
-				plain := page[:min(Chunk, end-at)]
-				Fill(plain, at)
+				plain := data[at-pos : min(at+Chunk, end)-pos]
 				r := Record{Kind: 1, Count: count, First: pos, Offset: at, Seq: p.tx + 1, Context: l.ctx}
 				raw, e := Seal(l.enc, p.out, r, plain, a.Total)
 				must(e)
 				must(p.sendChecked(raw, func() { a.checkSender(l, due) }))
 			}
 			if a.wait([]*Port{p}, due) == nil {
-				demand(attempt == 0 && l.ID == 0 && (end < a.Total || a.Profile == "STREAM-003"), "receipt timeout")
+				demand(attempt == 0 && l.ID == 0 && (end < a.Total || a.canResume()), "receipt timeout")
 				now := a.now()
 				demand(now >= due && senderAllowed(now, recovery, a.links[1].until.Load()), "timeout boundary")
 				a.log.Events["attempt"] = start
@@ -310,12 +364,12 @@ func (a *actor) source() string {
 			break
 		}
 	}
-	demand(l.ID == 1 || a.Profile == "STREAM-003", "missing failure")
+	demand(l.ID == 1 || a.canResume(), "missing failure")
 	return "sent"
 }
 
 func (a *actor) destination() string {
-	if a.Profile == "STREAM-003" {
+	if a.canResume() {
 		return a.resumable()
 	}
 	seenBackup := false

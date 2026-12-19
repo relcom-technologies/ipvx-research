@@ -24,9 +24,12 @@ def numbers(obj, names, limit=1 << 52):
         check(type(obj[k]) is int and 0 <= obj[k] < limit, f"invalid {k}")
 
 
-def records(case, source, total, checksum, *, mode=None, compared=0, alt_hash=None):
+def records(case, source, total, checksum, *, mode=None, compared=0, alt_hash=None, stream7=False):
     check(type(source) is int and source in (1, 2), "source")
     experiment = "STREAM-002" if mode is None else "STREAM-003"
+    if stream7:
+        check(mode in ("prefix7", "final") and alt_hash is None, "STREAM-007 trial")
+        experiment = "STREAM-007"
     if alt_hash is not None:
         check(mode is not None and type(alt_hash) is str and
               re.fullmatch("[0-9a-f]{64}", alt_hash), "missing transit build")

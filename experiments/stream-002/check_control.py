@@ -21,12 +21,12 @@ def instant(t):
     return t
 
 
-def read_control(case, source):
+def read_control(case, source, *, schema="STREAM-002/control/1"):
     d = document(bounded(case / "control.json", 1024 * 1024))
     check(set(d) == {"schema", "source", "profile", "checkpoint", "frames", "observed_us",
                      "anchor_us", "wall_us", "occupancy", "opens", "renewals"}, "control fields")
     point = state().packet.checkpoint
-    check(d["schema"] == "STREAM-002/control/1" and type(d["source"]) is int and
+    check(d["schema"] == schema and type(d["source"]) is int and
           d["source"] == source and d["profile"] == PROFILE.hex() and
           d["checkpoint"] == point.encode().hex(), "control deployment")
     check(type(d["opens"]) is list and len(d["opens"]) == 2 and
@@ -89,15 +89,19 @@ def read_control(case, source):
     return d, wires, taps
 
 
-def replay(d, wires, taps, total, checksum, stack):
+def replay(d, wires, taps, total, checksum, stack, *, ixo3=None):
     source, times = d["source"], d["observed_us"]
     cores, up, receive, fresh = restore_setup(d, wires, stack)
 
-    def select(nodes, at, traffic, *, avoid=None, ranked=False):
+    # Exact BCP ciphertext sizes by lane, then DATA or RECEIPT. The same
+    # authorization must still be available at every route renewal.
+    sizes = ((140, 154), (140, 154)) if ixo3 is None else ((144, 154), (144, 186))
+
+    def select(index, nodes, at, traffic, *, avoid=None, ranked=False):
         a, b = nodes[0], nodes[-1]
         policy = connection(a, b), 1
         route = choose(cores[a], destination=b, connection=policy, up=up(a, False),
-                       size=(140, 154)[traffic], traffic=traffic, disjoint_from=avoid,
+                       size=sizes[index][traffic], traffic=traffic, disjoint_from=avoid,
                        via=None if ranked else nodes, **elapsed(at))
         check(route.nodes == nodes, "opening route selection")
         # The opening packet and the granted bulk ciphertext have different sizes.
@@ -105,7 +109,7 @@ def replay(d, wires, taps, total, checksum, stack):
                                      size=(1308, 60)[traffic], max_hops=7)
         return route
 
-    def deliver(start, route, kind, issued):
+    def deliver(index, start, route, kind, issued):
         nodes = route.nodes
         sessions = []
         for hop, (a, b) in enumerate(zip(nodes, nodes[1:])):
@@ -113,6 +117,10 @@ def replay(d, wires, taps, total, checksum, stack):
             f = decision.frame.fields
             check(f["path"] == nodes and f["edges"] == route.edges and f["hop_index"] == hop and
                   f["issued"] == issued and f["expires"] == issued+60, "opening packet binding")
+            if ixo3 is not None:
+                check(len(f["ciphertext"]) == sizes[index][kind-5] and
+                      (f["rule"], f["version"]) == (connection(nodes[0], nodes[-1]), 1) and
+                      f["immutable_hash"] == digest(f["immutable"]), "IXO3 packet binding")
             if hop == 0:
                 fresh(f["packet"])
                 fresh(f["enc"])
@@ -125,7 +133,7 @@ def replay(d, wires, taps, total, checksum, stack):
         check(decision.disposition == ("NEW" if kind == 5 else "RECEIPT"), "opening delivery")
         return decision, sessions
 
-    lanes = []
+    lanes, opens, receipts = [], [], []
     for index, item in enumerate(d["opens"]):
         check(type(item) is dict and set(item) == {"index", "context", "picked_us", "return_us"},
               "opening fields")
@@ -134,29 +142,44 @@ def replay(d, wires, taps, total, checksum, stack):
         check(times[start-1] <= picked <= taps[start] and
               times[start+6] <= returning <= taps[start+7], "opening timing")
         nodes = path((3, 23)[index], 0, source)
-        route = select(nodes, picked, 0, avoid=lanes[0]["nodes"] if index else None, ranked=True)
+        route = select(index, nodes, picked, 0, avoid=lanes[0]["nodes"] if index else None, ranked=True)
         issued = elapsed(picked)["now"]
-        opened, sessions = deliver(start, route, 5, issued)
+        opened, sessions = deliver(index, start, route, 5, issued)
         plain, f = opened.plaintext, opened.frame.fields
         if index == 0:
             stream = plain[4:20]
             fresh(stream)
-        check(len(plain) == 124 and plain[:60] == b"IXO2"+stream+total.to_bytes(8, "big")+checksum,
-              "stream manifest")
-        data, ack = plain[60:92], plain[92:]
+        if ixo3 is None:
+            check(len(plain) == 124 and plain[:60] == b"IXO2"+stream+total.to_bytes(8, "big")+checksum,
+                  "stream manifest")
+            data, ack = plain[60:92], plain[92:]
+            message, rh = digest(b"IPvX/STREAM-002/open\0"+plain), digest(plain)
+        else:
+            manifest = ixo3.parse(plain, index)
+            check((manifest.stream, manifest.total, manifest.digest) == (stream, total, checksum),
+                  "IXO3 file manifest")
+            data, ack = manifest.data, manifest.ack
+            message, rh = ixo3.identity(plain)
+            opens.append(plain)
         fresh(data)
         fresh(ack)
-        message = digest(b"IPvX/STREAM-002/open\0"+plain)
-        rh, context = digest(plain), digest(f["immutable"])
+        context = digest(f["immutable"])
         check((f["message"], f["request_hash"]) == (message, rh), "OPEN identity")
         equal(item, dict(index=index, context=context.hex(), picked_us=picked, return_us=returning),
               "opening ledger")
         cores[source].journal.remember_request(source, 3-source, message, rh, plain)
-        reverse = select(nodes[::-1], returning, 1)
-        receipt, return_sessions = deliver(start+7, reverse, 6, issued)
-        check(return_sessions == sessions[::-1] and
-              receipt.plaintext == build.receipt_plaintext(source, message, rh, 1), "opening receipt")
+        reverse = select(index, nodes[::-1], returning, 1)
+        receipt, return_sessions = deliver(index, start+7, reverse, 6, issued)
+        check(return_sessions == sessions[::-1], "opening receipt")
+        if ixo3 is None:
+            check(receipt.plaintext == build.receipt_plaintext(source, message, rh, 1), "opening receipt")
+        else:
+            receipts.append(receipt.plaintext)
         lanes.append(dict(nodes=nodes, context=context, data=data, ack=ack, sessions=sessions))
+
+    if ixo3 is not None:
+        contexts = tuple(lane["context"] for lane in lanes)
+        ixo3.validate(source, tuple(opens), contexts, tuple(receipts))
 
     last = times[319]
     for j, item in enumerate(d["renewals"]):
@@ -178,22 +201,26 @@ def replay(d, wires, taps, total, checksum, stack):
                     if direction == 0:
                         check(frame.fields["issued"] >= elapsed(begin)["now"], "renewal origin")
             check(not pending, "missing renewal suffix")
-        select(nodes, end, 0)
-        select(nodes[::-1], end, 1)
+        select(index, nodes, end, 0)
+        select(index, nodes[::-1], end, 1)
         last = end
 
-    check(cores[source].journal.db.execute("SELECT COUNT(*) FROM receipts WHERE phase=1").fetchone()
-          == (2,) and cores[3-source].journal.db.execute("SELECT COUNT(*) FROM deliveries").fetchone()
+    phases = cores[source].journal.db.execute("SELECT phase FROM receipts ORDER BY phase").fetchall()
+    expected = [(1,), (1,)] if ixo3 is None else [(1,), (2,)]
+    check(phases == expected and
+          cores[3-source].journal.db.execute("SELECT COUNT(*) FROM deliveries").fetchone()
           == (2,), "opening counts")
     return lanes
 
 
-def verify_control(case: Path, source: int, total: int, checksum: bytes) -> tuple[dict, list[dict]]:
+def verify_control(case: Path, source: int, total: int, checksum: bytes, *,
+                   ixo3=None) -> tuple[dict, list[dict]]:
     """Check both grants and all renewals before returning any lane material."""
     check(type(source) is int and source in (1, 2) and type(total) is int and
           1 <= total <= 1_000_000_000 and type(checksum) is bytes and len(checksum) == 32,
           "stream parameters")
-    d, wires, taps = read_control(case, source)
+    schema = "STREAM-002/control/1" if ixo3 is None else "STREAM-007/control/1"
+    d, wires, taps = read_control(case, source, schema=schema)
     with ExitStack() as stack:
-        lanes = replay(d, wires, taps, total, checksum, stack)
+        lanes = replay(d, wires, taps, total, checksum, stack, ixo3=ixo3)
     return d, lanes

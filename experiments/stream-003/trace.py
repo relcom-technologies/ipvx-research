@@ -80,7 +80,7 @@ def _account(rows, plan, counts, digests, control, report):
     return bulk
 
 
-def trace(rows, lanes, control, report, total, mode):
+def trace(rows, lanes, control, report, total, mode, *, stream7=None):
     """Use the verified OPEN contexts to replay all required ingress samples."""
     check(type(total) is int and total in (40961, 1_000_000_000), "object length")
     check(type(mode) is str and mode in (*PREFIX, "ack", "final"), "loss mode")
@@ -96,7 +96,7 @@ def trace(rows, lanes, control, report, total, mode):
     prefix = PREFIX.get(mode, 0)
     positions = (range(0, total, BATCH) if total == 40961 else (0, mid-BATCH, mid, last))
     plan = _plan(lanes, total, cut, prefix)
-    checksum = checksum_for(total)
+    checksum = checksum_for(total) if stream7 is None else stream7.checksum
     streams = {n: samples(rows[n], n) for n in nodes}
     counts = Counter()
     digests = {pair: sha256() for pair in plan}
@@ -141,12 +141,17 @@ def trace(rows, lanes, control, report, total, mode):
                 continue
             failed = index == 0 and first == cut
             end = min(first+BATCH, total)
+            if stream7 is not None:
+                batch = stream7.batch(first, end-first)
             count = (end-first+CHUNK-1)//CHUNK
             arrived = gate
             for j in range(count):
                 offset = first+j*CHUNK
-                start = offset % 251
-                plain = PATTERN[start:start+min(CHUNK, total-offset)]
+                if stream7 is None:
+                    start = offset % 251
+                    plain = PATTERN[start:start+min(CHUNK, total-offset)]
+                else:
+                    plain = batch[j*CHUNK:(j+1)*CHUNK]
                 seq = 1+(offset-base)//CHUNK
                 held = failed and prefix > 0 and j >= prefix
                 # Members can overlap in flight. ACK or retry follows the

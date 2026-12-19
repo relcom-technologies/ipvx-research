@@ -1,4 +1,4 @@
-"""Offline STREAM-003 endpoint tests. No network devices or external files."""
+"""Offline STREAM-003 and STREAM-007 endpoint tests. No network devices."""
 
 import hashlib
 import hmac
@@ -269,6 +269,78 @@ class ClockedSender(ep.Endpoint):
         self.clock += 12
         end = min(pos + 1280, self.total)
         return index, self.clock, first, end, self.digest if end == self.total else b""
+
+
+class FileProfile(unittest.TestCase):
+    seed = bytes(range(16))
+    digest = "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e"
+
+    def endpoint(self, cfg):
+        with patch.object(ep, "socket") as sockets:
+            sock = sockets.socket.return_value
+            sock.family, sock.type = sockets.AF_PACKET, sockets.SOCK_RAW
+            return ep.Endpoint(cfg, iter(()))
+
+    def test_role_inputs(self):
+        cfg = dict(config(), Profile="STREAM-007", Hash="00" * 32)
+        self.assertIs(self.endpoint(cfg).receiver, ep.OpaqueReceiver)
+        self.assertIs(self.endpoint(config()).receiver, ep.Receiver)
+        for bad in (dict(cfg, Seed=self.seed.hex()), dict(cfg, Seed=None), dict(cfg, Fault="final"),
+                    dict(cfg, Hash="00"), dict(config(), Seed=self.seed.hex())):
+            with self.assertRaises(ValueError):
+                self.endpoint(bad)
+        cfg = dict(config(source=2), Profile="STREAM-007", Hash=self.digest)
+        for bad in (cfg, dict(cfg, Seed="00"), dict(cfg, Seed=self.seed.hex().upper())):
+            with self.assertRaises(ValueError):
+                self.endpoint(bad)
+
+    def test_sender_checks_the_opening_before_ready(self):
+        cfg = dict(config(source=2), Profile="STREAM-007", Seed=self.seed.hex())
+        worker = self.endpoint(cfg)
+        worker.start = Mock()
+        with self.assertRaises(ValueError):
+            worker.run(2)
+        worker.start.assert_not_called()
+        self.assertEqual(ep.source_digest(worker.total, worker.seed).hex(), self.digest)
+
+    def test_file_retry_and_readback(self):
+        for lost, duplicates in ((20480, 7), (40960, 1)):
+            with self.subTest(lost=lost):
+                sender = ClockedSender({(0, lost)})
+                sender.seed = self.seed
+                sender.digest = bytes.fromhex(self.digest)
+                receiver = self.endpoint(dict(config(), Profile="STREAM-007", Hash=self.digest))
+                packets = []
+
+                def send(index, first, pos, data, *, deadline):
+                    sender.log.append((index, first, pos))
+                    if not (index == 0 and lost == 20480 and pos == lost + 7 * ep.CHUNK):
+                        packets.append((index, sender.clock, first, pos, data))
+
+                sender.send = send
+                with patch.object(ep.hashlib, "shake_256", wraps=hashlib.shake_256) as generate:
+                    sender.transmit()
+                self.assertEqual(generate.call_count, 5)
+                receiver.receive = Mock(side_effect=packets)
+                receiver.send = Mock()
+                with tempfile.NamedTemporaryFile() as file, patch.object(
+                    ep, "pattern", side_effect=AssertionError("receiver inspected the generator")
+                ):
+                    receiver.store(file)
+                    self.assertEqual(file.seek(0, 2), sender.total)
+                self.assertEqual(receiver.duplicates, duplicates)
+                self.assertEqual(receiver.events["first"], lost)
+                self.assertEqual(receiver.send.call_count, 5 + (lost == 40960))
+                receiver.send.assert_called_with(1, 40960, 40961, sender.digest)
+
+    def test_reopened_file_length_even_when_digest_matches(self):
+        with tempfile.NamedTemporaryFile() as file:
+            file.write(b"ab")
+            file.seek(0)
+            state = ep.OpaqueReceiver(file, 1, hashlib.sha256(b"ab").digest())
+            with self.assertRaises(ValueError):
+                state.accept(0, 0, 0, 0, b"a")
+            self.assertFalse(state.verified)
 
 
 class Sender(unittest.TestCase):

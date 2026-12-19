@@ -71,16 +71,17 @@ def timing(rows, lanes, control, run, cut, frontier):
                 transfer_us=sender["end_us"]-sender["start_us"])
 
 
-def verified_trace(case, source, total, mode, *, alt_hash=None):
+def verified_trace(case, source, total, mode, *, alt_hash=None, stream7=None):
     check(mode in MODES and type(total) is int, "trial")
-    checksum = checksum_for(total)
+    checksum = checksum_for(total) if stream7 is None else stream7.checksum
     cut = (total-1)//BATCH*BATCH if mode == "final" else total//(2*BATCH)*BATCH
     compared = PREFIX.get(mode, min(8, (total-cut+CHUNK-1)//CHUNK))
     frontier = min(total, cut+compared*CHUNK)
     report, run, rows = records(case, source, total, checksum, mode=mode, compared=compared,
-                                alt_hash=alt_hash)
-    control, lanes = verify_control(case, source, total, checksum)
-    traffic = trace(rows, lanes, control, report, total, mode)
+                                alt_hash=alt_hash, stream7=stream7 is not None)
+    control, lanes = verify_control(case, source, total, checksum,
+                                    ixo3=None if stream7 is None else stream7.opening)
+    traffic = trace(rows, lanes, control, report, total, mode, stream7=stream7)
     clocks = timing(rows, lanes, control, run, cut, frontier)
     result = dict(case=name(source, total, mode), source=source, mode=mode, total=total,
                   first=cut, frontier=frontier, duplicates=compared, compared_bytes=frontier-cut,

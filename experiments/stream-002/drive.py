@@ -53,11 +53,13 @@ def worker(n, config, mode, transit=False):
     return ["/opt/stream/worker"]
 
 
-def workers(lab, lanes, ports, total, checksum, stack, log):
+def workers(lab, lanes, ports, total, checksum, stack, log, *, configure=None):
     tasks = {}
     for n in sorted(set().union(*(lane["nodes"] for lane in lanes))):
         config, fds = configuration(n, lab.source, lanes, ports, total, checksum, lab.start//1000)
         command = worker(n, config, log.get("mode"), "transit" in log)
+        if configure is not None:
+            configure(config)
         p = subprocess.Popen(command, pass_fds=fds, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, env={"GOMAXPROCS": "1", "GOMEMLIMIT": "32MiB"})
         stack.callback(cleanup, p)
@@ -122,7 +124,7 @@ def workers(lab, lanes, ports, total, checksum, stack, log):
     log.update(reopened=digest.hex(), size=total, done_us=lab.us())
 
 
-def drive(source, total, fds, mode="", *, transit=False):
+def drive(source, total, fds, mode="", *, transit=False, ixo3=False):
     drop()
     check(len(fds) == 2*len(PAIRS)+28, "socket descriptors")
     log = dict(schema="STREAM-002/run/1", source=source, total=total)
@@ -131,21 +133,37 @@ def drive(source, total, fds, mode="", *, transit=False):
     if transit:
         log.update(schema="INTEROP-007/run/1", transit=[4, 27],
                    library=sha256(Path("/opt/stream/relay.so").read_bytes()).hexdigest())
+    controller, expected, configure = Control, checksum_for, None
+    if ixo3:
+        import shutil
+        sys.path.insert(0, str(HERE.parent/"stream-007"))
+        from native import NativeControl
+        import objects
+        check(not transit and mode in ("prefix7", "final"), "IXO3 mode")
+        check(shutil.disk_usage("/tmp").free > total+128*1024**2, "insufficient private storage")
+        controller, expected, configure = NativeControl, objects.checksum_for, objects.configure
+        log["schema"] = "STREAM-007/run/1"
     with ExitStack() as stack:
         circuit = Circuit(fds[:208], stack)
-        lab = Control(source, circuit, stack)
+        lab = controller(source, circuit, stack)
         try:
-            checksum = checksum_for(total)
-            lanes = lab.prepare(total, checksum)
+            checksum = expected(total)
+            prepared = lab.prepare(total, checksum)
+            if ixo3:
+                # Only a successfully authenticated pair can initialize these workers.
+                lanes, size, digest = prepared
+                check((size, digest) == (total, checksum), "different IXO3 object")
+            else:
+                lanes, size, digest = prepared, total, checksum
             ports = dict(zip(assigned(source), fds[208:], strict=True))
-            workers(lab, lanes, ports, total, checksum, stack, log)
+            workers(lab, lanes, ports, size, digest, stack, log, configure=configure)
             log["complete"] = True
         finally:
             store("control.json", lab.report)
             store("run.json", log)
 
 
-def supervise(source, total, mode="", *, withdrawal=None, transit=False):
+def supervise(source, total, mode="", *, withdrawal=None, transit=False, ixo3=False):
     check(Path.cwd() == Path("/tmp") and total in (40961, 1000000000), "lab scope")
     start = time.monotonic_ns()
     report = dict(schema="STREAM-002/supervisor/1", source=source, total=total)
@@ -156,6 +174,9 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False):
         report["schema"] = "INTEROP-007/supervisor/1"
     if withdrawal:
         report["schema"] = ("STREAM-005" if len(withdrawal) == 5 else "STREAM-004")+"/supervisor/1"
+    if ixo3:
+        check(not transit and not withdrawal and mode in ("prefix7", "final"), "IXO3 scope")
+        report["schema"] = "STREAM-007/supervisor/1"
     with fabric.fabric(), ExitStack() as stack:
         fds = []
         for proto, ports in [(0x88b5, PAIRS), (0x88b5, PAIRS), (0x88b6, assigned(source))]:
@@ -169,6 +190,8 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False):
         cmd = [sys.executable, "-I", "-B", str(HERE/"drive.py"), str(source), str(total), mode, *map(str, fds)]
         if transit:
             cmd.append("--transit")
+        if ixo3:
+            cmd.append("--ixo3")
         if withdrawal:
             cmd = [sys.executable, "-I", "-B", str(HERE.parent/"stream-004"/"run.py"),
                    *map(str, withdrawal), *map(str, fds)]
@@ -202,7 +225,8 @@ def supervise(source, total, mode="", *, withdrawal=None, transit=False):
 
 if __name__ == "__main__":
     transit = sys.argv[-1] == "--transit"
-    if transit:
+    ixo3 = sys.argv[-1] == "--ixo3"
+    if transit or ixo3:
         sys.argv.pop()
     check(len(sys.argv) in (3, 4, 240) and sys.argv[1] in ("1", "2") and
           sys.argv[2] in ("40961", "1000000000"), "lab arguments")
@@ -210,6 +234,6 @@ if __name__ == "__main__":
     mode = sys.argv[3] if len(sys.argv) > 3 else ""
     check(mode in ("", "prefix1", "prefix4", "prefix7", "ack", "final"), "unknown loss mode")
     if len(sys.argv) <= 4:
-        supervise(*args, mode, transit=transit)
+        supervise(*args, mode, transit=transit, ixo3=ixo3)
     else:
-        drive(*args, list(map(int, sys.argv[4:])), mode, transit=transit)
+        drive(*args, list(map(int, sys.argv[4:])), mode, transit=transit, ixo3=ixo3)

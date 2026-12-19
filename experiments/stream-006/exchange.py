@@ -1,4 +1,4 @@
-"""Deliver two IXO3 requests and their receipts through the offline ROUTE-003 cores."""
+"""Deliver two IXO3 requests and their receipts through ROUTE-003 cores."""
 from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"stream-002")]
 import opening
 from control import Control
-from mesh import elapsed
+from mesh import elapsed, occupancy
 from topology import NOW, PAIRS, PATHS, check, connection, handshakes, path
 
 
@@ -30,9 +30,11 @@ class MemoryCircuit:
         return raw
 
 
-class OfflineControl(Control):
-    def us(self):
-        return self.circuit.now
+class IXO3Control(Control):
+    """Common BCP checks for the in-memory and Ethernet experiments."""
+
+    def wait_round(self):
+        raise NotImplementedError
 
     def transmit(self, a, b, frame, expected):
         decision = super().transmit(a, b, frame, expected)
@@ -47,7 +49,7 @@ class OfflineControl(Control):
         for i, group in enumerate(handshakes()):
             if i:
                 # Preserve the core's one-second HELLO spacing between rounds.
-                self.circuit.now += 1_020_000
+                self.wait_round()
             for a, b in group:
                 self.establish(a, b)
         check(len(self.frames) == 156 and set(self.session) == set(PAIRS)
@@ -55,6 +57,7 @@ class OfflineControl(Control):
         self.propagate(2)
         self.propagate(1)
         check(len(self.frames) == 292, "route advertisements")
+        self.report["occupancy"] = occupancy(self.cores)
         for n in (1, 2):
             routes = self.cores[n].routes(**elapsed(self.us()))
             check([(n,)+frame.fields["path"] for frame in routes] ==
@@ -63,8 +66,7 @@ class OfflineControl(Control):
     def deliver(self, route, kind, message, request, plain):
         """Bind each authenticated ingress to the selected path and original packet."""
         before = len(self.packets)
-        issued = elapsed(self.us())["now"]
-        got = self._deliver(route, kind, message, request, plain, issued)
+        got = self._deliver(route, kind, message, request, plain, self.open_issued)
         frames = self.packets[before:]
         nodes = route.nodes
         check(len(frames) == len(nodes)-1 == 7, "opening hop count")
@@ -86,25 +88,24 @@ class OfflineControl(Control):
         check(sessions[0] == route.session, "selected opening session")
         return got.plaintext, context, tuple(sessions)
 
-
-def exchange(source: int, total: int, digest: bytes, stream: bytes,
-             keys: tuple[bytes, bytes, bytes, bytes]):
-    """Return authenticated OPENs, contexts, receipts and node paths in lane order."""
-    check(type(source) is int and source in (1, 2), "source")
-    check(type(keys) is tuple and len(keys) == 4, "lane keys")
-    requests = tuple(opening.encode(stream, total, digest, keys[2*i], keys[2*i+1], i)
-                     for i in range(2))
-    opens, contexts, receipts = [], [], []
-    with ExitStack() as stack:
-        # Trial gives each core a fresh in-memory Journal owned by this stack.
-        control = OfflineControl(source, MemoryCircuit(), stack)
-        control.discover()
+    def open_pair(self, total, digest, stream, keys):
+        """Publish paths only after verifying both receipts for the same object."""
+        check(not self.frames and type(keys) is tuple and len(keys) == 4, "fresh opening")
+        source = self.source
+        requests = tuple(opening.encode(stream, total, digest, keys[2*i], keys[2*i+1], i)
+                         for i in range(2))
+        opens, contexts, receipts = [], [], []
+        paths, entries = [], []
+        self.discover()
         for lane, raw in enumerate(requests):
             message, request = opening.identity(raw)
-            route = control._choose(source, control.us(), 0, len(raw)+16,
-                                    disjoint_from=control.paths[0] if lane else None)
+            picked = self.us()
+            # As in STREAM-002, bind both directions to the lane selection time.
+            self.open_issued = elapsed(picked)["now"]
+            route = self._choose(source, picked, 0, len(raw)+16,
+                                 disjoint_from=paths[0] if lane else None)
             check(route.nodes == path((3, 23)[lane], 0, source), "rank or disjointness")
-            opened, context, sessions = control.deliver(route, 5, message, request, raw)
+            opened, context, sessions = self.deliver(route, 5, message, request, raw)
             manifest = opening.parse(opened, lane)
             if lane == 0:
                 staged = manifest
@@ -117,13 +118,36 @@ def exchange(source: int, total: int, digest: bytes, stream: bytes,
             opens.append(opened)
             contexts.append(context)
             receipt = opening.receipt(source, opened, tuple(contexts))
-            reverse = control._choose(3-source, control.us(), 1, len(receipt)+16, via=route.nodes[::-1])
+            returning = self.us()
+            reverse = self._choose(3-source, returning, 1, len(receipt)+16, via=route.nodes[::-1])
             check(reverse.nodes == route.nodes[::-1], "receipt route")
-            received, _, returning = control.deliver(reverse, 6, message, request, receipt)
-            check(returning == sessions[::-1], "receipt sessions")
+            received, _, reverse_sessions = self.deliver(reverse, 6, message, request, receipt)
+            check(reverse_sessions == sessions[::-1], "receipt sessions")
             receipts.append(received)
-            control.paths.append(route.nodes)
-        check(len(control.frames) == 320, "control frame count")
+            paths.append(route.nodes)
+            entries.append(dict(index=lane, context=context.hex(),
+                                picked_us=picked, return_us=returning))
+        check(len(self.frames) == 320, "control frame count")
         pair = tuple(opens), tuple(contexts), tuple(receipts)
-        opening.validate(source, *pair)
+        accepted = opening.validate(source, *pair)
+        self.paths = paths
+        self.report["opens"] = entries
+        return pair, accepted
+
+
+class OfflineControl(IXO3Control):
+    def us(self):
+        return self.circuit.now
+
+    def wait_round(self):
+        self.circuit.now += 1_020_000
+
+
+def exchange(source: int, total: int, digest: bytes, stream: bytes,
+             keys: tuple[bytes, bytes, bytes, bytes]):
+    """Return authenticated OPENs, contexts, receipts and node paths in lane order."""
+    with ExitStack() as stack:
+        # Trial gives each core a fresh in-memory Journal owned by this stack.
+        control = OfflineControl(source, MemoryCircuit(), stack)
+        pair, _ = control.open_pair(total, digest, stream, keys)
         return (*pair, tuple(control.paths))
