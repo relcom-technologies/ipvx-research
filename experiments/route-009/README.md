@@ -64,5 +64,11 @@ python3 -B experiments/route-009/capture_replay.py
 (cd experiments/interop-001/goreceiver && GOPROXY=off go test -run '^TestRouteNineCurrentAttempt$' .)
 ```
 
+The [attributed draft record](draft-history.jsonl) preserves the original
+ROUTE-009 entry and its source commit. The parallel NET-001-L draft assigned the
+same sequence number to a different event. At integration, append a new canonical
+entry with the next available number and link this qualified record, following the
+[concurrent-drafts procedure](../../history/README.md#concurrent-drafts).
+
 The acceptance exercise for IPvX 1.0, including multi-operator implementation
 and interoperation, is tracked separately in the [roadmap](../../docs/ipvx-roadmap.md).
