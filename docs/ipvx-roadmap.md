@@ -176,8 +176,15 @@ or reply was withheld. With no provider it stopped after three attempts
 and remained closed in both directions. Thirty-six affected frames
 went out during issuance, none after issue in the recorded run.
 The query costs 115 bytes. Without loss the short form saves bytes only
-above 50% cache hits. Reboot recovery, a changing target and key or name
-changes during retrieval still require separate evidence.
+above 50% cache hits. This trial kept the process and target fixed.
+
+[BOOTSTRAP-016](../experiments/bootstrap-016/README.md) forced 18 process
+restarts across ten local trials. The relay retained its request budget.
+After a higher signed notice, four arrivals of the older record filled
+history without reopening traffic. Six of 12 permitted deliveries used a
+preapproved replacement relay key pair. A fresh repeat had the same
+outcomes. Time was simulated. Physical power loss, changing name records
+and a transition controlled by separate operators remain open.
 
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
@@ -773,6 +780,9 @@ without changing the status of an earlier experiment.
    The [IXQ5 exercise](../experiments/bootstrap-015/README.md#exercise-for-a-manufacturer)
    covers the return request for missing state. Three internal readers
    agreed on 48 examples. Attempt budgets belong to the calling process.
+   The [H4 exercise](../experiments/bootstrap-016/README.md#exercise-for-a-manufacturer)
+   checks one relay key replacement against a trusted H3 and a separately
+   provisioned pin. The three internal readers agreed on 48 examples.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
