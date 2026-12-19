@@ -1,5 +1,5 @@
 """Trusted local ordering and application gate for BOOTSTRAP-006."""
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 import fcntl
 from hashlib import sha256
 import json
@@ -166,35 +166,52 @@ class Source:
             self._save(db, state)
             return row
 
+    def _checked(self, db, state, send, now, trusted):
+        entries = state["entries"]
+        if trusted is not True or type(now) is not int or not state["floor"] <= now < 2**64:
+            return response("REJECT")
+        state["floor"] = now
+        self._save(db, state)
+        if len(entries) != state["ack"]:
+            return response("WAIT_SYNC")
+        tail = entries[-1][3] if entries else self.initial
+        row = send(command("probe", len(entries), tail, now))
+        require(type(row) is dict and type(row.get("seq")) is int, "invalid probe")
+        # Never turn an old receipt into permission to use a head.
+        codes = {entry[4] for entry in entries}
+        if "CONFLICT" in codes:
+            return response("REJECT")
+        if now < self.switch and row == response("INITIAL", self.first):
+            return row
+        if now >= self.switch and "ACTIVE" in codes:
+            planned = next((p[568:632] for _, p, _, _, code in entries
+                            if p and code in ("WAIT_STATE", "ACTIVE")), "")
+            if len(planned) == 64 and row == response("ACTIVE", planned):
+                return row
+        if row in [response(code) for code in ("WAIT_CERTIFICATE", "WAIT_STATE",
+                                               "EXPIRED", "REJECT", "STORAGE")]:
+            return row
+        return response("WAIT_SYNC")
+
+    @contextmanager
+    def observation(self, send, now, *, trusted=True):
+        """Keep exclusion through an application action. Never cache permission."""
+        with ExitStack() as stack:
+            binding = None
+            try:
+                db = stack.enter_context(self._lock())
+                state = self._load(db)
+                row = self._checked(db, state, send, now, trusted)
+                if row["code"] in ("INITIAL", "ACTIVE"):
+                    entries = state["entries"]
+                    tail = entries[-1][3] if entries else self.initial
+                    binding = (self.initial, len(entries), tail, row["head"])
+            except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, IndexError, RecursionError):
+                row = response("WAIT_SYNC")
+            # An exception from the application must propagate to its caller.
+            yield row, binding
+
     def probe(self, send, now, *, trusted=True):
         """One checked observation. No cached identity survives loss of the source."""
-        try:
-            with self._lock() as db:
-                state = self._load(db)
-                entries = state["entries"]
-                if trusted is not True or type(now) is not int or not state["floor"] <= now < 2**64:
-                    return response("REJECT")
-                state["floor"] = now
-                self._save(db, state)
-                if len(entries) != state["ack"]:
-                    return response("WAIT_SYNC")
-                tail = entries[-1][3] if entries else self.initial
-                row = send(command("probe", len(entries), tail, now))
-                require(type(row) is dict and type(row.get("seq")) is int, "invalid probe")
-                # Never turn an old receipt into permission to use a head.
-                codes = {entry[4] for entry in entries}
-                if "CONFLICT" in codes:
-                    return response("REJECT")
-                if now < self.switch and row == response("INITIAL", self.first):
-                    return row
-                if now >= self.switch and "ACTIVE" in codes:
-                    planned = next((p[568:632] for _, p, _, _, code in entries
-                                    if p and code in ("WAIT_STATE", "ACTIVE")), "")
-                    if len(planned) == 64 and row == response("ACTIVE", planned):
-                        return row
-                if row in [response(code) for code in ("WAIT_CERTIFICATE", "WAIT_STATE",
-                                                       "EXPIRED", "REJECT", "STORAGE")]:
-                    return row
-        except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, IndexError, RecursionError):
-            pass
-        return response("WAIT_SYNC")
+        with self.observation(send, now, trusted=trusted) as (row, _):
+            return row
