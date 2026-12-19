@@ -16,6 +16,7 @@ on:
       - 'experiments/interop-006/**'
       - 'experiments/bootstrap-006/**'
       - 'experiments/stream-001/**'
+      - 'experiments/stream-002/**'
       - 'experiments/bootstrap-001/**'
       - 'experiments/bootstrap-002/**'
       - 'experiments/bootstrap-003/**'
@@ -64,6 +65,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/route-004 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-002 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-002 -v
       - run: python3 -B -m unittest discover -s experiments/bootstrap-003 -v

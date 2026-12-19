@@ -314,8 +314,20 @@ failure and independent operators remain open.
 
 The [STREAM-001 file exercise](../experiments/stream-001/README.md#disk-endpoints-and-one-billion-byte-exercise)
 verified the entire 1,000,000,000-byte application object on disk with two
-retries and peak process RSS below 24 MB. Encryption, failover and transport
-of that volume over a network remain untested.
+retries and peak process RSS below 24 MB.
+
+[STREAM-002](../experiments/stream-002/README.md) transferred that object
+once each way over two seven-hop paths on a single Linux host. BCP opened
+both paths and renewed route permissions. Fourteen separate processes
+used experimental encrypted Ethernet frames. Killing relay 7 at byte
+499998720 left all 52 links up. The retry on the disjoint path took
+1.005 and 1.007 seconds from the first attempt through confirmation.
+Transfers took 31.113 and 29.661 seconds including recovery. Both
+reopened files matched the sender. The short trials retain every frame.
+Large trials retain all control frames, selected bulk batches and
+per-link counts and digests. The driver controlled the test identities
+and provisioned the workers on one host. Independent operators, exchange
+of implementations, competing traffic and live revocation remain open.
 
 ## Architecture to test
 
@@ -345,7 +357,7 @@ of that volume over a network remain untested.
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
 | 0.5 | [ROUTE-001](../experiments/route-001/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
-| 0.7 | [STREAM-001](../experiments/stream-001/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
 | 0.9 | [INTEROP-001](../experiments/interop-001/README.md), interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
 | 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |

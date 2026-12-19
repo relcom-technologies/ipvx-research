@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_STORED
 
 from export_inputs import (BOOT, DIGEST, BOOT_DIGEST, EXTRA, EXTRA_DIGEST, LINK, LINK_DIGEST, PORT,
                            PORT_DIGEST, RECOVERY, RECOVERY_DIGEST, package, write_new)
-from kit import ROOT, encode, materials
+from kit import ROOT, encode, materials, unique
 
 
 class PublicInputs(unittest.TestCase):
@@ -22,12 +22,55 @@ class PublicInputs(unittest.TestCase):
     def read(name):
         return (ROOT/name).read_bytes()
 
+    def check_bulk_inputs(self, z, schedules):
+        root = "experiments/stream-002/"
+        folder = root+"evidence/"
+        raw = z.read(folder+"inputs.json")
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "7245eff5b069a27e92808b10057324ff26687b71a6b298c949c2eab99be8fe79")
+        bulk = json.loads(raw, object_pairs_hook=unique)
+        self.assertEqual(set(bulk), {"schema", "fixture", "fixture_sha256", "trials"})
+        self.assertEqual(bulk["schema"], "STREAM-002/replay/1")
+        self.assertEqual(bulk["fixture"], "experiments/route-003/evidence/inputs.json")
+        self.assertEqual(bulk["fixture_sha256"], sha256(schedules).hexdigest())
+        expected = {(1, 40961): 290, (2, 40961): 298,
+                    (1, 1000000000): 234, (2, 1000000000): 242}
+        nodes = set("1 2 3 4 7 13 19 22 23 24 27 33 39 42".split())
+        captures = set()
+        for trial in bulk["trials"]:
+            self.assertEqual(set(trial), {"capture", "sha256", "source", "total", "anchor_us",
+                                          "receiver", "observed_us", "opens", "renewals",
+                                          "kill_confirmed_us", "samples"})
+            source, total = trial["source"], trial["total"]
+            self.assertIn((source, total), expected)
+            self.assertEqual(trial["capture"], f"{'ab'[source-1]}-{total}/control.pcap")
+            name = folder+trial["capture"]
+            self.assertEqual(sha256(z.read(name)).hexdigest(), trial["sha256"])
+            captures.add(name)
+            self.assertEqual([o["index"] for o in trial["opens"]], [0, 1])
+            for entry in trial["opens"]:
+                self.assertEqual(set(entry), {"index", "picked_us", "return_us"})
+            for entry in trial["renewals"]:
+                self.assertEqual(set(entry), {"index", "start_us", "end_us"})
+            count = 320+14*len(trial["renewals"])
+            self.assertEqual(len(trial["observed_us"]), count)
+            self.assertEqual(len(trial["receiver"]), count)
+            self.assertEqual(set(trial["samples"]), nodes)
+            samples = [s for rows in trial["samples"].values() for s in rows]
+            self.assertEqual(len(samples), expected.pop((source, total)))
+            for sample in samples:
+                self.assertEqual(set(sample), {"us", "raw"})
+        self.assertFalse(expected)
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)},
+                         captures | {root+"README.md", folder+"inputs.json"})
+        return captures
+
     def test_exact_inputs_and_empty_forms(self):
         blob = package(self.sha, self.read, self.raw)
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 93)
+            self.assertEqual(len(set(z.namelist())), 99)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -78,6 +121,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertEqual(sha256(z.read(name)).hexdigest(), trial["sha256"])
                 self.assertEqual(len(trial["observed_us"]), count)
                 captures.add(name)
+            captures.update(self.check_bulk_inputs(z, schedules))
             captures.update("experiments/stack-011/evidence/"+case+"/"+name
                             for case in ("a-r-carrier-8193", "b-s-silent-8193")
                             for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))

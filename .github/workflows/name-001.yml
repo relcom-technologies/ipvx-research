@@ -19,6 +19,7 @@ on:
       - 'experiments/interop-006/**'
       - 'experiments/route-003/**'
       - 'experiments/route-004/**'
+      - 'experiments/stream-002/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -67,6 +68,15 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.26.x', cache: false}
       - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Check the leased bulk worker offline
+        working-directory: experiments/stream-002
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off
+          test -z "$(gofmt -l *.go)"
+          go test -count=1 .
+          go vet .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
       - name: Reopen both local port journals after process replacement
         run: |
           set -eu

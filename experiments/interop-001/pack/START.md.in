@@ -73,6 +73,16 @@ captures with a silent relay. Check the last visible hop, the retry
 deadline, the absence of shared transit nodes and the number of unique
 deliveries. Report a missed request and a missed receipt separately.
 
+For [STREAM-002](experiments/stream-002/README.md), use the same initial
+registry. The [input file](experiments/stream-002/evidence/inputs.json)
+pairs four control captures with bulk frames grouped by receiving node.
+Check both route openings and each renewal before using a grant.
+Authenticate the packets and locate the first batch retried on the
+alternate route in each direction. Reconstruct both 40,961-byte files.
+The 1 GB trials include only selected batches of the bulk transfer.
+Report which bytes you could verify from those samples. A complete
+file check for that size requires a new transfer.
+
 After freezing the original port answer, apply the same procedure to the
 [96 additional port histories](experiments/interop-006/cases.json).
 Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of
