@@ -14,11 +14,13 @@ sys.path[:0] = [str(HERE), str(HERE.parent/"bootstrap-011")]
 from chain14 import chain
 from notice14 import parse_notice, require
 from timing14 import metrics
+from independent14 import check_cache
 from verify11 import digest, encode, frames11, regular
 from bcp.wire import decode_ethernet
 
 LIMIT = 512*1024
 MODES = ("full", "wait", "push", "retry")
+COMPACT = ("full", "cached", "notice", "empty")
 
 
 def verify_go(binary, local, relay, frame, head):
@@ -43,17 +45,26 @@ def verify_path(doc, source, mode, local, heads, frames, binary):
     for i, (tx, rx) in enumerate(zip(doc["dispatch"], controls, strict=True)):
         require(tx.keys() == {"start_ns", "end_ns", "frame"}, "dispatch fields")
         installation = i == len(controls)-1
-        raw = full if installation else expected
+        compact_frame = mode in ("cached", "empty") and i == 0
+        extra = {}
+        if compact_frame:
+            raw = bytes.fromhex(tx["frame"])
+            check_cache(frames, relay, raw, rx["restored"], mode == "cached")
+            extra["restored"] = rx["restored"]
+        else:
+            raw = full if installation else expected
         require(tx["frame"] == rx["frame"] == raw.hex(), "control bytes")
-        if not installation:
-            head = parse_notice(local, relay, raw)
+        if not installation or compact_frame:
+            notice = raw[:14]+b"IXN4"+raw[51:] if compact_frame else raw
+            head = parse_notice(local, relay, notice)
             require(head.height == 3 and head.identity == heads[3].checkpoint.block_hash,
                     "notice identity")
-            verify_go(binary, local, relay, raw, head)
+            verify_go(binary, local, relay, notice, head)
         h = 3 if installation else 2
         event = dict(frame=raw.hex(), received_ns=rx["received_ns"], verified_ns=rx["verified_ns"],
                      done_ns=rx["done_ns"], reopened=not installation and i == 0,
-                     target=3, contiguous=h, installed=h, guard="ACTIVE" if installation else "UNAVAILABLE")
+                     target=3, contiguous=h, installed=h,
+                     guard="ACTIVE" if installation else "UNAVAILABLE", **extra)
         require(encode(rx) == encode(event), "reader state")
     renewals, probes = path["renewals"], path["probes"]
     require(type(renewals) is list and len(renewals) == 2, "route count")
@@ -75,11 +86,12 @@ def verify_path(doc, source, mode, local, heads, frames, binary):
                 observations=len(probes), **values)
 
 
-def dispatch_order(paths, source):
+def dispatch_order(paths, source, compact):
     """The issuer sends over four separate links from one serialized thread."""
     require(len({(p["request_ns"], p["certified_ns"]) for p in paths.values()}) == 1,
             "different issuances")
-    sequence = (("full", "push"), ("push", "retry"), ("wait", "push", "retry"))
+    sequence = (COMPACT, ("notice", "empty")) if compact else (
+        ("full", "push"), ("push", "retry"), ("wait", "push", "retry"))
     indexes = Counter()
     end = 0
     for group in sequence:
@@ -90,7 +102,7 @@ def dispatch_order(paths, source):
             indexes[mode] += 1
 
 
-def verify(root, binary, *, keys, sessions, ids):
+def verify(root, binary, *, keys, sessions, ids, compact=False):
     require(root.is_absolute() and stat.S_ISDIR(root.lstat().st_mode)
             and binary.is_absolute() and stat.S_ISREG(binary.lstat().st_mode), "paths")
     sums, profiles, paths = {}, [], []
@@ -110,7 +122,7 @@ def verify(root, binary, *, keys, sessions, ids):
         profiles.append(profile.hex())
         local = bytes.fromhex(history["local"])
         traces = {}
-        for mode in MODES:
+        for mode in COMPACT if compact else MODES:
             doc = traces[mode] = load(f"{source}-{mode}.json")
             paths.append(verify_path(doc, source, mode, local, heads, frames, binary))
             log = doc["path"]
@@ -119,7 +131,7 @@ def verify(root, binary, *, keys, sessions, ids):
             for i in (2, 5):
                 frame = bytes.fromhex(log["setup"][i])
                 sessions.add(decode_ethernet(frame, profile)[2].fields["session"])
-        dispatch_order(traces, source)
+        dispatch_order(traces, source, compact)
     require(len(set(profiles)) == 2 and
             (len(keys)-before[0], len(sessions)-before[1], len(ids)-before[2]) == (24, 16, 8*77),
             "coverage or reuse")
@@ -135,10 +147,11 @@ def verify(root, binary, *, keys, sessions, ids):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("usage: verify14.py ABS_EVIDENCE_DIRECTORY ABS_GO_BINARY")
+    if len(sys.argv) < 3 or sys.argv[3:] not in ([], ["--compact"]):
+        sys.exit("usage: verify14.py ABS_EVIDENCE_DIRECTORY ABS_GO_BINARY [--compact]")
     try:
-        report = verify(Path(sys.argv[1]), Path(sys.argv[2]), keys=set(), sessions=set(), ids=set())
+        report = verify(Path(sys.argv[1]), Path(sys.argv[2]), keys=set(), sessions=set(), ids=set(),
+                        compact=len(sys.argv) == 4)
     except (OSError, KeyError, TypeError, IndexError, AttributeError, ValueError, RecursionError,
             subprocess.SubprocessError, InvalidSignature) as exc:
         sys.exit("REJECT: "+str(exc))

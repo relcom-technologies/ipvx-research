@@ -14,6 +14,7 @@ from relay9 import devices
 from run11 import write
 from notice14 import pack_notice, require
 from worker14 import read_exact
+from delta14 import pack_delta
 
 
 class Link:
@@ -61,20 +62,40 @@ def wait_until(target):
         time.sleep(delay/1_000_000_000)
 
 
-def deployment(root, source, home, stack):
+def publish(links, source, origin, certified, update, notice, delta):
+    if delta is not None:
+        sends = {"full": update, "cached": delta, "notice": notice, "empty": delta}
+        for mode in sends if source == 1 else reversed(sends):
+            links[mode].control(sends[mode], origin)
+        wait_until(certified+700_000_000)
+        for mode in (("notice", "empty") if source == 1 else ("empty", "notice")):
+            links[mode].control(update, origin)
+        return
+    for mode in (("full", "push") if source == 1 else ("push", "full")):
+        links[mode].control(update if mode == "full" else notice, origin)
+    wait_until(certified+200_000_000)
+    for mode in (("push", "retry") if source == 1 else ("retry", "push")):
+        links[mode].control(notice, origin)
+    wait_until(certified+700_000_000)
+    for mode in (("wait", "push", "retry") if source == 1 else ("retry", "push", "wait")):
+        links[mode].control(update, origin)
+
+
+def deployment(root, source, home, stack, compact):
     relay = source+2
     actors, _ = devices()
     issuer = Issuer(home, actors)
     first, second = issuer.issue(0, 0), issuer.issue(3, 0)
     links = {}
-    config = json.dumps(dict(
+    config = dict(
         actors=[[k.private_bytes_raw().hex() for k in actors[n]] for n in range(1, 5)],
         source=source, relay=relay, local=issuer.local.hex(), second=second[relay].hex(),
-        enrollment=issuer.enrollment.hex(), votes=issuer.first_votes.hex())).encode()
-    for mode in ("full", "wait", "push", "retry"):
+        enrollment=issuer.enrollment.hex(), votes=issuer.first_votes.hex())
+    modes = ("full", "cached", "notice", "empty") if compact else ("full", "wait", "push", "retry")
+    for mode in modes:
         link = links[mode] = Link()
         stack.callback(link.close)
-        link.send(config)
+        link.send(json.dumps(dict(config, retain=mode == "cached")).encode())
     del config
     for link in links.values():
         link.ready()
@@ -90,15 +111,8 @@ def deployment(root, source, home, stack):
     update = third[relay]
     notice = pack_notice(relay, update)
     # Both frames are available. Rotate the first sender on the second deployment.
-    for mode in (("full", "push") if source == 1 else ("push", "full")):
-        links[mode].control(update if mode == "full" else notice, origin)
-    wait_until(certified+200_000_000)
-    for mode in (("push", "retry") if source == 1 else ("retry", "push")):
-        links[mode].control(notice, origin)
-    wait_until(certified+700_000_000)
-    for mode in (("wait", "push", "retry") if source == 1 else ("retry", "push", "wait")):
-        links[mode].control(update, origin)
-
+    delta = pack_delta(relay, update) if compact else None
+    publish(links, source, origin, certified, update, notice, delta)
     write(root/f"chain-{source}.json", dict(local=issuer.local.hex(),
           enrollment=issuer.enrollment.hex(),
           updates=[[u[r].hex() for r in (3, 4)] for u in (first, second, third)]))
@@ -108,17 +122,17 @@ def deployment(root, source, home, stack):
         write(root/f"{source}-{mode}.json", doc)
 
 
-def run(root):
+def run(root, *, compact=False):
     require(root.is_absolute(), "absolute path")
     root.mkdir(mode=0o700)
     for source in (1, 2):
         with tempfile.TemporaryDirectory() as home, ExitStack() as stack:
-            deployment(root, source, Path(home), stack)
+            deployment(root, source, Path(home), stack, compact)
         require(not Path(home).exists(), "temporary storage remains")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: run14.py NEW_ABSOLUTE_PUBLIC_DIRECTORY")
-    run(Path(sys.argv[1]))
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--compact"]):
+        sys.exit("usage: run14.py NEW_ABSOLUTE_PUBLIC_DIRECTORY [--compact]")
+    run(Path(sys.argv[1]), compact=len(sys.argv) == 3)
     print("Both local withdrawals finished. Verify the public directory before use.")

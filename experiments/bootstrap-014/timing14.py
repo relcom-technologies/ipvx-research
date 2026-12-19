@@ -8,6 +8,7 @@ observed at the end of a probe, a send at insertion into the local sink.
 MS = 1_000_000
 LIMIT = 4400*MS
 DELAYS = {"full": (0,), "wait": (700,), "push": (0, 200, 700), "retry": (200, 700)}
+DELAYS.update(cached=(0,), notice=(0, 700), empty=(0, 700))
 
 
 def _require(ok, reason):

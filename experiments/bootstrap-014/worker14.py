@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"bootstrap-011")]
 from path11 import PathLab
 from notice14 import NoticeReader, require
+from delta14 import attempt
 
 
 def read_exact(fd, size, deadline):
@@ -54,7 +55,15 @@ class LivePath(PathLab):
     def control(self, frame):
         received = self.elapsed()
         self.tick(3000+received//1_000_000)
-        if frame[14:18] == b"IXN4":
+        extra = {}
+        if frame[14:18] == b"IXD4":
+            restored = attempt(self.reader, frame, self.cache)
+            verified = self.elapsed()
+            extra["restored"] = restored.hex() if restored is not None else None
+            reopen = restored is None
+            if reopen:
+                self.reader.reopen()
+        elif frame[14:18] == b"IXN4":
             self.reader.notice(frame)
             verified = self.elapsed()
             reopen = not self.controls
@@ -68,7 +77,7 @@ class LivePath(PathLab):
         guard, _ = self.reader.observe()
         self.controls.append(dict(received_ns=received, verified_ns=verified,
                                   done_ns=self.elapsed(), frame=frame.hex(),
-                                  reopened=reopen, guard=guard["code"], **state))
+                                  reopened=reopen, guard=guard["code"], **state, **extra))
 
     def measure(self, fd, origin):
         self.origin = origin
@@ -113,10 +122,13 @@ def serve():
     fd = sys.stdin.fileno()
     config = json.loads(receive(fd, 16384))
     second = bytes.fromhex(config["second"])
+    retain = config["retain"]
     with setup(config) as p:
         del config
         p.tick(3000)
         require(p.reader.update(second) == "INSTALLED", "initial update")
+        p.cache = second if retain else None
+        del second
         p.release()
         p.renew()
         print("READY", flush=True)

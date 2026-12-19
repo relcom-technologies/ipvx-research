@@ -10,18 +10,19 @@ from verify14 import verify, encode, require
 from run14 import run
 
 
-def repeat(binary):
+def repeat(binary, *, compact=False):
     keys, sessions, ids = set(), set(), set()
 
     def check(root):
-        return verify(root, binary, keys=keys, sessions=sessions, ids=ids)
+        return verify(root, binary, keys=keys, sessions=sessions, ids=ids, compact=compact)
 
-    original = check(HERE/"evidence")
+    original = check(HERE/("compact" if compact else "evidence"))
     reference = encode(original)
-    require(reference == (HERE/"review.json").read_bytes(), "changed first report")
+    report = HERE/("compact-review.json" if compact else "review.json")
+    require(reference == report.read_bytes(), "changed first report")
     with tempfile.TemporaryDirectory() as home:
         root = Path(home).resolve()/"repeat"
-        run(root)
+        run(root, compact=compact)
         second = check(root)
     require(len(keys) == 48 and len(sessions) == 32 and len(ids) == 1232, "repeat identity coverage")
     for field in ("sha256", "profiles"):
@@ -40,6 +41,6 @@ def repeat(binary):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: repeat14.py ABS_GO_BINARY")
-    sys.stdout.buffer.write(encode(repeat(Path(sys.argv[1]))))
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--compact"]):
+        sys.exit("usage: repeat14.py ABS_GO_BINARY [--compact]")
+    sys.stdout.buffer.write(encode(repeat(Path(sys.argv[1]), compact=len(sys.argv) == 3)))
