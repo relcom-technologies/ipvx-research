@@ -16,7 +16,8 @@ from protocol import PublicCore, fresh
 from capture_reader import bounded, document
 from bcp import build
 from bcp.journal import Journal
-from bcp.wire import decode_ethernet, digest
+from bcp.core import verify
+from bcp.wire import decode_ethernet, digest, signing_inputs
 
 
 _INITIAL = ((3, 1), (3, 4), (4, 7), (7, 13), (22, 19), (22, 2), (19, 13))
@@ -29,9 +30,9 @@ def _edges(nodes):
 
 
 class _Replay:
-    def __init__(self, state, rows, stack):
+    def __init__(self, state, rows, stack, *, nodes=None):
         self.cores = {n: PublicCore(PROFILE, n, mac(n), state, stack.enter_context(closing(Journal())))
-                      for n in path(3, 0)}
+                      for n in (path(3, 0) if nodes is None else nodes)}
         self.rows = rows
         self.trace = []
         self.seen = set()
@@ -45,8 +46,9 @@ class _Replay:
         self.cores[flight.dst].accept(flight.raw, flight.frame, elapsed(flight.received))
         self.received += 1
 
-    def send(self, us, a, b, kind, arrival=None):
-        when = us if arrival is None else arrival
+    def send(self, us, a, b, kind, arrival=None, *, lost=False):
+        check(not lost or (kind in (5, 6) and arrival is None), "invalid omitted delivery")
+        when = -1 if lost else (us if arrival is None else arrival)
         index = len(self.trace)
         row = self.rows[index]
         check(type(row) is list and len(row) == 5 and all(type(x) is int for x in row[:4])
@@ -84,7 +86,13 @@ class _Replay:
             record.extend([self.sessions[sid], f["sequence"], f["issued"], f["expires"], f["path"]])
             if kind >= 5:
                 record.extend([f["hop_index"], f["message"].hex(), f["request_hash"].hex()])
-                self.queued += int(us != when)
+                if lost:
+                    # No receive call can authenticate the last send before a stop.
+                    # Check its hop here. The first hop already checked the source.
+                    verify(core.state.key(a), f["signature"], signing_inputs(frame)["hop"])
+                    check(f["immutable_hash"] == digest(f["immutable"]), "lost hop binding")
+                else:
+                    self.queued += int(us != when)
         self.trace.append(record)
         flight = _Flight(us, when, a, b, raw, frame)
         if us == when:
@@ -140,9 +148,11 @@ class _Replay:
             ids.append(current[0])
         return ids
 
-    def leg(self, us, origin, j, kind, *, delay=None, held=None):
+    def leg(self, us, origin, j, kind, *, delay=None, held=None, nodes=None, lost=False):
         """Check either a whole leg, its first four hops or its last three."""
-        nodes = path(3, 0, origin if kind == 5 else 3-origin)
+        if nodes is None:
+            nodes = path(3, 0, origin if kind == 5 else 3-origin)
+        check(not lost or (delay is None and held is None), "unexpected omission")
         msg, body = message(origin, j), payload(origin, j)
         request = digest(body)
         plain = body if kind == 5 else build.receipt_plaintext(origin, msg, request, 2, request)
@@ -157,7 +167,7 @@ class _Replay:
             immutable = held.frame.fields["immutable"]
         for i in range(0 if held is None else 4, 7):
             a, b = nodes[i:i+2]
-            flight = self.send(us, a, b, kind, delay if i == 3 else None)
+            flight = self.send(us, a, b, kind, delay if i == 3 else None, lost=lost and i == 3)
             f = flight.frame.fields
             check((f["sender"], f["next"], f["hop_index"]) == (a, b, i), "packet hop")
             if i == 0:
@@ -171,6 +181,8 @@ class _Replay:
                 fresh(self.seen, f["enc"])
                 immutable = f["immutable"]
             check(f["immutable"] == immutable, "changed immutable packet")
+            if lost and i == 3:
+                return
             if i == 3 and delay is not None:
                 self.waiting[origin, j] = self.links(nodes)
                 return flight

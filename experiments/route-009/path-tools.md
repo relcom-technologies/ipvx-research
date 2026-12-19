@@ -1,0 +1,44 @@
+# ROUTE-009 · Two paths and a missing confirmation
+
+Use a separate directory for each package. Check each published
+archive hash and its internal SHA256SUMS.txt. Prepare Python 3.13
+with the packages in bcp/requirements.lock in advance. The trial
+uses no external service. No licence, membership or operational
+permission is granted by this exercise.
+
+## Queue
+
+Finish the router implementation using only the exercise materials.
+Use your own local controller to connect four separate processes to
+the queue according to the exercise's START.md. The queue reads JSON
+lines and never starts a supplier program. Here is one example of a
+queue command, with the first primary and first backup assignment.
+
+```sh
+python3 -IB experiments/route-009/path_queue.py 0 0 data capture.json
+```
+
+Record your revision, build and first outcomes, including the OS
+observation of termination for the assigned child in stop modes.
+Keep private keys local. Send only the public recording and digest
+to a reviewer.
+
+## Review
+
+Using a trusted copy of the reviewer, supply the saved record as
+data. Do not execute other parties' programs. Use an input folder
+outside the reviewer tree.
+
+```sh
+python3 -IB experiments/route-009/path_review.py ../queue/capture.json
+```
+
+Check exit status zero and compare the reported evidence digest with
+the one from the queue. The reader checks the public roster, signed
+records, times, path selection and continuity of encrypted data.
+The model represents a send with no corresponding delivery as receive
+time -1. The reader verifies the final hop signature independently of
+delivery. The schedule, timestamps, roster and omission are fixture
+inputs. The file cannot prove that a particular process ran, stopped
+or decrypted a packet. Keep the controller and application observations
+separate. Fresh trials have distinct raw hashes.

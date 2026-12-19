@@ -11,7 +11,8 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import router_port as port
-from profile8 import NOW, PEERS, PROFILE, canonical, check, connection, edge, elapsed, mac, message, payload, view
+from profile8 import (NOW, PEERS, PEER_LINKS, PROFILE, canonical, check, connection,
+                      edge, elapsed, mac, message, payload, view)
 from bcp import build
 from bcp.core import Core
 from bcp.journal import Journal
@@ -28,11 +29,11 @@ MODES = ("steady", "renew")
 class Channel:
     """The queue receives data only. It never launches a supplier program."""
 
-    def __init__(self):
-        port.send_value(dict(schema=SCHEMA, nodes=[7, 13], profile=PROFILE.hex()))
+    def __init__(self, nodes=(7, 13), schema=SCHEMA):
+        port.send_value(dict(schema=schema, nodes=list(nodes), profile=PROFILE.hex()))
         keys = port.document(port.line(1024))
-        check(type(keys) is dict and set(keys) == {"7", "13"}, "expected two registrations")
-        self.public = {n: keys[str(n)] for n in (7, 13)}
+        check(type(keys) is dict and set(keys) == set(map(str, nodes)), "registrations")
+        self.public = {n: keys[str(n)] for n in nodes}
         self.ready = {}
         self.installed = {n: set() for n in self.public}
 
@@ -55,7 +56,9 @@ class Channel:
             self.installed[node].add(event["peer"])
         self.ready[node] = reply["Ready"]
         check(reply["Ready"] == (len(self.installed[node]) == 2), "unexpected readiness")
-        probes = [13] if node == 7 and 13 not in self.installed[7] else []
+        peers = PEER_LINKS[node]
+        probes = sorted(p for p in peers if p not in self.installed[node]
+                        and (-len(peers), node) < (-len(PEER_LINKS[p]), p))
         check(reply["Probes"] == probes, "discovery")
         if reply["Frames"]:
             frame, = reply["Frames"]
@@ -64,7 +67,7 @@ class Channel:
 
 
 class Transit:
-    def __init__(self, stack, channel):
+    def __init__(self, stack, channel, *, nodes=PATH):
         self.channel = channel
         pairs = {n: (Ed25519PrivateKey.generate(), X25519PrivateKey.generate())
                  for n in PEERS if n not in channel.public}
@@ -74,7 +77,7 @@ class Transit:
         self.snapshot = self.state.packet
         self.point = self.snapshot.checkpoint
         self.sign, self.core = {}, {}
-        for n in PATH:
+        for n in nodes:
             if n in pairs:
                 self.sign[n] = pairs[n][0]
                 journal = stack.enter_context(closing(Journal()))
@@ -171,6 +174,13 @@ class Transit:
         check(selected.nodes == path, "unexpected selected route")
         if kind == 5:
             self.core[a].journal.remember_request(a, b, msg, request, plain)
+        return self.emit(selected, kind, msg, request, plain, at)
+
+    def emit(self, selected, kind, msg, request, plain, at):
+        path = selected.nodes
+        a, b = path[0], path[-1]
+        rule = connection(a, b)
+        check(selected.session == self.sessions[a, path[1]], "first hop session")
         dst = self.snapshot.nodes[b]
         issued = elapsed(at)["now"]
         return build.packet(PROFILE, kind, self.point, self.snapshot.nodes[a], dst,
