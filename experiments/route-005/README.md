@@ -134,7 +134,7 @@ python3 -B -m unittest discover -s "$lab" -v
 for mode in full primary both; do
   python3 -I -B "$lab/audit_routes.py" "$lab/evidence/$mode" "$mode"
 done
-(cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -run '^TestEthernetRouteFive -v .)
+(cd experiments/interop-001/goreceiver && GOPROXY=off go test -tags stacklab -count=1 -run '^TestEthernetRouteFive$' -v .)
 ```
 
 The [first observations](results.md) are for review after recording

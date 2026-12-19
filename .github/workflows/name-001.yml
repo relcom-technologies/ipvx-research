@@ -55,6 +55,7 @@ on:
       - 'experiments/stream-017/**'
       - 'experiments/stream-018/**'
       - 'experiments/stream-019/**'
+      - 'experiments/stream-020/**'
       - 'experiments/bcp02-net-001-l/reader.py'
       - 'adapters/bcp02/requirements.lock'
       - 'experiments/bcp02-net-001-l/freshness.py'
@@ -468,6 +469,13 @@ jobs:
           go test -count=1 .
           go vet .
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
+      - name: Replay grouped Ethernet transfers from recorded files only
+        working-directory: experiments/stream-020
+        run: |
+          set -eu
+          bash -n capture20.sh
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -p 'test_*.py'
+          python3 -I -B verify20.py evidence > "$RUNNER_TEMP/stream-020.json"
       - name: Verify the experimental file opening in Python and Go
         working-directory: experiments/stream-006
         run: |
