@@ -1,0 +1,579 @@
+{
+  "scope": "isolated veth with autonomous data loop and synthetic issuer",
+  "source_nft": 2,
+  "bytes": 8193,
+  "profile": "ca50263d77ecf54c0a1fe4c65434907f7f8d403b32c65745ed0ea066c8acb7fc",
+  "source_sha256": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+  "fault": "silent",
+  "early": false,
+  "actors": {
+    "3": {
+      "heads": [
+        "299cf69afc66cf2a4bbe6d06603822ab6a7b0afc6ddae510b4a757cd852a8375"
+      ],
+      "counts": {
+        "FORWARD": 76
+      },
+      "lost_receipts": 4,
+      "lost_data": 4,
+      "stopped_us": 88732
+    },
+    "4": {
+      "counts": {
+        "FORWARD": 66
+      },
+      "cpu_us": 35542,
+      "encoded_rx": 0,
+      "encoded_tx": 0,
+      "heads": [
+        "299cf69afc66cf2a4bbe6d06603822ab6a7b0afc6ddae510b4a757cd852a8375",
+        "8d8f36deffd6dca7895cfc5af2538ab352e580b2764082e2149e1595c012f043",
+        "90f830c9196604ce7ca907b3cb51b70170140c757410643d0806f302abfd7c06"
+      ],
+      "readiness": {
+        "0e584f0b3bc8c0a5698c108dd0ca103a64d64fd1bc59cacd3ed2bb3818512cc0": {
+          "at": 1090,
+          "before": 1,
+          "outcome": "accepted",
+          "start": 1086
+        },
+        "1625f7d496b103570777e5fe4cee67c494db39415c01804624bdaa0efafa2b9e": {
+          "outcome": "waiting",
+          "start": 1087
+        },
+        "3dddee4f46acc39d28879f21bce1d102480390eac2cc28ec99b87eeb29eabe27": {
+          "outcome": "waiting",
+          "start": 1117
+        },
+        "a15e202d410698d97a91d72183248befc77453eff288cbf821d43c4f64253993": {
+          "at": 1117,
+          "before": 1,
+          "outcome": "accepted",
+          "start": 1116
+        }
+      },
+      "refusal": "POLICY_DENIED"
+    },
+    "1": {
+      "counts": {
+        "DUPLICATE": 4,
+        "NEW": 65
+      },
+      "cpu_us": 72503,
+      "encoded_rx": 0,
+      "encoded_tx": 0,
+      "failure": {
+        "at_us": 1087117,
+        "peer": 3,
+        "reason": "alternate duplicate"
+      },
+      "heads": [
+        "299cf69afc66cf2a4bbe6d06603822ab6a7b0afc6ddae510b4a757cd852a8375",
+        "8d8f36deffd6dca7895cfc5af2538ab352e580b2764082e2149e1595c012f043",
+        "90f830c9196604ce7ca907b3cb51b70170140c757410643d0806f302abfd7c06"
+      ],
+      "prefix": 8193,
+      "readiness": {
+        "261e53f43f638efa97b4d557731f9226761d8a77c3f4ba0b0e5216ea945c2b62": {
+          "outcome": "waiting",
+          "start": 4
+        },
+        "2a78e13cf6c4ceafab3e05890a622baa2560f23d33f060f60d8236d85f1405b6": {
+          "at": 1117,
+          "before": 1,
+          "outcome": "accepted",
+          "start": 1117
+        },
+        "66cc74758253dc85c9422df3d378e9a479b343f26516693bf3492c21b52f3eb2": {
+          "at": 1091,
+          "before": 1,
+          "outcome": "accepted",
+          "start": 1087
+        }
+      },
+      "result": {
+        "digest": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+        "signature": "bd868ae07b23149a2e6a8eeae6db727a04445bd2e67107644af99bb8c97ec9886459c84cc6ecab94c0c1295e85f09eeef88ad84a6597f71f154b7886713e1d0c",
+        "size": 8193,
+        "stream": "b7f5c61bd56b40581a04a1c3d10773fa"
+      }
+    },
+    "2": {
+      "heads": [
+        "299cf69afc66cf2a4bbe6d06603822ab6a7b0afc6ddae510b4a757cd852a8375",
+        "8d8f36deffd6dca7895cfc5af2538ab352e580b2764082e2149e1595c012f043",
+        "90f830c9196604ce7ca907b3cb51b70170140c757410643d0806f302abfd7c06"
+      ],
+      "counts": {
+        "RECEIPT": 65
+      },
+      "send_ms": [
+        79,
+        80,
+        81,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "first_us": 80369,
+      "prior_base": 3328,
+      "failure": {
+        "peer": 3,
+        "reason": "receipt timeout",
+        "at_us": 1084015
+      },
+      "retry_us": 1084023,
+      "retry_ms": [
+        1083,
+        1087,
+        1092,
+        1095,
+        1097,
+        1100,
+        1102,
+        1105
+      ],
+      "first_ack_us": 1089478,
+      "resumed_us": 1108056,
+      "ready_us": 1115949,
+      "complete_us": 1140097,
+      "prefix": 8193,
+      "refusal": "NO_AUTHORIZED_ROUTE"
+    }
+  },
+  "times": {
+    "exit_us": 121915,
+    "checked_us": 122061,
+    "ack_us": 1108266,
+    "refresh_us": 1110012,
+    "withdraw_us": 1141772
+  },
+  "body_bytes": {
+    "full": 319770
+  },
+  "independent_operators": false,
+  "live_finality": false,
+  "ethernet_octets": 325090,
+  "c99_kinds": {
+    "1": 6,
+    "2": 6,
+    "3": 6,
+    "4": 12,
+    "5": 143,
+    "6": 134
+  },
+  "pcap_sha256": "e00e5665a96f92ebc459e8266f3f1bbc0c13cdbd8135c24253f888bc33b394c9",
+  "test_trust": {
+    "witnesses": [
+      "74bf89caf515caaa17b9940ea0a658a27b2888472b570e09dde358e63e4d0c31",
+      "2e70ecdae6a9e9fd1d4b2174968ece22248f3a4f6f3fb944553c391b8cbef6c8",
+      "4155bcb65d9d7ecc8bc746ce943f8d7f30629368532f193e1903e20f0e4b785e",
+      "d1a9aad72685d485874e4bd2d8288bbdebf8ed65417f3487cb1542fb17252d55"
+    ],
+    "initial": {
+      "registry": {
+        "schema": "STACK-001",
+        "registrations": [
+          [
+            "da1923dfadf18fdd9a5b5fd9e07b56be2bffc266e51b4daad84470460a16b2f9",
+            "77f666621baf0fb68d5afc6394e06c1cb757046dfb40af95b20218cbeaf98f42"
+          ],
+          [
+            "dbc49a387cb596f4d6cf45681d2c68bd4d2f06e3ca6b3e3f6d63f4fdccc5509d",
+            "7066e4b3430262169406c3b75ec2b167691c5d9f10b78d09342fd3a70d100447"
+          ],
+          [
+            "b1cbee0f07151b9fe15aa4926ed2683ad814ea396a98a2de5092bc90de66af66",
+            "ce6c839809a4bce5cff52169e670d9aeb504790bb92aac8a4c7061d950507b22"
+          ],
+          [
+            "81eab3cc9ecfee81ff343291f9230c42ad0a96a15e9645ee7e0d0bd19df4a82a",
+            "36b645b728e0c5662009a25864915c2e0e7bc9f1caaf43bbf14d04342c91af66"
+          ]
+        ],
+        "withdrawn": null,
+        "links": [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            2
+          ]
+        ],
+        "allowed": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            4,
+            1
+          ]
+        ]
+      },
+      "record": "49584231ca50263d77ecf54c0a1fe4c65434907f7f8d403b32c65745ed0ea066c8acb7fc00000000000000010000000077359400951dcf252b634b20fb109a7a3d68defd2891e66d799f9b72551c4e3018a7b615d8168c79436118faeb45bb9052c8e8a80cf12318225600a2aa5658a2c261820eb147502e5451021f28dc3f34bf1b4ce2133a5d066a3a3c0f32dfa9a8da38a48fda58213d03482c11d19795566928ae056c005da8074dbe5365923322262855127d1cb7f3e7fee30d92d4d4eb2c3ba694c4aa32e8e55147a6fa38ec43af9739837617a88b0428345069911fcb93449f63003d711106563dc182476de81144cfbfbf136c7886bd1ad80fddfb26befad7a534b3557a97ec9cc23172ad042fbc525e9faa7d969290e92f2561e6232db447955cf3511604dea525ae5ec49e35e4423e035ce34cd4dd97472f10cabdbbda6211d73c5ae1caba6b04083cc6169ea542bb18691270b69e5b7925ac1db28bb9f1af3f351d6e04",
+      "proofs": {
+        "one.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec2000000000000000158430e524ac5c8ee9676e76ad42564a077438618175371456cc7ac62aa65d586",
+        "two.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f9100000000000000014870216f777af4dd59869338eaedbd865211cd3722b8bf1435636fb71b4199d6"
+      }
+    },
+    "refresh": {
+      "registry": {
+        "schema": "STACK-001",
+        "registrations": [
+          [
+            "da1923dfadf18fdd9a5b5fd9e07b56be2bffc266e51b4daad84470460a16b2f9",
+            "77f666621baf0fb68d5afc6394e06c1cb757046dfb40af95b20218cbeaf98f42"
+          ],
+          [
+            "dbc49a387cb596f4d6cf45681d2c68bd4d2f06e3ca6b3e3f6d63f4fdccc5509d",
+            "7066e4b3430262169406c3b75ec2b167691c5d9f10b78d09342fd3a70d100447"
+          ],
+          [
+            "b1cbee0f07151b9fe15aa4926ed2683ad814ea396a98a2de5092bc90de66af66",
+            "ce6c839809a4bce5cff52169e670d9aeb504790bb92aac8a4c7061d950507b22"
+          ],
+          [
+            "81eab3cc9ecfee81ff343291f9230c42ad0a96a15e9645ee7e0d0bd19df4a82a",
+            "36b645b728e0c5662009a25864915c2e0e7bc9f1caaf43bbf14d04342c91af66"
+          ]
+        ],
+        "withdrawn": null,
+        "links": [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            2
+          ]
+        ],
+        "allowed": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            4,
+            1
+          ]
+        ]
+      },
+      "record": "49584231ca50263d77ecf54c0a1fe4c65434907f7f8d403b32c65745ed0ea066c8acb7fc00000000000000020000000077359401299cf69afc66cf2a4bbe6d06603822ab6a7b0afc6ddae510b4a757cd852a8375d8168c79436118faeb45bb9052c8e8a80cf12318225600a2aa5658a2c261820eb147502e5451021f28dc3f34bf1b4ce2133a5d066a3a3c0f32dfa9a8da38a48fda58213d03482c11d19795566928ae056c005da8070c6113551280183abcfb081ed8b8730b4f4b6f0591455fd9aaca1667dbd2e7cacf7eb45b184840ece868eb2a21c42c92b763d428a88559b04c2cabbbbca2ad0078323b205871b774cac1b1402f796d5de50787119b52098fdc76392175e856807490b2f4a5252c1e805ff325c3917f30f1e234cdf714f5496a04c708d73da2003abb153b62915d90b0ae291be8443869bc0b274de7865034ca435134bb68e7fbca42198c2d16391ed91e6c841568ae0c24d21fbe18b3d7b9a663a28bc6441000",
+      "proofs": {
+        "one.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec2000000000000000158430e524ac5c8ee9676e76ad42564a077438618175371456cc7ac62aa65d586",
+        "two.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f9100000000000000014870216f777af4dd59869338eaedbd865211cd3722b8bf1435636fb71b4199d6"
+      }
+    },
+    "withdrawal": {
+      "registry": {
+        "schema": "STACK-001",
+        "registrations": [
+          [
+            "da1923dfadf18fdd9a5b5fd9e07b56be2bffc266e51b4daad84470460a16b2f9",
+            "77f666621baf0fb68d5afc6394e06c1cb757046dfb40af95b20218cbeaf98f42"
+          ],
+          [
+            "dbc49a387cb596f4d6cf45681d2c68bd4d2f06e3ca6b3e3f6d63f4fdccc5509d",
+            "7066e4b3430262169406c3b75ec2b167691c5d9f10b78d09342fd3a70d100447"
+          ],
+          [
+            "b1cbee0f07151b9fe15aa4926ed2683ad814ea396a98a2de5092bc90de66af66",
+            "ce6c839809a4bce5cff52169e670d9aeb504790bb92aac8a4c7061d950507b22"
+          ],
+          [
+            "81eab3cc9ecfee81ff343291f9230c42ad0a96a15e9645ee7e0d0bd19df4a82a",
+            "36b645b728e0c5662009a25864915c2e0e7bc9f1caaf43bbf14d04342c91af66"
+          ]
+        ],
+        "withdrawn": [
+          2,
+          1
+        ],
+        "links": [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            2
+          ]
+        ],
+        "allowed": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            4,
+            1
+          ]
+        ]
+      },
+      "record": "49584231ca50263d77ecf54c0a1fe4c65434907f7f8d403b32c65745ed0ea066c8acb7fc000000000000000300000000773594018d8f36deffd6dca7895cfc5af2538ab352e580b2764082e2149e1595c012f043be8a928580cbc6c45f08c5f059f22759d621b52d2ba275f5cc74ad717f6e0673b147502e5451021f28dc3f34bf1b4ce2133a5d066a3a3c0f32dfa9a8da38a48fda58213d03482c11d19795566928ae056c005da8078289b176a655a977faf0fedecea3e11bcda69c9c12bec2afde03eb288014fbc3ae85af114c6d40a87e908f7887fde970fab636f26fabb40b53693f35676cae09c6ed6c4efa80baef0c334a230303bdb4348099e306cb169b23c12569059315f649aab443776b4dc1ea182bd9e44f651a2f916838981a4d726322efab7fe90802e31405354556ab3843b2142a2bb87d67e266123263a40b464d48717792f03b1892f918b8e1f1a2598f2b079f9ec876357a8980653c0d8c8ada27b80cded07809",
+      "proofs": {
+        "one.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec2000000000000000158430e524ac5c8ee9676e76ad42564a077438618175371456cc7ac62aa65d586",
+        "two.lab": "0101200000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f9100000000000000014870216f777af4dd59869338eaedbd865211cd3722b8bf1435636fb71b4199d6"
+      }
+    }
+  },
+  "endpoint_statements": {
+    "start": {
+      "nft": 2,
+      "stream": "b7f5c61bd56b40581a04a1c3d10773fa",
+      "signature": "c3f6e3b28b57569c2c051e5ad99f3039b5172abfbd5422b30456054c9f3218f9343e83d18d674b62d8a46a02458f6f2653d303d0913f1ca42ae4f16626997f0c"
+    },
+    "result": {
+      "nft": 1,
+      "stream": "b7f5c61bd56b40581a04a1c3d10773fa",
+      "signature": "bd868ae07b23149a2e6a8eeae6db727a04445bd2e67107644af99bb8c97ec9886459c84cc6ecab94c0c1295e85f09eeef88ad84a6597f71f154b7886713e1d0c"
+    }
+  },
+  "link_deltas": {
+    "ix13": [
+      40,
+      41116,
+      38,
+      42200,
+      0,
+      0
+    ],
+    "ix31": [
+      38,
+      42200,
+      40,
+      41116,
+      0,
+      0
+    ],
+    "ix32": [
+      35,
+      36682,
+      42,
+      46640,
+      0,
+      0
+    ],
+    "ix23": [
+      42,
+      46640,
+      35,
+      36682,
+      0,
+      0
+    ],
+    "ix24": [
+      39,
+      40535,
+      40,
+      39026,
+      0,
+      0
+    ],
+    "ix42": [
+      40,
+      39026,
+      39,
+      40535,
+      0,
+      0
+    ],
+    "ix41": [
+      41,
+      40435,
+      39,
+      38456,
+      0,
+      0
+    ],
+    "ix14": [
+      39,
+      38456,
+      41,
+      40435,
+      0,
+      0
+    ]
+  },
+  "expanded_sha256": "e00e5665a96f92ebc459e8266f3f1bbc0c13cdbd8135c24253f888bc33b394c9",
+  "expanded_octets": 324068,
+  "encoded": 0,
+  "ready_frames": 7,
+  "ready_sha256": "df2f11f133ee158b472779457875699f2117f7d85c901b52fc1f03e353f03386",
+  "ready_octets": 1022,
+  "outcomes": {
+    "baseline": 5,
+    "waiting": 3,
+    "accepted": 4
+  },
+  "support": "1001",
+  "injection": "none",
+  "legacy_sha256": "07fd978f7ad0eddfc0bde92b1dac92cfe54030738e6a08df8ff94526cc26e0a4",
+  "bootstrap": {
+    "frames": 18,
+    "octets": 10566,
+    "counters": {
+      "ibc1": [
+        1,
+        211,
+        4,
+        2900,
+        0,
+        0
+      ],
+      "iba1": [
+        4,
+        2900,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc2": [
+        1,
+        211,
+        4,
+        2900,
+        0,
+        0
+      ],
+      "iba2": [
+        4,
+        2900,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc3": [
+        1,
+        211,
+        2,
+        1022,
+        0,
+        0
+      ],
+      "iba3": [
+        2,
+        1022,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc4": [
+        1,
+        211,
+        4,
+        2900,
+        0,
+        0
+      ],
+      "iba4": [
+        4,
+        2900,
+        1,
+        211,
+        0,
+        0
+      ]
+    },
+    "pins": {
+      "1": "dfbd900ffbc171f18b8819755a1be0d49aa5204b041ae88884095e4decb9541a",
+      "2": "57ccd5e0f23ef5ca0b6df436345bb9a209972e8db29eafaeef5d4c4f7a022efe",
+      "3": "f637443f1fab8685bcbdc11f29499f4c934599377613aeeb044f6c82987db0e9",
+      "4": "8fd211cf0a37255208a8889a07b5fe7718cd50b340a4eb2c3f251c2bf6949980"
+    },
+    "sha256": "8288d39e5d90626a44b2913fa9ee1eb1d5883ffa8c5720108af040d97ff0a333"
+  },
+  "languages": {
+    "1": "go",
+    "2": "python",
+    "3": "python",
+    "4": "go"
+  },
+  "go_binary_sha256": "36daac86fd0a3b55a9fe4c74f4150265e4c4fe45d45223e18f37e4ce10a7f36a",
+  "activation_ns": 1797633285175553728,
+  "loss_chunk": 33,
+  "schedule": "COMPACT-004",
+  "links_removed": true,
+  "data_frames": 307
+}

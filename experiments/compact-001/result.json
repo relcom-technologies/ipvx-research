@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-18",
+  "environment": "Darwin arm64, CPython 3.13.1",
+  "packets": 256,
+  "plaintext_bytes_each": 128,
+  "path_nodes": 3,
+  "rounds": 8,
+  "measured": "local relay receive through FORWARD, no link I/O",
+  "results": {
+    "full": {
+      "input_bytes": 271360,
+      "samples": [
+        {
+          "cpu_ns": 29579000,
+          "wall_ns": 29584166
+        },
+        {
+          "cpu_ns": 31411000,
+          "wall_ns": 32084166
+        },
+        {
+          "cpu_ns": 37196000,
+          "wall_ns": 37282750
+        },
+        {
+          "cpu_ns": 28759000,
+          "wall_ns": 28762917
+        },
+        {
+          "cpu_ns": 28621000,
+          "wall_ns": 28624416
+        },
+        {
+          "cpu_ns": 28965000,
+          "wall_ns": 28966708
+        },
+        {
+          "cpu_ns": 28799000,
+          "wall_ns": 28802125
+        },
+        {
+          "cpu_ns": 29061000,
+          "wall_ns": 29060958
+        }
+      ],
+      "cpu_us_per_frame": 113.332,
+      "median_batch_ms": 29.014,
+      "frames_per_s": 8823
+    },
+    "compact": {
+      "input_bytes": 118360,
+      "samples": [
+        {
+          "cpu_ns": 32382000,
+          "wall_ns": 32384167
+        },
+        {
+          "cpu_ns": 32508000,
+          "wall_ns": 32511583
+        },
+        {
+          "cpu_ns": 31335000,
+          "wall_ns": 31338375
+        },
+        {
+          "cpu_ns": 31242000,
+          "wall_ns": 31243875
+        },
+        {
+          "cpu_ns": 31301000,
+          "wall_ns": 31301333
+        },
+        {
+          "cpu_ns": 31206000,
+          "wall_ns": 31209167
+        },
+        {
+          "cpu_ns": 31452000,
+          "wall_ns": 31460333
+        },
+        {
+          "cpu_ns": 31669000,
+          "wall_ns": 31673125
+        }
+      ],
+      "cpu_us_per_frame": 122.631,
+      "median_batch_ms": 31.399,
+      "frames_per_s": 8153
+    }
+  }
+}

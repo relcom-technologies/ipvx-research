@@ -1,0 +1,572 @@
+{
+  "scope": "Offline ZIP receiver reconstruction from signed IXO3 packets, HPKE receipts, IXB2 HMAC and GCM, observed route sessions, grants and timing. SHAKE comparison after assembly.",
+  "omissions": "No route selection, registry policy, HELLO or advertisements validation, full control replay, process or disk evidence. Large file digests are advertised only. No inference over gaps.",
+  "trials": [
+    {
+      "capture": "a-40961-prefix7/control.pcap",
+      "control_frames": 348,
+      "interrupted": 20480,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            2269001,
+            6758547
+          ]
+        ],
+        [
+          [
+            2279952,
+            6769089
+          ]
+        ]
+      ],
+      "sampled_frames": 318,
+      "recovery_us": 1005723,
+      "retry_wait_us": 1002320,
+      "reconstructed_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "distinct_bytes": 40961,
+      "duplicate_bytes_compared": 8960,
+      "ranges_half_open": [
+        [
+          0,
+          40961
+        ]
+      ],
+      "opening_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "result": "match"
+    },
+    {
+      "capture": "b-40961-prefix7/control.pcap",
+      "control_frames": 348,
+      "interrupted": 20480,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            2265758,
+            6755100
+          ]
+        ],
+        [
+          [
+            2276887,
+            6765822
+          ]
+        ]
+      ],
+      "sampled_frames": 319,
+      "recovery_us": 1002845,
+      "retry_wait_us": 1001729,
+      "reconstructed_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "distinct_bytes": 40961,
+      "duplicate_bytes_compared": 8960,
+      "ranges_half_open": [
+        [
+          0,
+          40961
+        ]
+      ],
+      "opening_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "result": "match"
+    },
+    {
+      "capture": "a-40961-final/control.pcap",
+      "control_frames": 390,
+      "interrupted": 40960,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            2257067,
+            6746727
+          ]
+        ],
+        [
+          [
+            2267846,
+            6757131
+          ],
+          [
+            3807706,
+            8271797
+          ],
+          [
+            5341485,
+            9814681
+          ],
+          [
+            6885001,
+            11353330
+          ]
+        ]
+      ],
+      "sampled_frames": 277,
+      "recovery_us": 5012406,
+      "retry_wait_us": 5010282,
+      "reconstructed_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "distinct_bytes": 40961,
+      "duplicate_bytes_compared": 1,
+      "ranges_half_open": [
+        [
+          0,
+          40961
+        ]
+      ],
+      "opening_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "result": "match"
+    },
+    {
+      "capture": "b-40961-final/control.pcap",
+      "control_frames": 390,
+      "interrupted": 40960,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            2255904,
+            6745551
+          ]
+        ],
+        [
+          [
+            2266720,
+            6755986
+          ],
+          [
+            3804987,
+            8271975
+          ],
+          [
+            5345352,
+            9810816
+          ],
+          [
+            6885383,
+            11350676
+          ]
+        ]
+      ],
+      "sampled_frames": 276,
+      "recovery_us": 5006384,
+      "retry_wait_us": 5003683,
+      "reconstructed_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "distinct_bytes": 40961,
+      "duplicate_bytes_compared": 1,
+      "ranges_half_open": [
+        [
+          0,
+          40961
+        ]
+      ],
+      "opening_sha256": "d667aaf5c19354bfaa49eed14b1d9a4a4baa786a4927a1247a6d307ac6ba3b3e",
+      "result": "match"
+    },
+    {
+      "capture": "a-1000000000-prefix7/control.pcap",
+      "control_frames": 880,
+      "interrupted": 499998720,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            4164700,
+            8653485
+          ],
+          [
+            5690167,
+            10177549
+          ],
+          [
+            7215355,
+            11704512
+          ],
+          [
+            8738668,
+            13227492
+          ],
+          [
+            10261641,
+            14750470
+          ],
+          [
+            11786067,
+            16274501
+          ],
+          [
+            13311127,
+            17799463
+          ],
+          [
+            14836014,
+            19324521
+          ],
+          [
+            16359698,
+            20848467
+          ],
+          [
+            17882538,
+            22371477
+          ],
+          [
+            19406591,
+            23895473
+          ],
+          [
+            20929992,
+            25418897
+          ],
+          [
+            22453654,
+            26942484
+          ]
+        ],
+        [
+          [
+            4176108,
+            8664862
+          ],
+          [
+            5702876,
+            10190276
+          ],
+          [
+            7226188,
+            11715424
+          ],
+          [
+            8749592,
+            13238743
+          ],
+          [
+            10272908,
+            14761740
+          ],
+          [
+            11797919,
+            16286152
+          ],
+          [
+            13323309,
+            17811202
+          ],
+          [
+            14847638,
+            19336106
+          ],
+          [
+            16370838,
+            20859799
+          ],
+          [
+            17893859,
+            22382632
+          ],
+          [
+            19417555,
+            23906656
+          ],
+          [
+            20941277,
+            25430241
+          ],
+          [
+            22465225,
+            26953722
+          ],
+          [
+            23993653,
+            28475185
+          ],
+          [
+            25505563,
+            29994525
+          ],
+          [
+            27017186,
+            31506484
+          ],
+          [
+            28529006,
+            33018518
+          ],
+          [
+            30040939,
+            34530506
+          ],
+          [
+            31553755,
+            36042930
+          ],
+          [
+            33064998,
+            37554512
+          ],
+          [
+            34578161,
+            39066485
+          ],
+          [
+            36090255,
+            40579482
+          ],
+          [
+            37603792,
+            42091479
+          ],
+          [
+            39115520,
+            43604527
+          ],
+          [
+            40627067,
+            45116496
+          ],
+          [
+            42139137,
+            46628513
+          ],
+          [
+            43650911,
+            48140479
+          ]
+        ]
+      ],
+      "sampled_frames": 262,
+      "recovery_us": 1005280,
+      "retry_wait_us": 1002443,
+      "distinct_bytes": 33280,
+      "duplicate_bytes_compared": 8960,
+      "ranges_half_open": [
+        [
+          0,
+          10240
+        ],
+        [
+          499988480,
+          500008960
+        ],
+        [
+          999997440,
+          1000000000
+        ]
+      ],
+      "opening_sha256": "1fac17736574dd7a60b301a3465ccd987f399b62c24f700dfa6a3ad38028fc0f",
+      "result": "match"
+    },
+    {
+      "capture": "b-1000000000-prefix7/control.pcap",
+      "control_frames": 866,
+      "interrupted": 499998720,
+      "openings": 2,
+      "receipt_phases": [
+        1,
+        2
+      ],
+      "grants_us": [
+        [
+          [
+            3846401,
+            8332711
+          ],
+          [
+            5374506,
+            9860704
+          ],
+          [
+            6901987,
+            11388682
+          ],
+          [
+            8440597,
+            12916724
+          ],
+          [
+            9970468,
+            14459622
+          ],
+          [
+            11493507,
+            15982666
+          ],
+          [
+            13016992,
+            17505629
+          ],
+          [
+            14540533,
+            19029618
+          ],
+          [
+            16063540,
+            20552618
+          ],
+          [
+            17586825,
+            22075646
+          ],
+          [
+            19109630,
+            23598638
+          ],
+          [
+            20632475,
+            25121631
+          ],
+          [
+            22155585,
+            26644638
+          ]
+        ],
+        [
+          [
+            3859493,
+            8346663
+          ],
+          [
+            5387504,
+            9874611
+          ],
+          [
+            6915522,
+            11402141
+          ],
+          [
+            8458125,
+            12940770
+          ],
+          [
+            9981378,
+            14470537
+          ],
+          [
+            11504827,
+            15993628
+          ],
+          [
+            13027934,
+            17517109
+          ],
+          [
+            14551545,
+            19040595
+          ],
+          [
+            16074268,
+            20563627
+          ],
+          [
+            17597870,
+            22086905
+          ],
+          [
+            19120597,
+            23609747
+          ],
+          [
+            20643465,
+            25132588
+          ],
+          [
+            22166492,
+            26655658
+          ],
+          [
+            23708392,
+            28175681
+          ],
+          [
+            25220408,
+            29709619
+          ],
+          [
+            26732246,
+            31221703
+          ],
+          [
+            28246894,
+            32733681
+          ],
+          [
+            29758332,
+            34247624
+          ],
+          [
+            31269880,
+            35759618
+          ],
+          [
+            32784451,
+            37270726
+          ],
+          [
+            34296142,
+            38785640
+          ],
+          [
+            35808781,
+            40297670
+          ],
+          [
+            37319773,
+            41809636
+          ],
+          [
+            38830924,
+            43320662
+          ],
+          [
+            40343589,
+            44832620
+          ],
+          [
+            41856938,
+            46344625
+          ]
+        ]
+      ],
+      "sampled_frames": 263,
+      "recovery_us": 1004191,
+      "retry_wait_us": 1002600,
+      "distinct_bytes": 33280,
+      "duplicate_bytes_compared": 8960,
+      "ranges_half_open": [
+        [
+          0,
+          10240
+        ],
+        [
+          499988480,
+          500008960
+        ],
+        [
+          999997440,
+          1000000000
+        ]
+      ],
+      "opening_sha256": "1fac17736574dd7a60b301a3465ccd987f399b62c24f700dfa6a3ad38028fc0f",
+      "result": "match"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как имя находит узел · one.lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ee;color:#192f34;font:18px/1.53 Arial,Helvetica,sans-serif}
+main{width:min(100% - 44px,980px);margin:auto;padding:32px 0}
+header,footer,.labels{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:2px solid;padding-bottom:15px}
+.logo{font-size:30px;font-weight:800;letter-spacing:-1.6px}
+.logo i{font-style:normal;color:#bf4927}
+small,footer,.labels{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em}
+small{text-transform:uppercase;text-align:right}
+h1{font:500 clamp(42px,7vw,80px)/1.02 Georgia,serif;letter-spacing:-.043em;margin:40px 0 20px}
+.lead{max-width:740px;font-size:clamp(18px,2.1vw,23px);line-height:1.45;margin:0}
+figure{margin:30px 0;background:#14393d;color:#f6f5ee;border-radius:4px;padding:24px 28px}
+.labels{color:#c6e8df}
+.route{display:flex;align-items:center;justify-content:space-between;margin:26px auto 15px}
+.node{display:grid;place-items:center;gap:9px;font-size:15px;flex-shrink:0}
+b{display:grid;place-items:center;border:2px solid #c5efe6;width:58px;height:58px;border-radius:100%;font-size:24px;color:#c5efe6}
+.hop b{border-radius:8px;background:#ffac70;border-color:#ffac70;color:#16363a}
+.line{height:2px;flex:1;background:#c5efe6;margin:-32px 10px 0;position:relative}
+.line:after{content:"";position:absolute;right:1px;top:-4px;width:8px;height:8px;border-top:2px solid #c5efe6;border-right:2px solid #c5efe6;transform:rotate(45deg)}
+figcaption{font-size:15px;line-height:1.4;color:#c6e8df;border-top:1px solid #496265;padding-top:16px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+article{border-top:1px solid #97a8a2;padding-top:16px}
+strong{color:#ae3f1e;font:600 14px ui-monospace,Menlo,monospace}
+h2{font-size:23px;margin:6px 0 8px;letter-spacing:-.03em}
+article p{font-size:16px;margin:0}
+footer{margin-top:32px;border-top:2px solid;padding-top:14px;color:#435e5c}
+@media(max-width:670px){
+ main{padding:18px 0;width:calc(100% - 34px)}
+ h1{font-size:45px;margin:29px 0 18px}
+ section{grid-template-columns:1fr;gap:22px}
+ figure{padding:18px 14px;margin:24px 0}
+ .node{font-size:13px}
+ b{width:44px;height:44px;font-size:19px}
+ .line{margin:-28px 5px 0}
+ small,footer,.labels{font-size:10px}
+ .logo{font-size:26px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">one<i>.</i>lab</div><small>Сетевая лаборатория<br>IPvX · выпуск 01</small></header>
+<h1>Как имя находит узел</h1>
+<p class="lead">Узел B запрашивает страницу у <em>one.lab</em>. Как он узнаёт, куда отправить запрос и можно ли доверять ответу?</p>
+<figure>
+<div class="labels"><span>Путь страницы</span><span>Два перехода</span></div>
+<div class="route">
+<div class="node"><b>A</b>Издатель</div><div class="line"></div>
+<div class="node hop"><b>S</b>Ретранслятор</div><div class="line"></div>
+<div class="node"><b>B</b>Читатель</div>
+</div>
+<figcaption>Запрос идёт справа налево. Части страницы возвращаются от A через S к B. После каждой части читатель отправляет подтверждение.</figcaption>
+</figure>
+<section>
+<article><strong>01</strong><h2>Проверить имя</h2><p>Узел B проверяет подписи и запись имени в локальной копии реестра. В этой тестовой сети за именем one.lab закреплён узел A.</p></article>
+<article><strong>02</strong><h2>Передать данные</h2><p>Издатель разбивает страницу на части и шифрует их для B. Перед отправкой S сверяет разрешение и проверяет, не истёк ли срок пакета.</p></article>
+<article><strong>03</strong><h2>Собрать страницу</h2><p>Получатель расшифровывает части и сверяет контрольную сумму всего файла. Если хотя бы одной части не хватает, страница остаётся закрытой.</p></article>
+</section>
+<footer><span>CONTENT-001 · IPvX</span><span>Локальный опыт с тестовыми ключами</span></footer>
+</main>
+</body>
+</html>

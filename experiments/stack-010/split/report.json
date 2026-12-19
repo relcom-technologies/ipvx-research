@@ -1,0 +1,211 @@
+{
+  "schedule": "STACK-010-SPLIT",
+  "profiles": [
+    {
+      "profile": "dbb8e0ff1be997f310256e16db9f2b4f1d101218eac8d3944798d61968e561ee",
+      "local_sha256": "56f54ac4cbd288b58f94d6532f1de7d1796a5f2c7459cfc93448b1e17b4af73d",
+      "head": "dfbfb5c054eaa5de240c3877191baa774306d308b0bdbeae797fcf0c749d28f6"
+    },
+    {
+      "profile": "28d76ed0336dc93a3fb7240779a9e584b09c06fa5663d657c7f214e9125962a2",
+      "local_sha256": "51d2597e241278249fc642ab9e4de72eb5a40690acd6db6cf73f0bb1aaf2fd8a",
+      "head": "d7139d184fada04d75a7690c5b46a8ba64120294772ba748527b65c61700cac0"
+    }
+  ],
+  "refusals": [
+    [
+      1,
+      3,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      3,
+      1,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      3,
+      2,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      2,
+      3,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      2,
+      4,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      4,
+      2,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      4,
+      1,
+      "PROFILE_MISMATCH"
+    ],
+    [
+      1,
+      4,
+      "PROFILE_MISMATCH"
+    ]
+  ],
+  "independent_operators": false,
+  "live_finality": false,
+  "languages": {
+    "1": "go",
+    "2": "python",
+    "3": "go",
+    "4": "python"
+  },
+  "bootstrap": {
+    "frames": 12,
+    "octets": 4932,
+    "counters": {
+      "ibc1": [
+        1,
+        211,
+        2,
+        1022,
+        0,
+        0
+      ],
+      "iba1": [
+        2,
+        1022,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc2": [
+        1,
+        211,
+        2,
+        1022,
+        0,
+        0
+      ],
+      "iba2": [
+        2,
+        1022,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc3": [
+        1,
+        211,
+        2,
+        1022,
+        0,
+        0
+      ],
+      "iba3": [
+        2,
+        1022,
+        1,
+        211,
+        0,
+        0
+      ],
+      "ibc4": [
+        1,
+        211,
+        2,
+        1022,
+        0,
+        0
+      ],
+      "iba4": [
+        2,
+        1022,
+        1,
+        211,
+        0,
+        0
+      ]
+    },
+    "pins": {
+      "1": "09a119e69bfebdc440d072f4bc65ea32b1178aa65a047a415f3d41a7b4134348",
+      "2": "691710eb13dd5dc0be81a0217f89d33a818673dd5b2e14d6932b3b06142a4943",
+      "3": "1d7d088ec7f2e24d8a342dc200ec242adc8cb06d251fa713bafada5a9d2689c2",
+      "4": "91b60c24d26f786ae288dac34cb13b93f07ce11d4fae184a303d6268e3ab773f"
+    },
+    "sha256": "e9e6441f7989a2f9bbe522a21bb9a59c63846c07eadc0a3d1cda1034dce73ce1"
+  },
+  "pcap_sha256": "7e7606e140bffdd3651aadb7df7bc8c5af306ebbf2367ce5161684d543acd9f9",
+  "go_binary_sha256": "eb0f0127c6048bbdfc90d3aff84b4fc2953ade5dabbc8c3a9f5c182c14b1b4da",
+  "link_deltas": {
+    "ix13": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix31": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix32": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix23": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix24": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix42": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix41": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ],
+    "ix14": [
+      1,
+      282,
+      1,
+      282,
+      0,
+      0
+    ]
+  },
+  "links_removed": true
+}

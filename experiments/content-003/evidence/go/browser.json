@@ -1,0 +1,113 @@
+{
+  "worker": "go",
+  "version": "159.0.8154.108",
+  "history": [
+    {
+      "step": "first",
+      "request": "c776918068236f67d7fd595ccd64e381",
+      "resource": "one.lab/",
+      "status": 200,
+      "bytes": 4788
+    },
+    {
+      "step": "interrupted",
+      "request": "e55a5e837964e1faee23efba2a512df4",
+      "resource": "one.lab/",
+      "status": 409,
+      "bytes": 0
+    },
+    {
+      "step": "reopened",
+      "request": "c0347bd75de1f63502229f3b36345cb5",
+      "resource": "one.lab/",
+      "status": 200,
+      "bytes": 4788
+    },
+    {
+      "step": "untrusted",
+      "request": "c6677075e9f50b05257706626b61562d",
+      "resource": "one.lab/",
+      "status": 503,
+      "bytes": 0
+    }
+  ],
+  "outcomes": [
+    {
+      "step": "first",
+      "url": "http://one.lab.invalid/",
+      "status": 200,
+      "request": "c776918068236f67d7fd595ccd64e381",
+      "bytes": 4788,
+      "sha256": "19fa8e0887596976fd5aa94216171aa2a42754756fe85a5f309352ab1dad3ed8",
+      "articles": 3,
+      "screenshot": "96fc7ed199ce4a75da0b56680964dc3f73d8a44849cc367f1debce1578a00980",
+      "loopback": true,
+      "no_store": true
+    },
+    {
+      "step": "interrupted",
+      "url": "http://one.lab.invalid/",
+      "status": 409,
+      "request": "e55a5e837964e1faee23efba2a512df4",
+      "bytes": 46,
+      "sha256": "347c724f5f9f9135a4b1281d5142871c159c0038b16f3b8f6f3df50ea8d49cfa",
+      "articles": 0,
+      "screenshot": null,
+      "loopback": true,
+      "no_store": true
+    },
+    {
+      "step": "reopened",
+      "url": "http://one.lab.invalid/",
+      "status": 200,
+      "request": "c0347bd75de1f63502229f3b36345cb5",
+      "bytes": 4788,
+      "sha256": "19fa8e0887596976fd5aa94216171aa2a42754756fe85a5f309352ab1dad3ed8",
+      "articles": 3,
+      "screenshot": "96fc7ed199ce4a75da0b56680964dc3f73d8a44849cc367f1debce1578a00980",
+      "loopback": true,
+      "no_store": true
+    },
+    {
+      "step": "untrusted",
+      "url": "http://one.lab.invalid/",
+      "status": 503,
+      "request": "c6677075e9f50b05257706626b61562d",
+      "bytes": 47,
+      "sha256": "d43f4b5dc00c39bf1b3ab3900baa5c81b518a6754a047aeab64d3d9499a1d83b",
+      "articles": 0,
+      "screenshot": null,
+      "loopback": true,
+      "no_store": true
+    },
+    {
+      "step": "name",
+      "url": "http://missing.lab.invalid/",
+      "status": 404,
+      "request": null,
+      "bytes": 28,
+      "sha256": "1b1c182db8a54fd90f5fba7b844ea5dad94999af5ec3703ba61a3533bb150941",
+      "articles": 0,
+      "screenshot": null,
+      "loopback": true,
+      "no_store": true
+    },
+    {
+      "step": "path",
+      "url": "http://one.lab.invalid/other",
+      "status": 404,
+      "request": null,
+      "bytes": 28,
+      "sha256": "1b1c182db8a54fd90f5fba7b844ea5dad94999af5ec3703ba61a3533bb150941",
+      "articles": 0,
+      "screenshot": null,
+      "loopback": true,
+      "no_store": true
+    }
+  ],
+  "netlog": {
+    "jobs": 6,
+    "dns_transactions_for_test_names": 0,
+    "dns_transaction_events_total": 0
+  }
+}

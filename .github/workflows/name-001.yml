@@ -1,0 +1,383 @@
+name: NAME-001 offline readers
+on:
+  pull_request:
+    paths:
+      - 'experiments/name-001/**'
+      - 'experiments/interop-001/**'
+      - 'bcp/**'
+      - 'tests/bcp/**'
+      - 'docs/proposals/bcp-0.2/**'
+      - 'experiments/bootstrap-002/**'
+      - 'experiments/bootstrap-003/**'
+      - 'experiments/bootstrap-004/**'
+      - 'experiments/bootstrap-005/**'
+      - 'experiments/bootstrap-006/**'
+      - 'experiments/bootstrap-007/**'
+      - 'experiments/bootstrap-008/**'
+      - 'experiments/bootstrap-009/**'
+      - 'experiments/bootstrap-010/**'
+      - 'experiments/bootstrap-011/**'
+      - 'experiments/stack-001/network.py'
+      - 'experiments/bootstrap-001/bootstrap.py'
+      - 'experiments/interop-002/**'
+      - 'experiments/interop-003/**'
+      - 'experiments/interop-004/**'
+      - 'experiments/interop-005/**'
+      - 'experiments/interop-006/**'
+      - 'experiments/interop-007/**'
+      - 'experiments/interop-008/**'
+      - 'experiments/interop-009/**'
+      - 'experiments/route-001/**'
+      - 'experiments/route-003/**'
+      - 'experiments/route-004/**'
+      - 'experiments/route-005/**'
+      - 'experiments/route-006/**'
+      - 'experiments/route-007/**'
+      - 'experiments/route-008/**'
+      - 'experiments/stream-002/**'
+      - 'experiments/stream-003/**'
+      - 'experiments/stream-004/**'
+      - 'experiments/stream-005/**'
+      - 'experiments/stream-006/**'
+      - 'experiments/stream-007/**'
+      - 'experiments/stream-010/**'
+      - 'experiments/stream-011/**'
+      - 'experiments/stream-012/**'
+      - 'experiments/stream-013/**'
+      - 'experiments/stream-014/**'
+      - 'experiments/stream-015/**'
+      - 'experiments/stream-016/**'
+      - 'experiments/stream-017/**'
+      - 'experiments/stream-018/**'
+      - 'experiments/bcp02-net-001-l/reader.py'
+      - 'adapters/bcp02/requirements.lock'
+      - 'experiments/bcp02-net-001-l/freshness.py'
+      - 'experiments/compact-002/**'
+      - 'experiments/compact-003/**'
+      - 'experiments/compact-004/**'
+      - 'experiments/stack-005/**'
+      - 'experiments/stack-006/**'
+      - 'experiments/stack-007/**'
+      - 'experiments/stack-008/**'
+      - 'experiments/stack-009/**'
+      - 'experiments/stack-010/**'
+      - 'experiments/stack-011/**'
+      - 'experiments/stack-012/**'
+      - 'experiments/stack-013/**'
+      - 'experiments/content-001/**'
+      - 'experiments/content-002/**'
+      - 'experiments/content-003/**'
+      - 'experiments/content-004/**'
+      - 'experiments/compact-001/window.json'
+      - '.github/workflows/name-001.yml'
+permissions: {contents: read}
+jobs:
+  name-001-vectors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/name-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.24.x', cache: false}
+      - run: python3 -B -m unittest -v
+      - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
+      - run: GOPROXY=off go vet ./...
+      - run: GOPROXY=off go test -v ./...
+  bootstrap-007-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-007
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Replay both roots, validate all votes and compare the earlier readers
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          test -z "$(gofmt -l *.go)"
+          go vet ./...
+          go test -count=1 -race ./...
+          python3 -B -m unittest discover -s . -v
+          out=$(mktemp -d)
+          go build -trimpath -o "$out/founding" .
+          (cd ../name-001 && go build -trimpath -o "$out/legacy" ./cmd/provision)
+          python3 -I -B verify7.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review.json"
+          cmp review.json "$out/review.json"
+          (cd ../bootstrap-008
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B verify8.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review8.json"
+           cmp review.json "$out/review8.json")
+          (cd ../bootstrap-009
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B verify9.py "$out/founding" "$out/legacy" "$PWD/evidence" "$PWD/actions.json" > "$out/review9.json"
+           cmp review.json "$out/review9.json"
+           cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic assemble9.c -o "$out/assemble9" $(pkg-config --cflags --libs libcrypto)
+           python3 -I -B compare9.py "$out/founding" "$out/legacy" "$out/assemble9" > "$out/comparison9.json"
+           cmp comparison.json "$out/comparison9.json"
+           python3 -I -S -B export9.py "$out/kits9"
+           for name in inputs review; do
+             unzip -q "$out/kits9/bootstrap-009-$name.zip" -d "$out/$name"
+             (cd "$out/$name" && sha256sum -c SHA256SUMS.txt)
+           done
+           python3 -I -S -B "$out/inputs/collect9.py" "$out/assemble9" "$out/answers9.json"
+           python3 -I -S -B "$out/review/check9.py" "$out/answers9.json")
+          (cd ../bootstrap-010
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B verify10.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review10.json"
+           cmp review.json "$out/review10.json"
+           test -z "$(gofmt -l reader10.go)"
+           go vet reader10.go
+           go build -trimpath -o "$out/reader10" reader10.go
+           python3 -I -B compare10.py "$out/reader10" > "$out/comparison10.json"
+           cmp comparison.json "$out/comparison10.json"
+           python3 -I -S -B export10.py "$out/kits10"
+           for name in inputs review; do
+             unzip -q "$out/kits10/bootstrap-010-$name.zip" -d "$out/$name-10"
+             (cd "$out/$name-10" && sha256sum -c SHA256SUMS.txt)
+           done
+           python3 -I -S -B "$out/inputs-10/collect10.py" "$out/reader10" "$out/answers10.json"
+           python3 -I -S -B "$out/review-10/check10.py" "$out/answers10.json")
+          (cd ../bootstrap-011
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B clock11.py > "$out/clock11.json"
+           cmp clock.json "$out/clock11.json"
+           python3 -I -B repeat11.py "$out/repeat11")
+      - name: Check the manual, the separate reviewer and the portable source kit
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          python3 -I -S -B export7.py "$out/zips"
+          for name in inputs review operators; do
+            unzip -q "$out/zips/bootstrap-007-$name.zip" -d "$out/$name"
+            (cd "$out/$name" && sha256sum -c SHA256SUMS.txt)
+          done
+          node producer.cjs "$out/inputs/requests.json" > "$out/answers.json"
+          python3 -I -S -B "$out/review/check7.py" "$out/answers.json" > "$out/score.json"
+          cmp comparison.json "$out/score.json"
+          cd "$out/operators/experiments/bootstrap-007"
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off CGO_ENABLED=0
+          go test -count=1 .
+          go build -trimpath -buildvcs=false -o "$out/from-kit" .
+          python3 -I -S -B portable7.py "$out/from-kit"
+  stream-018-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/stream-018
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../adapters/bcp02/requirements.lock
+      - name: Build both local responders and run offline unit tests
+        run: |
+          python3 -I -B build18.py "$RUNNER_TEMP/stream-018-tools"
+          python3 -B -m unittest discover -s . -v
+      - name: Replay the retained captures and compare both native responders
+        run: |
+          set -eu
+          python3 -I -B verify18.py "$PWD/evidence" > "$RUNNER_TEMP/replay18.json"
+          cmp observed.json "$RUNNER_TEMP/replay18.json"
+          python3 -I -S -B bench18.py "$RUNNER_TEMP/stream-018-tools" "$RUNNER_TEMP/stream-018-answers" > "$RUNNER_TEMP/bench18.json"
+          cmp bench.json "$RUNNER_TEMP/bench18.json"
+      - name: Verify the two offline kits and compare both submissions
+        run: |
+          set -eu
+          python3 -I -S -B export18.py "$RUNNER_TEMP/stream-018-inputs.zip" "$RUNNER_TEMP/stream-018-review.zip"
+          for kit in inputs review; do
+            unzip -q "$RUNNER_TEMP/stream-018-$kit.zip" -d "$RUNNER_TEMP/$kit-18"
+            (cd "$RUNNER_TEMP/$kit-18" && sha256sum -c SHA256SUMS.txt)
+          done
+          for impl in c go; do
+            python3 -I -S -B "$RUNNER_TEMP/review-18/check18.py" "$RUNNER_TEMP/stream-018-answers/$impl.json"
+          done
+  interop-001-go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/interop-001/goreceiver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Check the leased bulk worker offline
+        working-directory: experiments/stream-002
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off
+          test -z "$(gofmt -l *.go)"
+          go test -count=1 .
+          go vet .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
+      - name: Verify the experimental file opening in Python and Go
+        working-directory: experiments/stream-006
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l *.go)"
+          go vet opening.go opening_test.go
+          go test -count=1 opening.go opening_test.go
+          python3 -B -m unittest -v
+      - name: Compare both file receivers with the public INTEROP-008 histories
+        working-directory: experiments/interop-008
+        run: |
+          test -z "$(gofmt -l receiver.go)"
+          python3 -B -m unittest -v
+          test -z "$(gofmt -l transfer/*.go)"
+          python3 -B -m unittest discover -s transfer -v
+          test -z "$(gofmt -l ports/peer.go)"
+          python3 -B -m unittest discover -s ports -v
+      - name: Check receiver clocks and replay stored final retries
+        working-directory: experiments/stream-011
+        run: |
+          python3 -B -m unittest discover -s . -v
+      - name: Verify sender cutoffs and replay both endpoint clocks
+        working-directory: experiments/stream-012
+        run: |
+          python3 -I -B run12.py --test-go
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B summary.py
+      - name: Compare local IXO3 path pairs and require authenticated receipts
+        working-directory: experiments/stream-013
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l rank.go rank_test.go)"
+          go test -count=1 rank.go rank_test.go
+          go vet rank.go rank_test.go
+          python3 -B -m unittest discover -s . -v
+      - name: Test file input, path grants and elapsed recovery evidence offline
+        working-directory: experiments/stream-014
+        run: |
+          python3 -I -B build14.py "$RUNNER_TEMP/stream-014-tools"
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B verify14.py "$PWD/evidence" > "$RUNNER_TEMP/replay14.json"
+          cmp observed.json "$RUNNER_TEMP/replay14.json"
+      - name: Test participant-local renewal and both incomplete exchanges offline
+        working-directory: experiments/stream-015
+        run: |
+          python3 -I -B build15.py "$RUNNER_TEMP/stream-015-tools"
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B verify15.py "$PWD/evidence" > "$RUNNER_TEMP/replay15.json"
+          cmp observed.json "$RUNNER_TEMP/replay15.json"
+      - name: Check signed local decisions before route or file output
+        working-directory: experiments/stream-016
+        run: |
+          python3 -I -B build16.py "$RUNNER_TEMP/stream-016-tools"
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B verify16.py "$PWD/evidence" > "$RUNNER_TEMP/replay16.json"
+          cmp observed.json "$RUNNER_TEMP/replay16.json"
+      - name: Test grants bounded by the first stale registry instant
+        working-directory: experiments/stream-017
+        run: |
+          python3 -I -B build17.py "$RUNNER_TEMP/stream-017-tools"
+          python3 -B -m unittest discover -s . -v
+          python3 -I -B verify17.py "$PWD/evidence" > "$RUNNER_TEMP/replay17.json"
+          cmp observed.json "$RUNNER_TEMP/replay17.json"
+      - name: Compare both file senders with the public INTEROP-009 histories
+        working-directory: experiments/interop-009
+        run: python3 -B -m unittest -v
+      - name: Reopen both local port journals after process replacement
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-005
+          (cd ../../name-001 && GOPROXY=off GOTOOLCHAIN=local go vet -tags portlab ./...)
+          python3 -I -B "$lab/exercise.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
+            cmp "$out/results/$worker-answer.json" ../../interop-004/oracle.json
+          done
+      - name: Replay outstanding deliveries after port and source exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-006
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/recover.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+          done
+      - name: Check the portable receiver histories in separate processes
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../interop-005
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/replay.py" "$out/answers"
+          for worker in python go; do
+            cmp "$out/answers/$worker.json" "$lab/oracle.json"
+          done
+      - name: Verify the relay queue and port under interruptions
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../stack-012
+          python3 -I -B "$lab/exercise_relay.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+          done
+      - name: Compare all 91 cases, replay and exchange fresh packets
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          python3 -I -B ../../bootstrap-003/make_lab.py "$out/fresh"
+          (cd ../../name-001 && go build -trimpath -o "$out/provision" ./cmd/provision)
+          for n in 1 2; do
+            set -- "$out/fresh/local.bin" "$out/fresh/$n.pcap" "$n" 2000000004 --trusted-test-clock
+            python3 -I -B ../../bootstrap-003/provision.py "$@" > "$out/$n.python"
+            "$out/provision" "$@" > "$out/$n.go"
+            cmp "$out/$n.python" "$out/$n.go"
+          done
+          python3 -I -B ../../bootstrap-004/fresh.py "$out/rotation"
+          for n in 1 2 3 4; do
+            set -- "$out/rotation/local.bin" "$out/rotation/policy.bin" "$out/rotation/old-$n.bin" "$out/rotation/next-$n.bin" "$out/rotation/certificate.bin" "$n" 2000000060 --trusted-test-clock
+            python3 -I -B ../../bootstrap-004/rotate.py "$@" > "$out/rotate-$n.python"
+            "$out/provision" rotate "$@" > "$out/rotate-$n.go"
+            cmp "$out/rotate-$n.python" "$out/rotate-$n.go"
+            cmp "$out/rotate-1.go" "$out/rotate-$n.go"
+          done
+          python3 -I -S -B ../export_inputs.py "$out/inputs.zip"
+          python3 -I -S -B ../export_inputs.py "$out/rebuilt.zip"
+          cmp "$out/inputs.zip" "$out/rebuilt.zip"
+          python3 -I -S -B -m zipfile -e "$out/inputs.zip" "$out/inputs"
+          (cd ../../stream-002 && IPVX_INPUTS="$out/inputs" go test -count=1 -run '^Test(Notice|Repair)Replay$' .)
+          export IPVX_REQUEST="$out/request.json"
+          python3 -I -S -B ../kit.py export "$IPVX_REQUEST"
+          test -z "$(gofmt -l *.go)"
+          go vet -tags exchange ./...
+          go vet -tags stacklab ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet -tags stacklab ./...
+          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture' ./...
+          python3 -I -B ../../compact-003/replay_ready.py "$out/ready.jsonl"
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
+          go build -trimpath -o "$out/read" .
+          "$out/read" < "$IPVX_REQUEST" > "$out/answer.json"
+          python3 -I -S -B ../kit.py check "$out/answer.json"
+          python3 -B -m unittest -v test_exchange
+          IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
+          python3 -I -B exchange.py replay "$out/trace.json"

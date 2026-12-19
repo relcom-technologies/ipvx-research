@@ -1,0 +1,75 @@
+[
+  {"name":"pause-and-resume", "start":"idle", "steps":[
+    {"ms":1499,"event":"poll","result":"WAIT","due":1500},
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1500,"event":"R","result":"PENDING","due":1500},
+    {"ms":1500,"event":"S","result":"RESET","due":3000},
+    {"ms":3000,"event":"poll","result":"ROUTES","due":3000},
+    {"ms":3000,"event":"S","result":"PENDING","due":3000},
+    {"ms":3000,"event":"R","result":"RESET","due":4500},
+    {"ms":4500,"event":"poll","result":"ROUTES","due":4500},
+    {"ms":4500,"event":"S","result":"PENDING","due":4500},
+    {"ms":4500,"event":"R","result":"RESET","due":6000},
+    {"ms":5399,"event":"poll","result":"WAIT","due":6000},
+    {"ms":5400,"event":"poll","result":"RESUME","due":6000}
+  ]},
+  {"name":"partial-expiry", "start":"idle", "steps":[
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1501,"event":"R","result":"PENDING","due":1500},
+    {"ms":1850,"event":"poll","result":"PENDING","due":1500},
+    {"ms":1851,"event":"poll","result":"STOP","due":1500}
+  ]},
+  {"name":"lost-both", "start":"idle", "steps":[
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1850,"event":"poll","result":"PENDING","due":1500},
+    {"ms":1851,"event":"poll","result":"STOP","due":1500}
+  ]},
+  {"name":"finish-at-limit", "start":"idle", "steps":[
+    {"ms":1530,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1540,"event":"S","result":"PENDING","due":1500},
+    {"ms":1850,"event":"R","result":"RESET","due":3350},
+    {"ms":3000,"event":"poll","result":"WAIT","due":3350},
+    {"ms":3349,"event":"poll","result":"WAIT","due":3350},
+    {"ms":3350,"event":"poll","result":"ROUTES","due":3350}
+  ]},
+  {"name":"one-ms-late", "start":"idle", "steps":[
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1850,"event":"S","result":"PENDING","due":1500},
+    {"ms":1851,"event":"R","result":"STOP","due":1500}
+  ]},
+  {"name":"no-catch-up", "start":"idle", "steps":[
+    {"ms":1851,"event":"poll","result":"STOP","due":1500}
+  ]},
+  {"name":"same-relay-twice", "start":"idle", "steps":[
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1501,"event":"R","result":"PENDING","due":1500},
+    {"ms":1502,"event":"R","result":"STOP","due":1500}
+  ]},
+  {"name":"unsolicited-set", "start":"idle", "steps":[
+    {"ms":100,"event":"R","result":"PARTIAL","due":1500},
+    {"ms":101,"event":"S","result":"STOP","due":1500}
+  ]},
+  {"name":"unsolicited-before-poll", "start":"idle", "steps":[
+    {"ms":1499,"event":"S","result":"PARTIAL","due":1500},
+    {"ms":1500,"event":"poll","result":"STOP","due":1500}
+  ]},
+  {"name":"drain-keeps-retry", "start":"empty", "steps":[
+    {"ms":1440,"event":"poll","result":"DATA","due":1500},
+    {"ms":1500,"event":"poll","result":"WAIT","due":1500},
+    {"ms":2439,"event":"poll","result":"WAIT","due":1500},
+    {"ms":2440,"event":"poll","result":"RETRY","due":1500}
+  ]},
+  {"name":"deadline-first-poll", "start":"idle", "steps":[
+    {"ms":1850,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1850,"event":"S","result":"PENDING","due":1500},
+    {"ms":1850,"event":"R","result":"RESET","due":3350}
+  ]},
+  {"name":"next-round-loss", "start":"idle", "steps":[
+    {"ms":1500,"event":"poll","result":"ROUTES","due":1500},
+    {"ms":1501,"event":"R","result":"PENDING","due":1500},
+    {"ms":1502,"event":"S","result":"RESET","due":3002},
+    {"ms":3001,"event":"poll","result":"WAIT","due":3002},
+    {"ms":3002,"event":"poll","result":"ROUTES","due":3002},
+    {"ms":3353,"event":"poll","result":"STOP","due":3002}
+  ]}
+]

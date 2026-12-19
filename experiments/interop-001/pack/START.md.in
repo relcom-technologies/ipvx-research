@@ -1,0 +1,303 @@
+# IPvX independent implementation exercise
+
+[Русский](start-ru.md) · [Evidence form](evidence.md) · [Acceptance plan](docs/ipvx-roadmap.md)
+
+These are open-book engineering exercises for operating system, router
+and device implementers. The source revision is
+[{{REVISION}}](https://github.com/relcom-technologies/ipvx-research/tree/{{REVISION}}).
+The profiles are experimental. See the [project rights statement](https://github.com/relcom-technologies/ipvx-research/blob/{{REVISION}}/README.md#content-and-dependency-rights).
+Implementation and redistribution terms remain open. No licence, network
+admission, release approval or certification follows from this exercise.
+
+## Before implementing
+
+Use an empty directory on your own equipment. Verify the unsigned inventory
+with `sha256sum -c SHA256SUMS.txt` or `shasum -a 256 -c SHA256SUMS.txt`.
+The original input files include the final newline. The public fixture
+keys must stay in the lab. No blockchain, wallet, live account, DNS or
+Relcom service is required. Do not send traffic to a public network.
+
+This extract deliberately omits executable implementations, comparators
+and completed answer files. Some notes discuss expected outcomes and the
+N29 correction. Source links outside the extract and reviewer commands
+are included for provenance. The kit includes five primary comparisons
+and four supplemental comparisons for the port, relay, file receiver and
+file sender. Together they cover 675 cases with nine blank answer forms.
+
+## Five separate comparisons
+
+1. Read the Inputs and Outputs sections of [INTEROP-001](experiments/interop-001/README.md).
+   Process [request.json](request.json) in case order, restoring initial
+   state for every case. IDs 1–51 use the [BCP profile](docs/proposals/bcp-0.2/README.md),
+   [wire layout](docs/proposals/bcp-0.2/wire-format.json) and
+   [implementation notes](docs/proposals/bcp-0.2-implementation-notes.md).
+   IDs 52–91 use [NAME-001](experiments/name-001/README.md).
+   Fill a copy of [answer-template.json](answer-template.json) as `answer.json`.
+2. Read [INTEROP-002](experiments/interop-002/README.md), the
+   [bootstrap format](experiments/bootstrap-001/README.md) and
+   [link sequence](experiments/bootstrap-002/README.md). Process the
+   [48 captures](experiments/interop-002/cases.json) from a cold start
+   each time. Fill a copy of [boot-answer-template.json](boot-answer-template.json)
+   as `boot-answer.json`. Both hash fields must be empty on rejection.
+3. Use [INTEROP-003](experiments/interop-003/README.md) to reconstruct
+   and verify [96 link records](experiments/interop-003/cases.json).
+   See the [context format](experiments/compact-001/README.md) and
+   [loss recovery](experiments/compact-002/README.md). Fill a copy of
+   [link-answer-template.json](link-answer-template.json) as `link-answer.json`.
+4. Follow [INTEROP-004](experiments/interop-004/README.md) for the
+   [40 port histories](experiments/interop-004/cases.json). Complete
+   [port-answer-template.json](port-answer-template.json) as `port-answer.json`.
+   Preserve the order of the 232 steps. Report how you handled restarts.
+5. Use [INTEROP-005](experiments/interop-005/README.md) to check
+   [24 delivery histories](experiments/interop-005/cases.json) with
+   [local receipts](experiments/bootstrap-006/README.md#local-contract).
+   Complete [recovery-answer-template.json](recovery-answer-template.json)
+   as `recovery-answer.json`. Use a disposable test harness for the
+   interruptions. Never expose a process stop command on the network.
+
+Keep the input digest, field set and order of each response. Record all
+initial answer digests and trial conditions in [evidence.md](evidence.md)
+before comparison. Add scores and discrepancies after comparison.
+Preserve the first failure and record later fixes separately.
+Keep the five scores separate. Document who wrote the implementation.
+
+## Further experiments
+
+Replay the two [ROUTE-003](experiments/route-003/README.md) captures
+with the [test registry and schedule](experiments/route-003/evidence/inputs.json).
+Use [direction A](experiments/route-003/evidence/a/transfer.pcap), then
+[direction B](experiments/route-003/evidence/b/transfer.pcap).
+Record the choices among twelve paths and show which change stops
+the last eligible path. The exercise adds no score.
+
+Use the same initial registry for [ROUTE-004](experiments/route-004/README.md).
+The [schedule](experiments/route-004/evidence/inputs.json) lists four
+captures with a silent relay. Check the last visible hop, the retry
+deadline, the absence of shared transit nodes and the number of unique
+deliveries. Report a missed request and a missed receipt separately.
+
+Use fresh public identities for each [ROUTE-005](experiments/route-005/README.md)
+capture. Check [full](experiments/route-005/evidence/full/inputs.json),
+[primary](experiments/route-005/evidence/primary/inputs.json) and
+[both](experiments/route-005/evidence/both/inputs.json) in separate sessions.
+
+1. For each index verify `setup_sha256` over the adjacent `bootstrap.json`
+   and `capture_sha256` over `frames.pcap`. The two JSON files must agree
+   on `mode`. Replace the initial ROUTE-003 node keys with the 42 pairs
+   in `roster`, in node order 1 through 42. Each pair holds Ed25519 and
+   X25519 public keys as lowercase hex. Ignore ROUTE-003 key seeds and
+   updates. Recompute the initial checkpoint from these modified tables
+   as in [STREAM-004](experiments/stream-004/README.md#state-and-issuance).
+   Keep both registry views at this checkpoint.
+2. Pair each row of `frames` with one Ethernet PCAP record, in file order.
+   The fields are sender, receiver, transmit time and receive time. Both
+   times count microseconds since the common start. PCAP timestamps use
+   the receive time plus 2,000,000,000 seconds. Preserve ties in file order.
+   Use the indicated receiver even for broadcast. Reconstruct each node's
+   state using its local event times. Check handshake transcripts,
+   signatures, sequences, route extensions and immutable packet bytes.
+3. Before reading the reported outcomes, derive the candidate sets in
+   both directions at each scheduled attempt. Apply the local age limit
+   separately from the advertised expiry. Compare your predicted paths
+   with the DATA and receipt hops. Record the last usable advertisements
+   and the first missing export on each affected branch. Silence alone
+   cannot prove an explicit refusal. The kit omits private keys, signed
+   worker logs and supervisor verdicts. Distinguish your predictions from
+   local decisions and plaintext deliveries a capture alone cannot prove.
+
+For [STREAM-002](experiments/stream-002/README.md), restore the original
+ROUTE-003 registry. The [input file](experiments/stream-002/evidence/inputs.json)
+pairs four control captures with bulk frames grouped by receiving node.
+Check both route openings and each renewal before using a grant.
+Authenticate the packets and locate the first batch retried on the
+alternate route in each direction. Reconstruct both 40,961-byte files.
+The 1 GB trials include only selected batches of the bulk transfer.
+Report which bytes you could verify from those samples. A complete
+file check for that size requires a new transfer.
+
+In [STREAM-003](experiments/stream-003/README.md), follow the two
+endpoints through interrupted batches and lost replies. Use the
+[twelve schedules](experiments/stream-003/evidence/inputs.json) to
+derive which positions were received before the switch. Calculate
+timeouts from the sender events, then check them against the ingress
+observations and route grants. Report comparisons separately from writes.
+Keep the final digest ACK distinct from intermediate ACKs.
+
+For [STREAM-004](experiments/stream-004/README.md), replay twelve
+transfers each from [node 1](experiments/stream-004/evidence/inputs-a.json)
+and [node 2](experiments/stream-004/evidence/inputs-b.json). Verify the
+initial signed permissions and extract the next revision from the frames
+on both paths. Derive the decision from the signed rules. Check when all
+14 participants received the change and whether the queued DATA or ACK
+could leave the relay. Record the bytes received and the bytes confirmed
+separately. A missing frame alone cannot prove an explicit refusal.
+
+In [STREAM-005](experiments/stream-005/README.md), follow the signed
+notice after a relay omits it. Replay both active paths from node 1
+([path 0](experiments/stream-005/evidence/inputs-a-0.json),
+[path 1](experiments/stream-005/evidence/inputs-a-1.json)) and node 2
+([path 0](experiments/stream-005/evidence/inputs-b-0.json),
+[path 1](experiments/stream-005/evidence/inputs-b-1.json)). Trace the
+copy returning from the destination. Check which relays installed the
+change and whether the queued traffic could leave its relay. Distinguish
+an expired wait from an explicit withdrawal. The controller may collect
+the result after the relay has already acted.
+
+After freezing the original port answer, apply the same procedure to the
+[96 additional port histories](experiments/interop-006/cases.json).
+Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of
+[extra-answer-template.json](extra-answer-template.json) as `extra-answer.json`.
+Preserve all 364 steps. Failed commissioning rejects every step. Parse
+large integer times exactly. Keep this regression result separate.
+
+Use the [transit interface](experiments/interop-007/relay.md) to implement
+one interior hop from [198 histories](experiments/interop-007/cases.json).
+Fill a copy of [transit-answer-template.json](transit-answer-template.json)
+as `transit-answer.json`. Compare the first response separately. Record
+all 978 results, including rejections and each successful output digest.
+
+Implement the [file receiver](experiments/interop-008/client.md) for
+[32 histories](experiments/interop-008/cases.json) using the supplied
+bytes. The file contents need no predefined pattern. Record each of the
+456 steps, including duplicate comparisons, acknowledgements and stops.
+Save a copy of [client-answer-template.json](client-answer-template.json)
+as `client-answer.json`. Record its first digest and score separately.
+
+Implement the [file sender](experiments/interop-009/sender.md) for
+[50 histories](experiments/interop-009/cases.json). Use the supplied
+clock for every event. Record all 509 decisions, including the active
+path, bytes confirmed and offsets sent. Fill a copy of
+[sender-answer-template.json](sender-answer-template.json) as
+`sender-answer.json`. Keep its first digest and score separate.
+
+Then follow the [frame replay](experiments/interop-008/ports/replay.md)
+using the [trial labels and summary](experiments/interop-008/ports/evidence/results.json).
+Read all 1,204 Ethernet frames across four captures. Check the switch
+between the two paths after a missing chunk and after a lost final ACK.
+Reconstruct both distinct 40,961-byte files. Record your observations
+separately from claims about delivery and storage by the workers.
+This replay adds no score.
+
+Use the four captures in the [Linux Ethernet exercise](experiments/interop-008/ports/ethernet.md)
+for a second offline replay. Check the
+[attempt log](experiments/interop-008/ports/ethernet/attempts.jsonl)
+against the [new labels](experiments/interop-008/ports/ethernet/results.json).
+For each trial derive packet and byte counts in both directions from the
+frames, then compare them with the
+[Linux counters](experiments/interop-008/ports/ethernet/links.json).
+Include all 104 interfaces, unused links, drops and loopback. Keep this
+unscored observation separate from the first replay.
+
+For the [relay interruption replay](experiments/interop-008/ports/outage.md)
+use the four captures in [attempt order](experiments/interop-008/ports/outage/attempts.jsonl).
+In each capture one group ends at relay 7. Hash the last frame in that
+group with SHA-256, then check the [intervention report](experiments/interop-008/ports/outage/results.json).
+Trace the retry on the alternate path. Compare the 1,190 frames and
+1,446,662 Ethernet bytes with the [Linux counters](experiments/interop-008/ports/outage/links.json).
+Record the supervisor's account of the process exit separately from
+what you can verify in the captures. This replay is unscored.
+
+For the [sender clock replay](experiments/interop-008/ports/clock.md)
+use the four new captures in [attempt order](experiments/interop-008/ports/clock/attempts.jsonl).
+Calculate the retry window from the first send of the interrupted batch.
+Compare the [sender and observer times](experiments/interop-008/ports/clock/results.json)
+with the ingress time of each frame. Check the alternate grant and
+reconcile the captures with the [Linux counters](experiments/interop-008/ports/clock/links.json).
+Keep these observations separate from the scored sender histories.
+
+For the optional [IXO3 opening](experiments/stream-006/opening.md), use
+the [public example](experiments/stream-006/example.json). Check both
+receipts, return the common manifest and reject a swapped context pair.
+Record this separately from the nine scores.
+
+Next, [replay six IXO3 transfers](experiments/stream-007/replay.md)
+from the [public inputs](experiments/stream-007/evidence/inputs.json)
+and the accompanying control captures. Derive each pair of contexts,
+check both receipts and reconstruct the captured file ranges across the
+change of path. Identify gaps and count repeated bytes only once.
+Save your first results before comparing them. This exercise is unscored.
+
+For the [paired clock exercise](experiments/stream-012/replay.md)
+use the [receiver deadline](experiments/stream-008/final-ack.md),
+the [six clock records](experiments/stream-012/evidence/inputs.json)
+and their captures. Reconstruct the retry and acceptance instants
+on the sender clock. On the receiver clock, check whether the last
+retry fits both the grant and the fixed window. Record the observer's
+queueing interval separately. These checks do not change the scores.
+
+Use the [STREAM-013 rules](experiments/stream-013/plan.md) to choose
+two IXO3 paths in each of the [56 cases](experiments/stream-013/cases.json).
+Decode each `bytes` field from hex and process the resulting document
+in isolation. Save the first exit status and output bytes per ID before
+comparison. A valid input can have no suitable pair. A malformed input
+must produce no bytes. This local exercise is unscored.
+
+For [STACK-012](experiments/stack-012/README.md) build a local relay.
+Count bytes actually emitted after a conflict, including packets
+prepared before the conflict. Keep this outside the five scores.
+
+Then compare taps and interface counters as in
+[STACK-013](experiments/stack-013/README.md). For
+[CONTENT-001](experiments/content-001/README.md), request a document
+by name and interrupt a second transfer after one chunk. Check that
+no incomplete file becomes visible. For [CONTENT-002](experiments/content-002/README.md)
+use the [browser boundary](experiments/content-002/port.md). Verify real
+reloads, including a refusal after a successful display. This package
+includes the descriptions only. The exact page and captures are in the
+source revision. These exercises do not change the five scores.
+
+For [CONTENT-003](experiments/content-003/README.md), start with the
+[local trust inputs](experiments/content-003/provision.json) and device
+keys. Only the issuer should see the signed histories before startup.
+Use INTEROP-004 cases 2, 12, 32 and 36. Confirm that corruption of
+the second name proof at B prevents all data sessions.
+
+After preserving your first answers, try [the process restart plan](experiments/bootstrap-005/README.md).
+Use your own journal and a disposable test directory. Record the last
+durable decision on both sides of each interrupted write. Keep these
+observations separate from the INTEROP-004 score.
+
+Select your own trust roots with [BOOTSTRAP-003](experiments/bootstrap-003/README.md).
+The [three examples](experiments/bootstrap-003/examples.json) use the
+same slot numbers and names with different keys. Test all six histories
+with matching and mismatched local inputs. These are synthetic examples.
+
+For a planned change of all four witnesses, follow
+[BOOTSTRAP-004](experiments/bootstrap-004/README.md) and its
+[50 examples](experiments/bootstrap-004/examples.json). Compare both
+checkpoint identities on acceptance and require no partial result
+on rejection. Keep these open examples separate from the scored cases.
+
+Try [STACK-010](experiments/stack-010/README.md#equipment-exercise)
+on recorded Ethernet traffic. It includes two successful transfers
+and a split between two trust groups. The four IXP3 files are public
+test configurations. The captures contain no private keys or plaintext
+files. Keep the results separate from the five scored exercises.
+
+The [handover exercise](experiments/stack-011/README.md#equipment-exercise)
+includes two transfers with a change of witnesses. Pin local.bin and
+policy.bin separately before reading each capture. Report which updates
+would be admitted in their recorded order. The old and new signatures
+cover identical checkpoint bodies.
+
+The [optional readiness proposal](experiments/compact-003/README.md)
+includes [seven signed examples](experiments/compact-003/examples.json).
+Use these to test the transition from full frames to compact records.
+Readiness is a separate offline experiment outside the five scored inputs.
+For the mixed-version Ethernet procedure and results see
+[COMPACT-004](experiments/compact-004/README.md). Its test EtherTypes
+are confined to a disconnected lab.
+
+Use the [timed renewal procedure](experiments/stack-009/README.md)
+to exercise idle links, a dropped relay and signed withdrawal.
+Try the [twelve timer examples](experiments/stack-009/timer-cases.json)
+first. Record both the local clock and the actual sequence on each link.
+
+Other notes cover [routing](experiments/route-001/README.md),
+[expiry and queued frames](experiments/route-002/README.md),
+[compact records](experiments/compact-001/README.md),
+[streams](experiments/stream-001/README.md),
+[recovery](experiments/stack-003/README.md) and
+[failover](experiments/stack-004/README.md). These are separate exercises.
+Record the topology, resource limits, clocks, roles, application byte
+counts and rejection conditions for any additional work.
