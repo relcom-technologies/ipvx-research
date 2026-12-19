@@ -28,9 +28,25 @@ failure and revise the procedure before another series.
 
 The two configured paths run from 1 through 3, 4, 7, 13, 19, 22 to 2
 and from 1 through 23, 24, 27, 33, 39, 42 to 2. Reverse both paths when
-sending from 2. Use a single grant per lane valid from zero to 4,000,000
-microseconds exclusive. Require 1,000,000 logical microseconds from
-the first send attempt to timeout. Allow exactly one switch to lane 1.
+sending from 2. Allow exactly one switch to lane 1.
+
+### Timing correction before the first integrated run
+
+The initial draft `2f80c2400370271974ba85de6acf69e2f303dfac` used
+one second for both waits. The [STREAM-003 rule](../../stream-003/README.md)
+gives the receiver five seconds to verify a final file. Start both
+grants at zero with an exclusive deadline of 4,000,000 microseconds.
+In the final ACK case renew only lane 1 at 2,000,000 until 6,000,000
+on both endpoints and all six relay instances. Lane 0 must expire.
+Never revive a lapsed grant. Do not reset counters on renewal.
+
+Use the first attempt at 1,000 µs, spacing batches by 1,000 µs.
+ACKs follow one logical microsecond after DATA. Start the retry
+1,000,000 µs after the interrupted intermediate attempt or 5,000,000 µs
+after the final attempt. Require its ACK strictly before 2,000,000 or
+7,000,000 µs respectively from the original attempt. Hold the receiver
+open for a lost final ACK for up to six seconds. Test late renewals and
+early retries separately. Test time is supplied by the supervisor.
 
 Apply the loss after the seventh edge before delivery to the endpoint.
 Keep all seven copies in the trace, including the withheld frame. Check
