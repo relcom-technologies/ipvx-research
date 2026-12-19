@@ -141,3 +141,61 @@ it refuses an altered receive marker, a changed signature on the
 omitted send, a missing frame and an inconsistent assignment on
 copies of public records. Preserve both loss kinds. These are
 controls on fixture consistency. No device receives such inputs.
+
+## Role exchange results and the next request
+
+The two [rotations](path-rotations.json) at
+`423bcf064b1555fd3dcdf44630431d3611247337` matched the initial
+108 ordered cases exactly on the normalized frame histories, readiness
+and content digests. The separate replay matched all 324 records
+and refused all 24 control copies. No public key repeated among
+27,216 test keys. The two local Wasm builds matched byte for byte.
+All 50 local tests passed. Each series covered all nine ordered
+implementation pairs four times per path per mode.
+
+In each rotation all 72 stop cases selected the still unavailable
+primary in the ordinary comparison at 3.25 seconds. The actual
+retry used the disjoint path. Selection of the next message used
+the backup at 5,249,999 microseconds and the old primary at 5,250,000
+and 5,250,001. No such message was sent in these trials. The observed
+choice is consistent with the end of the hold and the five-second
+local route cache. At 5.25 seconds the failed path's announcement
+from 1.5 seconds can still be selected.
+
+## Follow-up procedure before sending the next block
+
+On path pairs (0,0) and (1,0), use all three rotations for each
+of three cases below. Continue the data-loss schedule beyond its
+last selection, in the same processes and with both first hops.
+The initial block 1 omission and backup confirmation are unchanged.
+Send block 8 at 5,250,002. Use only a local candidate policy.
+Leave BCP and the original ROUTE-004 flow unchanged.
+
+- **timer** uses the original flow. Expect the same stopped child
+  to miss another DATA, followed by one retry through the backup
+  at 6,250,002 and delivery. Expect 218 transmissions.
+- **retain** keeps the original minimum hold. After that, allow
+  a return to the exact failed path only with a currently admitted
+  announcement issued strictly later than the confirmed backup
+  receipt from that same destination. Match the first-hop session,
+  nodes and edges. Otherwise ask for a disjoint path through the
+  usual authorized selector. Expect an immediate backup exchange
+  and 214 transmissions. This is a conservative freshness hint.
+- **refresh** uses the same candidate, with a transient omission at
+  the first loss instead of a process stop. Expect block 8 on the
+  backup. At 5,375,000 propagate fresh signed announcements along
+  the primary both ways. Expect block 9 and its receipt on the
+  primary at 5,500,000 and 242 transmissions.
+
+At 6,500,001 both original announcements have aged out. Require no
+authorized route in the two stop cases, and only the refreshed path
+in the transient case. Expect 18 trials, 186 completed exchanges,
+4,044 transmissions, 24 omitted deliveries, twelve stopped processes
+and 60 clean exits. Use fresh keys and verify packet and receipt
+bytes, journal and published frame order. The endpoint must not
+receive the omitted node or scenario as a liveness signal.
+
+A newer signed issue time is a policy input. It cannot prove present
+bidirectional connectivity. A clock correction or coarse issue times
+can postpone failback. The transient case only omits one transmission.
+A rebooted device recovering its state is outside this comparison.

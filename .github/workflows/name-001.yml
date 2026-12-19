@@ -234,6 +234,45 @@ jobs:
           export IPVX_NINE_RECORDINGS="$out/inner"
           python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
           (cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
+  route-009-paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+      - name: Swap router implementations on both disjoint paths
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -B -m unittest discover -s "$lab" -p test_placement.py -v
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+          bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+          python3 -IB "$lab/path_kit.py" "$out/kit"
+          python3 -ISB -m zipfile -e "$out/kit/exercise.zip" "$out/task"
+          python3 -ISB -m zipfile -e "$out/kit/review.zip" "$out/reader"
+          python3 -IB "$lab/check_inventory.py" "$PWD" "$out/task" "$lab/placements.json"
+          for r in 0 1 2; do
+            python3 -IB "$lab/path_trial.py" "$out/task" "$out/guest/router.wasm" "$out/trials-$r" "$r" > "$out/log-$r" 2>&1 || { tail -32 "$out/log-$r"; exit 1; }
+            tail -1 "$out/log-$r"
+            python3 -IB "$out/reader/$lab/path_verify.py" "$r" "$out/trials-$r"
+          done
   route-009-active:
     runs-on: ubuntu-latest
     timeout-minutes: 15
