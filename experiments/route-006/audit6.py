@@ -58,7 +58,7 @@ def identity(directory, mode, hashes, used, *, schema="ROUTE-006", domain=REPORT
     return state, rows
 
 
-def lifecycle(rows, mode, *, failures=FAIL, select=None):
+def lifecycle(rows, mode, *, failures=FAIL, select=None, omissions=False):
     boots, down, requests, receipts = {}, {}, {}, {}
     tx, rx, arrival, discarded = {}, {}, [], {}
     order = defaultdict(list)
@@ -78,7 +78,8 @@ def lifecycle(rows, mode, *, failures=FAIL, select=None):
             elif op == "down":
                 check(HALT <= t <= 13_900_000, "death observation")
                 down[n] = t
-            elif op in ("tx", "rx", "drop", "reject") or (select and op in ("hold", "prefer")):
+            elif (op in ("tx", "rx", "drop", "reject") or (select and op in ("hold", "prefer"))
+                  or (omissions and op == "loss")):
                 peer, h = args[:2]
                 check(type(peer) is int and peer in PEER_LINKS[n] and type(h) is str and t < END,
                       "link event")
@@ -126,7 +127,8 @@ def lifecycle(rows, mode, *, failures=FAIL, select=None):
 
 
 def capture(directory, hashes, rows, mode, state, *, schema="ROUTE-006", failures=FAIL, select=None):
-    boots, tx, arrivals, discarded, delays = lifecycle(rows, mode, failures=failures, select=select)
+    boots, tx, arrivals, discarded, delays = lifecycle(
+        rows, mode, failures=failures, select=select, omissions=schema == "ROUTE-008")
     data = bounded(directory/"frames.pcap", 2 << 20)
     hashes["frames.pcap"] = sha256(data).hexdigest()
     check(data.startswith(HEADER), "PCAP format")

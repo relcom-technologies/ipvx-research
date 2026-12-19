@@ -33,7 +33,7 @@ def archive(files):
     return output.getvalue()
 
 
-def extract(folder, case, result, task, expected, empty, extra):
+def extract(folder, case, result, task, expected, empty, extra, index_extra=None):
     rows = {n: document(bounded(folder/f"node-{n}.json", 262144))["events"] for n in PEERS}
     windows, sent, arrivals = {}, {}, []
     for n, events in rows.items():
@@ -51,7 +51,7 @@ def extract(folder, case, result, task, expected, empty, extra):
     raw = bounded(folder/"frames.pcap", 2 << 20)
     output = bytearray(HEADER)
     offset = len(HEADER)
-    frames = []
+    frames, control = [], set()
     for rx, b, _, a, h in sorted(arrivals):
         _, _, size, _ = unpack_from("<IIII", raw, offset)
         end = offset+16+size
@@ -60,12 +60,17 @@ def extract(folder, case, result, task, expected, empty, extra):
         if wire[20] in (1, 2, 3, 4):
             output.extend(raw[offset:end])
             frames.append([a, b, sent[h], rx])
+            control.add(h)
         offset = end
     check(offset == len(raw), "incomplete capture")
     roster = document(bounded(folder/"bootstrap.json", 65536))["roster"]
     task[case+"/control.pcap"] = bytes(output)
-    task[case+"/index.json"] = encoded(dict(roster=roster, windows=windows, frames=frames,
-                                            capture_sha256=sha256(output).hexdigest()))
+    index = dict(roster=roster, windows=windows, frames=frames, capture_sha256=sha256(output).hexdigest())
+    if index_extra is not None:
+        fields = index_extra(rows, control)
+        check(index.keys().isdisjoint(fields), "overlapping index keys")
+        index.update(fields)
+    task[case+"/index.json"] = encoded(index)
     summary = {k: result[k] for k in ("preboot_drops", "rate_rejections", "retries", "setup_us",
                                      "sessions", "outage_drops", "reconnect_us", *extra)}
     expected["links"].append(dict(case=case, **summary))
@@ -79,7 +84,7 @@ def extract(folder, case, result, task, expected, empty, extra):
                 empty["decisions"].append(dict(key, path=None, cost=None, count=None))
 
 
-def generate(here, verify, cases, extra=()):
+def generate(here, verify, cases, extra=(), *, index_extra=None):
     common = document(bounded(here.parent/"route-003/evidence/inputs.json", 2 << 20))
     fixed = {name: common[name] for name in ("interfaces", "edges", "connections", "profile", "utc")}
     fixed["nodes"] = [{k: row[k] for k in ("nft", "epoch", "roles", "status", "owner")}
@@ -92,7 +97,7 @@ def generate(here, verify, cases, extra=()):
     for case, mode in cases:
         folder = here/"evidence"/mode
         result = verify(folder, mode, seen)
-        extract(folder, case, result, task, expected, empty, extra)
+        extract(folder, case, result, task, expected, empty, extra, index_extra)
         sources.append(dict(case=case, mode=mode,
                             report_sha256=sha256((folder/"report.json").read_bytes()).hexdigest()))
     exercise = sha256(manifest(task)).hexdigest()

@@ -51,6 +51,12 @@ replacement, locate crossed HELLOs and old-session rejections, and
 predict 40 route choices. Give only its `exercise.zip` to the participant.
 Keep the two exercises and their matching reviewers in separate directories.
 
+The [ROUTE-008 exercise](../route-008/README.md#reproduce-offline)
+includes the digests of control frames deliberately omitted after
+Ethernet capture. Decide when each reconnected link became usable.
+Use only its `exercise.zip` to predict 40 route choices and five link
+summaries. The reviewer checks the recorded submission separately.
+
 Keep the reference source, comparison tools and answers with the reviewer.
 The exercises are open book. Some historical explanations mention
 specific expected results. Independent authorship must be documented

@@ -152,6 +152,10 @@ func (r *sevenReplay) advertise(h fiveHop) {
 }
 
 func (r *sevenReplay) check(c sevenCase) {
+	r.checkWaves(c, map[int]bool{r.late: true})
+}
+
+func (r *sevenReplay) checkWaves(c sevenCase, incomplete map[int]bool) {
 	t := r.t
 	changed := 0
 	for p, link := range r.links {
@@ -183,7 +187,7 @@ func (r *sevenReplay) check(c sevenCase) {
 			blocked := false
 			for i := 1; i < len(key)-1; i++ {
 				n := int(key[i])
-				if (w == 2 || w == 3) && r.restarts[n] || w == 4 && n == r.late {
+				if (w == 2 || w == 3) && r.restarts[n] || w == 4 && incomplete[n] {
 					blocked = true
 					break
 				}
