@@ -387,6 +387,18 @@ from three runs. One operator supplied topology, initial public state
 and a common clock. Autonomous bulk renewal, asynchronous startup and
 operation across independent domains still need measurement.
 
+[ROUTE-006](../experiments/route-006/README.md) started 42 routing
+processes at different times in each of four runs. Local retries
+established all 52 initial links despite early and rate-limited HELLOs.
+After each of four process deaths a local watchdog waited 6.5 seconds
+and started a new router with the saved checkpoint and no sessions.
+Four adjacent links per router were restored in 108.826 to 118.465 ms
+from the new boot. Python and Go verified 4,104 Ethernet frames. All
+32 offline probes with old advertisements failed under the new sessions.
+All replaced routers were initiators. Recovery from responder loss with
+a surviving initiator, autonomous large transfers and operation under
+separate administrations remain open.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly
@@ -413,7 +425,7 @@ operation across independent domains still need measurement.
 | --- | --- | --- |
 | 0.3 | [NET-001-L](../experiments/bcp02-net-001-l/README.md) over Ethernet with live finalized state | Recheck REG-001 run 6 contract code through the pinned light client. Resolve the read-window constraint. Run all F variants with real authorization changes, verify captures and publish L1 timings for revocation and key rotation. |
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
-| 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-005](../experiments/route-005/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
+| 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-006](../experiments/route-006/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
 | 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |

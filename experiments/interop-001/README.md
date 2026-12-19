@@ -39,6 +39,12 @@ Reconstruct routing from signed frames and record the first predictions
 before consulting the full worker reports. Captures alone cannot prove
 local refusals, successful decryption or independent operation.
 
+For a separate [ROUTE-006 exercise](../route-006/README.md#reproduce-offline)
+with no observed DATA or completed answers, give the implementer only the
+generated `exercise.zip`. Record the first submission before consulting
+the reviewer. The task covers staggered starts and fresh sessions after
+router replacement.
+
 Keep the reference source, comparison tools and answers with the reviewer.
 The exercises are open book. Some historical explanations mention
 specific expected results. Independent authorship must be documented

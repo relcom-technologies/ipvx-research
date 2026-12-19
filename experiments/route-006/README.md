@@ -103,3 +103,164 @@ and path selection within those constraints.
 Stop on the first discrepancy. Preserve partial observations. Record
 any revision to the procedure in the working branch before retrying.
 Keep repairs to offline readers separate from repeated measurements.
+
+## Observations on 19 December 2026
+
+The procedure and parameters were recorded at
+`1beda3f0d31462449a583ed47950aee95cf75a53`. The [router](node6.py),
+[supervisor](supervisor6.py) and [launcher](capture.sh) were recorded at
+`4ffd12a249aef72b969729f644dd35544e90ae1a`. All four first attempts
+completed in their original order. Analysis and the independent-language
+reader followed separately. The local image ID was
+`sha256:fdf42160aec1f72aa7fd2efcd57bffeba5fcb1576de14852b25a00fac0effc7c`.
+The image used Python 3.12.16 and cryptography 50.0.2 on Linux ARM64.
+
+Each run had 42 local wrappers. They started routers on their own
+delays. In each trial 33 HELLOs arrived before the intended receiving
+router had started. Ten more arrived too soon after another HELLO at
+an active receiver. The initiators sent 43 retries on their own
+timers. The last initial CONFIRM arrived between 8.018600 and 8.031087
+seconds after the lab origin. Endpoints first attempted DATA while
+discovery was still in progress. Both refused locally in every case.
+
+| Case | Last initial CONFIRM (s) | Sessions | ROUTE frames | ROUTE discarded during outage | Exchanges | Refusals | Ethernet frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [steady](evidence/steady/report.json) | 8.030799 | 52 | 816 | 0 | 6 | 2 | 1,099 |
+| [left](evidence/left/report.json) | 8.018600 | 56 | 738 | 14 | 6 | 2 | 1,033 |
+| [right](evidence/right/report.json) | 8.025773 | 56 | 738 | 14 | 6 | 2 | 1,033 |
+| [split](evidence/split/report.json) | 8.031087 | 60 | 660 | 28 | 4 | 4 | 939 |
+
+One failure left six usable paths. Each endpoint moved from cost 7 to
+cost 14 for the third DATA and receipt. When the two branches lost a
+router each, neither endpoint emitted DATA on its third attempt.
+All final attempts returned to the least expensive primary path with
+twelve candidates. No interface went down. The local wrappers recorded
+the missed advertisements. The kernel reported zero drops and no
+loopback traffic. The four captures contain 4,104 frames and 3,439,380
+Ethernet bytes. All 22 completed requests carried 208 plaintext bytes
+and returned a separate receipt. DATA choice to signed receipt event
+ranged from 24.222 to 45.182 ms.
+
+| Local report | Outage from observed death to boot (s) | New boot to fourth CONFIRM reception (ms) | Death to fourth CONFIRM reception (s) |
+| --- | ---: | ---: | ---: |
+| [left, 3](evidence/left/node-3.json) | 6.521785 | 118.465 | 6.640250 |
+| [right, 22](evidence/right/node-22.json) | 6.507426 | 117.950 | 6.625376 |
+| [split, 3](evidence/split/node-3.json) | 6.510169 | 109.806 | 6.619975 |
+| [split, 42](evidence/split/node-42.json) | 6.510206 | 108.826 | 6.619032 |
+
+Timing includes deliberate waits. The second interval includes the
+100 ms delay before the first local HELLO. It ends on the last adjacent
+receiver's CONFIRM observation. Fresh advertisements and the final
+successful application exchange occur later. These timestamps cannot
+establish an upper bound on failover of a running stream.
+
+### Evidence and controls
+
+For each case `bootstrap.json` contains 42 new pairs of public keys.
+All 336 public keys across the four runs are distinct. The signed
+`node-N.json` reports use the [ROUTE-005 encoding](../route-005/README.md#evidence-format-and-replay)
+with domain `IPvX/ROUTE-006/report` followed by a zero byte, schema
+`ROUTE-006/node/1` and the local flag `restart` in place of `quiet`.
+The signing process is the node's local wrapper. Its child writes one
+observation segment per generation. The parent records the actual wait
+status and signs the combined record. No ingress is required during
+the short interval between the initial child's halt and observed death.
+
+| Additional event | Values after the event name |
+| --- | --- |
+| boot, halt, finish | zero-based local generation |
+| down | termination signal observed by the parent |
+| drop | neighbour and hash of the preceding RX while no router is listening |
+| reject | neighbour, hash of the preceding RX and BCP rejection code |
+
+The tap supplies the raw bytes in `frames.pcap`. The time is the signed
+worker RX time, including local wrapper discards. Sort by RX time, node
+and local event position. The [audit](audit6.py) verifies this join
+and the 104 directional counters. The [Python replay](six_protocol.py)
+checks BCP state, timing and application binding. A [Go reader](../interop-001/goreceiver/route_six_test.go)
+checks public observations separately. C99 checks frame syntax. The
+offline readers cannot decrypt payloads. The running endpoints checked
+the actual plaintext and signed their observations through their local
+wrappers.
+
+At each of the 16 link replacements the offline replay tested the last
+accepted incoming advertisement in both directions. All 32 originals
+were admissible under the earlier session in a disposable receiver with
+fresh sequence floors. At the same instant all 32 were rejected under
+the replacement session. Both tests used identical signed bytes.
+This control isolates the session change from the original replay
+floor and UTC expiry. It grants no permission to reuse an old session.
+
+## Reproduce offline
+
+Use the repository root with the BCP dependencies installed. No live
+network, Docker, credentials or blockchain are required for replay.
+
+```sh
+set -eu
+lab=experiments/route-006
+python3 -B -m unittest discover -s "$lab" -v
+for mode in steady left right split; do
+  python3 -I -B "$lab/audit6.py" "$lab/evidence/$mode" "$mode"
+done
+(cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -run '^TestEthernetRoute(Five|Six)$' -v .)
+out=$(mktemp -d)
+python3 -I -B "$lab/handoff.py" "$out/material"
+```
+
+Give only `exercise.zip` to a new implementer. The [English and Russian
+exercise](exercise.md) asks for four link summaries and 32 route decisions
+using only the control traffic, active process windows, public registry
+and decision instants. The [reviewer](review.md) keeps `review.zip`
+separate. Files have fixed timestamps, explicit inputs and deterministic
+ordering. Public keys, the live interval of each child and all control
+frames are included. DATA, receipts, disposition logs and completed
+answers are excluded. Sequence numbers can have gaps. Label signature
+verification and policy processing separately from prediction. A match
+cannot establish independent operation, an explicit refusal or plaintext
+delivery.
+
+A fresh assistant context received only the extracted exercise with
+SHA-256 `e63d31273f3f2944d9fcbc2495ba91f4664ff991284e7be883b53d26653e0ff6`
+for the archive. Its [first reader](participant.py) produced
+[a first submission](first.json) matching all 36 rows. It checked the
+public handshake material, timing, costs and policy without verifying
+the cryptographic signatures. This is a same-team check on the supplied
+materials. The reader is an offline sample for the fixed verified records.
+Run only on this trusted exercise, with Python assertions enabled.
+
+```sh
+mkdir "$out/exercise"
+unzip -q "$out/material/exercise.zip" -d "$out/exercise"
+unzip -q "$out/material/review.zip" -d "$out/review"
+cp "$lab/participant.py" "$out/"
+python3 -I -S -B "$out/participant.py"
+cmp "$out/answer.json" "$lab/first.json"
+python3 -I -S -B "$out/review/compare.py" "$out/answer.json"
+```
+
+### Repeat on disposable local Ethernet
+
+Build the image using the [ROUTE-003 procedure](../route-003/README.md)
+and retain its full local ID in `image`. A build may require package
+repositories. Run from the repository root on an isolated Linux Docker
+host. Keep any partial archive. A fresh run will produce different
+identities, handshakes, timing and possibly different retry counts.
+
+```sh
+set -eu
+lab=experiments/route-006
+out=$(mktemp -d)
+for mode in steady left right split; do
+  bash "$lab/capture.sh" "$image" "$out" "$mode"
+  python3 -I -S -B experiments/route-005/unpack.py "$out/$mode.tar" "$out/$mode"
+  python3 -I -B "$lab/audit6.py" "$out/$mode" "$mode"
+done
+```
+
+The same team authored the wrappers, router, Go reader, Python checker
+and local exercise. All four trials used one administrator, a common
+clock, test state and one kernel. The local fault target was always an
+initiator on all ports. Testing responder loss requires its surviving
+neighbours to detect lost state without an administrative restart.
+Neither wide-area recovery nor implementation independence is established.

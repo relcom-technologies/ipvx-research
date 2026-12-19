@@ -145,7 +145,16 @@ func fiveRead(t *testing.T, dir, name string, v any, files map[string]string) []
 	return b
 }
 
-func fiveReports(t *testing.T, dir string, s state, quiet map[int]bool, files map[string]string) fiveLog {
+// ROUTE-005 and ROUTE-006 share the public registry, signed event format,
+// Ethernet validation and application messages. Bind each report to the
+// exact exercise and its local fault flag.
+type routeTrial struct {
+	name, flag       string
+	lastUS           uint64
+	maxEvents, waves int
+}
+
+func (trial routeTrial) reports(t *testing.T, dir string, s state, flags map[int]bool, files map[string]string) fiveLog {
 	l := fiveLog{tx: map[string]fiveEvent{}, actions: map[string]fiveEvent{}}
 	for n := 1; n <= 42; n++ {
 		var report struct {
@@ -153,14 +162,14 @@ func fiveReports(t *testing.T, dir string, s state, quiet map[int]bool, files ma
 			Events    [][]json.RawMessage
 		}
 		raw := fiveRead(t, dir, fmt.Sprintf("node-%d.json", n), &report, files)
-		signed := map[string]any{"checkpoint": hx(s.test.C.bytes()), "schema": "ROUTE-005/node/1", "node": n, "events": report.Events, "quiet": quiet[n]}
+		signed := map[string]any{"checkpoint": hx(s.test.C.bytes()), "schema": trial.name + "/node/1", "node": n, "events": report.Events, trial.flag: flags[n]}
 		sig, err := hex.DecodeString(report.Signature)
 		key := unhex(s.nodes[nft(uint64(n))].original.Signing)
-		if err != nil || hx(sig) != report.Signature || !ed25519.Verify(key, append([]byte("IPvX/ROUTE-005/report\x00"), fiveJSON(signed)...), sig) {
+		if err != nil || hx(sig) != report.Signature || !ed25519.Verify(key, append([]byte("IPvX/"+trial.name+"/report\x00"), fiveJSON(signed)...), sig) {
 			t.Fatal("report identity or signature", n)
 		}
 		signed["signature"] = report.Signature
-		if !bytes.Equal(raw, append(fiveJSON(signed), '\n')) || len(report.Events) > 512 {
+		if !bytes.Equal(raw, append(fiveJSON(signed), '\n')) || len(report.Events) > trial.maxEvents {
 			t.Fatal("report encoding", n)
 		}
 		var last uint64
@@ -168,7 +177,7 @@ func fiveReports(t *testing.T, dir string, s state, quiet map[int]bool, files ma
 			e := fiveEvent{node: n, index: i}
 			var op string
 			if len(row) < 2 || json.Unmarshal(row[0], &e.us) != nil || json.Unmarshal(row[1], &op) != nil ||
-				e.us == 0 || e.us < last || e.us >= 18_400_000 {
+				e.us == 0 || e.us < last || e.us > trial.lastUS {
 				t.Fatal("event order", n, i)
 			}
 			last = e.us
@@ -218,7 +227,7 @@ type fiveReplay struct {
 	quiet    map[int]bool
 	links    map[fivePair]*fiveLink
 	suffixes map[string]bool
-	routes   [3]map[string]fiveHop
+	routes   []map[string]fiveHop
 	packets  map[id]map[byte][]fiveHop
 	seen     map[id]bool
 }
@@ -242,6 +251,12 @@ func (r *fiveReplay) connect(h fiveHop) {
 	if link == nil || h.rx.us > 3_900_000 {
 		t.Fatal("handshake direction or deadline", a, b)
 	}
+	r.admit(link, h)
+}
+
+func (r *fiveReplay) admit(link *fiveLink, h fiveHop) {
+	t := r.t
+	a, b := h.tx.node, h.rx.node
 	if h.kind == 1 {
 		if link.last.frame != nil || h.tx.us < link.start || h.tx.us > link.start+250_000 || id(h.b) != nft(uint64(a)) {
 			t.Fatal("HELLO", a, b)
@@ -282,6 +297,11 @@ func (r *fiveReplay) advertise(h fiveHop) {
 	if w < 0 || h.expires != h.issued+30 || w == 1 && r.quiet[h.tx.node] {
 		t.Fatal("route export window")
 	}
+	r.recordRoute(h, w, fiveWaves[w])
+}
+
+func (r *fiveReplay) recordRoute(h fiveHop, w int, start uint64) {
+	t := r.t
 	path := []byte{byte(h.rx.node)}
 	for _, n := range h.path {
 		path = append(path, n[31])
@@ -291,7 +311,7 @@ func (r *fiveReplay) advertise(h fiveHop) {
 		t.Fatal("repeated path", path)
 	}
 	if len(path) == 2 {
-		if path[1] > 2 || h.tx.us > fiveWaves[w]+250_000 || h.issued != epoch+h.tx.us/1_000_000 {
+		if path[1] > 2 || h.tx.us > start+250_000 || h.issued != epoch+h.tx.us/1_000_000 {
 			t.Fatal("route origin")
 		}
 		r.fresh(id(h.b[120:]))
@@ -334,10 +354,15 @@ func (r *fiveReplay) checkRoutes() {
 	}
 }
 
-func (r *fiveReplay) replay(data []observation) {
+func (r *fiveReplay) replay(data []observation, connect, advertise func(fiveHop)) {
 	t := r.t
 	last := map[fivePair]fiveEvent{}
-	seq := map[fivePair]uint64{}
+	// A replacement session starts fresh sequence numbers in both directions.
+	type direction struct {
+		session id
+		sender  int
+	}
+	seq := map[direction]uint64{}
 	for i, o := range data {
 		rx := r.rx[i]
 		tx, ok := r.tx[rx.hash]
@@ -357,17 +382,18 @@ func (r *fiveReplay) replay(data []observation) {
 		r.local = nft(uint64(rx.node))
 		r.test.Now = epoch + rx.us/1_000_000
 		if f.kind <= 3 {
-			r.connect(h)
+			connect(h)
 			continue
 		}
-		seq[k]++
+		d := direction{f.session, tx.node}
+		seq[d]++
 		a, b, expiry, code := r.envelope(f)
-		if code != "" || f.seq != seq[k] || r.valid(f, expiry) != "" || r.member(f.sender, a, nil, 0) != "" || r.member(r.local, b, nil, 0) != "" ||
+		if code != "" || f.seq != seq[d] || r.valid(f, expiry) != "" || r.member(f.sender, a, nil, 0) != "" || r.member(r.local, b, nil, 0) != "" ||
 			!r.neighbors(f.sender, r.local) || r.path(f) != "" {
 			t.Fatal("signature, sequence or policy", i, code)
 		}
 		if f.kind == 4 {
-			r.advertise(h)
+			advertise(h)
 			continue
 		}
 		msg := id(f.b[240:])
@@ -379,7 +405,6 @@ func (r *fiveReplay) replay(data []observation) {
 	if len(r.tx) != 0 || len(r.sessions) != 52 {
 		t.Fatal("unpaired transmission or missing session")
 	}
-	r.checkRoutes()
 }
 
 // A refreshed route can overlap a previous copy. Count each node sequence
@@ -407,7 +432,7 @@ func (r *fiveReplay) best(at fiveEvent) (string, int, int) {
 
 // Check the public request commitment and both signed delivery claims.
 // Opaque ciphertext never establishes the plaintext without endpoint keys.
-func (r *fiveReplay) exchange(src, j int, when uint64) {
+func (r *fiveReplay) exchange(src, j int, when uint64, base, cost, count int) {
 	t := r.t
 	msg := sha256.Sum256(append([]byte("IPvX/ROUTE-005/message\x00"), byte(src), byte(j)))
 	body := make([]byte, 208)
@@ -415,13 +440,6 @@ func (r *fiveReplay) exchange(src, j int, when uint64) {
 		body[i] = byte((i + 17*src + 11*j) % 251)
 	}
 	rh := sha256.Sum256(body)
-	base, cost, count := 3, 7, 12
-	if j == 1 && r.quiet[3] {
-		base, cost, count = 23, 14, 6
-	}
-	if j == 3 || j == 1 && r.quiet[23] {
-		cost, count = 0, 0
-	}
 	var last fiveEvent
 	for _, kind := range []byte{5, 6} {
 		a, disposition := src, "NEW"
@@ -476,50 +494,69 @@ func (r *fiveReplay) exchange(src, j int, when uint64) {
 	delete(r.packets, msg)
 }
 
+func (r *fiveReplay) read(trial routeTrial, dir, mode string, flags map[int]bool, keys map[string]bool) []observation {
+	t := r.t
+	var supervisor struct {
+		Schema, Mode   string
+		Frames, Octets int
+		Files          map[string]string
+	}
+	fiveRead(t, dir, "report.json", &supervisor, nil)
+	files := supervisor.Files
+	if supervisor.Schema != trial.name+"/supervisor/1" || supervisor.Mode != mode || len(files) != 44 {
+		t.Fatal("supervisor report")
+	}
+	var boot struct {
+		Roster [][]string
+	}
+	raw := fiveRead(t, dir, "bootstrap.json", &boot, files)
+	setup := map[string]any{"schema": trial.name + "/setup/1", "mode": mode, "roster": boot.Roster}
+	if !bytes.Equal(raw, append(fiveJSON(setup), '\n')) || len(boot.Roster) != 42 {
+		t.Fatal("bootstrap")
+	}
+	r.routes = make([]map[string]fiveHop, trial.waves)
+	r.setup(boot.Roster, keys)
+	r.fiveLog = trial.reports(t, dir, r.state, flags, files)
+	count := len(r.rx)
+	digest := files["frames.pcap"]
+	if d, err := hex.DecodeString(digest); err != nil || len(d) != 32 || hx(d) != digest || supervisor.Frames != count {
+		t.Fatal("capture identity or count")
+	}
+	data := readObservations(t, filepath.Join(dir, "frames.pcap"), digest, count)
+	octets := 0
+	for _, o := range data {
+		octets += len(o.raw)
+	}
+	if octets != supervisor.Octets {
+		t.Fatal("octets")
+	}
+	return data
+}
+
 func TestEthernetRouteFive(t *testing.T) {
 	keys := map[string]bool{}
 	seen := map[id]bool{}
 	for i, mode := range []string{"full", "primary", "both"} {
 		t.Run(mode, func(t *testing.T) {
 			dir := filepath.Join("..", "..", "route-005", "evidence", mode)
-			var supervisor struct {
-				Schema, Mode   string
-				Frames, Octets int
-				Files          map[string]string
-			}
-			fiveRead(t, dir, "report.json", &supervisor, nil)
-			files := supervisor.Files
-			if supervisor.Schema != "ROUTE-005/supervisor/1" || supervisor.Mode != mode || len(files) != 44 {
-				t.Fatal("supervisor report")
-			}
-			var boot struct {
-				Roster [][]string
-			}
-			raw := fiveRead(t, dir, "bootstrap.json", &boot, files)
-			setup := map[string]any{"schema": "ROUTE-005/setup/1", "mode": mode, "roster": boot.Roster}
-			if !bytes.Equal(raw, append(fiveJSON(setup), '\n')) || len(boot.Roster) != 42 {
-				t.Fatal("bootstrap")
-			}
+			trial := routeTrial{"ROUTE-005", "quiet", 18_399_999, 512, 3}
 			r := fiveReplay{t: t, quiet: map[int]bool{3: i >= 1, 23: i == 2}, seen: seen}
-			r.setup(boot.Roster, keys)
-			r.fiveLog = fiveReports(t, dir, r.state, r.quiet, files)
-			count := []int{648, 609, 542}[i]
-			digest := files["frames.pcap"]
-			if d, err := hex.DecodeString(digest); err != nil || len(d) != 32 || hx(d) != digest || len(r.rx) != count || supervisor.Frames != count {
-				t.Fatal("capture identity or count")
+			data := r.read(trial, dir, mode, r.quiet, keys)
+			if len(data) != []int{648, 609, 542}[i] {
+				t.Fatal("capture count")
 			}
-			data := readObservations(t, filepath.Join(dir, "frames.pcap"), digest, count)
-			octets := 0
-			for _, o := range data {
-				octets += len(o.raw)
-			}
-			if octets != supervisor.Octets {
-				t.Fatal("octets")
-			}
-			r.replay(data)
+			r.replay(data, r.connect, r.advertise)
+			r.checkRoutes()
 			for j, when := range []uint64{5_450_000, 10_400_000, 12_950_000, 17_750_000} {
 				for src := 1; src <= 2; src++ {
-					r.exchange(src, j, when)
+					base, cost, count := 3, 7, 12
+					if j == 1 && r.quiet[3] {
+						base, cost, count = 23, 14, 6
+					}
+					if j == 3 || j == 1 && r.quiet[23] {
+						cost, count = 0, 0
+					}
+					r.exchange(src, j, when, base, cost, count)
 				}
 			}
 			if len(r.packets) != 0 || len(r.actions) != 0 {
