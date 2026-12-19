@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "a526ec2d8bba4cdc",
-      "source": "277 событий по HX-0277; авторы, основания, проверки и ограничения.",
+      "id": "8481bbf890c426fe",
+      "source": "279 событий по HX-0279; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "b5a80c5848631579",
-      "source": "526.1 КиБ · 12 файлов",
+      "id": "9a4bd0582ea79f25",
+      "source": "528.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "90c31d7abf2a4d34",
-      "source": "HX-0277 · Согласование параметров произвольного файла по двум путям",
+      "id": "d5709dcbe1971181",
+      "source": "HX-0279 · Срок ожидания повтора при потере последнего подтверждения",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "c83b39cd7570e4bd",
-      "source": "Предложен отдельный формат IXO3. В обоих направлениях узлы согласовали длину и хеш файла через 320 кадров BCP в памяти. Go и Python приняли обе пары квитанций и отклонили 24 изменённых варианта. Локальный получатель проверил файлы на 40 961 и 10 241 байт и отклонил обе копии с изменённым последним байтом.",
+      "id": "96066298296e089b",
+      "source": "Предложили режим receive7 для Go и Python. При действующем разрешении получатель ждёт один повтор до семи секунд. На условных часах обе реализации приняли повтор через 6,5 секунды. При достижении предела отправитель отклонил запоздалое подтверждение. Изменённый или неполный повтор не дал подтверждения.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,129 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "e8497fb0820027b3",
-      "source": "Первая квитанция подтверждает доставку запроса. Для завершения получатель связывает оба пути во второй квитанции. Проверили отказ при повторном ключе до отправки этой квитанции. В комплект для производителей добавили описание и пример из 660 байтов. Повторный запуск воспроизвёл обе строки результата.",
+      "id": "6f7fa50ff6b9cf63",
+      "source": "Прежний получатель мог закрыть файл через шесть секунд, пока отправитель ещё имел время на повтор. Сохранили старый режим и проверили новый отдельно. В 24 вариантах с двумя последними фрагментами сверка первого не продлевала срок. Проверили также истечение разрешения и отказ при недопустимой длине.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "dbd81f898a766d7b",
+      "source": "experiments/stream-008/final-ack.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b96dd6764ef2a976",
+      "source": "experiments/stream-008/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ce73be58a1b70140",
+      "source": "experiments/interop-008/ports/test_retention.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d12837ac60a9339c",
+      "source": "experiments/interop-008/ports/test_tail.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8ac0ad0f8b33dc4d",
+      "source": "experiments/interop-008/ports/peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7fb4732427ed98e6",
+      "source": "experiments/interop-008/ports/peer.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "07314aadd72913f5",
+      "source": "Код 4422a8f31f415d1abbe33a648924f131d0be8a94. Локальная проверка одной команды. Режим выбирается заранее. Для него ещё нужны измерения на реальных часах и проверка завершения работы без потери кадров.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "37c134342f368fb7",
+      "source": "HX-0278 · Передача файлов по двум путям через виртуальный Ethernet",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "737ca8b1ebea61f1",
+      "source": "После обмена IXO3 узлы Go и Python завершили четыре короткие передачи и по одной передаче 1 000 000 000 байт в каждую сторону. После остановки узла 7 подтверждение по запасному пути пришло за 1,005280 и 1,004191 секунды. В обоих больших файлах получатель сверил 8 960 уже записанных байт. Хеши при повторном чтении совпали.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "dbe6471f7fde846b",
+      "source": "Связали параметры файла из двух проверенных квитанций с передачей по Ethernet. До запуска уточнили время ожидания расчёта хеша. Проверка всех шести записей подтвердила 12 305 993 кадра данных и подтверждений, 3 222 управляющих кадра и счётчики интерфейсов. Отдельно проверили, что для повторной передачи хватало уже действующего разрешения.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d12bc36a15514409",
+      "source": "experiments/stream-007/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a56fb4e87a04ae8e",
+      "source": "experiments/stream-007/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "121b7d77423b785b",
+      "source": "experiments/stream-007/native.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aaed889ffea4900e",
+      "source": "experiments/stream-007/audit7.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "632c458cc74eb372",
+      "source": "experiments/stream-007/test_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b4f5aa50ce061fcb",
+      "source": "experiments/stream-007/evidence/a-1000000000-prefix7/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "153cab40732bbf2a",
+      "source": "experiments/stream-007/evidence/b-1000000000-prefix7/report.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b683a0ab7d07f30e",
+      "source": "Запуск 700e12fa9dd105e027ba4f0b1cbe35bbeb31812a. Одна команда управляла 42 тестовыми удостоверениями. Сохранены образцы на 33 280 разных байт каждого большого файла. Отзыв разрешения и работу независимых операторов в этом опыте не проверяли.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "90c31d7abf2a4d34",
+      "source": "HX-0277 · Согласование параметров произвольного файла по двум путям",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c83b39cd7570e4bd",
+      "source": "Предложен отдельный формат IXO3. В обоих направлениях узлы согласовали длину и хеш файла через 320 кадров BCP в памяти. Go и Python приняли обе пары квитанций и отклонили 24 изменённых варианта. Локальный получатель проверил файлы на 40 961 и 10 241 байт и отклонил обе копии с изменённым последним байтом.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e8497fb0820027b3",
+      "source": "Первая квитанция подтверждает доставку запроса. Для завершения получатель связывает оба пути во второй квитанции. Проверили отказ при повторном ключе до отправки этой квитанции. В комплект для производителей добавили описание и пример из 660 байтов. Повторный запуск воспроизвёл обе строки результата.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "cfbad65d1ba76710",
@@ -5032,19 +5147,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "50fbf1372935b3bf",
       "source": "Запуск e31eeb727fd5bab751c4a713eddf1eaad8c1ba2d. Одна команда, тестовые удостоверения и условные часы. По BCP переданы только параметры и квитанции. Байты файла переданы локально. Совместимость с независимой реализацией не проверена.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "f3f5ff41b5f24d74",
