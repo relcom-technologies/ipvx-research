@@ -75,6 +75,9 @@ def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
           decisions["source"] == source and decisions.get("profile") == PROFILE.hex() and
           decisions.get("checkpoint") == point.encode().hex(), "deployment")
     ledger, observed = decisions.get("frames"), decisions.get("observed_us")
+    anchor, wall = decisions.get("anchor_us"), decisions.get("wall_us")
+    check(type(anchor) is int and anchor > 0 and type(wall) is list and len(wall) == COUNT and
+          all(type(t) is int and t > 0 for t in wall), "tap clock samples")
     check(type(ledger) is list and type(observed) is list and len(ledger) == len(observed) == COUNT,
           "observation count")
     check(all(type(t) is int and 0 <= t <= 120_000_000 for t in observed) and
@@ -93,6 +96,7 @@ def read_capture(directory: Path, source: int) -> tuple[dict, list[bytes]]:
         check((a, b) in PAIRS and 14 <= size <= 1514 and offset+16+size <= len(data), "frame bounds")
         sec, us, stored, original = unpack_from("<IIII", data, offset)
         stamp = sec*1_000_000 + us
+        check((observed[i-1] if i else 0) <= stamp-anchor <= observed[i], "tap and receive order")
         check(sec > 0 and us < 1_000_000 and last < stamp and stored == original == size, "PCAP record")
         last = stamp
         offset += 16

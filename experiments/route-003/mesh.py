@@ -57,6 +57,11 @@ class Circuit:
         self.out = stack.enter_context(Path("transfer.pcap").open("xb"))
         self.out.write(pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1))
         self.last = 0
+        self.wall = []
+
+    def begin(self, origin):
+        self.origin = origin
+        return time.time_ns()//1000-(time.monotonic_ns()-origin)//1000
 
     @staticmethod
     def name(n, peer):
@@ -73,7 +78,10 @@ class Circuit:
             return wire
         check(self.ports[a, b].send(raw) == len(raw), "short send")
         tap = read(self.taps)
-        stamp = time.time_ns()//1000
+        # Anchor PCAP once. Use the same elapsed clock as admission and
+        # record the raw wall reading separately, including any regression.
+        stamp = self.anchor+(time.monotonic_ns()-self.origin)//1000
+        self.wall.append(time.time_ns()//1000)
         check(stamp > self.last, "tap time")
         self.last = stamp
         self.out.write(pack("<IIII", *divmod(stamp, 1000000), len(tap), len(tap))+tap)
@@ -121,6 +129,8 @@ class Trial:
                            checkpoint=self.snap.checkpoint.encode().hex(), frames=self.frames,
                            observed_us=self.observed, packets=self.deliveries, updates=self.updates)
         self.start = time.monotonic_ns()
+        self.circuit.anchor = self.circuit.begin(self.start)
+        self.report.update(anchor_us=self.circuit.anchor, wall_us=self.circuit.wall)
 
     def us(self):
         return (time.monotonic_ns()-self.start)//1000

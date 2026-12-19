@@ -89,3 +89,20 @@ keys view has no intersection method. There was no PCAP. Replace that
 test with the keys view's isdisjoint operation. Check both a clean and
 a colliding inventory in isolation before attempting source 1 again.
 Keep all resource limits, guards and acceptance criteria unchanged.
+
+## Incomplete capture and revised clock procedure
+
+Source 1 at `706e037a09edaf4605336cae5cf16322768b8e2f` completed the
+52 handshakes. The tap then stopped because its next wall-clock sample
+was no greater than the last at microsecond precision. The partial
+capture contains 156 setup frames and 14 advertisements. The failing
+value was never stored. Equality and backward motion cannot be distinguished.
+No DATA, carrier cut or valid performance measurement resulted.
+
+For both new runs, sample a wall-time anchor once at startup. Timestamp
+each PCAP record with that anchor plus measured monotonic elapsed time
+at the tap. Record the separate raw wall samples for diagnosis. Require
+strictly increasing PCAP times and each tap between the preceding and
+current receive observations. Never clamp or increment a clock sample.
+The synthetic UTC clock for BCP, monotonic deadlines, traffic, failure
+injection and all acceptance bounds stay unchanged.
