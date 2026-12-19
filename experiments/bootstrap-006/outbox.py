@@ -172,14 +172,15 @@ class Source:
             with self._lock() as db:
                 state = self._load(db)
                 entries = state["entries"]
-                if len(entries) != state["ack"]:
-                    return response("WAIT_SYNC")
                 if trusted is not True or type(now) is not int or not state["floor"] <= now < 2**64:
                     return response("REJECT")
                 state["floor"] = now
                 self._save(db, state)
+                if len(entries) != state["ack"]:
+                    return response("WAIT_SYNC")
                 tail = entries[-1][3] if entries else self.initial
                 row = send(command("probe", len(entries), tail, now))
+                require(type(row) is dict and type(row.get("seq")) is int, "invalid probe")
                 # Never turn an old receipt into permission to use a head.
                 codes = {entry[4] for entry in entries}
                 if "CONFLICT" in codes:

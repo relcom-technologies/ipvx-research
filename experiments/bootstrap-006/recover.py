@@ -7,6 +7,7 @@ import selectors
 import subprocess
 import sys
 import tempfile
+from time import monotonic
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent/"bootstrap-005")]
@@ -34,7 +35,9 @@ def channel(program, directory):
     with worker(program, directory) as child:
         p = child.p
 
-        def send(request):
+        usable = True
+
+        def exchange(request):
             payload = encode(request)
             need(len(payload) <= 8192, "large request")
             p.stdin.write(payload)
@@ -44,12 +47,33 @@ def channel(program, directory):
                 equal(p.wait(timeout=TIMEOUT), expected)
                 equal(p.stdout.read(4096), b"")
                 raise Interrupted(expected)
+            raw = bytearray()
+            deadline = monotonic()+TIMEOUT
             with selectors.DefaultSelector() as selector:
                 selector.register(p.stdout, selectors.EVENT_READ)
-                need(selector.select(TIMEOUT), "missing reply")
-            raw = p.stdout.readline(1025)
-            need(raw.endswith(b"\n") and len(raw) <= 1024, "incomplete reply")
-            return json.loads(raw, object_pairs_hook=unique)
+                while b"\n" not in raw:
+                    remaining = deadline-monotonic()
+                    need(remaining > 0 and selector.select(remaining), "missing reply")
+                    part = os.read(p.stdout.fileno(), 1025-len(raw))
+                    need(part and len(raw)+len(part) <= 1024, "incomplete reply")
+                    raw.extend(part)
+            need(raw.endswith(b"\n") and raw.count(b"\n") == 1, "extra reply")
+            return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+
+        def send(request):
+            nonlocal usable
+            need(usable, "discarded channel")
+            # There is no request identifier on this private synchronous
+            # pipe. A late reply must never be read by the next probe.
+            usable = False
+            try:
+                reply = exchange(request)
+                usable = True
+                return reply
+            finally:
+                if not usable and p.poll() is None:
+                    p.kill()
+                    p.wait(timeout=TIMEOUT)
 
         yield send
 

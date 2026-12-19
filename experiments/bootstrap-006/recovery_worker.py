@@ -10,7 +10,7 @@ from struct import pack
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent/"bootstrap-005"))
-from port_worker import LIMIT, REJECT, binary, inspect, settings, unique
+from port_worker import LIMIT, REJECT, binary, inspect, unique
 from rotate import clock, digest, initial_view, plan, require
 import store
 
@@ -23,9 +23,31 @@ def response(code, head=b"", cursor=(0, b"", "")):
     return dict(code=code, head=head.hex(), seq=seq, tail=tail.hex(), decision=decision)
 
 
+def unsigned(text):
+    require(text.isascii() and text.isdecimal() and len(text) <= 20, "unsigned integer")
+    return int(text)
+
+
+def parse(raw):
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_int=unsigned)
+
+
+def settings(home):
+    path = home/"seed.json"
+    require(path.is_file() and not path.is_symlink(), "seed file")
+    with path.open("rb") as f:
+        raw = f.read(LIMIT+1)
+    require(len(raw) <= LIMIT, "seed size")
+    seed = parse(raw)
+    require(type(seed) is dict and set(seed) == {"id", "slot", "local", "policy", "old", "commissioned"}
+            and type(seed["id"]) is int and 0 < seed["id"] < 2**63, "seed")
+    return (home/"state.db", binary(seed["local"]), binary(seed["policy"]), seed["slot"],
+            binary(seed["old"]), seed["commissioned"])
+
+
 def decode(line, commissioned):
     require(len(line) <= LIMIT and line.endswith(b"\n"), "request size")
-    r = json.loads(line, object_pairs_hook=unique)
+    r = parse(line)
     require(type(r) is dict and set(r) == FIELDS and type(r["seq"]) is int
             and 0 <= r["seq"] <= 32 and type(r["trusted"]) is bool, "request")
     clock(r["now"], True)

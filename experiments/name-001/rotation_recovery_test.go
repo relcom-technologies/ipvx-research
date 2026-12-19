@@ -108,7 +108,8 @@ func (c recoveryCommand) run(dir *os.File, commissioned bool) recoveryReply {
 		return storage
 	}
 	p, initial, ok := prepareHistory(seed)
-	if !ok {
+	if !ok || seed.Local != hex.EncodeToString(p.local) || seed.Policy != hex.EncodeToString(p.policy) ||
+		seed.Old != hex.EncodeToString(initial.Old) {
 		return storage
 	}
 	start := recoveryStart(p, initial)

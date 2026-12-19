@@ -25,12 +25,16 @@ end of an untrusted link.
 
 This is a fixed 32-entry journal for one handover with no truncation
 or wrap. No remote write access or secret material is needed. A source
-that never received an observation, two rolled-back stores, a dishonest
-sequencer and loss before the source's own commit remain outside scope.
+that never received an observation, a dishonest sequencer and loss before
+the source's own commit remain outside scope. The source must also resist
+rollback on its own. Restoring just its old snapshot can erase an unsent
+conflict, even when the receiver and clock never roll back. The two
+local files provide no independent way to detect this loss.
 
 ## Local contract
 
-UTF-8 JSON, one object per LF-terminated line, at most 8,192 bytes.
+UTF-8 JSON without a byte order mark, one object per LF-terminated
+line, at most 8,192 bytes. Write zero as 0. Reject signed numbers.
 No extra fields or duplicate keys. Binary fields are lowercase hex
 without a prefix. All integers use exact unsigned values. In the hash
 inputs use raw bytes and unsigned big-endian integers. Use SHA-256 for
@@ -98,6 +102,11 @@ When caught up, pass its actual latest pair and a trusted current time
 to the port under the same exclusion. Only INITIAL and ACTIVE with the
 matching identity may disclose a head. The returned identity is valid
 only for the checked observation. Avoid caching it across transitions.
+Persist the trusted clock floor on a blocked read too. Refuse an older
+delivery time even if the source has since restarted. Use one request
+at a time on the local pipe. Discard the channel and replace the worker
+after a timeout, truncated reply or framing failure. A reused pipe
+could attribute a delayed reply to the wrong observation.
 
 ## Procedure recorded before measurement
 
@@ -192,6 +201,28 @@ Both runs used the same local source implementation and one operator.
 The lab has no independent external time, protection against full
 rollback, queue rollover, production transport, or real power cutoff.
 It cannot measure Ethernet withdrawal latency.
+
+## Follow-up controls
+
+The [source and channel tests](test_channel.py) extend the original
+procedure. They use a disposable Python worker. At the measured revision
+withholding one readiness notification at T + 2 let a later T + 1801
+probe consume the earlier ACTIVE response. A blocked query at T + 121
+also allowed redelivery at T + 120. The revised channel discards the
+ambiguous exchange and its worker. The revised source commits trusted
+query time before checking the backlog. The expected results are
+WAIT_SYNC on the discarded pipe, REJECT on a fresh one at T + 1801,
+and refusal of backdated delivery followed by EXPIRED at T + 121.
+
+A separate negative control deliberately restores the source alone
+between enqueue and delivery of a conflict. The previous head remains
+readable. This demonstrates the storage assumption above. The original
+measurements and their hashes remain attributed to the original revision.
+
+The [framing checks](test_framing.py) also cover cases outside the
+canonical INTEROP-005 inputs. Earlier Python parsing accepted additional
+text encodings and negative zero. Go could provision uppercase hex
+in the seed. Both readers must refuse these before commissioning.
 
 ## Reproduction
 

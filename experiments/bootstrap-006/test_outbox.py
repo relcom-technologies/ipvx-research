@@ -89,6 +89,8 @@ class LocalGate(unittest.TestCase):
     def test_old_head_not_disclosed(self):
         s = self.source
         old = lambda _: response("INITIAL", s.first)
+        for bad in (False, 0.0):
+            self.assertEqual(s.probe(lambda _: dict(old(None), seq=bad), T-1), response("WAIT_SYNC"))
         self.assertEqual(s.probe(old, T-1), old(None))
         self.assertEqual(s.probe(old, T), response("WAIT_SYNC"))
         self.assertEqual(s.probe(never, T-1), response("REJECT"))
