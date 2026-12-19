@@ -38,6 +38,7 @@ on:
       - 'experiments/stream-012/**'
       - 'experiments/stream-013/**'
       - 'experiments/stream-014/**'
+      - 'experiments/stream-015/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -140,6 +141,11 @@ jobs:
           python3 -B -m unittest discover -s . -v
           python3 -I -B verify14.py "$PWD/evidence" > "$RUNNER_TEMP/replay14.json"
           cmp observed.json "$RUNNER_TEMP/replay14.json"
+      - name: Test participant-local renewal and both incomplete exchanges offline
+        working-directory: experiments/stream-015
+        run: |
+          python3 -I -B build15.py "$RUNNER_TEMP/stream-015-tools"
+          python3 -B -m unittest discover -s . -v
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
         run: python3 -B -m unittest -v

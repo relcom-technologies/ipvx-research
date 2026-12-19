@@ -174,6 +174,13 @@ func (src *fileSource) read(first, total uint64) ([]byte, error) {
 	return part, nil
 }
 
+// STREAM-015 uses elapsed microseconds from the local start signal.
+const (
+	renewAt       = 2_500_000
+	initialExpiry = 4_000_000
+	renewedExpiry = 6_700_000
+)
+
 type session struct {
 	lanes       [2]lane
 	now         uint64
@@ -185,6 +192,7 @@ type session struct {
 	// Sender state. The first unacknowledged offset survives a lane change.
 	seed            [16]byte
 	input           *fileSource
+	renewSend       bool
 	active          int
 	first, deadline uint64
 	waiting, retry  bool
@@ -207,7 +215,8 @@ func (s *session) init(m fields, mode string) error {
 	// The two-chunk final batch fixture is for the two STREAM-008 receivers.
 	s.receive7 = mode == "receive7" || mode == "auto7" || mode == "file-receive"
 	peers := [2]byte{3, 23}
-	if mode == "file-send" || mode == "file-receive" {
+	s.renewSend = mode == "renew-send"
+	if mode == "file-send" || mode == "file-receive" || s.renewSend {
 		var first byte
 		if len(m) != 5 || s.total == 0 || s.total > objectLimit || !privateDir() || !config[0].get("peer", &first) {
 			return errWire
@@ -224,7 +233,10 @@ func (s *session) init(m fields, mode string) error {
 			return err
 		}
 	}
-	if mode == "file-send" {
+	if s.renewSend && (s.lanes[0].until != initialExpiry || s.lanes[1].until != initialExpiry) {
+		return errWire
+	}
+	if mode == "file-send" || s.renewSend {
 		if source != 1 {
 			return errWire
 		}
@@ -427,6 +439,9 @@ func (s *session) receive(m fields, clock func() uint64) (reply, error) {
 }
 
 func (s *session) grant(m fields) (int, uint64, error) {
+	if s.renewSend { // Only waitRenewal may accept the requested extension.
+		return 0, 0, errWire
+	}
 	var id int
 	var until uint64
 	if !m.get("lane", &id) || id < 0 || id >= len(s.lanes) || !m.get("until", &until) ||
@@ -489,6 +504,89 @@ func readCommand(in *bufio.Reader) fields {
 		return nil
 	}
 	return m
+}
+
+// waitRenewal runs only while the original final ACK is outstanding.
+// It returns true on a terminal expiry. A grant resumes the ordinary wait
+// with the original ACK deadline. An ACK completes the batch as usual.
+func (s *session) waitRenewal(origin time.Time, commands <-chan fields, w io.Writer) (bool, error) {
+	out := json.NewEncoder(w)
+	clock := func() uint64 { return uint64(time.Since(origin).Microseconds()) }
+	expired := func() (bool, error) {
+		s.now = clock()
+		return true, out.Encode(reply{"op": "expired", "lane": 1, "at": s.now})
+	}
+	requested := false
+	for {
+		wake := renewAt
+		if requested {
+			wake = initialExpiry
+		}
+		timer := time.NewTimer(time.Until(origin.Add(time.Duration(wake) * time.Microsecond)))
+		var m fields
+		var tick bool
+		select {
+		case <-timer.C:
+			// A queued grant cannot answer a request we have not sent.
+			// Process a simultaneous primary ACK before asking to renew.
+			select {
+			case m = <-commands:
+			default:
+				tick = true
+			}
+		case m = <-commands:
+			timer.Stop()
+		}
+		// Expiry wins even when a command was ready on the same wakeup.
+		s.now = clock()
+		if s.now >= initialExpiry {
+			return expired()
+		}
+		if tick {
+			if requested || s.now < renewAt {
+				continue
+			}
+			line, err := json.Marshal(reply{"op": "renew", "lane": 1, "at": s.now, "until": renewedExpiry})
+			if err != nil {
+				return false, err
+			}
+			line = append(line, '\n')
+			if clock() >= initialExpiry {
+				return expired()
+			}
+			if n, err := w.Write(line); err != nil || n != len(line) {
+				return false, errWire
+			}
+			requested = true
+			continue
+		}
+		var op string
+		if len(m) != 3 || !m.get("op", &op) {
+			return false, errWire
+		}
+		if op == "ack" {
+			result, err := s.autoAck(m, origin)
+			if err != nil {
+				return false, err
+			}
+			return false, out.Encode(result)
+		}
+		var id int
+		var until uint64
+		if !requested || op != "grant" || !m.get("lane", &id) || id != 1 ||
+			!m.get("until", &until) || until != renewedExpiry {
+			return false, errWire
+		}
+		s.now = clock()
+		if s.now >= initialExpiry {
+			return expired()
+		}
+		if !grantAllowed(s.lanes[id].until, s.now, until) {
+			return false, errWire
+		}
+		s.lanes[id].until = until
+		return false, out.Encode(reply{"op": "granted", "lane": id, "until": until, "at": s.now})
+	}
 }
 
 // Keep one absolute timer per attempt, including the time spent writing the
@@ -689,6 +787,15 @@ func (s *session) auto(in *bufio.Reader, w io.Writer) error {
 		if err := s.submitBatch(w, clock); err != nil {
 			return err
 		}
+		if s.renewSend && s.active == 0 && s.first+receiveBatch >= s.total {
+			expired, err := s.waitRenewal(origin, commands, w)
+			if expired || err != nil {
+				return err
+			}
+			if !s.waiting {
+				continue
+			}
+		}
 		if err := s.wait(origin, commands, out); err != nil {
 			return err
 		}
@@ -716,7 +823,7 @@ func run() error {
 	if err := out.Encode(reply{"ready": true}); err != nil {
 		return err
 	}
-	if mode == "auto" || mode == "auto7" || mode == "file-send" || mode == "file-receive" {
+	if mode == "auto" || mode == "auto7" || mode == "file-send" || mode == "file-receive" || s.renewSend {
 		return s.auto(in, os.Stdout)
 	}
 	for {

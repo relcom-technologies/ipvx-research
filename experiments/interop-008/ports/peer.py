@@ -20,6 +20,7 @@ from endpoint import ACK, BATCH, CHUNK, DATA, Direction, OpaqueReceiver, key, re
 TOTAL = 40_961
 LINE_LIMIT = 65_536
 NEIGHBOURS = (22, 42)
+RENEW_AT, INITIAL_UNTIL, RENEW_UNTIL = 2_500_000, 4_000_000, 6_700_000
 FIELDS = {"send": set(), "timeout": set(), "finish": set(), "grant": {"lane", "until"},
           "data": {"lane", "frames"}, "ack": {"lane", "frame"}}
 
@@ -226,7 +227,39 @@ def submit_file_batch(sender, ports, control, at):
     sender.waiting, sender.deadline = pending.waiting, pending.deadline
 
 
-def auto_send(sender, ports, control):
+def renewal_input(control):
+    """Wait for a final ACK or one solicited grant, with two absolute alarms."""
+    requested = None
+    while True:
+        line = control.line(INITIAL_UNTIL if requested is not None else RENEW_AT)
+        at = control.now()
+        if at >= INITIAL_UNTIL:
+            break
+        if line is not None:
+            message = command(line)
+            at = control.now()
+            if at >= INITIAL_UNTIL:
+                break
+            if message["op"] == "grant":
+                require(requested is not None and requested <= at)
+                require(message["lane"] == 1 and message["until"] == RENEW_UNTIL)
+            return message, at
+
+        require(requested is None and at >= RENEW_AT)
+        event = dict(op="renew", lane=1, at=at, until=RENEW_UNTIL)
+        output = json.dumps(event, separators=(",", ":"))
+        requested = control.now()
+        require(at <= requested)
+        if requested >= INITIAL_UNTIL:
+            at = requested
+            break
+        print(output, flush=True)
+
+    reply(dict(op="expired", lane=1, at=at))
+    return None, at
+
+
+def auto_send(sender, ports, control, *, renew=False):
     control.start()
     while sender.first < sender.total:
         at = control.now()
@@ -235,9 +268,15 @@ def auto_send(sender, ports, control):
             reply(dict(op="batch", first=sender.first, at=at, deadline=sender.deadline, **batch))
         else:
             submit_file_batch(sender, ports, control, at)
+        awaiting = renew and sender.lane == 0 and sender.first + BATCH >= sender.total
         while True:
-            message = control.read(sender.deadline)
-            at = control.now()
+            if awaiting:
+                message, at = renewal_input(control)
+                if message is None:
+                    return
+            else:
+                message = control.read(sender.deadline)
+                at = control.now()
             if message is None:
                 sender.process("timeout", at, ports, {})
                 break
@@ -248,6 +287,8 @@ def auto_send(sender, ports, control):
             lane = message["lane"]
             require(type(lane) is int and lane in (0, 1))
             if op == "grant":
+                require(not renew or awaiting)
+                awaiting = False
                 require(lane >= sender.lane)
                 ports[lane].grant(at, message["until"])
                 reply(dict(op="granted", lane=lane, until=message["until"], at=at))
@@ -352,9 +393,9 @@ def auto_receive(worker, ports, control):
 def run():
     require(len(sys.argv) == 2)
     mode = sys.argv[1]
-    file_mode = mode in ("file-send", "file-receive")
+    file_mode = mode in ("file-send", "file-receive", "renew-send")
     require(file_mode or mode in ("send", "receive", "receive7", "auto", "auto7"))
-    sending = mode in ("send", "auto", "file-send")
+    sending = mode in ("send", "auto", "file-send", "renew-send")
     receive7 = mode in ("receive7", "auto7", "file-receive")
     control = AutoInput() if file_mode or mode in ("auto", "auto7") else None
     init = control.read() if control else command()
@@ -375,9 +416,11 @@ def run():
     peers = tuple(x["peer"] for x in lanes)
     require(peers == NEIGHBOURS or file_mode and peers == NEIGHBOURS[::-1])
     ports = [Port(config, peer, sending, total) for config, peer in zip(lanes, peers, strict=True)]
+    if mode == "renew-send":
+        require(all(port.until == INITIAL_UNTIL for port in ports))
     require(len({x[k] for x in lanes for k in ("data", "ack", "context", "send", "read")}) == 10)
     with ExitStack() as stack:
-        if mode == "file-send":
+        if file_mode and sending:
             fd = os.open("input", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
             stack.callback(os.close, fd)
             worker = Sender(None, digest, fd=fd, total=total)
@@ -391,7 +434,7 @@ def run():
         if control:
             if receive7:
                 return auto_receive(worker, ports, control)
-            return auto_send(worker, ports, control)
+            return auto_send(worker, ports, control, renew=mode == "renew-send")
         clock = 0
         while True:
             message = command()

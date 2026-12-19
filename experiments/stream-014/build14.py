@@ -19,10 +19,11 @@ def fingerprint(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def compile_workers(directory):
+def compile_workers(directory, *, extra_tests=()):
     directory.mkdir(mode=0o700)
     binary = directory/"peer"
-    build.build(binary, extra_tests=(HERE.parent/"stream-012"/"sender_test.go", HERE/"file_test.go"))
+    build.build(binary, extra_tests=(HERE.parent/"stream-012"/"sender_test.go",
+                                     HERE/"file_test.go", *extra_tests))
     relay = build_library(directory)
     version = subprocess.check_output(["go", "version"], env=build.ENV,
                                       timeout=10, text=True).strip()
