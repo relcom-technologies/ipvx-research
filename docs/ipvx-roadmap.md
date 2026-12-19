@@ -147,6 +147,16 @@ and four correct policy refusals. The number of late sends stayed the
 same. This used one operator, an exact synthetic clock and eight heights.
 Sustained issuance, time after reboot and external authority remain open.
 
+[BOOTSTRAP-013](../experiments/bootstrap-013/README.md) restarted a
+separate eligibility process twelve times while the packet actors stayed
+live. A cold start required fresh signed time and a matching installed
+registry. With prompt reports of a withdrawal, none of 76 probes in that
+direction passed. In a separate comparison, 16 of 64 passed while all
+reports still named the old checkpoint. In the longest delay the last
+delivery was sampled 1499 model milliseconds after withdrawal. The old
+grant expired at 1500 ms. That interval depends on its age at withdrawal.
+No guarantee about real time, hardware reboots or notice latency follows.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -731,6 +741,10 @@ without changing the status of an earlier experiment.
    extends the reader to gaps, variable times and multiple queries.
    A same-team implementation written from the input kit matched all
    164 transcripts. An external implementation is still required.
+   The [IXT3 manual](../experiments/bootstrap-013/reader.md) defines a
+   single signed time estimate. Three internal readers agreed on 160 cases.
+   [Separate kits](../experiments/bootstrap-013/README.md#manufacturer-exercise)
+   let a reviewer compare submitted data without running the vendor's code.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
