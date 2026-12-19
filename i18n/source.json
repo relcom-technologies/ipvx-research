@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "fc571bd772e0ea4c",
-      "source": "242 событий по HX-0242; авторы, основания, проверки и ограничения.",
+      "id": "0fe3b72bb8b4e7ee",
+      "source": "243 событий по HX-0243; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "893dacb00c96fd3a",
-      "source": "469.3 КиБ · 12 файлов",
+      "id": "5ff38f5779c9024e",
+      "source": "471.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "b42215900e542e5d",
-      "source": "HX-0242 · Смена свидетелей в сети Ethernet и остановка при двух подписанных решениях",
+      "id": "8bac1ae8a331dd82",
+      "source": "HX-0243 · Восстановление решения порта с диска после остановки процесса",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "661c988760c492c8",
-      "source": "В STACK-011 я провёл шесть передач по изолированным виртуальным линиям, в том числе по 1 МБ в обе стороны. Python и Go проверили 64 162 кадра обмена и 180 кадров выдачи состояния. Три оставшихся узла в каждом опыте отказали старой группе во всех девяти проверках. Отправитель сообщил о готовности нового маршрута через 1,210–1,231 с после срока смены. В INTEROP-004 обе программы одинаково оценили 232 шага в 40 сценариях. В комплекте разработчика четыре задания без готовых ответов.",
+      "id": "2240545fe4258e13",
+      "source": "В BOOTSTRAP-005 я повторил 40 сценариев INTEROP-004 с дисковыми журналами Python и Go. В каждом случае обе программы дали ожидаемые ответы. На каждую программу пришлось 232 шага, 92 принудительных перезапуска, восемь прерываний записи и пять проверок отказа при проблемах с хранилищем. При остановке до сохранения конфликта прежний идентификатор D2 оставался доступным. После сохранения конфликта и остановки до ответа порт при повторном открытии отказывал.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,89 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "c6493c04a4655a35",
-      "source": "При проверке двух подписанных назначений Go мог принять первое, а Python при ожидании состояния завершался с ошибкой. После активации оба узла игнорировали второй сертификат. Я исправил обработку конфликта до и после активации и проверил повторы и неверные подписи. Теперь срок установки проверяется по готовому маршруту. Эти проверки отделены от исходных записей.",
+      "id": "80af1457e983c7e2",
+      "source": "Сравнение в памяти не показывало, что увидит новый процесс. Я разделил получение сообщения, запись на диск и ответ. Для защиты от потери ещё не сохранённого решения нужно проверить повторную доставку и запрет использования устаревшего состояния до сверки.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ebbbd633cdff245f",
+      "source": "experiments/bootstrap-005/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eee5e2459f52418e",
+      "source": "experiments/bootstrap-005/exercise.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bcf6a7d2333bc350",
+      "source": "experiments/bootstrap-005/port_worker.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "15955e735e64dc0f",
+      "source": "experiments/bootstrap-005/evidence/go.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7593c793b1073da7",
+      "source": "experiments/bootstrap-005/evidence/python.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e883acceedef1566",
+      "source": "experiments/bootstrap-005/evidence/run.log",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7ccce6b9b97d07e4",
+      "source": "experiments/name-001/rotation_disk_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bf0652be9925cfce",
+      "source": "experiments/name-001/rotation_history_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3fc8c7469f1f2ff5",
+      "source": "План 52cd0c214658148068df03e40be136b0e0fc1839, код 9eaf0ee04ea93cbc94e2e0427d41cc1fddd5eed3, результаты 9a3b1bed9a3278557b63f7e44a88a01b5d1b7d45. Повтор на macOS ARM64 дал те же файлы. Прошли 229 тестов Python по стеку, проверки Go и две сборки комплекта. Помощники Codex работали у того же оператора. На диске работали отдельные тестовые процессы. Доставка по сети, потеря питания и откат всего хранилища не проверялись. В сетевом узле Go состояние по-прежнему хранится в памяти.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b42215900e542e5d",
+      "source": "HX-0242 · Смена свидетелей в сети Ethernet и остановка при двух подписанных решениях",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "661c988760c492c8",
+      "source": "В STACK-011 я провёл шесть передач по изолированным виртуальным линиям, в том числе по 1 МБ в обе стороны. Python и Go проверили 64 162 кадра обмена и 180 кадров выдачи состояния. Три оставшихся узла в каждом опыте отказали старой группе во всех девяти проверках. Отправитель сообщил о готовности нового маршрута через 1,210–1,231 с после срока смены. В INTEROP-004 обе программы одинаково оценили 232 шага в 40 сценариях. В комплекте разработчика четыре задания без готовых ответов.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c6493c04a4655a35",
+      "source": "При проверке двух подписанных назначений Go мог принять первое, а Python при ожидании состояния завершался с ошибкой. После активации оба узла игнорировали второй сертификат. Я исправил обработку конфликта до и после активации и проверил повторы и неверные подписи. Теперь срок установки проверяется по готовому маршруту. Эти проверки отделены от исходных записей.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9c643e6b799bcfd9",
@@ -5082,29 +5157,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "bf0652be9925cfce",
-      "source": "experiments/name-001/rotation_history_test.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "9c05b0a9e48c8a1e",
       "source": "experiments/interop-001/export_inputs.py",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "16887cd06069b2a3",
       "source": "Код опыта 584e06094760c89c642fb5ead52a19068eff1ff2, записи a5da943a914439fad45759f1a912326e6653d5e3, исправление 0693b5c9d3a8e9587f249f174b97e64efb16675e, задания ba90572b898067880ca3ea86d8795020cf2587ac. Первые локальные тесты выявили неполную настройку Python и преждевременный запуск проверки Go до появления записей. После поправок прошли 229 тестов Python, проверки Go с поиском гонок и две одинаковые сборки комплекта. Дополнительные агенты Codex работали у того же оператора. При смене ключей отправитель ждал без неподтверждённых запросов. Из 92 заданных перезапусков Go моделировал восстановление в памяти. Журнал Python открывался с диска. Долговечность данных на оборудовании, независимость операторов и NET-001-L остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "a031938e29e56a7e",
@@ -5184,11 +5244,6 @@
     {
       "id": "cf068dc95704b60f",
       "source": "experiments/name-001/cmd/provision/main.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
       "context": "history.html:text:ul/li/a"
     },
     {

@@ -3854,5 +3854,18 @@
   "54eff65851bc95ca": "experiments/interop-004/check_port.py",
   "9e3fa88bdad4a992": "experiments/interop-004/cases.json",
   "bf0652be9925cfce": "experiments/name-001/rotation_history_test.go",
-  "16887cd06069b2a3": "Trial code 584e06094760c89c642fb5ead52a19068eff1ff2, captures a5da943a914439fad45759f1a912326e6653d5e3, fix 0693b5c9d3a8e9587f249f174b97e64efb16675e, exercises ba90572b898067880ca3ea86d8795020cf2587ac. Initial local tests exposed incomplete Python setup and a Go check started before captures existed. After correction 229 Python tests, Go race checks and two identical package builds passed. Additional Codex agents worked under the same operator. The sender was paused with no outstanding requests during handover. For the 92 designated restarts Go simulated in-memory recovery. Python reopened the disk journal. Durability on real equipment, independent operators and NET-001-L remain open."
+  "16887cd06069b2a3": "Trial code 584e06094760c89c642fb5ead52a19068eff1ff2, captures a5da943a914439fad45759f1a912326e6653d5e3, fix 0693b5c9d3a8e9587f249f174b97e64efb16675e, exercises ba90572b898067880ca3ea86d8795020cf2587ac. Initial local tests exposed incomplete Python setup and a Go check started before captures existed. After correction 229 Python tests, Go race checks and two identical package builds passed. Additional Codex agents worked under the same operator. The sender was paused with no outstanding requests during handover. For the 92 designated restarts Go simulated in-memory recovery. Python reopened the disk journal. Durability on real equipment, independent operators and NET-001-L remain open.",
+  "0fe3b72bb8b4e7ee": "243 events through HX-0243 with authors, rationale, checks and limitations.",
+  "5ff38f5779c9024e": "471.3 KiB · 12 files",
+  "8bac1ae8a331dd82": "HX-0243 · Recovering a port decision from disk after process exit",
+  "2240545fe4258e13": "In BOOTSTRAP-005 I repeated 40 INTEROP-004 histories with disk journals in Python and Go. Both readers gave the expected answers throughout. Each went through 232 steps, 92 forced restarts, eight interrupted writes and five storage refusal checks. An exit before the conflict was saved left the previous identity D2 available. After a committed conflict and exit before reply, the port refused upon reopening.",
+  "80af1457e983c7e2": "The in-memory comparison could not show what a new process would see. I tested receipt, disk commit and reply separately. To protect against loss of an uncommitted decision we need to test redelivery and block stale state until reconciliation.",
+  "ebbbd633cdff245f": "experiments/bootstrap-005/README.md",
+  "eee5e2459f52418e": "experiments/bootstrap-005/exercise.py",
+  "bcf6a7d2333bc350": "experiments/bootstrap-005/port_worker.py",
+  "15955e735e64dc0f": "experiments/bootstrap-005/evidence/go.json",
+  "7593c793b1073da7": "experiments/bootstrap-005/evidence/python.json",
+  "e883acceedef1566": "experiments/bootstrap-005/evidence/run.log",
+  "7ccce6b9b97d07e4": "experiments/name-001/rotation_disk_test.go",
+  "3fc8c7469f1f2ff5": "Plan 52cd0c214658148068df03e40be136b0e0fc1839, code 9eaf0ee04ea93cbc94e2e0427d41cc1fddd5eed3, results 9a3b1bed9a3278557b63f7e44a88a01b5d1b7d45. A repeat on macOS ARM64 produced identical files. All 229 Python stack tests, Go checks and two package builds passed. Codex helpers shared one operator. Separate test processes used the disk journals. Network delivery, power loss and complete storage rollback remain untested. The Go network actor still keeps state in memory."
 }
