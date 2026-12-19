@@ -1412,6 +1412,111 @@ receive a refusal after peer and outer signature checks. It cannot
 establish a route. No general path ranking, physical resource limit,
 long-running operation or independent implementation is established.
 
+## Two-port capacity and supplier exercise
+
+The [capacity procedure](active-window.md) first used the active image
+with 16 HELLO and 16 session records per port. It stopped on the 17th
+HELLO on one port in [all four cases](active-window-first.json). In
+the crossed case this included four sent and twelve received HELLOs.
+The stop was a storage limit. It does not show that an older session
+was installed.
+
+The [active device](active.c) now keeps two tables shared across its
+ports, each with 326 entries. Up to 63 ticks per port and 200 admitted
+incoming HELLOs fit the 200-second simulated horizon. The second bound
+assumes one CHALLENGE per HELLO. Entries retain both original times,
+port, orientation, nonces and session ID. The [builder](active_frames.c)
+reconstructs the fixed transcript. The original signed observer receives
+the matching history for its checks. The link still controls which
+session can be used. No records are evicted before the guest restarts.
+The passive exercise retains its original layout and limits.
+
+On 2026-12-19 the [first completed run](active-window-repeat.json)
+used a 246,305-byte module with SHA-256
+`0807f8141cb648c75f820dded1a4491e176e4dbd9bf7d5968423e733d25a1034`.
+It still had no imports, 256 KiB of linear memory and 128 KiB reserved
+for the stack within that total. The [component driver](router-js/active_window.mjs)
+then compared two WebAssembly routers, both placements alongside
+JavaScript and two JavaScript routers. All four placements matched
+at every [normalized event](active-window-results.json). The table
+gives counts per placement. The clock uses simulated microseconds.
+
+| Case | Events | Observed behaviour |
+| --- | ---: | --- |
+| Discovery | 134 | After 63 probes, two earlier replies were superseded and the last exchange completed. |
+| Pending replacement | 809 | A signed announcement delayed for 20 seconds was admitted on the original session. Two older confirmations were superseded before replacement. |
+| All renewals | 1,400 | 200 installations, 199 short returns and 200 ordinary announcements admitted. |
+| Crossed discovery | 732 | 126 local probes and 200 peer HELLOs filled the first table. An early additional HELLO received the spacing refusal. |
+
+The full HELLO table was exercised. A single guest used at most 200
+of the 326 CHALLENGE slots. The 3,075 component events per placement
+use in-memory reboots with the second link empty. They establish no
+general uptime, arbitrary input capacity, disk recovery or physical
+memory requirement. A [separate repeat of the 42-node queue](active-window-queue.json)
+with Go, Python and WebAssembly matched all 69 original schedules,
+414 exchanges, 90 process replacements and 138 clean exits. All 54
+late replies were superseded. The 48 clock controls also matched.
+
+### For a manufacturer
+
+Give the implementing team only `exercise.zip` from the
+[exporter](window_kit.py). It contains a [task](window-exercise.md),
+the original port and clarifications, schemas, static registry and
+public checkpoint example. A team can implement the four schedules
+in its own language, offline. Freeze the first four files and source
+revision before using [the separate comparison](window-review.md).
+The [reviewer](window_review.py) checks file contents by digest
+without running supplier code. A match establishes agreement of
+submitted answers only. Neither package grants a licence or admission.
+
+A separate internal agent read the initial exercise alone and wrote a
+[Python implementation](window_supplier.py). All four outputs matched
+byte for byte on its first run. After making the spacing and hold
+rules explicit, the same source and both other implementations
+reproduced those answers. The agent and reference implementations
+share one operator. This Python example handles the self-generated
+component cases with assertions enabled. It is not a full router.
+
+From the repository root with the BCP Python environment, build
+both archives. Compare a static directory of four answer files
+using only Python's standard library in the second step.
+
+```sh
+set -eu
+umask 077
+out=$(mktemp -d)
+lab=experiments/route-009
+python3 -IB "$lab/window_kit.py" "$out/window"
+python3 -ISB -m zipfile -e "$out/window/exercise.zip" "$out/component-task"
+python3 -ISB -m zipfile -e "$out/window/review.zip" "$out/comparison"
+python3 -ISB "$out/comparison/window_review.py" /path/to/answers
+```
+
+Archive SHA-256 values for the clarified task and its comparison
+package are `1eeeaae4f18ed11e5d5803b075d44706014fc9b44bf732f8996abb88579f014e`
+and `e85075fe79e106c4d8f5469c0bf53ecd467ae32f869be178d89fc8ab9f755463`
+respectively. The first exercise hash and the frozen Python source
+hash are recorded in [the procedure](active-window.md).
+
+To reproduce the local examples after freezing answers, use the
+same extracted folders and set `wasm` to the freshly built local
+module from [the active series](#reproduce-the-active-series).
+Use the normal interpreter with the pinned BCP dependencies.
+Do not run third-party executables.
+
+```sh
+ulimit -c 0
+node "$lab/router-js/active_window.mjs" "$out/component-task" "$wasm" "$out/answers"
+python3 -ISB "$out/comparison/window_review.py" "$out/answers"
+mkdir "$out/reader"
+cp "$lab/window_supplier.py" "$out/reader/reader.py"
+python3 -IB "$out/reader/reader.py"
+python3 -ISB "$out/comparison/window_review.py" "$out/reader/answers"
+for name in discovery pending renew crossed; do
+  cmp "$out/answers/$name.json" "$out/reader/answers/$name.json"
+done
+```
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original

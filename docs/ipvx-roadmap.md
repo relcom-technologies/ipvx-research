@@ -537,6 +537,12 @@ without changing the status of an earlier experiment.
    WebAssembly routers and both placements with Go completed 414 exchanges
    in 69 simulated schedules on the corrected build. The clock observations
    retain the earlier terminal responses separately.
+   The [component lifetime exercise](../experiments/route-009/README.md#two-port-capacity-and-supplier-exercise)
+   retains the stop on the 17th HELLO and a bounded correction.
+   WebAssembly and JavaScript agreed on 3,075 event positions across
+   four placements. A separate internal reader reproduced the four
+   answers in Python using only the component task. The exercise and
+   the data-only answer comparison are distributed separately.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

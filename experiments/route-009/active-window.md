@@ -139,3 +139,14 @@ in the task and repeat with the original Python bytes, WebAssembly
 and JavaScript. Expect no change in any answer or comparison digest.
 Repeat in the isolated PR job. Do not mix the supplemental exercise
 with the original port-v1 queue or the signed observer task.
+
+## Clarified task repeat
+
+The example from `e7a1353341c3c78061e22de690721a2a4da8faa8` reproduced
+all four answer files for the clarified task, byte for byte, with
+fresh keys. This result includes the unchanged Python source, two
+WebAssembly instances, two JavaScript instances and each mixed pair.
+The [queue comparison](active-window-queue.json) retains the digest
+of every recording from the 69 process trials using the larger
+history. Each was also reviewed again after extraction. The bounds
+and ownership limitations above still apply.

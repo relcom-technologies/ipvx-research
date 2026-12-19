@@ -9,6 +9,28 @@ from unittest.mock import patch
 import window_review as review
 
 
+class ComponentPackages(unittest.TestCase):
+    def test_inventory_and_hashes(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from window_kit import build
+
+        exercise, review_zip = build()
+        for blob, digest, names in (
+            (exercise, "1eeeaae4f18ed11e5d5803b075d44706014fc9b44bf732f8996abb88579f014e",
+             {"START.md", "PORT.md", "NOTES.md", "parameters.json", "registry.json",
+              "wire-format.json", "checkpoint-example.json"}),
+            (review_zip, "e85075fe79e106c4d8f5469c0bf53ecd467ae32f869be178d89fc8ab9f755463",
+             {"START.md", "window_review.py", "active-window-results.json"}),
+        ):
+            self.assertEqual(sha256(blob).hexdigest(), digest)
+            with ZipFile(BytesIO(blob)) as archive:
+                self.assertEqual(archive.namelist(), sorted(names | {"SHA256SUMS.txt"}))
+                expected = "".join(f"{sha256(archive.read(k)).hexdigest()}  {k}\n"
+                                   for k in sorted(names)).encode()
+                self.assertEqual(archive.read("SHA256SUMS.txt"), expected)
+
+
 class ComponentReview(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -39,7 +61,7 @@ class ComponentReview(unittest.TestCase):
         path.rename(self.answers / "other.json")
         with self.assertRaises(ValueError):
             review.compare(self.answers)
-        path.symlink_to("other.json")
+        path.symlink_to("pending.json")
         with self.assertRaises(ValueError):
             review.compare(self.answers)
         (self.answers / "other.json").rename(self.answers.parent / "other.json")
