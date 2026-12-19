@@ -8,7 +8,10 @@
 #include <string.h>
 
 enum { ROWS = 3989, FRAME_EVENTS = 3853, SIGNATURES = 10113, MAX_RECORD = 8 + 1514 };
-static unsigned signatures, hashes, row, control_hashes;
+static unsigned signatures, hashes, row;
+#ifndef IPVX_EVIDENCE_TEST
+static unsigned control_hashes;
+#endif
 
 int ipvx_verify(const uint8_t key[32], const uint8_t sig[64],
                 const uint8_t *msg, size_t length)

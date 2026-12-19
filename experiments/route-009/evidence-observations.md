@@ -32,3 +32,16 @@ hashes and zero extra successful verifications. Require the original
 counters to match the first run byte for byte after this separation.
 Keep the observer, events, edits, decisions and signatures unchanged.
 Run the pending input failure checks separately.
+
+## Adapter build before the repeat
+
+The control-only build at `e6b962a6c0e3cd61c15faa385f5732bb5bca8bbb`
+stopped under Clang with `-Werror,-Wunused-variable` for `control_hashes`.
+No input was processed in that command. The prefix-only binary never
+prints totals. Limit the variable to the two builds that print them.
+Keep the warnings fatal and the same per-pair count assertions. Expect
+all three variants to compile, then check the predictions above.
+
+The four separate host input checks on the first adapter already passed.
+A modified task, premature end, a changed final signature and an extra
+byte each yielded failure with empty standard output.
