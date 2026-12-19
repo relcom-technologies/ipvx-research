@@ -1,0 +1,1200 @@
+{
+  "deadline": [
+    {
+      "ack": {
+        "code": "ACK",
+        "decision": "EXPIRED",
+        "head": "",
+        "seq": 2,
+        "tail": "813892fefd1edd127fefea5e737ad3b50ff444ca50524f37adee2ff12e88506a"
+      },
+      "probe": {
+        "code": "EXPIRED",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "stage": "before"
+    },
+    {
+      "ack": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "813892fefd1edd127fefea5e737ad3b50ff444ca50524f37adee2ff12e88506a"
+      },
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "stage": "after"
+    }
+  ],
+  "offline": [
+    {
+      "code": "ACK",
+      "decision": "ACTIVE",
+      "head": "",
+      "seq": 3,
+      "tail": "4e20aad903145b76b59e715b11ad1a10a782e60926f2c3e804c14c31af1c3518"
+    }
+  ],
+  "partition": [
+    [
+      {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a2eced1fdb47caa3329a812f98d2f6abb2c1074791f867fc656cb73bb504dc1"
+      },
+      {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "7443a071d9189bcedb5b7f855042fc28b2ac94c09fbb5147efe97b8b554e9495"
+      },
+      {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      }
+    ]
+  ],
+  "receivers": [
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a2eced1fdb47caa3329a812f98d2f6abb2c1074791f867fc656cb73bb504dc1"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a2eced1fdb47caa3329a812f98d2f6abb2c1074791f867fc656cb73bb504dc1"
+      },
+      "slot": 1,
+      "stage": "before"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a2eced1fdb47caa3329a812f98d2f6abb2c1074791f867fc656cb73bb504dc1"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a2eced1fdb47caa3329a812f98d2f6abb2c1074791f867fc656cb73bb504dc1"
+      },
+      "slot": 1,
+      "stage": "after"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "7443a071d9189bcedb5b7f855042fc28b2ac94c09fbb5147efe97b8b554e9495"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "7443a071d9189bcedb5b7f855042fc28b2ac94c09fbb5147efe97b8b554e9495"
+      },
+      "slot": 1,
+      "stage": "before"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "7443a071d9189bcedb5b7f855042fc28b2ac94c09fbb5147efe97b8b554e9495"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "7443a071d9189bcedb5b7f855042fc28b2ac94c09fbb5147efe97b8b554e9495"
+      },
+      "slot": 1,
+      "stage": "after"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "slot": 1,
+      "stage": "before"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "slot": 1,
+      "stage": "after"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "a756736c5317acacd1a19fe41267434ff15a3fbc409b0e8c6168bb7148519024"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "a756736c5317acacd1a19fe41267434ff15a3fbc409b0e8c6168bb7148519024"
+      },
+      "slot": 1,
+      "stage": "before"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "a756736c5317acacd1a19fe41267434ff15a3fbc409b0e8c6168bb7148519024"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "a756736c5317acacd1a19fe41267434ff15a3fbc409b0e8c6168bb7148519024"
+      },
+      "slot": 1,
+      "stage": "after"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7c18ffe56df1eb12d2adff545053d4bcc650e034fac01370955ccfe0cc0f62b8"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7c18ffe56df1eb12d2adff545053d4bcc650e034fac01370955ccfe0cc0f62b8"
+      },
+      "slot": 2,
+      "stage": "before"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7c18ffe56df1eb12d2adff545053d4bcc650e034fac01370955ccfe0cc0f62b8"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7c18ffe56df1eb12d2adff545053d4bcc650e034fac01370955ccfe0cc0f62b8"
+      },
+      "slot": 2,
+      "stage": "after"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "63a9fb75e2e3318f9d92a36dd056424cc362f1de58b47ede140d517074c23782"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "63a9fb75e2e3318f9d92a36dd056424cc362f1de58b47ede140d517074c23782"
+      },
+      "slot": 2,
+      "stage": "before"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "63a9fb75e2e3318f9d92a36dd056424cc362f1de58b47ede140d517074c23782"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "63a9fb75e2e3318f9d92a36dd056424cc362f1de58b47ede140d517074c23782"
+      },
+      "slot": 2,
+      "stage": "after"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "7da088019a2e3683aff0f4a0762bda4aa96d9b24a5f157510b91d1bf5afeff9b"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "7da088019a2e3683aff0f4a0762bda4aa96d9b24a5f157510b91d1bf5afeff9b"
+      },
+      "slot": 2,
+      "stage": "before"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "7da088019a2e3683aff0f4a0762bda4aa96d9b24a5f157510b91d1bf5afeff9b"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "7da088019a2e3683aff0f4a0762bda4aa96d9b24a5f157510b91d1bf5afeff9b"
+      },
+      "slot": 2,
+      "stage": "after"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "60412a8db550181ee3ba5d61d9325fee3dc1fad2791e18b57d9540bf36e2c50c"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "60412a8db550181ee3ba5d61d9325fee3dc1fad2791e18b57d9540bf36e2c50c"
+      },
+      "slot": 2,
+      "stage": "before"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "60412a8db550181ee3ba5d61d9325fee3dc1fad2791e18b57d9540bf36e2c50c"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "60412a8db550181ee3ba5d61d9325fee3dc1fad2791e18b57d9540bf36e2c50c"
+      },
+      "slot": 2,
+      "stage": "after"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "e44d378fd6f61dd426ff328739209b423c51b5288ba8c299300dbe394cf8a3ad"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "e44d378fd6f61dd426ff328739209b423c51b5288ba8c299300dbe394cf8a3ad"
+      },
+      "slot": 3,
+      "stage": "before"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "e44d378fd6f61dd426ff328739209b423c51b5288ba8c299300dbe394cf8a3ad"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "e44d378fd6f61dd426ff328739209b423c51b5288ba8c299300dbe394cf8a3ad"
+      },
+      "slot": 3,
+      "stage": "after"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "12e3704af4243b6b20326ea8465f4bc5656d8add214f4e7da1ba4e66d694901c"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "12e3704af4243b6b20326ea8465f4bc5656d8add214f4e7da1ba4e66d694901c"
+      },
+      "slot": 3,
+      "stage": "before"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "12e3704af4243b6b20326ea8465f4bc5656d8add214f4e7da1ba4e66d694901c"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "12e3704af4243b6b20326ea8465f4bc5656d8add214f4e7da1ba4e66d694901c"
+      },
+      "slot": 3,
+      "stage": "after"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "0c6835c3b6cbcb541defdb593c025e68410791733edba6f77f889244cd1f2a7c"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "0c6835c3b6cbcb541defdb593c025e68410791733edba6f77f889244cd1f2a7c"
+      },
+      "slot": 3,
+      "stage": "before"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "0c6835c3b6cbcb541defdb593c025e68410791733edba6f77f889244cd1f2a7c"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "0c6835c3b6cbcb541defdb593c025e68410791733edba6f77f889244cd1f2a7c"
+      },
+      "slot": 3,
+      "stage": "after"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "5d2fbafd8c91801ce5e938cfc67950a2de45ac2a2ff970a284ce5cee3908692b"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "5d2fbafd8c91801ce5e938cfc67950a2de45ac2a2ff970a284ce5cee3908692b"
+      },
+      "slot": 3,
+      "stage": "before"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "5d2fbafd8c91801ce5e938cfc67950a2de45ac2a2ff970a284ce5cee3908692b"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "5d2fbafd8c91801ce5e938cfc67950a2de45ac2a2ff970a284ce5cee3908692b"
+      },
+      "slot": 3,
+      "stage": "after"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a5235dbe45bb1e26ad094d23e21cbda923f1e3a3f8bac225f1879c119d823e7"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a5235dbe45bb1e26ad094d23e21cbda923f1e3a3f8bac225f1879c119d823e7"
+      },
+      "slot": 4,
+      "stage": "before"
+    },
+    {
+      "action": "target",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a5235dbe45bb1e26ad094d23e21cbda923f1e3a3f8bac225f1879c119d823e7"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "WAIT_STATE",
+        "head": "",
+        "seq": 1,
+        "tail": "7a5235dbe45bb1e26ad094d23e21cbda923f1e3a3f8bac225f1879c119d823e7"
+      },
+      "slot": 4,
+      "stage": "after"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "02684e932f3bc278165571e8ed1d41e99325f376866ea7caa87f2f3e29d128c6"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "02684e932f3bc278165571e8ed1d41e99325f376866ea7caa87f2f3e29d128c6"
+      },
+      "slot": 4,
+      "stage": "before"
+    },
+    {
+      "action": "install",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "02684e932f3bc278165571e8ed1d41e99325f376866ea7caa87f2f3e29d128c6"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "ACTIVE",
+        "decision": "",
+        "head": "928578a3827a00fd3a69ffde4822c11e460cc58d051fe42be3a94e4714390f8e",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "ACTIVE",
+        "head": "",
+        "seq": 2,
+        "tail": "02684e932f3bc278165571e8ed1d41e99325f376866ea7caa87f2f3e29d128c6"
+      },
+      "slot": 4,
+      "stage": "after"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "d6849a96bd441fa764737aa55816dfeecd0469cd56f7c8eb901143806bd7804d"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "d6849a96bd441fa764737aa55816dfeecd0469cd56f7c8eb901143806bd7804d"
+      },
+      "slot": 4,
+      "stage": "before"
+    },
+    {
+      "action": "conflict",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "d6849a96bd441fa764737aa55816dfeecd0469cd56f7c8eb901143806bd7804d"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "d6849a96bd441fa764737aa55816dfeecd0469cd56f7c8eb901143806bd7804d"
+      },
+      "slot": 4,
+      "stage": "after"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "f05ab88d5215e82068a944a089c5e0235bc46f808598d07a62a3aa39fa71ae81"
+      },
+      "exit": 73,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "f05ab88d5215e82068a944a089c5e0235bc46f808598d07a62a3aa39fa71ae81"
+      },
+      "slot": 4,
+      "stage": "before"
+    },
+    {
+      "action": "clock",
+      "blocked": {
+        "code": "WAIT_SYNC",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "dropped": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "f05ab88d5215e82068a944a089c5e0235bc46f808598d07a62a3aa39fa71ae81"
+      },
+      "exit": 74,
+      "probe": {
+        "code": "WAIT_STATE",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "saved": {
+        "code": "ACK",
+        "decision": "REJECT",
+        "head": "",
+        "seq": 2,
+        "tail": "f05ab88d5215e82068a944a089c5e0235bc46f808598d07a62a3aa39fa71ae81"
+      },
+      "slot": 4,
+      "stage": "after"
+    }
+  ],
+  "source_loss": [
+    {
+      "ack": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "exit": 75,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "stage": "queued"
+    },
+    {
+      "ack": {
+        "code": "ACK",
+        "decision": "CONFLICT",
+        "head": "",
+        "seq": 3,
+        "tail": "2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015"
+      },
+      "exit": 76,
+      "probe": {
+        "code": "REJECT",
+        "decision": "",
+        "head": "",
+        "seq": 0,
+        "tail": ""
+      },
+      "stage": "receipt"
+    }
+  ]
+}

@@ -103,6 +103,15 @@ committed before exit blocked use on reopen. An exit before commit could
 leave the preceding identity available. Reacquiring unacknowledged
 updates, power-loss behaviour and recovery of live ports remain open.
 
+[BOOTSTRAP-006](../experiments/bootstrap-006/README.md) placed a durable
+local queue in front of both port readers. In 32 receiver interruptions
+per reader, the application obtained no identity while acknowledgements
+were missing. Repeated delivery of a conflict blocked the port even
+after a further restart. Two extra source exits per reader recovered
+the same way. All application queries must pass through the trusted
+source. Direct access to an out-of-date receiver can expose old state.
+The source and the Ethernet actors have not yet been integrated.
+
 [INTEROP-002](../experiments/interop-002/README.md) adds 48 public cold-start
 cases including correctly signed inconsistent state. A manufacturer can
 submit answers using only the published formats and inputs. Keep the score

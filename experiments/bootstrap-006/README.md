@@ -149,3 +149,67 @@ at the first unexpected outcome, keep the progress log and record any
 revised hypothesis before a repeat. These are local process failures.
 Actual power loss, live forwarding and independently administered
 operators require separate evidence.
+
+## Measurements on 2026-12-19 UTC
+
+The [procedure](https://github.com/relcom-technologies/ipvx-research/tree/43771b8d883b0c9a5afa5c3f7b8e0494fdad42f5/experiments/bootstrap-006)
+was fixed before running the [implementation](https://github.com/relcom-technologies/ipvx-research/tree/5372aa2469a901a0754fec3300147ba660e547b4/experiments/bootstrap-006).
+Python 3.13.1 and Go 1.26.4 ran on the same macOS ARM64 host.
+The Python source used a separate SQLite database and an exclusive
+directory lock across each operation. The receivers used SQLite or
+atomic file replacement. No data interface or production service was
+involved.
+
+| Observation | Python | Go |
+|---|---:|---:|
+| Interrupted receiver trials on four slots | 32 | 32 |
+| Application blocked pending reconciliation | 32 | 32 |
+| Identical receipts after the extra lost reply | 32 | 32 |
+| Conflicts still refused after a further restart | 8 | 8 |
+| Separate source exit trials recovered and refused | 2 | 2 |
+
+The result files were identical. [One copy](evidence/results.json)
+is kept, SHA-256 `be892a64765e22b2260a6e6b2862f1c31c3f19447849ba580646f1a84369af94`.
+The [log](evidence/run.log) records the trial order. Slot 1 starts at
+`9d1e4be660c3d2427f2a06e1368cf1c6dad2eb2bd4cdf2c472637c49e0c170d1`.
+The third entry in its conflict trial ends at
+`2f80d9e4ff9b7ff62465b5ec5d3e24a9448bbdd6cb53939748b9c2cb2c9fd015`.
+
+The same slot 1 state delivery at the installation deadline produced
+two different outcomes at T + 121. Before-commit interruption led to
+EXPIRED. After-commit interruption returned the saved ACTIVE receipt.
+The port still rejected the expired head at T + 1801. A receipt must
+never substitute for a fresh observation.
+
+With three queued inputs the middle state became active internally.
+The application remained blocked until the last conflict was committed
+and acknowledged. A direct diagnostic query with an obsolete pair
+could still read an old head from a receiver that had never seen the
+queue. Deployments would have to enforce exclusive access through the
+source. A remote party must not be allowed to choose the probe pair.
+
+Both runs used the same local source implementation and one operator.
+The lab has no independent external time, protection against full
+rollback, queue rollover, production transport, or real power cutoff.
+It cannot measure Ethernet withdrawal latency.
+
+## Reproduction
+
+Use a private working directory on macOS or Linux with the same
+dependencies as [BOOTSTRAP-005](../bootstrap-005/README.md#reproduction).
+The command creates disposable local child processes and deliberately
+stops them at the recorded boundaries. The persistent output contains
+only test results. The recovery command tests both readers and refuses
+a pre-existing output directory.
+
+```sh
+set -eu
+out=$(mktemp -d)
+lab=experiments/bootstrap-006
+python3 -B -m unittest discover -s "$lab" -v
+python3 -I -B "$lab/recover.py" "$out/results" > "$out/run.log"
+cmp "$out/run.log" "$lab/evidence/run.log"
+for worker in python go; do
+  cmp "$out/results/$worker.json" "$lab/evidence/results.json"
+done
+```

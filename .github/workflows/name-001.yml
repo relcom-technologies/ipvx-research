@@ -11,6 +11,7 @@ on:
       - 'experiments/bootstrap-003/**'
       - 'experiments/bootstrap-004/**'
       - 'experiments/bootstrap-005/**'
+      - 'experiments/bootstrap-006/**'
       - 'experiments/interop-002/**'
       - 'experiments/interop-003/**'
       - 'experiments/interop-004/**'
@@ -68,6 +69,17 @@ jobs:
           for worker in python go; do
             cmp "$out/results/$worker.json" "$lab/evidence/$worker.json"
             cmp "$out/results/$worker-answer.json" ../../interop-004/oracle.json
+          done
+      - name: Replay outstanding deliveries after port and source exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../bootstrap-006
+          python3 -B -m unittest discover -s "$lab" -v
+          python3 -I -B "$lab/recover.py" "$out/results" > "$out/run.log" || { cat "$out/run.log"; exit 1; }
+          cmp "$out/run.log" "$lab/evidence/run.log"
+          for worker in python go; do
+            cmp "$out/results/$worker.json" "$lab/evidence/results.json"
           done
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |
