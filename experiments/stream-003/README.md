@@ -76,3 +76,138 @@ This experiment covers one failure with ordered per-link delivery and
 one batch outstanding. It excludes general reordering, congestion,
 malicious storage, untrusted key provisioning and crash recovery of the
 endpoints themselves.
+
+## Replay contract
+
+Use the [portable schedules](evidence/inputs.json) and the associated
+twelve control captures. Verify the digest of the initial ROUTE-003
+fixture, then each PCAP digest. Start with a new registry view, clock
+origin, port state and journals for every trial. Apply the [STREAM-002
+opening, lease, framing and cryptographic rules](../stream-002/README.md).
+The control ledger keeps the STREAM-002 schema. This experiment extends
+the retry behavior. It makes no new wire-format assignment.
+
+The input schedule keeps the meanings of `receiver`, `anchor_us`,
+`observed_us`, `opens`, `renewals`, `samples` and `kill_confirmed_us`.
+A schedule adds `mode` from the table above and three monotonic
+`sender_us` observations. The first, `attempt`, is the start of the
+batch later repeated, before sealing its first DATA. The second, `retry`,
+is the timeout observed before resending. The third, `recovered`, follows
+authentication of the replacement ACK. Compute the wait as retry minus
+attempt and total recovery as recovered minus attempt. The clock values
+come from lab observations. Establish causality independently against
+per-hop receive times. They cannot establish a trusted external clock.
+
+1. Process primary batches from byte zero. Let F be the position of the
+   first unwritten byte. Let P be the next wire position. Initially
+   both are zero. Within each lane require the exact link sequence as
+   well as the expected STREAM-002 position and length. Every batch
+   starts at a multiple of 10240 and uses the largest possible count
+   through the end of the file, up to eight. Empty, incomplete and
+   overlong records fail. A valid DATA at P = F advances both counters
+   by the length actually written.
+2. Allow a single transition from primary to alternate at the first
+   DATA of a batch. For the new batch start B require B = F or, when
+   F > 0, B = floor((F − 1) / 10240) × 10240. Reset only P to B.
+   Each valid DATA at P < F must match the bytes already on file at P.
+   Advance only P on a match. End the transfer on a mismatch. Require P
+   never to exceed F. This rule allows a verified last batch to be read
+   back even when F equals the total. Do not mix lanes within the retry.
+3. Return a cumulative ACK only when P has reached the batch end. Never
+   infer batch completion from F alone. Require a verified file digest
+   before issuing any ACK at end of file. A retry of that ACK requires a
+   fresh full comparison of the last batch. The local sealed object
+   remains private and unchanged. The receiver may reuse the verified
+   digest. A missing reply on the alternate ends this experiment.
+4. For each `prefixN` case, the first N primary DATA records at the
+   middle position reach the receiver. The others stop on ingress at
+   node 7. Expect no primary ACK for that batch. For `ack` and `final`
+   all DATA records reach the receiver and the reverse ACK stops on
+   ingress at node 7. In each case use the failed batch start as the
+   sequence base for the alternate. Derive time bounds from the table
+   and procedure, and recheck all active grants. Never rely on the
+   state of the primary grant to authorize the alternate.
+5. For large objects the saved batch starts are 0, 499988480, 499998720
+   and 999997440. For a lost final ACK only the last batch is repeated.
+   Verify each observed duplicate against its counterpart. Count
+   overlapping destination ranges once. Report any gaps and distinguish
+   the digest in the ACK from a digest computed over a complete capture.
+
+## Offline verification
+
+Use Python 3.13 with the repository's `bcp/requirements.lock` and
+Go 1.26. The checks below use the repository root and no live interfaces.
+
+```sh
+python3 -B -m unittest discover -s experiments/stream-003 -v
+(cd experiments/stream-002 && go test -count=1 . && go vet .)
+python3 -I -B experiments/stream-003/portable.py | cmp - experiments/stream-003/evidence/inputs.json
+python3 -I -B experiments/stream-003/audit.py experiments/stream-003/evidence/b-40961-final 2 40961 final
+```
+
+For a new local measurement follow the STREAM-002 isolation, image
+preparation and build instructions. Use a fresh private directory
+`out` containing the ARM64 worker and the immutable local image ID
+`IMAGE`. Run the following in Bash from the repository root. Stop on
+any failure and preserve the archive before changing the procedure.
+
+```sh
+set -eu
+run_stream_case() {
+  local source=$1 size=$2 mode=$3 label=a lab=experiments/stream-002
+  if test "$source" = 2; then label=b; fi
+  local trial="$out/$label-$size-$mode"
+  bash "$lab/capture.sh" "$IMAGE" "$out" "$source" "$size" "$mode"
+  python3 -I -S -B "$lab/unpack.py" "$trial.tar" "$trial"
+  python3 -I -B experiments/stream-003/audit.py "$trial" "$source" "$size" "$mode"
+}
+for mode in prefix1 prefix4 prefix7 ack final; do
+  for source in 1 2; do run_stream_case "$source" 40961 "$mode"; done
+done
+run_stream_case 1 1000000000 prefix7
+run_stream_case 2 1000000000 final
+```
+
+## Measurements on 2026-12-19
+
+Procedure revision `bedd8b9f3536a3a29724496da8eb55d7b473976e`.
+The twelve runs used `8049e929ded2953f0750331ddc6ed4f6e3f25d31`.
+The Go 1.26.4 Linux ARM64 worker had SHA-256
+`a96786bc3e7c6e9ff643a711985e9edc002a5dc0e2388950b95ddb26e4df3dbe`
+and the Python endpoint file had SHA-256
+`b62b9a538c06c1ea6e960f926903511b159a262a2ff30a39bf04cfe01c1e6e5c`.
+Each cell is one observation. Recovery includes the initial timeout
+and verification of the replacement ACK. The receiver compared the
+listed number of bytes at existing file positions on each retry.
+
+| Mode, 40,961 bytes | Go → Python recovery (s) | Python → Go recovery (s) | Bytes compared per retry |
+| --- | ---: | ---: | ---: |
+| prefix1 | 1.007204 | 1.009086 | 1280 |
+| prefix4 | 1.010718 | 1.008141 | 5120 |
+| prefix7 | 1.006259 | 1.005496 | 8960 |
+| ack | 1.005195 | 1.006652 | 10240 |
+| final | 5.003096 | 5.007892 | 1 |
+
+| Direction, 1 GB | Mode | Sender time (s) | Recovery (s) | After timeout (ms) | Prior frontier (bytes) | Bytes compared |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Go → Python | prefix7 | 34.096049 | 1.005482 | 3.235 | 500007680 | 8960 |
+| Python → Go | final | 36.668072 | 5.004916 | 2.467 | 1000000000 | 2560 |
+
+Sender time runs from initial grants at the sender to completion,
+excluding opening and independent post-run verification. Both large
+reopened files and their digest ACKs matched SHA-256
+`92e0068bc0fe3b1fbdbc4c146a08ae7395eeb724ae85c1b737c86f3b7cb57f4e`.
+The two large cases used different faults, so their times cannot isolate
+a language effect. All three final-ACK retries started after the primary
+grant expired. The alternate had continuous grant coverage.
+
+All twelve cases completed on their first run. Across them the receivers
+compared 51 duplicate chunks covering 62,722 bytes. The offline audit
+replayed all 5,338 control frames and all 3,052 short bulk frames. The
+large transfers account for 6,152,401 and 6,152,366 bulk frames over all
+hops. Only 262 and 227 are retained, covering 33,280 distinct destination
+bytes per large object. Link digests agreed at both ends, interface
+counts matched and the kernel reported no drops. These are measurements
+from one private Linux host. The BCP control plane and the bulk relays
+remained common. There was no live change of rights, independent operator
+or commercial equipment in these trials.

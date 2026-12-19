@@ -24,6 +24,12 @@ RECOVERY_DIGEST = "68cea2a357de6a943b041836b50476c0c3274a41e5fe1e09ccbc263eec9da
 EXTRA = "experiments/interop-006/cases.json"
 EXTRA_DIGEST = "91c26b044d7c6f746105947fa96cd418b9064765e242cba2b79b4f85e657d91e"
 NOTES = (
+    "experiments/stream-003/README.md",
+    "experiments/stream-003/evidence/inputs.json",
+    *(f"experiments/stream-003/evidence/{who}-40961-{mode}/control.pcap"
+      for who in ("a", "b") for mode in ("prefix1", "prefix4", "prefix7", "ack", "final")),
+    "experiments/stream-003/evidence/a-1000000000-prefix7/control.pcap",
+    "experiments/stream-003/evidence/b-1000000000-final/control.pcap",
     "experiments/stream-002/README.md",
     "experiments/stream-002/evidence/inputs.json",
     *("experiments/stream-002/evidence/"+case+"/control.pcap"

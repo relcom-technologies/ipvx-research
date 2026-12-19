@@ -83,6 +83,14 @@ The 1 GB trials include only selected batches of the bulk transfer.
 Report which bytes you could verify from those samples. A complete
 file check for that size requires a new transfer.
 
+In [STREAM-003](experiments/stream-003/README.md), follow the two
+endpoints through interrupted batches and lost replies. Use the
+[twelve schedules](experiments/stream-003/evidence/inputs.json) to
+derive which positions were received before the switch. Calculate
+timeouts from the sender events, then check them against the ingress
+observations and route grants. Report comparisons separately from writes.
+Keep the final digest ACK distinct from intermediate ACKs.
+
 After freezing the original port answer, apply the same procedure to the
 [96 additional port histories](experiments/interop-006/cases.json).
 Use [INTEROP-006](experiments/interop-006/README.md) and fill a copy of

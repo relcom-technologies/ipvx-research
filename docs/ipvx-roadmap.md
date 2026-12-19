@@ -329,6 +329,18 @@ per-link counts and digests. The driver controlled the test identities
 and provisioned the workers on one host. Independent operators, exchange
 of implementations, competing traffic and live revocation remain open.
 
+[STREAM-003](../experiments/stream-003/README.md) paired the Go endpoint
+with a Python endpoint written from the public bulk framing instructions
+and a process interface. Ten 40,961-byte transfers covered interruptions
+after one, four or seven chunks and loss of intermediate or final ACKs
+in both directions. The 1 GB transfer to Python resumed after seven
+chunks of the middle batch. The reverse transfer lost the final ACK.
+The Go receiver compared the last 2,560 bytes before answering again
+under a renewed alternate grant. Verified recovery took 1.005 and
+5.005 seconds respectively, including the prescribed waits. Both files
+matched the source after reopening. One team wrote the endpoints.
+The driver, relays, registry fixture and host remained common.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly
@@ -357,7 +369,7 @@ of implementations, competing traffic and live revocation remain open.
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
 | 0.5 | [ROUTE-001](../experiments/route-001/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
-| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
 | 0.9 | [INTEROP-001](../experiments/interop-001/README.md), interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
 | 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |

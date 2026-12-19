@@ -65,12 +65,58 @@ class PublicInputs(unittest.TestCase):
                          captures | {root+"README.md", folder+"inputs.json"})
         return captures
 
+    def check_recovery_inputs(self, z, schedules):
+        root = "experiments/stream-003/"
+        folder = root+"evidence/"
+        raw = z.read(folder+"inputs.json")
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "cbe0bb9a1bdbec600f28aee10d80074cba7dd0ec78a8f4984b4880440c5e240b")
+        data = json.loads(raw, object_pairs_hook=unique)
+        self.assertEqual(set(data), {"schema", "fixture", "fixture_sha256", "trials"})
+        self.assertEqual(data["schema"], "STREAM-003/replay/1")
+        self.assertEqual(data["fixture"], "experiments/route-003/evidence/inputs.json")
+        self.assertEqual(data["fixture_sha256"], sha256(schedules).hexdigest())
+        modes = ("prefix1", "prefix4", "prefix7", "ack", "final")
+        matrix = [(n, 40961, m) for m in modes for n in (1, 2)]
+        matrix += [(1, 1000000000, "prefix7"), (2, 1000000000, "final")]
+        counts = [294, 301, 306, 310, 318, 319, 326, 325, 277, 276, 262, 227]
+        captures = set()
+        for item, args, count in zip(data["trials"], matrix, counts, strict=True):
+            source, total, mode = args
+            self.assertEqual(set(item), {"capture", "sha256", "source", "total", "mode", "anchor_us",
+                                        "receiver", "observed_us", "opens", "renewals", "sender_us",
+                                        "kill_confirmed_us", "samples"})
+            self.assertEqual((item["source"], item["total"], item["mode"]), args)
+            self.assertEqual(item["capture"], f"{'ab'[source-1]}-{total}-{mode}/control.pcap")
+            capture = folder+item["capture"]
+            captures.add(capture)
+            self.assertEqual(sha256(z.read(capture)).hexdigest(), item["sha256"])
+            self.assertEqual(len(item["receiver"]), 320+14*len(item["renewals"]))
+            self.assertEqual(len(item["receiver"]), len(item["observed_us"]))
+            for entry in item["opens"]:
+                self.assertEqual(set(entry), {"index", "picked_us", "return_us"})
+            for entry in item["renewals"]:
+                self.assertEqual(set(entry), {"index", "start_us", "end_us"})
+            sender = item["sender_us"]
+            self.assertEqual(set(sender), {"attempt", "retry", "recovered"})
+            self.assertTrue(sender["attempt"] <= item["kill_confirmed_us"] <= sender["retry"])
+            self.assertGreaterEqual(sender["retry"]-sender["attempt"],
+                                    5000000 if mode == "final" else 1000000)
+            self.assertLessEqual(sender["recovered"]-sender["attempt"],
+                                 7000000 if mode == "final" else 2000000)
+            frames = [r for samples in item["samples"].values() for r in samples]
+            self.assertEqual(len(frames), count)
+            self.assertTrue(all(set(r) == {"us", "raw"} for r in frames))
+        self.assertEqual({name for name in z.namelist() if name.startswith(root)},
+                         captures | {root+"README.md", folder+"inputs.json"})
+        return captures
+
     def test_exact_inputs_and_empty_forms(self):
         blob = package(self.sha, self.read, self.raw)
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 99)
+            self.assertEqual(len(set(z.namelist())), 113)
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-006/")},
                              {"experiments/interop-006/README.md", EXTRA})
             self.assertEqual(sha256(z.read(EXTRA)).hexdigest(), EXTRA_DIGEST)
@@ -122,6 +168,7 @@ class PublicInputs(unittest.TestCase):
                 self.assertEqual(len(trial["observed_us"]), count)
                 captures.add(name)
             captures.update(self.check_bulk_inputs(z, schedules))
+            captures.update(self.check_recovery_inputs(z, schedules))
             captures.update("experiments/stack-011/evidence/"+case+"/"+name
                             for case in ("a-r-carrier-8193", "b-s-silent-8193")
                             for name in ("local.bin", "policy.bin", "boot.pcap", "transfer.pcap"))
