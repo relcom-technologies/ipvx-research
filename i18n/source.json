@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "6a21f1626aae7baf",
-      "source": "256 событий по HX-0256; авторы, основания, проверки и ограничения.",
+      "id": "5de1b25febdcc980",
+      "source": "257 событий по HX-0257; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "5ba9a20011e15114",
-      "source": "494.6 КиБ · 12 файлов",
+      "id": "daa0ea31b05434cd",
+      "source": "496.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "ee476496049874c6",
-      "source": "HX-0256 · Отзыв права на передачу данных или подтверждений в STREAM-004",
+      "id": "da961760042460f6",
+      "source": "HX-0257 · Потеря извещений в STREAM-005 и доступ к сохранённой странице в CONTENT-004",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "db824985ffada354",
-      "source": "Я провёл 24 опыта на двух путях между программами на Go и Python. Во всех 16 случаях отзыва маршрутизатор остановил очередь за 3,552–41,363 мс от начала выпуска подписанного изменения. Отправитель отказался передавать по обоим путям. Все восемь передач с сохранёнными правами завершились. Python сверил 5 180 кадров со счётчиками каналов, Go повторно проверил 336 извещений из открытого комплекта.",
+      "id": "23a0da6db67cf849",
+      "source": "Я проверил 48 передач. При потере одного извещения обратная копия дошла во всех 24 случаях. Восемь передач завершились, а 16 остановились по отзыву. При потере обеих копий все 24 очереди истекли через 250,105–255,233 мс. В отдельном опыте Chrome после остановки передачи показал старую статью из кэша при возврате и в новой вкладке.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,114 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "20ff41793c872eed",
-      "source": "При задержке подтверждения получатель сохранил 30 720 байт, а отправитель знал о 20 480. При задержке данных обе стороны остановились на 20 480 байтах. Поэтому при возобновлении нужно отличать сохранённые данные от подтверждённых и заново проверять права перед выпуском очереди.",
+      "id": "b50977c5023e4289",
+      "source": "При потере обеих копий восемь передач остановились при сохранённых правах. Защита имеет цену. Для браузера нужно отдельно проверять право на показ. При каждом из двух отзывов закрытие изолированного окружения убрало три вкладки, а оба новых запроса получили ответ 403.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1c2b32598c7238df",
+      "source": "experiments/stream-005/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6d5c3ed973c90729",
+      "source": "experiments/stream-005/stopped/control.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "baabe6ea6eed6b15",
+      "source": "experiments/stream-005/audit5.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "28efcd35e8c9c88c",
+      "source": "experiments/stream-005/wire_check.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a90f85b6609b6bc",
+      "source": "experiments/stream-005/portable5.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "006617ddcf30da2a",
+      "source": "experiments/stream-005/test_repair.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "485f0a22620ebcb5",
+      "source": "experiments/stream-002/repair_replay_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5a0f3071bdf1cbe0",
+      "source": "experiments/content-004/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea50b03a5ca61cff",
+      "source": "experiments/content-004/probe.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3214490792d9cc31",
+      "source": "experiments/content-004/permit.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c9e4334534248f74",
+      "source": "experiments/content-004/evidence/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cf54dc37814944d4",
+      "source": "experiments/content-004/evidence/network.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f8070284627c523",
+      "source": "experiments/content-004/test_browser.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3a62395fde453b14",
+      "source": "Запуск e1097dad74067c0fa44271d7b06988e69a183711, исправление 799b894f59c8e29cc25f58111147f62001a619b2, продолжение 50827f6b1778e851a37a8a69d2d37955ddc8150b, браузер 7301bcc3406e5ba588876491484318ff95ae5eaa, проверка 1e1dad5265603d27c5cf5db5bb8d78a273f6818e. Сохранены остановка подготовки на 509,621 мс и два прежних расчёта остатка времени. Один оператор, смена образа, заданные потери и локальный повтор подписанных решений. Восстановление на устройствах и первый кадр не проверены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ee476496049874c6",
+      "source": "HX-0256 · Отзыв права на передачу данных или подтверждений в STREAM-004",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "db824985ffada354",
+      "source": "Я провёл 24 опыта на двух путях между программами на Go и Python. Во всех 16 случаях отзыва маршрутизатор остановил очередь за 3,552–41,363 мс от начала выпуска подписанного изменения. Отправитель отказался передавать по обоим путям. Все восемь передач с сохранёнными правами завершились. Python сверил 5 180 кадров со счётчиками каналов, Go повторно проверил 336 извещений из открытого комплекта.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "20ff41793c872eed",
+      "source": "При задержке подтверждения получатель сохранил 30 720 байт, а отправитель знал о 20 480. При задержке данных обе стороны остановились на 20 480 байтах. Поэтому при возобновлении нужно отличать сохранённые данные от подтверждённых и заново проверять права перед выпуском очереди.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "77adcaef36fc35a2",
@@ -5072,24 +5172,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "ad1fffc4d03d6b13",
       "source": "Запуск 0df11925380169b6a1bcc6439183b6ca6f394e04, проверка 66a19e83794958ef4854fcd256e095a3da1d454a. Один оператор и тестовый реестр. Все 14 участников получили извещение до попытки выпустить очередь. Задержка публичного реестра, потеря извещения и одновременная пересылка не измерялись.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2527ecdf2d76f3ad",
