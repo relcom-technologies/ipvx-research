@@ -57,3 +57,25 @@ storage, removed on exit. This is a functional comparison under one
 operator on a simulated clock. Physical routing, unrestricted inputs,
 independent implementations, cross-operator acceptance and a live
 registry remain open.
+
+## Supplement before delayed delivery
+
+Keep the first compiled active image from
+`a4941186d43f960ab8e64f8a89f39e8c03ddf127`. Use each of the same three
+placements for the [18 late schedules](late-exercise.md). This is
+a separate population from the five omission cases. Do not copy
+or edit a frame. Delay exactly one original CHALLENGE or CONFIRM
+until a new attempt is pending, a successor is installed, or
+traffic has resumed. Each delayed reply remains within its public
+proof lifetime. Preserve the first result and any failure.
+
+Use the existing single-placement [reviewer](late_review.py)
+after the workers exit. Compare all 18 normalized histories per
+placement against the Python baseline and the stored delay results.
+Require one superseded reply per trial, unchanged probes and
+readiness, final agreement, and all four post-restart transit packets
+on the successor. Require 324 completed exchanges in 54 trials,
+4,536 distinct public keys, 72 confirmed replacements and 108 clean
+exits. WebAssembly should receive the delayed reply 36 times and
+Go 18 times. Keep all recorded file digests. Wall-clock timeouts are
+only for the harness. No timing inference or general loss guarantee.
