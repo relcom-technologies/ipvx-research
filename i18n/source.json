@@ -1037,13 +1037,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "6e2ac245c7788ec6",
-      "source": "255 событий по HX-0255; авторы, основания, проверки и ограничения.",
+      "id": "6a21f1626aae7baf",
+      "source": "256 событий по HX-0256; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "6b1cc847bf147878",
-      "source": "492.9 КиБ · 12 файлов",
+      "id": "5ba9a20011e15114",
+      "source": "494.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4987,8 +4987,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "2527ecdf2d76f3ad",
-      "source": "HX-0255 · Запрет продления разрешения после истечения срока",
+      "id": "ee476496049874c6",
+      "source": "HX-0256 · Отзыв права на передачу данных или подтверждений в STREAM-004",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4997,8 +4997,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "d521873c13ec48b0",
-      "source": "Я нашёл расхождение между Go и Python при обработке запоздалого продления. Для 83 продлений из записей STREAM-003 я проверил три момента поступления. Прежняя проверка Go приняла 166 просроченных вариантов. После исправления обе программы принимают 83 варианта за микросекунду до истечения и отклоняют все варианты на самой границе и после неё.",
+      "id": "db824985ffada354",
+      "source": "Я провёл 24 опыта на двух путях между программами на Go и Python. Во всех 16 случаях отзыва маршрутизатор остановил очередь за 3,552–41,363 мс от начала выпуска подписанного изменения. Отправитель отказался передавать по обоим путям. Все восемь передач с сохранёнными правами завершились. Python сверил 5 180 кадров со счётчиками каналов, Go повторно проверил 336 извещений из открытого комплекта.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5007,14 +5007,104 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "e4182bb460e02cbb",
-      "source": "Своевременная проверка у управляющей программы не гарантирует, что получатель вовремя прочитает сообщение из очереди. Теперь Go проверяет и прежний срок в момент обработки. В отдельном тесте под Linux ARM64 запоздалое продление основного пути отклонено, сроки обоих путей сохранились.",
+      "id": "20ff41793c872eed",
+      "source": "При задержке подтверждения получатель сохранил 30 720 байт, а отправитель знал о 20 480. При задержке данных обе стороны остановились на 20 480 байтах. Поэтому при возобновлении нужно отличать сохранённые данные от подтверждённых и заново проверять права перед выпуском очереди.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "77adcaef36fc35a2",
+      "source": "experiments/stream-004/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c73c4252548f795",
+      "source": "experiments/stream-004/policy.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "57034feb3b031cbf",
+      "source": "experiments/stream-002/revoke_linux.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e44de7caf314775d",
+      "source": "experiments/stream-004/peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bea89411daffc175",
+      "source": "experiments/stream-004/audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "915224efd3baec0c",
+      "source": "experiments/stream-004/check_wire.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b59aeea2b0474b31",
+      "source": "experiments/stream-004/test_audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2f0663d62650469",
+      "source": "experiments/stream-004/evidence/inputs-a.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cb7616247f9c83d6",
+      "source": "experiments/stream-004/evidence/inputs-b.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "91c221fea13e9eef",
+      "source": "experiments/stream-002/notice_replay_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ad1fffc4d03d6b13",
+      "source": "Запуск 0df11925380169b6a1bcc6439183b6ca6f394e04, проверка 66a19e83794958ef4854fcd256e095a3da1d454a. Один оператор и тестовый реестр. Все 14 участников получили извещение до попытки выпустить очередь. Задержка публичного реестра, потеря извещения и одновременная пересылка не измерялись.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2527ecdf2d76f3ad",
+      "source": "HX-0255 · Запрет продления разрешения после истечения срока",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "d521873c13ec48b0",
+      "source": "Я нашёл расхождение между Go и Python при обработке запоздалого продления. Для 83 продлений из записей STREAM-003 я проверил три момента поступления. Прежняя проверка Go приняла 166 просроченных вариантов. После исправления обе программы принимают 83 варианта за микросекунду до истечения и отклоняют все варианты на самой границе и после неё.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e4182bb460e02cbb",
+      "source": "Своевременная проверка у управляющей программы не гарантирует, что получатель вовремя прочитает сообщение из очереди. Теперь Go проверяет и прежний срок в момент обработки. В отдельном тесте под Linux ARM64 запоздалое продление основного пути отклонено, сроки обоих путей сохранились.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "87245722e17ba6ad",
@@ -5052,19 +5142,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "b9ae7e993038b8ce",
       "source": "Исправление 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Задержки внесены при разборе записей. Все 107 исходных разрешений были своевременными по часам управляющей программы. Время их чтения каждым процессом не записано. Сетевые опыты HX-0254 проводились с прежней версией Go.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "0835b595c3c4c65b",
@@ -5134,16 +5214,6 @@
     {
       "id": "e1d943a113ffedf4",
       "source": "experiments/stream-003/evidence/b-1000000000-final/report.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
       "context": "history.html:text:ul/li/a"
     },
     {

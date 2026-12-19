@@ -4044,5 +4044,21 @@
   "dd64cd769d8919bf": "experiments/stream-002/grant.go",
   "e5e545b71ec3c757": "experiments/stream-002/grant_test.go",
   "7103dc68980f2f02": "experiments/stream-002/grant_linux_test.go",
-  "b9ae7e993038b8ce": "Corrección 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Los retrasos se introdujeron al reproducir las capturas. Los 107 permisos originales llegaron a tiempo según el reloj del controlador. No se registraron los tiempos de lectura de cada proceso. Las pruebas de red de HX-0254 usaron la versión anterior de Go."
+  "b9ae7e993038b8ce": "Corrección 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Los retrasos se introdujeron al reproducir las capturas. Los 107 permisos originales llegaron a tiempo según el reloj del controlador. No se registraron los tiempos de lectura de cada proceso. Las pruebas de red de HX-0254 usaron la versión anterior de Go.",
+  "6a21f1626aae7baf": "256 entradas hasta HX-0256 con autores, motivos, comprobaciones y límites.",
+  "5ba9a20011e15114": "494,6 KiB · 12 archivos",
+  "ee476496049874c6": "HX-0256 · Revocación del permiso para datos o acuses de recibo en STREAM-004",
+  "db824985ffada354": "Realicé 24 ensayos por dos rutas entre programas en Go y Python. En las 16 revocaciones, el router detuvo la cola entre 3,552 y 41,363 ms desde el inicio de la emisión del cambio firmado. El emisor rechazó ambas rutas. Las ocho transferencias con permisos intactos se completaron. Python contrastó 5.180 tramas con los contadores de los enlaces y Go volvió a comprobar 336 avisos del paquete público.",
+  "20ff41793c872eed": "Al retener el acuse, el receptor almacenó 30.720 bytes y el emisor solo tenía confirmación de 20.480. Al retener los datos, ambos se detuvieron en 20.480 bytes. Al reanudar, hay que distinguir los datos almacenados de los confirmados y verificar de nuevo los permisos antes de liberar la cola.",
+  "77adcaef36fc35a2": "experiments/stream-004/README.md",
+  "1c73c4252548f795": "experiments/stream-004/policy.py",
+  "57034feb3b031cbf": "experiments/stream-002/revoke_linux.go",
+  "e44de7caf314775d": "experiments/stream-004/peer.py",
+  "bea89411daffc175": "experiments/stream-004/audit.py",
+  "915224efd3baec0c": "experiments/stream-004/check_wire.py",
+  "b59aeea2b0474b31": "experiments/stream-004/test_audit.py",
+  "d2f0663d62650469": "experiments/stream-004/evidence/inputs-a.json",
+  "cb7616247f9c83d6": "experiments/stream-004/evidence/inputs-b.json",
+  "91c221fea13e9eef": "experiments/stream-002/notice_replay_test.go",
+  "ad1fffc4d03d6b13": "Ensayo 0df11925380169b6a1bcc6439183b6ca6f394e04, verificación 66a19e83794958ef4854fcd256e095a3da1d454a. Un operador y un registro de prueba. Los 14 participantes recibieron el aviso antes del intento de liberar la cola. No se midieron la demora del registro público, la pérdida de avisos ni el reenvío simultáneo."
 }

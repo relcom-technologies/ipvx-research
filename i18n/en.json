@@ -4044,5 +4044,21 @@
   "dd64cd769d8919bf": "experiments/stream-002/grant.go",
   "e5e545b71ec3c757": "experiments/stream-002/grant_test.go",
   "7103dc68980f2f02": "experiments/stream-002/grant_linux_test.go",
-  "b9ae7e993038b8ce": "Fix 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Delays were introduced during replay. All 107 original grants were timely by the controller clock. Individual process read times were not recorded. The network trials in HX-0254 used the previous Go version."
+  "b9ae7e993038b8ce": "Fix 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Delays were introduced during replay. All 107 original grants were timely by the controller clock. Individual process read times were not recorded. The network trials in HX-0254 used the previous Go version.",
+  "6a21f1626aae7baf": "256 events through HX-0256 with authors, rationale, checks and limitations.",
+  "5ba9a20011e15114": "494.6 KiB · 12 files",
+  "ee476496049874c6": "HX-0256 · Withdrawing permission for data or acknowledgements in STREAM-004",
+  "db824985ffada354": "I ran 24 trials on two paths between Go and Python programs. In all 16 withdrawals the relay stopped queued traffic within 3.552–41.363 ms of the start of signed update issuance. The sender refused both paths. All eight transfers with unchanged rights completed. Python checked 5,180 frames against link counters and Go rechecked 336 notices from the public kit.",
+  "20ff41793c872eed": "With an acknowledgement on hold, the receiver stored 30,720 bytes while the sender had confirmation for 20,480. With data on hold, both stopped at 20,480 bytes. Recovery must distinguish stored data from acknowledged data and recheck permissions before releasing the queue.",
+  "77adcaef36fc35a2": "experiments/stream-004/README.md",
+  "1c73c4252548f795": "experiments/stream-004/policy.py",
+  "57034feb3b031cbf": "experiments/stream-002/revoke_linux.go",
+  "e44de7caf314775d": "experiments/stream-004/peer.py",
+  "bea89411daffc175": "experiments/stream-004/audit.py",
+  "915224efd3baec0c": "experiments/stream-004/check_wire.py",
+  "b59aeea2b0474b31": "experiments/stream-004/test_audit.py",
+  "d2f0663d62650469": "experiments/stream-004/evidence/inputs-a.json",
+  "cb7616247f9c83d6": "experiments/stream-004/evidence/inputs-b.json",
+  "91c221fea13e9eef": "experiments/stream-002/notice_replay_test.go",
+  "ad1fffc4d03d6b13": "Run 0df11925380169b6a1bcc6439183b6ca6f394e04, verification 66a19e83794958ef4854fcd256e095a3da1d454a. One operator and a test registry. All 14 participants received the notice before the release attempt. Public registry delays, lost notices and simultaneous forwarding were outside the measurements."
 }

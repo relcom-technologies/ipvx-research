@@ -4044,5 +4044,21 @@
   "dd64cd769d8919bf": "experiments/stream-002/grant.go",
   "e5e545b71ec3c757": "experiments/stream-002/grant_test.go",
   "7103dc68980f2f02": "experiments/stream-002/grant_linux_test.go",
-  "b9ae7e993038b8ce": "Korrektur 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Die Verzögerungen wurden bei der Wiedergabe eingefügt. Alle 107 ursprünglichen Freigaben waren laut Uhr der Steuerung rechtzeitig. Die Lesezeitpunkte der einzelnen Prozesse wurden nicht erfasst. Die Netzversuche in HX-0254 verwendeten die frühere Go-Version."
+  "b9ae7e993038b8ce": "Korrektur 4e9b6b0a7da532c0d00b72f8cc17b077689e35ed. Die Verzögerungen wurden bei der Wiedergabe eingefügt. Alle 107 ursprünglichen Freigaben waren laut Uhr der Steuerung rechtzeitig. Die Lesezeitpunkte der einzelnen Prozesse wurden nicht erfasst. Die Netzversuche in HX-0254 verwendeten die frühere Go-Version.",
+  "6a21f1626aae7baf": "256 Einträge bis HX-0256 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "5ba9a20011e15114": "494,6 KiB · 12 Dateien",
+  "ee476496049874c6": "HX-0256 · Widerruf der Berechtigung für Daten oder Bestätigungen in STREAM-004",
+  "db824985ffada354": "Ich führte 24 Versuche auf zwei Pfaden zwischen Programmen in Go und Python durch. Bei allen 16 Widerrufen stoppte der Router die wartenden Pakete 3,552 bis 41,363 ms nach Beginn der Ausstellung der signierten Änderung. Der Sender verweigerte beide Pfade. Alle acht Übertragungen mit unveränderten Rechten waren erfolgreich. Python verglich 5.180 Frames mit den Schnittstellenzählern. Go prüfte 336 Meldungen aus dem öffentlichen Paket erneut.",
+  "20ff41793c872eed": "Bei zurückgehaltener Bestätigung hatte der Empfänger 30.720 Bytes gespeichert und der Sender eine Bestätigung für 20.480 Bytes. Bei zurückgehaltenen Daten stoppten beide bei 20.480 Bytes. Beim Fortsetzen muss man gespeicherte und bestätigte Daten unterscheiden und die Rechte vor der Freigabe der Warteschlange erneut prüfen.",
+  "77adcaef36fc35a2": "experiments/stream-004/README.md",
+  "1c73c4252548f795": "experiments/stream-004/policy.py",
+  "57034feb3b031cbf": "experiments/stream-002/revoke_linux.go",
+  "e44de7caf314775d": "experiments/stream-004/peer.py",
+  "bea89411daffc175": "experiments/stream-004/audit.py",
+  "915224efd3baec0c": "experiments/stream-004/check_wire.py",
+  "b59aeea2b0474b31": "experiments/stream-004/test_audit.py",
+  "d2f0663d62650469": "experiments/stream-004/evidence/inputs-a.json",
+  "cb7616247f9c83d6": "experiments/stream-004/evidence/inputs-b.json",
+  "91c221fea13e9eef": "experiments/stream-002/notice_replay_test.go",
+  "ad1fffc4d03d6b13": "Versuch 0df11925380169b6a1bcc6439183b6ca6f394e04, Prüfung 66a19e83794958ef4854fcd256e095a3da1d454a. Ein Betreiber und ein Testregister. Alle 14 Teilnehmer erhielten die Meldung vor dem Freigabeversuch. Verzögerungen des öffentlichen Registers, verlorene Meldungen und gleichzeitige Weiterleitung wurden nicht gemessen."
 }
