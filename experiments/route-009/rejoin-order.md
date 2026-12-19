@@ -39,3 +39,23 @@ The separate [order comparison](rejoin_order.py) supplements the
 [signed replay](rejoin_review.py). It cannot verify authentication,
 packet contents, receipt semantics, expiry, process restart, local
 checks without sends or the physical timing of any network.
+
+## Outcome
+
+At `ddf787153aed7a7193dbc411ef445039a039f387` the clarified exercise had
+SHA-256 `8e61bfcbe1e505021db2e79e6398793254d31e5347d0ec9456d1316c65b8f212`.
+The two versions differed only in START.md and SHA256SUMS.txt.
+The unmodified predictor produced the exact same output. Running
+the order comparison on the original six sets and the six local
+repeats checked 85,104 sends in each. All five fields matched in
+every position. The queue and reviewer archives matched their
+[previous digests](rejoin-single.json) byte for byte.
+
+From the repository root, use the same directories as in the
+[reproduction steps](README.md#reproduce-the-rejoin-comparison).
+The following command uses only the Python standard library.
+Run after verifying the signed recordings.
+
+```sh
+python3 -ISB "$lab/rejoin_order.py" "$out/task" "$out/mixed" "$out/singles"
+```

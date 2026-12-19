@@ -1812,7 +1812,18 @@ python3 -IB "$lab/rejoin_trial.py" "$out/task" "$out/guest/router.wasm" "$out/mi
 python3 -IB "$lab/rejoin_trial.py" "$out/task" "$out/guest/router.wasm" "$out/singles" singles
 python3 -IB "$out/reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/report.json"
 python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/report.json"
+python3 -ISB "$lab/rejoin_order.py" "$out/task" "$out/mixed" "$out/singles"
 ```
+
+The [assignment-only prediction](rejoin-order.md) matched the order
+and timing of every send in all six sets. A separate assistant context
+had to infer several ordering choices at equal times. The
+[clarified task](rejoin-exercise.md#order-at-equal-timestamps) at
+`ddf787153aed7a7193dbc411ef445039a039f387` makes them explicit.
+**For a new supplier use exercise.zip with SHA-256**
+`8e61bfcbe1e505021db2e79e6398793254d31e5347d0ec9456d1316c65b8f212`.
+The queue and reader below are unchanged. The earlier exercise digest
+identifies the material given to the prediction author.
 
 The [kit builder](rejoin_kit.py) at
 `31d59c14959319c9125256a2951c8c303ff003cd` produced the following
