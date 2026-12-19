@@ -186,26 +186,33 @@ func (p historyPort) step(s *historySnapshot, e historyEvent) historyDecision {
 	return historyDecision{"ACTIVE", hex.EncodeToString(target.id[:])}
 }
 
-func runPortHistory(t *testing.T, c portHistory) historyAnswer {
-	t.Helper()
+func prepareHistory(c portHistory) (historyPort, historySnapshot, bool) {
 	local, localErr := hex.DecodeString(c.Local)
 	pins, pinsErr := LocalBootTrust(local)
 	policy, policyErr := hex.DecodeString(c.Policy)
 	if localErr != nil || pinsErr != nil || policyErr != nil || c.Slot < 1 || c.Slot > 4 || len(policy) != 116 ||
 		string(policy[:4]) != "IXP4" || [32]byte(policy[4:]) != sha256.Sum256(local) ||
 		binary.BigEndian.Uint64(policy[36:]) != 1 || [32]byte(policy[44:]) == ([32]byte{}) || [32]byte(policy[84:]) == ([32]byte{}) {
-		t.Fatal("invalid provisioning", c.ID)
+		return historyPort{}, historySnapshot{}, false
 	}
 	p := historyPort{pins, local, policy, c.Slot, binary.BigEndian.Uint64(policy[76:]), sha256.Sum256(append(policy, c.Slot))}
 	old, err := hex.DecodeString(c.Old)
 	first, ok := p.first(old, c.Commissioned)
 	if err != nil || !ok || c.Commissioned < first.Time || c.Commissioned >= p.at || p.at > ^uint64(0)-120 {
-		t.Fatal("invalid initial checkpoint", c.ID)
+		return historyPort{}, historySnapshot{}, false
+	}
+	return p, historySnapshot{Binding: p.binding, Floor: c.Commissioned, Old: old}, true
+}
+
+func runPortHistory(t *testing.T, c portHistory) historyAnswer {
+	t.Helper()
+	p, state, ok := prepareHistory(c)
+	if !ok {
+		t.Fatal("invalid provisioning or initial checkpoint", c.ID)
 	}
 
 	// Atomic replacement of a byte slice models commit. This exercises
 	// logical restart only, without an OS journal or a durability claim.
-	state := historySnapshot{Binding: p.binding, Floor: c.Commissioned, Old: old}
 	commit := func() []byte {
 		b, err := json.Marshal(state)
 		if err != nil {
