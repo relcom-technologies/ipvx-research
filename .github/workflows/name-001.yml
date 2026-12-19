@@ -478,6 +478,18 @@ jobs:
       - uses: actions/setup-go@v5
         with: {go-version: '1.26.x', cache: false}
       - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Compare endpoint decisions and exact release bytes from C99 and Python
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          python3 -IB "$lab/slot_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -ISB -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/slot.c" -o "$out/slot"
+          "$out/slot" < "$out/task/cases.txt" > "$out/answer.txt"
+          cmp "$out/review/expected.txt" "$out/answer.txt"
+          echo "verified 1718 endpoint trials and 12060 decisions"
       - name: Run the public router port and review each trial after the participant exits
         run: |
           set -eu
