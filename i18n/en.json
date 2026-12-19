@@ -4211,5 +4211,20 @@
   "c2964ea2ce8ff8af": "On the dedicated VM two sources agreed on the root for epoch 369659. The Helios binary had the pinned hash and mode 0755. The /run mount used noexec. The service exited with PermissionError. There were zero contract reads and zero verified windows.",
   "16d81164b1bde385": "The setup failure was recorded. For the next attempt the service must run the binary with --version before requesting the checkpoint root. The temporary service stopped, its source and runtime directories were removed, and the port was free.",
   "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
-  "d80a5caa0a366470": "Agreement between two checkpoint sources does not verify contract code. The refresh rule and delivery from live registry state remain open."
+  "d80a5caa0a366470": "Agreement between two checkpoint sources does not verify contract code. The refresh rule and delivery from live registry state remain open.",
+  "ef1f72535e692eb9": "267 events through HX-0267 with authors, rationale, checks and limitations.",
+  "a5e3b856259ed0bb": "513.7 KiB · 12 files",
+  "12c9b7ae4898d8b0": "HX-0267 · Offline client checks and eight exercises for manufacturers",
+  "098d6b061f16fd12": "The Go and Python receivers in INTEROP-008 matched the expected results in all 32 cases. Across 456 steps they compared 52 duplicates and returned 19 acknowledgements with a file digest. A wrong digest prevented final acknowledgement. Two builds of the separate input and reviewer archives were byte-identical. The eight local submissions matched 91, 48, 96, 40, 24, 96, 198 and 32 cases respectively.",
+  "db50b941ab2454fd": "A known byte pattern left reception of arbitrary files untested. The separate exercise provides only the length and digest at open. The IXO2 rules remain unchanged. Reviewers verify the exact input archive and locate the first differing client step. After two timeouts the offline routing job limit rose from 5 to 10 minutes.",
+  "db135202b48a46cc": "experiments/interop-008/README.md",
+  "baddd4feff521bfc": "experiments/interop-008/client.md",
+  "4b7dedda1d49cd5e": "experiments/interop-008/test_client.py",
+  "fcaf7fe56c71e9d9": "experiments/interop-001/export_reviewer.py",
+  "442239040732e4b8": "experiments/interop-001/test_reviewer.py",
+  "5b0dbd6fae9d7feb": "Revision c53684d6e4e0bbb39b184dd6f5cfcd20fbea5bde. One team wrote both programs. The exercise starts after permission and authenticity checks. Independent vendor implementation, redistribution terms and IPvX 1.0 acceptance remain open.",
+  "66bcbe6d0f0ce996": "HX-0266 · Reads during a partial NET-001-L update",
+  "fff1d9d4bf4426ac": "During a pause on revision f38a13a, A returned checkpoint 164 while R and B still returned 132. The source now clears a shared marker before polling and sets it after three complete writes. In five local runs all 27 reads during pauses returned STATE_UNAVAILABLE. Once the withdrawal was published the same prepared receipt received POLICY_DENIED.",
+  "8ec2ece547a9bdb5": "Checking after process exit missed a discrepancy during writes. The core now compares the marker before and after the read and checks the time again. All 98 Python and 6 Node.js tests passed.",
+  "8e4b7a9819addf1b": "Tested at revision 1447a092e67f11ec393e93e568e29fc1b55e5a2c on one host with a test EVM. Work already in progress and an atomic commit across three journals are outside the experiment. No delivery used a live registry."
 }

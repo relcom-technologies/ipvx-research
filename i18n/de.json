@@ -4211,5 +4211,20 @@
   "c2964ea2ce8ff8af": "Auf der vorgesehenen VM lieferten zwei Quellen dieselbe Wurzel für Epoche 369659. Die Helios-Datei hatte den erwarteten Hash und Modus 0755. Das Dateisystem unter /run war mit noexec eingehängt. Der Dienst endete mit PermissionError. Es gab weder Vertragsabfragen noch bestätigte Lesefenster.",
   "16d81164b1bde385": "Der Fehler bei der Vorbereitung wurde festgehalten. Beim nächsten Versuch muss der Dienst die Binärdatei mit --version ausführen, bevor die Prüfpunktwurzel abgefragt wird. Der temporäre Dienst wurde beendet, Quell- und Laufzeitverzeichnisse wurden entfernt. Der Port war frei.",
   "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
-  "d80a5caa0a366470": "Die Übereinstimmung zweier Prüfpunktquellen bestätigt keinen Vertragscode. Die Aktualisierungsregel und die Zustellung mit aktuellem Registerzustand stehen noch aus."
+  "d80a5caa0a366470": "Die Übereinstimmung zweier Prüfpunktquellen bestätigt keinen Vertragscode. Die Aktualisierungsregel und die Zustellung mit aktuellem Registerzustand stehen noch aus.",
+  "ef1f72535e692eb9": "267 Ereignisse bis HX-0267 mit Urhebern, Begründungen, Prüfungen und Grenzen.",
+  "a5e3b856259ed0bb": "513,7 KiB · 12 Dateien",
+  "12c9b7ae4898d8b0": "HX-0267 · Offline-Clientprüfung und acht Aufgaben für Hersteller",
+  "098d6b061f16fd12": "Die Empfänger in Go und Python erzielten in allen 32 Fällen von INTEROP-008 die erwarteten Ergebnisse. In 456 Schritten verglichen sie 52 Duplikate und sendeten 19 Bestätigungen mit Datei-Prüfsumme. Eine falsche Prüfsumme verhinderte die Abschlussbestätigung. Bei zwei Durchläufen waren die getrennten Archive für Aufgaben und Prüfung jeweils bytegleich. Die acht lokalen Antworten stimmten in 91, 48, 96, 40, 24, 96, 198 bzw. 32 Fällen überein.",
+  "db50b941ab2454fd": "Mit dem bekannten Bytemuster blieb der Empfang beliebiger Dateien ungeprüft. Der separate Versuch gibt beim Öffnen nur Länge und Prüfsumme vor. Die IXO2-Regeln bleiben unverändert. Die Prüfung gleicht das genaue Eingabearchiv ab und meldet den ersten abweichenden Schritt des Clients. Nach zwei Zeitüberschreitungen wurde die Frist für die Offline-Routingprüfung von 5 auf 10 Minuten erhöht.",
+  "db135202b48a46cc": "experiments/interop-008/README.md",
+  "baddd4feff521bfc": "experiments/interop-008/client.md",
+  "4b7dedda1d49cd5e": "experiments/interop-008/test_client.py",
+  "fcaf7fe56c71e9d9": "experiments/interop-001/export_reviewer.py",
+  "442239040732e4b8": "experiments/interop-001/test_reviewer.py",
+  "5b0dbd6fae9d7feb": "Version c53684d6e4e0bbb39b184dd6f5cfcd20fbea5bde. Beide Programme stammen von einem Team. Der Versuch beginnt nach Prüfung der Berechtigung und der Echtheit der Daten. Eine unabhängige Herstellerimplementierung, die Bedingungen zur Weitergabe und die Abnahme von IPvX 1.0 stehen noch aus.",
+  "66bcbe6d0f0ce996": "HX-0266 · Lesezugriffe während einer unvollständigen Aktualisierung in NET-001-L",
+  "fff1d9d4bf4426ac": "In einer Pause bei Version f38a13a lieferte A den Prüfpunkt 164, R und B noch 132. Die Quelle löscht nun die gemeinsame Markierung vor der Abfrage und setzt sie nach drei vollständigen Schreibvorgängen. In fünf lokalen Versuchen ergaben alle 27 Lesezugriffe während der Pausen STATE_UNAVAILABLE. Nach Veröffentlichung des Widerrufs wurde dieselbe vorbereitete Quittung mit POLICY_DENIED abgelehnt.",
+  "8ec2ece547a9bdb5": "Die Prüfung nach Prozessende erfasste eine Abweichung während des Schreibens nicht. Der Kern vergleicht nun die Markierung vor und nach dem Lesen und prüft erneut die Zeit. Alle 98 Python- und 6 Node.js-Tests waren erfolgreich.",
+  "8e4b7a9819addf1b": "Getestet mit Version 1447a092e67f11ec393e93e568e29fc1b55e5a2c auf einem Rechner mit einer Test-EVM. Laufende Vorgänge und eine atomare Änderung aller drei Journale liegen außerhalb des Versuchs. Keine Zustellung nutzte das laufende Register."
 }

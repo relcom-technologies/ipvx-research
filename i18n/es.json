@@ -4211,5 +4211,20 @@
   "c2964ea2ce8ff8af": "En la máquina virtual dedicada, dos fuentes coincidieron en la raíz de la época 369659. El binario de Helios tenía el hash esperado y el modo 0755. El sistema de archivos de /run estaba montado con noexec. El servicio terminó con PermissionError. Hubo cero lecturas de contratos y cero ventanas verificadas.",
   "16d81164b1bde385": "Se registró el fallo de preparación. En el siguiente intento el servicio debe ejecutar el binario con --version antes de consultar la raíz del punto de control. El servicio temporal se detuvo, se eliminaron sus archivos y datos y el puerto quedó libre.",
   "f21d5c49d513a355": "experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json",
-  "d80a5caa0a366470": "La coincidencia entre dos fuentes del punto de control no verifica el código de los contratos. Siguen pendientes la regla de actualización y la entrega con el registro en vivo."
+  "d80a5caa0a366470": "La coincidencia entre dos fuentes del punto de control no verifica el código de los contratos. Siguen pendientes la regla de actualización y la entrega con el registro en vivo.",
+  "ef1f72535e692eb9": "267 sucesos hasta HX-0267 con autores, motivos, comprobaciones y limitaciones.",
+  "a5e3b856259ed0bb": "513,7 KiB · 12 archivos",
+  "12c9b7ae4898d8b0": "HX-0267 · Verificación del cliente sin conexión y ocho ejercicios para fabricantes",
+  "098d6b061f16fd12": "Los receptores en Go y Python de INTEROP-008 dieron los resultados previstos en los 32 casos. En 456 pasos compararon 52 duplicados y emitieron 19 acuses con el resumen del archivo. Un resumen incorrecto impidió el acuse final. Dos compilaciones de los archivos separados de ejercicios y revisión coincidieron byte por byte. Las ocho respuestas locales coincidieron en 91, 48, 96, 40, 24, 96, 198 y 32 casos respectivamente.",
+  "db50b941ab2454fd": "El patrón conocido de bytes dejaba sin probar la recepción de archivos arbitrarios. El ejercicio adicional proporciona solo la longitud y el resumen al abrir el archivo. Las reglas de IXO2 siguen iguales. El revisor verifica el archivo de entrada exacto e indica el primer paso distinto del cliente. Tras dos interrupciones por tiempo, el límite de la prueba de rutas sin conexión pasó de 5 a 10 minutos.",
+  "db135202b48a46cc": "experiments/interop-008/README.md",
+  "baddd4feff521bfc": "experiments/interop-008/client.md",
+  "4b7dedda1d49cd5e": "experiments/interop-008/test_client.py",
+  "fcaf7fe56c71e9d9": "experiments/interop-001/export_reviewer.py",
+  "442239040732e4b8": "experiments/interop-001/test_reviewer.py",
+  "5b0dbd6fae9d7feb": "Versión c53684d6e4e0bbb39b184dd6f5cfcd20fbea5bde. Un solo equipo desarrolló ambos programas. El ejercicio comienza tras verificar los permisos y la autenticidad de los datos. Siguen pendientes una implementación independiente de un fabricante, las condiciones de distribución y la aceptación de IPvX 1.0.",
+  "66bcbe6d0f0ce996": "HX-0266 · Lecturas durante una actualización parcial de NET-001-L",
+  "fff1d9d4bf4426ac": "Durante una pausa en la versión f38a13a, A devolvió el punto de control 164 mientras R y B aún devolvían el 132. La fuente borra ahora una marca compartida antes de consultar y la fija tras tres escrituras completas. En cinco pruebas locales las 27 lecturas en pausa devolvieron STATE_UNAVAILABLE. Una vez publicada la revocación, el mismo recibo preparado obtuvo POLICY_DENIED.",
+  "8ec2ece547a9bdb5": "La comprobación al terminar el proceso omitía una discrepancia durante la escritura. Ahora el núcleo compara la marca antes y después de leer y vuelve a comprobar la hora. Se superaron las 98 pruebas de Python y las 6 de Node.js.",
+  "8e4b7a9819addf1b": "Prueba en la versión 1447a092e67f11ec393e93e568e29fc1b55e5a2c en un equipo con una EVM de prueba. Se excluyeron las operaciones en curso y la actualización atómica de los tres registros locales. Ninguna entrega usó el registro en vivo."
 }
