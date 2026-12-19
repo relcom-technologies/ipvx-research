@@ -121,6 +121,10 @@ class Port:
         return result
 
 
+class LateAck(ValueError):
+    """A valid ACK finished verification too late to commit."""
+
+
 class Sender:
     def __init__(self, seed, digest, *, fd=None, total=TOTAL):
         self.seed, self.digest = seed, digest
@@ -202,7 +206,9 @@ class Sender:
         if clock is not None:
             # Time spent authenticating and checking the digest counts.
             at = clock()
-            require(now <= at < min(self.deadline, port.until))
+            require(now <= at)
+            if at >= min(self.deadline, port.until):
+                raise LateAck(at)
             accepted["at"] = at
             port.rx.record(raw)
         self.first, self.waiting, self.deadline = end, False, None
@@ -259,16 +265,44 @@ def renewal_input(control):
     return None, at
 
 
+def final_retry_ack(sender, ports, control):
+    """Allow just one ACK and give the earlier absolute cutoff priority."""
+    cutoff = min(sender.deadline, ports[1].until)
+    line = control.line(cutoff)
+    at = control.now()
+    if at < cutoff:
+        require(line is not None)
+        message = command(line)
+        require(message["op"] == "ack" and message.keys() == {"op", "lane", "frame"})
+        require(type(message["lane"]) is int and message["lane"] == 1)
+        try:
+            return sender.process("ack", at, ports, message, clock=control.now)
+        except LateAck as late:
+            at, = late.args
+    reply(dict(op="unconfirmed", lane=1, at=at, first=sender.first))
+    return None
+
+
 def auto_send(sender, ports, control, *, renew=False):
     control.start()
     while sender.first < sender.total:
         at = control.now()
+        # A retry inherits the deadline from the previous send. Lane 1 may
+        # also carry a first attempt after an earlier batch's failover.
+        final = renew and sender.first + BATCH >= sender.total
+        retry = final and sender.lane == 1 and sender.deadline is not None
         if sender.fd is None:
             batch = sender.process("send", at, ports, {})
             reply(dict(op="batch", first=sender.first, at=at, deadline=sender.deadline, **batch))
         else:
             submit_file_batch(sender, ports, control, at)
-        awaiting = renew and sender.lane == 0 and sender.first + BATCH >= sender.total
+        if retry:
+            accepted = final_retry_ack(sender, ports, control)
+            if accepted is None:
+                return
+            reply(dict(op="accepted", **accepted))
+            break
+        awaiting = final and sender.lane == 0
         while True:
             if awaiting:
                 message, at = renewal_input(control)

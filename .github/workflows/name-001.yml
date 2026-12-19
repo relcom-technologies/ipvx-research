@@ -39,6 +39,7 @@ on:
       - 'experiments/stream-013/**'
       - 'experiments/stream-014/**'
       - 'experiments/stream-015/**'
+      - 'experiments/stream-016/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -148,6 +149,11 @@ jobs:
           python3 -B -m unittest discover -s . -v
           python3 -I -B verify15.py "$PWD/evidence" > "$RUNNER_TEMP/replay15.json"
           cmp observed.json "$RUNNER_TEMP/replay15.json"
+      - name: Check signed local decisions before route or file output
+        working-directory: experiments/stream-016
+        run: |
+          python3 -I -B build16.py "$RUNNER_TEMP/stream-016-tools"
+          python3 -B -m unittest discover -s . -v
       - name: Compare both file senders with the public INTEROP-009 histories
         working-directory: experiments/interop-009
         run: python3 -B -m unittest -v

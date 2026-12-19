@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -345,6 +346,15 @@ func (s *session) ack(m fields) (reply, error) {
 	return reply{"end": end, "digest": hex.EncodeToString(body)}, nil
 }
 
+// STREAM-016 treats expiry as a distinct terminal outcome only for the
+// repeated final batch. A first send on lane 1 after an earlier switch
+// still follows the original sender rules.
+var errUnconfirmed = errors.New("final retry unconfirmed")
+
+func (s *session) finalRetry() bool {
+	return s.renewSend && s.active == 1 && s.waiting && s.retry && s.first+receiveBatch >= s.total
+}
+
 // Authentication and the digest check can consume the rest of the window.
 // Stage the ACK on a sender copy so even the lane sequence stays unchanged
 // until both bounds have been checked again at the actual acceptance time.
@@ -355,7 +365,14 @@ func (s *session) autoAck(m fields, origin time.Time) (reply, error) {
 		return nil, err
 	}
 	at := uint64(time.Since(origin).Microseconds())
-	if at < s.now || !senderAllowed(at, s.deadline, s.lanes[s.active].until) {
+	if at < s.now {
+		return nil, errWire
+	}
+	if !senderAllowed(at, s.deadline, s.lanes[s.active].until) {
+		if s.finalRetry() {
+			s.now = at
+			return nil, errUnconfirmed
+		}
 		return nil, errWire
 	}
 	pending.now = at
@@ -592,17 +609,28 @@ func (s *session) waitRenewal(origin time.Time, commands <-chan fields, w io.Wri
 // Keep one absolute timer per attempt, including the time spent writing the
 // batch. A grant changes just the lane expiry, never the ACK deadline.
 func (s *session) wait(origin time.Time, commands <-chan fields, out *json.Encoder) error {
-	timer := time.NewTimer(time.Until(origin.Add(time.Duration(s.deadline) * time.Microsecond)))
+	cutoff := s.deadline
+	finalRetry := s.finalRetry()
+	if finalRetry {
+		cutoff = min(cutoff, s.lanes[1].until)
+	}
+	timer := time.NewTimer(time.Until(origin.Add(time.Duration(cutoff) * time.Microsecond)))
 	defer timer.Stop()
 	for {
 		select {
 		case <-timer.C:
 			s.now = uint64(time.Since(origin).Microseconds())
+			if finalRetry {
+				return errUnconfirmed
+			}
 			_, err := s.timeout()
 			return err
 		case m := <-commands:
 			// A line and the timer can both be ready after a delay.
 			s.now = uint64(time.Since(origin).Microseconds())
+			if finalRetry && s.now >= cutoff {
+				return errUnconfirmed
+			}
 			var op string
 			if s.now >= s.deadline || len(m) != 3 || !m.get("op", &op) {
 				return errWire
@@ -797,6 +825,9 @@ func (s *session) auto(in *bufio.Reader, w io.Writer) error {
 			}
 		}
 		if err := s.wait(origin, commands, out); err != nil {
+			if err == errUnconfirmed {
+				return out.Encode(reply{"op": "unconfirmed", "lane": 1, "at": s.now, "first": s.first})
+			}
 			return err
 		}
 	}

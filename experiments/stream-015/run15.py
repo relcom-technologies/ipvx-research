@@ -63,7 +63,7 @@ def exited(port):
     require(proc.wait(timeout=1) == 0 and proc.stdout.read(1) == b"", "worker exit")
 
 
-def spawn(tools, observer, folder, paths, ends, digest, stack):
+def spawn(tools, observer, folder, paths, ends, digest, stack, *, actor=HERE/"node15.py"):
     go, library = tools
     source = observer.lab.source
     pair = SimpleNamespace(actors={})
@@ -77,7 +77,7 @@ def spawn(tools, observer, folder, paths, ends, digest, stack):
     for i, n in enumerate(paths[1]["nodes"]):
         endpoint = pair.tx if i == 0 else pair.rx if i == 7 else None
         ports = () if not endpoint else (endpoint.process.stdin.fileno(), endpoint.process.stdout.fileno())
-        cmd = [*PYTHON, HERE/"node15.py", library, *map(str, ports)]
+        cmd = [*PYTHON, actor, library, *map(str, ports)]
         directory = folder/f"actor-{n}"
         directory.mkdir(mode=0o700)
         port = stack.enter_context(process(cmd, directory, ports))
@@ -104,13 +104,16 @@ class Hops:
             relay.grant(0, p["until"])
             self.primary[n] = relay
 
+    def alternate(self, n, i, side, frame):
+        reply = self.actors[n].request(direction=side, frame=frame.hex())
+        return bytes.fromhex(reply["frame"])
+
     def route(self, lane, side, at, frame):
         nodes = self.paths[lane]["nodes"][::-1 if side else 1]
         edges = [self.tap(nodes[0], nodes[1], frame)]
         for i, n in enumerate(nodes[1:7], 1):
             if lane == 1:
-                reply = self.actors[n].request(direction=side, frame=edges[-1].hex())
-                raw = bytes.fromhex(reply["frame"])
+                raw = self.alternate(n, i, side, edges[-1])
             else:
                 relay = self.primary[n]
                 raw = relay.frame(side, self.now(), edges[-1])
@@ -158,6 +161,9 @@ class Observe:
                                                seen=self.now()))
         return result
 
+    def deliver(self, port, index, raw):
+        return port.request(renew=raw)
+
     def exchange_routes(self, pair):
         require(self.event(pair)["op"] == "renew", "missing endpoint request")
         # Dispatch only to the actual MAC on each emitted Ethernet frame.
@@ -165,7 +171,9 @@ class Observe:
         n, raw = self.lab.source, None
         for index in range(15):
             sent = self.now()
-            result = pair.actors[n].request(renew=raw)
+            result = self.deliver(pair.actors[n], index, raw)
+            if result is None:
+                return
             seen = self.now()
             local, grant, receipt = result["at"], result["grant"], result["receipt"]
             self.waves["actions"].append([n, sent, local, grant, seen])
@@ -190,7 +198,7 @@ class Observe:
             n = target
         raise ValueError("unbounded exchange")
 
-    def exchange(self, pair, capture, digest):
+    def primary(self, pair, capture):
         self.start(pair)
         for first in range(0, 40_960, 10_240):
             self.send_batch(pair, capture, 0, first, first+10_240, False)
@@ -198,6 +206,9 @@ class Observe:
         self.send_batch(pair, capture, 0, 40_960, TOTAL, True)
         require(self.lost and self.lab.offline, "missing final outage")
         self.exchange_routes(pair)
+
+    def exchange(self, pair, capture, digest):
+        self.primary(pair, capture)
         if self.variant == "pass":
             self.send_batch(pair, capture, 1, 40_960, TOTAL, False)
             final = self.event(pair)
@@ -221,19 +232,27 @@ class Observe:
 def trial(tools, root, source, variant, payload, seen):
     from verify15 import read
 
-    case = root/f"{source}-{variant}"
-    case.mkdir(mode=0o700)
     row = dict(source=source, fault="final", variant=variant, sha256=sha256(payload).hexdigest())
+    return record(tools, root/f"{source}-{variant}", row, payload,
+                  lambda lab: Observe(lab, variant),
+                  lambda: read(root, source, variant, seen=seen))
+
+
+def record(tools, case, row, payload, observe, replay, *, opening=Opening,
+           actor=HERE/"node15.py", transit=Hops):
+    """Keep the same watchdog, immutable files and failure evidence across profiles."""
+    case.mkdir(mode=0o700)
+    source = row["source"]
     observer = None
     stage = "opening"
     try:
         with bounded():
             with ExitStack() as stack:
-                lab = Opening(source, "final", stack)
+                lab = opening(source, "final", stack)
                 stack.callback(save, case/"control.json", lab.report)
                 stack.callback(write_new, case/"control.pcap", lab.capture)
                 paths, ends = lab.admit(payload)
-                observer = Observe(lab, variant)
+                observer = observe(lab)
                 row.update(timing=observer.timing, receiver=observer.receiver, waves=observer.waves)
                 stack.callback(write_new, case/"renew.pcap", observer.trace)
                 stage = "provision"
@@ -242,11 +261,12 @@ def trial(tools, root, source, variant, payload, seen):
                     (folder/name).mkdir(mode=0o700)
                 write_new(folder/"tx"/"input", payload)
                 with ExitStack() as children:
-                    pair = spawn(tools, observer, folder, paths, ends, row["sha256"], children)
+                    pair = spawn(tools, observer, folder, paths, ends, row["sha256"], children,
+                                 actor=actor)
                     stage = "exchange"
                     stream = children.enter_context((case/"bulk.pcap").open("xb"))
                     capture = Capture(stream, observer.hop, observer.now)
-                    pair.transit = Hops(tools[1], paths, pair, children, capture, observer.now)
+                    pair.transit = transit(tools[1], paths, pair, children, capture, observer.now)
                     observer.exchange(pair, capture, row["sha256"])
                 for path in (folder/"tx"/"input", folder/"rx"/"received"):
                     require(list(path.parent.iterdir()) == [path] and not path.is_symlink()
@@ -254,7 +274,7 @@ def trial(tools, root, source, variant, payload, seen):
                 row.update(lost=observer.lost, exit_us=observer.exited)
                 save(case/"trial.json", row)
             stage = "audit"
-            return read(root, source, variant, seen=seen)
+            return replay()
     except BaseException as exc:
         if observer is not None:
             row.update(lost=observer.lost, exit_us=observer.exited)

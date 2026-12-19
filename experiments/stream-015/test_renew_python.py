@@ -185,9 +185,11 @@ class RenewSender(unittest.TestCase):
                 pipe = Pipe()
                 pipe.grant(2_600_000)
                 pipe.ack(at, lane)
-                tail = self.exercise(pipe, fails=True)
+                tail = self.exercise(pipe, fails=lane == 0)
                 self.assertEqual([event["op"] for event in tail],
-                                 ["renew", "granted"] + ["batch"]*lane)
+                                 ["renew", "granted"] + ["batch", "unconfirmed"]*lane)
+                if lane == 1:
+                    self.assertEqual(tail[-1], dict(op="unconfirmed", lane=1, at=at, first=FIRST))
 
     def test_initial_grants_and_legacy_separation(self):
         for lane in (0, 1):
