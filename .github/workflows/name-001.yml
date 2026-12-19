@@ -65,6 +65,29 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  route-009-process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/interop-001/goreceiver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Restore Go routers after confirmed process exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../route-009
+          export GOTOOLCHAIN=local GOPROXY=off
+          go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNine(Record|Processes)$' . > "$out/process.log" || { cat "$out/process.log"; exit 1; }
+          cat "$out/process.log"
+          python3 -I -S -B "$lab/process_results.py" "$out/process.log" > "$out/process.json"
+          cmp "$out/process.json" "$lab/process-results.json"
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5

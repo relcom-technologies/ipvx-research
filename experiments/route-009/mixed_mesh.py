@@ -83,9 +83,15 @@ def trace(rows, wires):
     return frames, events
 
 
-def run(mode):
+def run(mode, *, processes=False):
     public = {int(n): pair for n, pair in read_value(1024).items()}
-    check(set(public) in ({3, 8}, {3, 7, 8, 19}, {3, 4, 8, 13}), "unexpected Go placement")
+    third = {3, 7, 8, 13} if processes else {3, 8}
+    check(set(public) in (third, {3, 7, 8, 19}, {3, 4, 8, 13}), "unexpected Go placement")
+
+    def halt(n, at):
+        if n in public:
+            send_value(dict(op="halt", node=n, us=at))
+            check(read_value(64) is True, "missing exit confirmation")
 
     def registrations():
         keys, roster = [], []
@@ -117,7 +123,7 @@ def run(mode):
             return super().__new__(cls)
 
     with patch.object(queue, "identities", registrations):
-        state, rows, wires = queue.simulate(mode, router=Mixed)
+        state, rows, wires = queue.simulate(mode, router=Mixed, on_halt=halt if processes else None)
     check(verify(state, rows, wires) == (6 if mode == "cross" else 4), "incomplete replay")
     events = [e for row in rows.values() for e in row["events"]]
     check(sum(e[1] == "loss" for e in events) == count, "scheduled loss count")
@@ -137,5 +143,6 @@ def run(mode):
 
 
 if __name__ == "__main__":
-    check(len(sys.argv) == 2 and sys.argv[1] in MODES, "expected scenario")
-    run(sys.argv[1])
+    check(len(sys.argv) >= 2 and sys.argv[1] in MODES and sys.argv[2:] in ([], ["processes"]),
+          "expected scenario and optional processes flag")
+    run(sys.argv[1], processes=len(sys.argv) == 3)

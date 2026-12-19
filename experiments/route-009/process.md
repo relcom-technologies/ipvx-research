@@ -11,11 +11,13 @@ timer values or route selection to fit the new process boundary.
 ## Conditions fixed before running
 
 Use Python 3.13 with the pinned BCP dependencies, Go 1.26 and a POSIX host.
+The current process test supports Linux and macOS.
 No network access, production keys, wallets, live registry or real device
 is needed. The test owns a fresh private directory per Go router. The
-controller starts only its own test binary and communicates over local
-pipes. There is one operator. At most four Go routing children are live at
-once. Give each trial a bounded wall time and stop the trial on any mismatch.
+controller starts the Python queue and runs its own Go test binary for
+each Go router, communicating over local pipes. There is one operator.
+At most four Go routing children are live at once. Give each trial a
+bounded wall time and stop the trial on any mismatch.
 
 | Placement | Go processes at startup | Expected forced exits over five trials |
 | --- | --- | ---: |

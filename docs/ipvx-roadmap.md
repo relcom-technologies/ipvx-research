@@ -442,8 +442,15 @@ fresh Python runs, including the temporary switch to the backup route. Two
 put Go on opposite sides of the restarting link. They completed another
 60 exchanges and 15 replacements of installed sessions within a Go router's
 lifetime. Six modeled Go restarts reconstructed volatile state in the same
-process. Separate process restarts in this test, arbitrary reordering and
-independent implementation remain open.
+process.
+
+The [separate Go process experiment](../experiments/route-009/README.md#go-router-process-replacement)
+then confirmed 12 forced exits and 12 fresh starts over 15 trials. Each
+replacement restored its local keys and checkpoint, built new sessions
+and forwarded two DATA and two RECEIPT frames. All 90 exchanges completed.
+One trial stopped both ends of link 7–13 before either restarted. The clock
+and ports remained simulated under one operator. Physical device recovery,
+arbitrary reordering and independent implementation remain open.
 
 ## Architecture to test
 

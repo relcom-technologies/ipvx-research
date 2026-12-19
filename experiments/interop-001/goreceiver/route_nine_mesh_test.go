@@ -36,7 +36,7 @@ func nineTransit(n int, left, right []int) *nineRouter {
 
 // Create a new volatile router on each boot. Only the local registration,
 // its saved public checkpoint and the observer's counts survive.
-func (a *nineRouter) boot(t *testing.T, roster [][]string) {
+func (a *nineRouter) boot(t *testing.T, roster [][]string, restored bool) {
 	r := fiveReplay{t: t}
 	r.setup(roster, map[string]bool{})
 	r.local, r.floors = nft(uint64(a.n)), map[id]uint64{}
@@ -45,8 +45,13 @@ func (a *nineRouter) boot(t *testing.T, roster [][]string) {
 		t.Fatal("wrong public registration", a.n)
 	}
 	restart := a.checkpoint != nil
+	if restored && (!restart || a.view != nil) {
+		t.Fatal("expected saved checkpoint in a new process")
+	}
 	if restart {
-		a.finished(t)
+		if !restored {
+			a.finished(t)
+		}
 		if !bytes.Equal(a.checkpoint, r.test.C.bytes()) {
 			t.Fatal("checkpoint changed")
 		}
@@ -72,15 +77,22 @@ func (a *nineRouter) boot(t *testing.T, roster [][]string) {
 	demand(len(a.links) == degree[a.n] && len(a.links) <= 4, denied)
 }
 
-func (a *nineRouter) finished(t *testing.T) {
-	t.Helper()
+func (a *nineRouter) idle() bool {
 	if !a.ready() || len(a.pending) != 0 {
-		t.Fatal("unfinished router", a.n)
+		return false
 	}
 	for _, p := range a.ports {
 		if p.attempt != (routeattempt.Slot{}) || p.next.hello != nil || p.next.challenge != nil {
-			t.Fatal("unfinished handshake", a.n)
+			return false
 		}
+	}
+	return true
+}
+
+func (a *nineRouter) finished(t *testing.T) {
+	t.Helper()
+	if !a.idle() {
+		t.Fatal("unfinished router or handshake", a.n)
 	}
 }
 
@@ -310,7 +322,49 @@ func (a *nineRouter) step(event nineEvent) (result nineResult) {
 	return
 }
 
+type nineWiring struct {
+	Node        int
+	Left, Right []int
+}
+
+type nineTotals struct {
+	Counts      [7]int
+	Transitions nineTransitions
+}
+
+type nineParticipant interface {
+	registration() []string
+	handle(*testing.T, nineEvent, [][]string) any
+	finish(*testing.T) nineTotals
+}
+
+func (a *nineRouter) registration() []string {
+	return []string{hx(a.public[0][:]), hx(a.public[1][:])}
+}
+
+func (a *nineRouter) handle(t *testing.T, event nineEvent, roster [][]string) any {
+	if event.Op == "boot" {
+		a.boot(t, roster, false)
+	}
+	return a.step(event)
+}
+
+func (a *nineRouter) finish(t *testing.T) nineTotals {
+	a.finished(t)
+	return nineTotals{a.counts, a.transitions}
+}
+
 func TestRouteNineMixedMesh(t *testing.T) {
+	testNineMesh(t, false, func(t *testing.T, w nineWiring) nineParticipant {
+		return nineTransit(w.Node, w.Left, w.Right)
+	})
+}
+
+func testNineMesh(t *testing.T, processes bool, start func(*testing.T, nineWiring) nineParticipant) {
+	layouts := []string{"transit", "go7", "go13"}
+	if processes {
+		layouts = []string{"go7", "go13", "pair"}
+	}
 	var results map[string]struct {
 		Frames, Events   int
 		Trace            string
@@ -333,13 +387,16 @@ func TestRouteNineMixedMesh(t *testing.T) {
 		t.Fatal("invalid recovery results", err)
 	}
 	for mode := range results {
+		if len(expectedChanges[mode]) != 4 {
+			t.Fatal("unexpected recovery routers", mode)
+		}
 		for _, n := range []int{4, 7, 13, 19} {
 			if expectedChanges[mode][n].Boots == 0 {
 				t.Fatal("missing recovery counts", mode, n)
 			}
 		}
 	}
-	for _, layout := range []string{"transit", "go7", "go13"} {
+	for _, layout := range layouts {
 		t.Run(layout, func(t *testing.T) {
 			for _, mode := range []string{"single", "passive", "cross", "answer", "both"} {
 				t.Run(mode, func(t *testing.T) {
@@ -347,22 +404,32 @@ func TestRouteNineMixedMesh(t *testing.T) {
 					if !ok {
 						t.Fatal("missing scenario")
 					}
-					write, read, finish := ninePeer(t, "mixed_mesh.py", mode)
-					routers := map[int]*nineRouter{
-						3: nineTransit(3, []int{1}, []int{4, 5, 6}),
-						8: nineTransit(8, []int{4}, []int{14}),
+					args := []string{mode}
+					if processes {
+						args = append(args, "processes")
+					}
+					write, read, finish := ninePeer(t, "mixed_mesh.py", args...)
+					wiring := []nineWiring{
+						{3, []int{1}, []int{4, 5, 6}},
+						{8, []int{4}, []int{14}},
+					}
+					if layout == "go7" || layout == "pair" {
+						wiring = append(wiring, nineWiring{7, []int{4}, []int{13}})
+					}
+					if layout == "go13" || layout == "pair" {
+						wiring = append(wiring, nineWiring{13, []int{7}, []int{19}})
 					}
 					switch layout {
 					case "go7":
-						routers[7] = nineTransit(7, []int{4}, []int{13})
-						routers[19] = nineTransit(19, []int{13, 14}, []int{22})
+						wiring = append(wiring, nineWiring{19, []int{13, 14}, []int{22}})
 					case "go13":
-						routers[4] = nineTransit(4, []int{3}, []int{7, 8})
-						routers[13] = nineTransit(13, []int{7}, []int{19})
+						wiring = append(wiring, nineWiring{4, []int{3}, []int{7, 8}})
 					}
 					public := map[int][]string{}
-					for n, a := range routers {
-						public[n] = []string{hx(a.public[0][:]), hx(a.public[1][:])}
+					routers := map[int]nineParticipant{}
+					for _, w := range wiring {
+						routers[w.Node] = start(t, w)
+						public[w.Node] = routers[w.Node].registration()
 					}
 					write(public)
 					var roster [][]string
@@ -384,29 +451,24 @@ func TestRouteNineMixedMesh(t *testing.T) {
 						if a == nil {
 							t.Fatal("unknown router")
 						}
-						if event.Op == "boot" {
-							a.boot(t, roster)
-						}
-						write(a.step(event))
+						write(a.handle(t, event, roster))
 					}
 					finish()
 					for n, a := range routers {
-						a.finished(t)
+						totals := a.finish(t)
 						if expected, found := expectedChanges[mode][n]; found {
-							t.Logf("router %d: %+v", n, a.transitions)
-							if a.transitions != expected {
-								t.Fatalf("router %d transitions %+v, want %+v", n, a.transitions, expected)
+							t.Logf("router %d: %+v", n, totals.Transitions)
+							if totals.Transitions != expected {
+								t.Fatalf("router %d transitions %+v, want %+v", n, totals.Transitions, expected)
 							}
+							continue
 						}
-					}
-					for _, n := range []int{3, 8} {
-						a := routers[n]
-						t.Logf("router %d: transmissions by kind %v", n, a.counts[1:])
 						expected := want.Router3
 						if n == 8 {
 							expected = want.Router8
 						}
-						if len(a.pending) != 0 || !slices.Equal(a.counts[1:], expected) {
+						t.Logf("router %d: transmissions by kind %v", n, totals.Counts[1:])
+						if (n != 3 && n != 8) || !slices.Equal(totals.Counts[1:], expected) {
 							t.Fatal("missing or unexpected transmission", n)
 						}
 					}

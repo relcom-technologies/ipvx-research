@@ -218,6 +218,67 @@ reply on the wire. The local vectors cover the slot rule. The Go transit
 test does not measure a persistent routing cache, in-flight data loss during
 handshake recovery or independent operators.
 
+## Go router process replacement
+
+The [procedure](process.md) was committed at
+`d09f28d1839f7e4e824d2bedce1378d346ead974` before running the experiment.
+The [process test](../interop-001/goreceiver/route_nine_process_test.go)
+uses four separate Go routing processes per trial. Python still drives
+the synthetic clock, transfers the frames and runs the other 38 devices.
+The new `pair` placement includes both ends of link 7–13 in Go.
+
+Each Go child saves only its two fresh private test keys and the public
+checkpoint in a temporary 144-byte record. At the scheduled stop the
+controller checks the last observation, kills the child without warning,
+waits for SIGKILL confirmation and checks for unexpected output before
+acknowledging the stop. On the next boot a different process opens the
+record. Both derived public keys must match the initial registration.
+The checkpoint must match the reconstructed registry. New volatile state
+is checked before any frames arrive. The observer retains counts across
+generations and never supplies them to a child.
+
+With the BCP dependencies installed, run from the repository root on
+Linux or macOS with Python 3.13 and Go 1.26.
+
+```sh
+cd experiments/interop-001/goreceiver
+set -eu
+out=$(mktemp -d)
+lab=../../route-009
+export GOTOOLCHAIN=local GOPROXY=off
+go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNine(Record|Processes)$' . > "$out/process.log" || { cat "$out/process.log"; exit 1; }
+cat "$out/process.log"
+python3 -I -S -B "$lab/process_results.py" "$out/process.log" > "$out/process.json"
+cmp "$out/process.json" "$lab/process-results.json"
+```
+
+On 2026-12-19, the [per-trial observations](process-results.json)
+matched across local runs on macOS ARM64. `clean` lists the nodes whose
+last process exited successfully. `restored` lists the nodes with a
+confirmed kill and a fresh process that forwarded two DATA and two
+RECEIPT frames. The [summary check](process_results.py) requires all
+15 trials. A separate local record test checks a valid round trip and
+refusal of missing, short, oversized and wrong-mode records.
+
+| Placement | Go nodes | Initial starts | Forced exits | Fresh starts | Clean exits | Completed exchanges |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `go7` | 3, 7, 8, 19 | 20 | 3 | 3 | 20 | 30 |
+| `go13` | 3, 4, 8, 13 | 20 | 3 | 3 | 20 | 30 |
+| `pair` | 3, 7, 8, 13 | 20 | 6 | 6 | 20 | 30 |
+| One full set | | 60 | 12 | 12 | 60 | 90 |
+
+Every placement matched the [five reference histories](mixed-results.json)
+and a fresh Python run. In `pair/cross` both Go processes were confirmed
+dead before either neighbour restarted. Across the five `pair` trials,
+routers 7 and 13 recorded 16 boots, 41 installs, 9 changes of installed
+sessions within a boot and 6 direct transmissions. Those counts exclude
+routers 3 and 8. The 12 process replacements in a full set are a different
+measurement from changes of sessions on live processes.
+
+This tests termination of idle processes with working local storage.
+It does not test a power cut during a write, an untrusted host, physical
+port timing, arbitrary packet order or an independent supplier's code.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)
