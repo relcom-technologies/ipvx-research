@@ -40,7 +40,8 @@ function persist(keys, checkpoint) {
 
 async function serve() {
   process.umask(0o077);
-  const [dir, number, phase] = process.argv.slice(2);
+  const [dir, number, phase, modulePath] = process.argv.slice(2);
+  check(process.argv.length === 5 || (process.argv.length === 6 && modulePath));
   const id = Number(number), recovering = phase === 'resume';
   check(ports.has(id) && (recovering || phase === 'initial'));
   const { keys, checkpoint } = recovering ? restore() :
@@ -58,7 +59,12 @@ async function serve() {
       check(hex(reg.checkpoint) === request.checkpoint, 'checkpoint mismatch');
       if (recovering) check(checkpoint.equals(reg.checkpoint), 'storage mismatch');
       else persist(keys, reg.checkpoint);
-      router = new Router(reg, id, keys[0], recovering, event.us);
+      if (modulePath) {
+        const { ActiveRouter } = await import('./active_router.mjs');
+        router = new ActiveRouter(reg, id, keys[0], recovering, event.us, request.roster, modulePath);
+      } else {
+        router = new Router(reg, id, keys[0], recovering, event.us);
+      }
     } else {
       check(event.op !== 'boot' && event.op !== 'halt');
     }

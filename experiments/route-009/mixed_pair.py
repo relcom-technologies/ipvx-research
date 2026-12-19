@@ -39,7 +39,7 @@ def close_process(p):
     p.stdout.close()
 
 
-def run(mode, js, path, task, queue, binary):
+def run(mode, js, path, task, queue, binary, *, wasm=None):
     """Both participants are trusted project code. Do not supply a contributor binary."""
     def expired(signum, frame):
         raise TimeoutError("mixed router trial")
@@ -63,13 +63,16 @@ def run(mode, js, path, task, queue, binary):
                         "profile": profile}, "queue preface")
         node = which("node")
         check(node is not None, "Node.js required")
+        check(js in nodes or (wasm is not None and js == "pair"), "router assignment")
+        workers = set(nodes) if js == "pair" else {js}
+        extra = [] if wasm is None else [wasm.resolve(strict=True)]
         rooms = {n: stack.enter_context(tempfile.TemporaryDirectory()) for n in nodes}
         processes, keys, killed, idle = {}, {}, {}, {}
 
         def launch(n):
-            if n == js:
+            if n in workers:
                 phase = "resume" if n in killed else "initial"
-                p = spawn([node, HERE/"router-js/worker.mjs", task, str(n), phase],
+                p = spawn([node, HERE/"router-js/worker.mjs", task, str(n), phase, *extra],
                           cwd=rooms[n], env={})
                 public = receive(p)
             else:
@@ -110,7 +113,7 @@ def run(mode, js, path, task, queue, binary):
                 check(n in killed and op == "boot" and event["us"] == 20_100_500, "wrong restart")
                 launch(n)
             p = processes[n]
-            if n == js:
+            if n in workers:
                 send(p, {"event": event, "roster": roster, "checkpoint": checkpoint}
                      if op == "boot" else event)
                 observation = receive(p)
@@ -128,7 +131,7 @@ def run(mode, js, path, task, queue, binary):
         for n, p in processes.items():
             check(idle[n], "router busy at finish")
             p.stdin.close()
-            check(p.stdout.read(20) == (b"" if n == js else b"PASS\n")
+            check(p.stdout.read(20) == (b"" if n in workers else b"PASS\n")
                   and p.wait(timeout=5) == 0, "unclean router exit")
         check(sha256(path.read_bytes()).hexdigest() == answer["evidence"], "wrong evidence digest")
         return answer, sorted(killed)

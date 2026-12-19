@@ -181,7 +181,7 @@ def participant(task, queue, mode, layout, path):
 
 
 
-def exercise(task, queue, folder, seen, *, js=None, binary=None):
+def exercise(task, queue, folder, seen, *, js=None, binary=None, wasm=None):
     if js is not None:
         sys.path.insert(0, str(HERE))
         import mixed_pair
@@ -198,7 +198,7 @@ def exercise(task, queue, folder, seen, *, js=None, binary=None):
             if js is None:
                 result, stopped, exits = participant(task, queue, mode, layout, path)
             else:
-                result, killed = mixed_pair.run(mode, js, path, task, queue, binary)
+                result, killed = mixed_pair.run(mode, js, path, task, queue, binary, wasm=wasm)
                 stopped, exits = len(killed), len(nodes)
             require(exits == len(nodes) and stopped == len(result["restored"]), "controller exits")
             counts["exchanges"] += observe(result, mode, layout, path, seen)
