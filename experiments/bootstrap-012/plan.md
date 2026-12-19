@@ -47,7 +47,10 @@ Use integer milliseconds from the same origin. On all paths attempt
 both directions every whole second from 3000 through 24000 ms, at
 24499 and 24500, at 749 and 750 ms after W, at offsets 1 through 5 ms
 after N and at ages 4499 and 4500 ms of the grant immediately before W.
-Deduplicate coincident ticks. Process updates before route refresh,
+Always sample ages 4499 and 4500 ms in the sole five-second issuance
+gap as well. This lets the driver probe before the following decision,
+even when that decision turns out to be W. Deduplicate coincident ticks.
+Process updates before route refresh,
 then probe. At whole seconds only, refresh both routes at 3000 ms and
 then whenever at least 4000 ms have elapsed since the last refresh and
 the local relay has an active verified state. Retry on later whole
