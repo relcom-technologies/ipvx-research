@@ -117,3 +117,126 @@ The trials use one administrator, clock and kernel. The input roster,
 ports, degree, fault timings and export direction come from the lab.
 Claim no independent operators, host-loss recovery, general solution to
 partitions, in-flight loss recovery or release approval.
+
+## First Ethernet measurements
+
+The procedure was committed at `0be3722ee4769013518725091bdf0bca79283207` and
+the router and runner at `7ae89139796828c400b1c2e30ca3cd9c36fc7cf7`.
+The first image lookup stopped before container creation. The previous
+local image was absent. Building the same
+[recipe](../stack-002/ethernet.Dockerfile) with the three C files
+and [locked Python dependencies](../../bcp/requirements.lock) produced
+`sha256:b886f727e7d0aa16cf65eae5f3b7726e2fbd32172928ba1cf21e9ce74b1e8ced`
+on Linux ARM64 with Python 3.12.16 and cryptography 50.0.2.
+Each case below ran once with that image.
+
+| Case | Frames | Sessions including replacements | Initiator changes | Crossed links | ROUTE drops during downtime | Reconnection from boot per router, ms | Longest round trip, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| [single](evidence/single/report.json) | 1091 | 54 | 1 | 0 | 4 | 412.426 | 42.582 |
+| [passive](evidence/passive/report.json) | 1091 | 54 | 2 | 0 | 4 | 412.018 | 44.036 |
+| [cross](evidence/cross/report.json) | 1093 | 55 | 2 | 1 | 4 | 410.793, 408.594 | 43.246 |
+| [shared](evidence/shared/report.json) | 1048 | 58 | 2 | 0 | 12 | 3607.183, 413.161 | 42.948 |
+| [branch](evidence/branch/report.json) | 1036 | 58 | 0 | 1 | 14 | 413.012, 411.304 | 41.352 |
+
+Reconnection ends at the last adjacent CONFIRM reception. Times are
+ordered by restarted node number and exclude the 6.5-second wait and
+process creation. They include the 400 ms pause. Round trips begin at
+the actual local route decision. Both readers also checked the deadline
+from the scheduled attempt. Initial setup took 8.022298 to 8.031282 s
+from the common origin. Each case had 33 preboot drops and ten initial
+rate rejections. Freshly signed retries recovered all these attempts.
+
+Across five cases the [Python reader](audit7.py) with
+[BCP replay](seven_protocol.py) and the [Go reader](../interop-001/goreceiver/route_seven_test.go)
+checked 5,359 frames including 3,884 announcements and 420 DATA or
+receipt hops. All 30 exchanges completed. All ten premature requests
+were refused locally. During the outages the endpoints still had the
+specified 11, 8 or 6 candidates. The final choices returned to 12.
+The signed endpoint reports bind the received payload digests. A public
+capture on its own cannot decrypt the application traffic.
+
+Eight new processes replaced 19 adjacent sessions. Both simultaneous
+pairs completed a single exchange of challenges and confirmations on
+their common link. In `shared`, node 3 rate-limited the HELLO from
+node 4. Before the retry, node 4 rejected one old ROUTE from 3 and
+held two authenticated suffixes from 7 and 8 without forwarding them.
+The final wave carried fresh announcements. In a separate replay
+all 38 directional probes admitted an old advertisement with its
+original session and rejected it with the replacement.
+
+### Boundary observed in the model
+
+The independent time limits must all hold. The
+[synthetic timing test](test_seven_nodes.py) delays router 4 by the
+full 250 ms allowed for local startup after a death observation at
+13.6005 s. Its retry would start at 23.9505 s, already beyond the
+23.95 s completion deadline. The checker rejects this case. Thus the
+five measurements give no worst-case guarantee. The receiver limit,
+retry interval and route refresh are still coupled. A future design
+needs to test loss and unsynchronised peers outside this window.
+
+## Reproduce offline
+
+Use the repository root with the BCP dependencies installed. No network,
+container, private key or chain access is required.
+
+```sh
+set -eu
+lab=experiments/route-007
+python3 -B -m unittest discover -s "$lab" -v
+for mode in single passive cross shared branch; do
+  python3 -I -B "$lab/audit7.py" "$lab/evidence/$mode" "$mode"
+done
+(cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -run '^TestEthernetRoute(Five|Six|Seven)$' -v .)
+out=$(mktemp -d)
+python3 -I -B "$lab/handoff.py" "$out/material"
+```
+
+Give a new implementer only `exercise.zip` with SHA-256
+`e961c561c7cbd3444e32ead683ee004cbae50ed5b5257dda93d4f6106f05f9a3`.
+The [English and Russian exercise](exercise.md) asks for five link
+summaries and 40 route decisions. It supplies control traffic, timing,
+the wire layout and public state. It excludes DATA, receipts, disposition
+logs and filled answers. Record the first submission before opening
+the [review material](review.md) in `review.zip`.
+
+A fresh assistant context received only the extracted exercise. Its
+[first reader](participant.py) produced [this answer](first.json)
+on its first run. All 45 rows matched. It checked the handshake pairs,
+times, paths, policy and session identifiers present in the records.
+It did not derive session identifiers independently or verify signatures.
+This tests whether the same team could reconstruct the observations
+from the assignment alone. It confers no external implementation credit.
+
+```sh
+unzip -q "$out/material/exercise.zip" -d "$out/exercise"
+unzip -q "$out/material/review.zip" -d "$out/review"
+cp "$lab/participant.py" "$out/"
+python3 -I -S -B "$out/participant.py"
+cmp "$out/answer.json" "$lab/first.json"
+python3 -I -S -B "$out/review/compare.py" "$out/answer.json"
+```
+
+### Repeat on disposable local Ethernet
+
+Build the image using the [ROUTE-003 procedure](../route-003/README.md)
+and retain its full local ID in `image`. A build may require package
+repositories. Keep any partial archive. Timing, identities and the
+order in which the two peers reach node 3 can vary.
+
+```sh
+set -eu
+lab=experiments/route-007
+out=$(mktemp -d)
+for mode in single passive cross shared branch; do
+  bash "$lab/capture.sh" "$image" "$out" "$mode"
+  python3 -I -S -B experiments/route-005/unpack.py "$out/$mode.tar" "$out/$mode"
+  python3 -I -B "$lab/audit7.py" "$out/$mode" "$mode"
+done
+```
+
+All trials shared one kernel, clock and administrative team. Port
+counts, identity, checkpoint and sockets survived child replacement.
+These results cover a local process restart and leave total host loss,
+different implementations operating live, arbitrary delay, packet loss
+during negotiation and long transfers under rerouting open.

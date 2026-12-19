@@ -145,7 +145,7 @@ func fiveRead(t *testing.T, dir, name string, v any, files map[string]string) []
 	return b
 }
 
-// ROUTE-005 and ROUTE-006 share the public registry, signed event format,
+// ROUTE-005 through ROUTE-007 share the public registry, signed event format,
 // Ethernet validation and application messages. Bind each report to the
 // exact exercise and its local fault flag.
 type routeTrial struct {
@@ -433,6 +433,10 @@ func (r *fiveReplay) best(at fiveEvent) (string, int, int) {
 // Check the public request commitment and both signed delivery claims.
 // Opaque ciphertext never establishes the plaintext without endpoint keys.
 func (r *fiveReplay) exchange(src, j int, when uint64, base, cost, count int) {
+	r.exchangeLane(src, j, when, base, 0, cost, count)
+}
+
+func (r *fiveReplay) exchangeLane(src, j int, when uint64, base, lane, cost, count int) {
 	t := r.t
 	msg := sha256.Sum256(append([]byte("IPvX/ROUTE-005/message\x00"), byte(src), byte(j)))
 	body := make([]byte, 208)
@@ -455,7 +459,7 @@ func (r *fiveReplay) exchange(src, j int, when uint64, base, cost, count int) {
 		}
 		path := []int{}
 		if count > 0 {
-			path = meshPath(a, base, 0)
+			path = meshPath(a, base, lane)
 		}
 		at := r.take(t, a, "choose", j, kind, path, cost, count)
 		best, price, n := r.best(at)

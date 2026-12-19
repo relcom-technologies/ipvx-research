@@ -22,7 +22,8 @@ EXPORTS = exports(PATHS) | exports(p[::-1] for p in PATHS)
 FIXTURE = {k.hex() for n in PEERS for k in (public(n).signing_key, public(n).encryption_key)}
 
 
-def identity(directory, mode, hashes, used):
+def identity(directory, mode, hashes, used, *, schema="ROUTE-006", domain=REPORT_DOMAIN,
+             failures=FAIL):
     def read(name):
         raw = bounded(directory/name, 262144)
         obj = document(raw)
@@ -32,7 +33,7 @@ def identity(directory, mode, hashes, used):
 
     setup = read("bootstrap.json")
     roster = setup["roster"]
-    check(setup == dict(schema="ROUTE-006/setup/1", mode=mode, roster=roster), "wrong setup")
+    check(setup == dict(schema=schema+"/setup/1", mode=mode, roster=roster), "wrong setup")
     state = view(roster)
     keys = {k for pair in roster for k in pair}
     check(keys.isdisjoint(used | FIXTURE), "reused key")
@@ -43,13 +44,13 @@ def identity(directory, mode, hashes, used):
         sig = row.pop("signature")
         events = row["events"]
         check(type(events) is list and 0 < len(events) <= 1024 and
-              canonical(row) == canonical(dict(schema="ROUTE-006/node/1", node=n,
-                                                restart=n in FAIL[mode], checkpoint=point,
+              canonical(row) == canonical(dict(schema=schema+"/node/1", node=n,
+                                                restart=n in failures[mode], checkpoint=point,
                                                 events=events)), "worker scope")
         value = bytes.fromhex(sig)
         check(sig == value.hex(), "signature encoding")
         try:
-            Ed25519PublicKey.from_public_bytes(state.key(n)).verify(value, REPORT_DOMAIN+canonical(row))
+            Ed25519PublicKey.from_public_bytes(state.key(n)).verify(value, domain+canonical(row))
         except InvalidSignature:
             raise ValueError("invalid log signature") from None
         rows[n] = row
@@ -57,7 +58,7 @@ def identity(directory, mode, hashes, used):
     return state, rows
 
 
-def lifecycle(rows, mode):
+def lifecycle(rows, mode, *, failures=FAIL, select=None):
     boots, down, requests, receipts = {}, {}, {}, {}
     tx, rx, arrival, discarded = {}, {}, [], {}
     order = defaultdict(list)
@@ -77,7 +78,7 @@ def lifecycle(rows, mode):
             elif op == "down":
                 check(HALT <= t <= 13_900_000, "death observation")
                 down[n] = t
-            elif op in ("tx", "rx", "drop", "reject"):
+            elif op in ("tx", "rx", "drop", "reject") or (select and op in ("hold", "prefer")):
                 peer, h = args[:2]
                 check(type(peer) is int and peer in PEER_LINKS[n] and type(h) is str and t < END,
                       "link event")
@@ -95,7 +96,11 @@ def lifecycle(rows, mode):
                     discarded[h] = op
             elif op == "choose":
                 j, kind, route, price, count = args
-                if j == 0 or (j == 2 and mode == "split"):
+                if select is not None:
+                    check((route, price, count) == select(mode, n, j), "choice mismatch")
+                    if kind == 5 and route:
+                        requests[n, j] = t
+                elif j == 0 or (j == 2 and mode == "split"):
                     check((kind, route, price, count) == (5, [], 0, 0), "unexpected emission")
                 else:
                     alt = j == 2 and mode in ("left", "right")
@@ -106,7 +111,7 @@ def lifecycle(rows, mode):
             elif op == "deliver" and args[1] == 6:
                 receipts[n, args[0]] = t
     check(tx.keys() == rx.keys() and requests.keys() == receipts.keys(), "incomplete exchange")
-    check(set(down) == set(FAIL[mode]) and set(boots) ==
+    check(set(down) == set(failures[mode]) and set(boots) ==
           {(n, 0) for n in PEERS} | {(n, 1) for n in down}, "process lifetimes")
     delays = [receipts[k]-t for k, t in sorted(requests.items())]
     check(len(delays) == (4 if mode == "split" else 6) and
@@ -120,8 +125,8 @@ def lifecycle(rows, mode):
     return boots, tx, sorted(arrival), discarded, delays
 
 
-def capture(directory, hashes, rows, mode, state):
-    boots, tx, arrivals, discarded, delays = lifecycle(rows, mode)
+def capture(directory, hashes, rows, mode, state, *, schema="ROUTE-006", failures=FAIL, select=None):
+    boots, tx, arrivals, discarded, delays = lifecycle(rows, mode, failures=failures, select=select)
     data = bounded(directory/"frames.pcap", 2 << 20)
     hashes["frames.pcap"] = sha256(data).hexdigest()
     check(data.startswith(HEADER), "PCAP format")
@@ -155,7 +160,7 @@ def capture(directory, hashes, rows, mode, state):
           all(type(t) is int and rows[n]["events"][-1][0] <= t < END+10_000_000
               for n, t in zip(PEERS, exited)), "worker time")
     octets = sum(map(len, wires.values()))
-    expected = dict(schema="ROUTE-006/supervisor/1", mode=mode, distinct_pids=42,
+    expected = dict(schema=schema+"/supervisor/1", mode=mode, distinct_pids=42,
                     ready_us=started, exit_us=exited, no_ip=True, all_carrier=True,
                     loopback_delta=[0]*6, links_removed=True, files=hashes, frames=len(wires),
                     octets=octets, c99_kinds=dict(kinds), link_deltas=deltas)

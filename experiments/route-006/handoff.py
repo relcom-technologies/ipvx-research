@@ -33,7 +33,7 @@ def archive(files):
     return output.getvalue()
 
 
-def extract(folder, case, result, task, expected, empty):
+def extract(folder, case, result, task, expected, empty, extra):
     rows = {n: document(bounded(folder/f"node-{n}.json", 262144))["events"] for n in PEERS}
     windows, sent, arrivals = {}, {}, []
     for n, events in rows.items():
@@ -67,7 +67,7 @@ def extract(folder, case, result, task, expected, empty):
     task[case+"/index.json"] = encoded(dict(roster=roster, windows=windows, frames=frames,
                                             capture_sha256=sha256(output).hexdigest()))
     summary = {k: result[k] for k in ("preboot_drops", "rate_rejections", "retries", "setup_us",
-                                     "sessions", "outage_drops", "reconnect_us")}
+                                     "sessions", "outage_drops", "reconnect_us", *extra)}
     expected["links"].append(dict(case=case, **summary))
     empty["links"].append(dict(case=case, **dict.fromkeys(summary)))
     for n in (1, 2):
@@ -79,32 +79,36 @@ def extract(folder, case, result, task, expected, empty):
                 empty["decisions"].append(dict(key, path=None, cost=None, count=None))
 
 
-def build():
-    common = document(bounded(HERE.parent/"route-003/evidence/inputs.json", 2 << 20))
+def generate(here, verify, cases, extra=()):
+    common = document(bounded(here.parent/"route-003/evidence/inputs.json", 2 << 20))
     fixed = {name: common[name] for name in ("interfaces", "edges", "connections", "profile", "utc")}
     fixed["nodes"] = [{k: row[k] for k in ("nft", "epoch", "roles", "status", "owner")}
                       for row in common["nodes"]]
-    wire = HERE.parents[1]/"docs/proposals/bcp-0.2/wire-format.json"
-    task = {"START.md": bounded(HERE/"exercise.md", 32768),
+    wire = here.parents[1]/"docs/proposals/bcp-0.2/wire-format.json"
+    task = {"START.md": bounded(here/"exercise.md", 32768),
             "registry.json": encoded(fixed), "wire-format.json": bounded(wire, 262144)}
     expected, empty = (dict(links=[], decisions=[]) for _ in range(2))
     seen, sources = set(), []
-    for case, mode in zip("ABCD", ("right", "split", "steady", "left"), strict=True):
-        folder = HERE/"evidence"/mode
-        result = audit(folder, mode, seen)
-        extract(folder, case, result, task, expected, empty)
+    for case, mode in cases:
+        folder = here/"evidence"/mode
+        result = verify(folder, mode, seen)
+        extract(folder, case, result, task, expected, empty, extra)
         sources.append(dict(case=case, mode=mode,
                             report_sha256=sha256((folder/"report.json").read_bytes()).hexdigest()))
     exercise = sha256(manifest(task)).hexdigest()
     task["answer-template.json"] = encoded(dict(empty, exercise=exercise))
     review = {"observed.json": encoded(dict(expected, exercise=exercise)),
               "sources.json": encoded(dict(sources=sources)),
-              "START.md": bounded(HERE/"review.md", 16384),
-              "compare.py": bounded(HERE/"compare.py", 16384)}
+              "START.md": bounded(here/"review.md", 16384),
+              "compare.py": bounded(here/"compare.py", 16384)}
     return archive(task), archive(review)
 
 
-if __name__ == "__main__":
+def build():
+    return generate(HERE, audit, zip("ABCD", ("right", "split", "steady", "left"), strict=True))
+
+
+def write(build):
     if len(sys.argv) != 2:
         sys.exit("usage: handoff.py NEW_OUTPUT_DIRECTORY")
     dest = Path(sys.argv[1])
@@ -114,3 +118,7 @@ if __name__ == "__main__":
         with (dest/name).open("xb") as file:
             file.write(data)
         print(sha256(data).hexdigest(), name)
+
+
+if __name__ == "__main__":
+    write(build)

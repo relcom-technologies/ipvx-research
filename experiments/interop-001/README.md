@@ -45,6 +45,12 @@ generated `exercise.zip`. Record the first submission before consulting
 the reviewer. The task covers staggered starts and fresh sessions after
 router replacement.
 
+The separate [ROUTE-007 exercise](../route-007/README.md#reproduce-offline)
+uses five further captures. Derive which neighbour initiated each
+replacement, locate crossed HELLOs and old-session rejections, and
+predict 40 route choices. Give only its `exercise.zip` to the participant.
+Keep the two exercises and their matching reviewers in separate directories.
+
 Keep the reference source, comparison tools and answers with the reviewer.
 The exercises are open book. Some historical explanations mention
 specific expected results. Independent authorship must be documented
