@@ -6,8 +6,9 @@ Can separate routers establish sessions, propagate signed advertisements,
 choose a path, age it out and recover without a controller telling them
 which peer or route to use during operation? Exercise the existing
 [BCP 0.2](../../docs/proposals/bcp-0.2/README.md) control and packet
-formats on the [42-node topology](../route-003/README.md). Keep the
-105th interface (loopback) inactive. No live registry, credentials,
+formats on the [42-node topology](../route-003/README.md). Leave the
+loopback configuration unchanged. Docker may keep that interface up.
+Require zero loopback traffic by counter differences. No live registry, credentials,
 wallets, host mounts or external network. This tests autonomous BCP
 delivery. The separate bulk stream profile still depends on local
 provisioning. No new wire format or standards decision follows.
