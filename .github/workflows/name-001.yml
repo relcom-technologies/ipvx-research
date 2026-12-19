@@ -15,6 +15,7 @@ on:
       - 'experiments/bootstrap-007/**'
       - 'experiments/bootstrap-008/**'
       - 'experiments/bootstrap-009/**'
+      - 'experiments/bootstrap-010/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -132,6 +133,22 @@ jobs:
            done
            python3 -I -S -B "$out/inputs/collect9.py" "$out/assemble9" "$out/answers9.json"
            python3 -I -S -B "$out/review/check9.py" "$out/answers9.json")
+          (cd ../bootstrap-010
+           python3 -B -m unittest discover -s . -v
+           python3 -I -B verify10.py "$out/founding" "$out/legacy" "$PWD/evidence" > "$out/review10.json"
+           cmp review.json "$out/review10.json"
+           test -z "$(gofmt -l reader10.go)"
+           go vet reader10.go
+           go build -trimpath -o "$out/reader10" reader10.go
+           python3 -I -B compare10.py "$out/reader10" > "$out/comparison10.json"
+           cmp comparison.json "$out/comparison10.json"
+           python3 -I -S -B export10.py "$out/kits10"
+           for name in inputs review; do
+             unzip -q "$out/kits10/bootstrap-010-$name.zip" -d "$out/$name-10"
+             (cd "$out/$name-10" && sha256sum -c SHA256SUMS.txt)
+           done
+           python3 -I -S -B "$out/inputs-10/collect10.py" "$out/reader10" "$out/answers10.json"
+           python3 -I -S -B "$out/review-10/check10.py" "$out/answers10.json")
       - name: Check the manual, the separate reviewer and the portable source kit
         run: |
           set -eu
