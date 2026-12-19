@@ -21,6 +21,7 @@ on:
       - 'experiments/bootstrap-013/**'
       - 'experiments/bootstrap-014/**'
       - 'experiments/bootstrap-015/**'
+      - 'experiments/bootstrap-016/**'
       - 'experiments/stack-001/network.py'
       - 'experiments/bootstrap-001/bootstrap.py'
       - 'experiments/interop-002/**'
@@ -92,6 +93,47 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  bootstrap-016-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/bootstrap-016
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../bcp/requirements.lock
+      - name: Recover signed state after process stops and compare C, Go and Python on relay rotation
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOWORK=off GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l fourth16.go fourth16_test.go)"
+          go vet fourth16.go fourth16_test.go
+          go test -count=1 fourth16.go fourth16_test.go
+          go build -trimpath -o "$out/query15" ../bootstrap-015/query15.go
+          go build -trimpath -o "$out/fourth16" fourth16.go
+          cc -std=c99 -O2 -Wall -Wextra -Wpedantic -Werror manual/reader16.c $(pkg-config --cflags --libs libcrypto) -o "$out/reader16"
+          python3 -I -B kit16.py "$out/kits" > "$out/kit.json"
+          for role in implementer reviewer; do
+              unzip -q "$out/kits/bootstrap-016-$role.zip" -d "$out/$role"
+          done
+          python3 -I -S -B "$out/implementer/collect13.py" "$out/reader16" "$out/c.json"
+          python3 -I -S -B "$out/reviewer/judge16.py" "$out/implementer" "$out/c.json" > "$out/checked.json"
+          python3 -I -S -B "$out/implementer/collect13.py" "$out/fourth16" "$out/go.json"
+          cmp "$out/c.json" "$out/go.json"
+          cmp kit.json "$out/kit.json"
+          cmp manual/first.json "$out/c.json"
+          cmp manual/checked.json "$out/checked.json"
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -v
+          python3 -I -B parity16.py "$out/fourth16"
+          python3 -I -B parity16.py "$out/reader16"
+          python3 -I -B verify16.py evidence "$out/reader16" > "$out/replay.json"
+          cmp review.json "$out/replay.json"
+          python3 -I -B repeat16.py "$out/fourth16" "$out/query15" > "$out/repeat.json"
   bootstrap-015-offline:
     runs-on: ubuntu-latest
     timeout-minutes: 5
