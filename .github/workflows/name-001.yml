@@ -65,6 +65,31 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  route-009-port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Run the public router port and review each trial after the participant exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          python3 -I -B experiments/route-009/port_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cd experiments/interop-001/goreceiver
+          export GOPROXY=off GOTOOLCHAIN=local
+          export IPVX_PORT_REVIEW="$out/review/experiments/route-009"
+          go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNinePublicPort$' . > "$out/port.log" || { cat "$out/port.log"; exit 1; }
+          cat "$out/port.log"
+          test "$(grep -c 'public trial ' "$out/port.log")" = 15
+          test "$(grep -c 'confirmed SIGKILL' "$out/port.log")" = 12
+          test "$(grep -c 'clean exit' "$out/port.log")" = 20
+          grep -q 'offline review matched 15 trials and 1260 distinct public keys' "$out/port.log"
   route-009-process:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -45,3 +45,13 @@ One operator controls the reference trials. A data replay cannot prove
 who wrote or ran a program, its internal checks, its OS process lifecycle,
 or actual performance on physical links. None of these trials substitutes
 for the independent IPvX 1.0 acceptance exercise.
+
+## First archive replay
+
+The first live and data-only trials from the checkout completed all 15
+cases. The first run using the unpacked reviewer completed node7/single
+and then the host refused to create the Go child directory for
+node7/passive due to insufficient disk space. The queue saw EOF before
+registration and refused the missing input. That run supplies no full-set
+result. Check free space and repeat all 15 cases using a dedicated
+temporary directory without changing the protocol or acceptance checks.

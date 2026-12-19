@@ -1,4 +1,4 @@
-"""Run the ROUTE-009 queue with Go transit routers over local pipes."""
+"""Run the ROUTE-009 queue with participant transit routers over local pipes."""
 from collections import Counter
 from pathlib import Path
 import sys
@@ -14,8 +14,8 @@ import test_seven_nodes as queue
 import worker
 
 
-class GoTransit:
-    """The queue supplies local time and ports. Go constructs every outgoing frame."""
+class Transit:
+    """The queue supplies local time and ports. The participant constructs every outgoing frame."""
 
     def __init__(self, n, ports):
         self.n, self.ports = n, ports
@@ -37,7 +37,7 @@ class GoTransit:
     def rx(self, peer):
         raw, _ = self.ports[peer].recvfrom(1514)
         self.log["events"].append([worker.clock(), "rx", peer, digest(raw).hex()])
-        # Omitted frames stay outside the Go process, as for Python.
+        # Omitted frames stay outside the participant, as for Python.
         if self.omit_ingress(worker.clock(), peer, raw):
             self.log["events"].append([worker.clock(), "loss", peer, digest(raw).hex()])
             return
@@ -45,20 +45,19 @@ class GoTransit:
 
     def exchange(self, op, peer, raw=b""):
         at = worker.clock()
-        send_value(dict(op=op, node=self.n, peer=peer, us=at, frame=raw.hex()))
-        response = read_value(10000)
+        response = self.respond(dict(op=op, node=self.n, peer=peer, us=at, frame=raw.hex()))
         self.complete, self.probes = response["Ready"], response["Probes"]
         disposition = response["Disposition"]
         if disposition:
             check(op == "rx" and disposition in ("prefer", "hold", "reject", "superseded")
-                  and not response["Frames"], "invalid Go disposition")
+                  and not response["Frames"], "invalid disposition")
             event = [at, disposition, peer, digest(raw).hex()]
             if disposition == "reject":
                 event.append(response["Code"])
             self.log["events"].append(event)
         for tx in response["Frames"]:
             target, wire = tx["Peer"], bytes.fromhex(tx["Frame"])
-            check(14 <= len(wire) <= 1514 and target in self.ports, "invalid Go transmission")
+            check(14 <= len(wire) <= 1514 and target in self.ports, "invalid participant transmission")
             self.log["events"].append([at, "tx", target, digest(wire).hex()])
             check(self.ports[target].send(wire) == len(wire), "short send")
 
@@ -83,16 +82,7 @@ def trace(rows, wires):
     return frames, events
 
 
-def run(mode, *, processes=False):
-    public = {int(n): pair for n, pair in read_value(1024).items()}
-    third = {3, 7, 8, 13} if processes else {3, 8}
-    check(set(public) in (third, {3, 7, 8, 19}, {3, 4, 8, 13}), "unexpected Go placement")
-
-    def halt(n, at):
-        if n in public:
-            send_value(dict(op="halt", node=n, us=at))
-            check(read_value(64) is True, "missing exit confirmation")
-
+def simulate_mixed(mode, public, announce, response, halt):
     def registrations():
         keys, roster = [], []
         for n in PEERS:
@@ -103,7 +93,7 @@ def run(mode, *, processes=False):
                 pair = worker.Ed25519PrivateKey.generate(), worker.X25519PrivateKey.generate()
                 keys.append(pair)
                 roster.append(worker.public_keys(*pair))
-        send_value(roster)
+        announce(roster)
         return keys, roster
 
     sender, _, kind, count = OMIT[mode]
@@ -112,18 +102,22 @@ def run(mode, *, processes=False):
 
     ingress = fixture(fault, Router)
 
-    class GoFixture(GoTransit, ingress):
-        pass
+    class Participant(Transit, ingress):
+        respond = staticmethod(response)
 
     class Mixed(ingress):
         def __new__(cls, n, keys, ports, config, journal):
             if n in public:
-                check(keys is None, "unexpected Go private key")
-                return GoFixture(n, ports)
+                check(keys is None, "unexpected participant private key")
+                return Participant(n, ports)
             return super().__new__(cls)
 
     with patch.object(queue, "identities", registrations):
-        state, rows, wires = queue.simulate(mode, router=Mixed, on_halt=halt if processes else None)
+        return queue.simulate(mode, router=Mixed, on_halt=halt)
+
+
+def assess(mode, state, rows, wires, reference=Router):
+    sender, _, kind, count = OMIT[mode]
     check(verify(state, rows, wires) == (6 if mode == "cross" else 4), "incomplete replay")
     events = [e for row in rows.values() for e in row["events"]]
     check(sum(e[1] == "loss" for e in events) == count, "scheduled loss count")
@@ -135,11 +129,29 @@ def run(mode, *, processes=False):
             received = Counter(e[2] for e in local if e[1] == "deliver" and e[3] == k)
             check(received == Counter([1, 2, 3]), "missing delivery or receipt")
     # Recreate the ingress fixture because it counts down omitted frames.
-    _, baseline, original = queue.simulate(mode, router=fixture(fault, Router))
+    _, baseline, original = queue.simulate(mode, router=fixture(f"{sender},{kind},{count}", reference))
     observed = trace(rows, wires)
-    check(observed == trace(baseline, original), "mixed queue differs from Python reference")
-    send_value(dict(done=True, frames=len(wires), events=len(observed[1]),
-                    trace=digest(canonical(observed)).hex()))
+    check(canonical(observed) == canonical(trace(baseline, original)), "mixed queue differs from Python reference")
+    return dict(done=True, frames=len(wires), events=len(observed[1]),
+                trace=digest(canonical(observed)).hex())
+
+
+def run(mode, *, processes=False):
+    public = {int(n): pair for n, pair in read_value(1024).items()}
+    third = {3, 7, 8, 13} if processes else {3, 8}
+    check(set(public) in (third, {3, 7, 8, 19}, {3, 4, 8, 13}), "unexpected Go placement")
+
+    def halt(n, at):
+        if n in public:
+            send_value(dict(op="halt", node=n, us=at))
+            check(read_value(64) is True, "missing exit confirmation")
+
+    def respond(event):
+        send_value(event)
+        return read_value(10000)
+
+    trial = simulate_mixed(mode, public, send_value, respond, halt if processes else None)
+    send_value(assess(mode, *trial))
 
 
 if __name__ == "__main__":

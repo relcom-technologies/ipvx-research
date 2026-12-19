@@ -26,9 +26,14 @@ func TestRouteNineMixedSession(t *testing.T) {
 
 func ninePeer(t *testing.T, script string, args ...string) (func(any), func(any), func()) {
 	t.Helper()
+	return ninePortPeer(t, "../../route-009/"+script, args...)
+}
+
+func ninePortPeer(t *testing.T, script string, args ...string) (func(any), func(any), func()) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	t.Cleanup(cancel)
-	cmd := exec.CommandContext(ctx, "python3", append([]string{"-I", "-B", "../../route-009/" + script}, args...)...)
+	cmd := exec.CommandContext(ctx, "python3", append([]string{"-I", "-B", script}, args...)...)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

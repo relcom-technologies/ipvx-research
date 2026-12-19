@@ -503,6 +503,11 @@ without changing the status of an earlier experiment.
    pending-attempt rule matched all 2,662 operations on the host and three
    emulated CPUs. The [Go slot](../experiments/interop-001/goreceiver/routeattempt/attempt.go)
    used in the routing model produced the same device answer byte for byte.
+   The [public router port](../experiments/route-009/README.md#public-router-port-v1)
+   accepts one or two independently supplied transit routers. It separates
+   the specification and sample registry from the local queue and data-only
+   review. Project Go routers completed all 15 trials. A separate replay
+   matched 560 readiness and discovery observations across 90 exchanges.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

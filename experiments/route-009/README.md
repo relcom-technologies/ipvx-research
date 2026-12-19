@@ -279,6 +279,74 @@ This tests termination of idle processes with working local storage.
 It does not test a power cut during a write, an untrusted host, physical
 port timing, arbitrary packet order or an independent supplier's code.
 
+## Public router port v1
+
+The [participation task](port-exercise.md) specifies how another author
+can supply router 7, router 13 or both to the same 42-device queue. The
+[procedure](port-method.md) was fixed at
+`ab3e39132435515b4758c022b09dd9247ec5b6b7` before the first run. This
+interface uses local JSON lines for testing. The frames on the simulated
+links still follow BCP 0.2. The public port exchanges registrations,
+events, frames and readiness decisions. It does not expose Go counters
+or require the participant to use the project's internal state representation.
+
+From the checkout root with the BCP dependencies active, use a new
+directory distinct from the pending-slot exercise below.
+
+```sh
+lab=experiments/route-009
+out=$(mktemp -d)
+python3 -I -B "$lab/port_kit.py" "$out/material"
+python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+export IPVX_PORT_REVIEW="$out/review/experiments/route-009"
+(cd experiments/interop-001/goreceiver && GOPROXY=off GOTOOLCHAIN=local go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNinePublicPort$' .)
+```
+
+Give the developer only `exercise.zip` before the first revision. It
+contains the procedure, registry, wire layout, parameters, public
+checkpoint example and inventory. The example uses the public
+ROUTE-008 cross roster. A separate Node.js calculation using only these
+inputs reproduced its 80 bytes. This checks the example's encoding.
+
+The [reviewer instructions](port-review.md) cover the second archive.
+Its [queue and data reader](router_port.py) never start submitted code.
+After freezing a first revision the participant connects its own controller
+to the queue locally. The reviewer takes data files only. The command above
+exercises this boundary with [our Go controller](../interop-001/goreceiver/route_nine_port_test.go).
+It uses the trusted queue from the extracted reviewer. Each child is a
+project Go process. All other nodes are Python. The queue checks the
+application contents while the endpoint keys are live. After all workers
+exit, another invocation reviews the 15 public files, including frame
+signatures, session evidence, recorded decisions, route choices and
+delivery metadata. The controller compares all resulting summaries and file digests
+with the live observations. The reviewer checks that all 1,260 public
+keys are distinct across the whole set.
+
+### Observations on 2026-12-19
+
+| Assigned nodes | Trials | Status observations | Verified process replacements | Clean final exits | Completed exchanges |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7 | 5 | 144 | 3 | 5 | 30 |
+| 13 | 5 | 136 | 3 | 5 | 30 |
+| 7 and 13 | 5 | 280 | 6 | 10 | 30 |
+| One full set | 15 | 560 | 12 | 20 | 90 |
+
+The [per-trial results](port-results.json) retain the sample count and
+SHA-256 of compact JSON readiness records in queue order. Each record
+contains node, simulated microseconds, operation, peer, readiness and
+sorted probes. The observer excludes omitted input and halt commands.
+The 16,356 frames and 35,163 events matched the [reference traces](mixed-results.json).
+The first unpacked run stopped when the host could not allocate a
+temporary directory. A complete repeat with a dedicated temporary
+directory matched the checkout. The final archive also passed the
+whole-set review. The suite checks reject incomplete inputs, duplicate
+frames, inconsistent assignments, changed readiness and reused public keys.
+
+These OS exit counts come from our local controller. An external
+participant's acknowledgement and evidence file cannot establish OS
+process death, authorship, internal validation or a live physical link.
+The next independent measurement needs an outside implementation.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)
