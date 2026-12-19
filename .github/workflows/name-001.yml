@@ -65,6 +65,28 @@ jobs:
       - run: test -z "$(gofmt -l *.go cmd/provision/*.go)"
       - run: GOPROXY=off go vet ./...
       - run: GOPROXY=off go test -v ./...
+  route-009-late:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Deliver outstanding replies after the next attempt on both transit placements
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          export GOPROXY=off GOTOOLCHAIN=local
+          (cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -v -run '^TestRouteNineLateReply$' .)
+          python3 -I -B experiments/route-009/late_trials.py "$out/late"
+          python3 -I -B experiments/route-009/late_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          python3 -I -B "$out/review/experiments/route-009/late_review.py" --placement "$out/late/javascript-7" > "$out/review.json"
   route-009-js:
     runs-on: ubuntu-latest
     timeout-minutes: 8

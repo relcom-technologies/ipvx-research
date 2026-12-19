@@ -277,6 +277,14 @@ func (a *nineRouter) step(event nineEvent) (result nineResult) {
 		result.Disposition, result.Code = "reject", auth
 		return
 	}
+	if (f.kind == 2 || f.kind == 3) && !p.attempt.Matches(f.kind, nineBinding(f)) {
+		if code := a.obsoleteReply(peer, f); code != "" {
+			result.Disposition, result.Code = "reject", code
+		} else {
+			result.Disposition = "superseded"
+		}
+		return
+	}
 	action, code := a.admit(peer, raw)
 	if code != "" && (f.kind == 2 || f.kind == 3) {
 		result.Disposition, result.Code = "reject", code

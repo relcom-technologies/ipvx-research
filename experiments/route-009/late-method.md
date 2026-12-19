@@ -92,3 +92,13 @@ policy before reporting the diagnostic. A mismatched attempt must
 never reach installation. Keep the entire ordinary validation path for
 matching input and the original behaviour for all other profiles. Test
 that an invalid signature still fails authentication.
+
+## Signature check control
+
+The first negative replay test expected a direct BCP refusal on the late
+receive in cross. It failed because replay visits node 7 (the sender)
+first. Its outgoing CONFIRM check already refused the changed signature.
+The replay wrapper reported the underlying AUTH_FAILED as an unexpected
+refusal. Check both errors on that path. Add passive with node 7 as the
+receiver to exercise authentication at the delayed arrival itself. Expect
+a direct AUTH_FAILED there. Leave the verification logic unchanged.

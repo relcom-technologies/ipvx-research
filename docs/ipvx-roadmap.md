@@ -512,6 +512,11 @@ without changing the status of an earlier experiment.
    built from the task alone passed the same 15 trials. In ten more trials
    Go and JavaScript exchanged signed frames as neighbours in both placements,
    completing 60 exchanges. The author and reviewer shared one operator.
+   The separate [delayed reply experiment](../experiments/route-009/README.md#delayed-challenge-and-confirm)
+   delivered a previous CHALLENGE or CONFIRM during a retry, after recovery
+   or between transfers. All 36 trials kept the second attempt's session
+   for transit after recovery. The first Go runs exposed a difference
+   in refusal reporting. One operator and simulated timing limit this result.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

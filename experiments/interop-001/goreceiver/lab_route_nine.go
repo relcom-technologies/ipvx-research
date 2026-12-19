@@ -53,6 +53,34 @@ func (a *nineLinks) probe(peer int) meta {
 	return m
 }
 
+func nineBinding(f *frame) id {
+	if f.kind == 2 {
+		return id(f.b[80:])
+	}
+	return f.session
+}
+
+// Diagnose a nonmatching reply without granting it any admission. A
+// signature failure must never be reported as a superseded attempt.
+func (a *nineLinks) obsoleteReply(peer int, f *frame) string {
+	if code := a.view.authenticateHandshake(f); code != "" {
+		return code
+	}
+	signer := id(f.b)
+	if f.kind == 2 {
+		signer = id(f.b[32:])
+	}
+	if signer != nft(uint64(peer)) {
+		return auth
+	}
+	if code := a.view.valid(f, 0); code != "" {
+		return code
+	}
+	// admission checks registry policy only. It never installs state.
+	_, code := a.view.admission(f)
+	return code
+}
+
 // Use only the transcript of this ingress. Never carry the verifier's
 // borrowed references across an event, a port switch or a restart.
 func (a *nineLinks) admit(peer int, raw []byte) (string, string) {
@@ -91,10 +119,7 @@ func (a *nineLinks) handshake(peer int, f *frame) (meta, string) {
 		}
 		return m, ""
 	}
-	binding := f.session
-	if f.kind == 2 {
-		binding = id(f.b[80:])
-	}
+	binding := nineBinding(f)
 	if !p.attempt.Matches(f.kind, binding) {
 		return nil, "superseded"
 	}

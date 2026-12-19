@@ -456,6 +456,101 @@ from the controller. An outside implementation should use the
 python3 -I -B experiments/route-009/author_trial.py review-first first-trials.zip
 ```
 
+## Delayed CHALLENGE and CONFIRM
+
+The [delay experiment](late-method.md) measures arrival after another
+attempt starts. The public five-schedule exercise retains its original
+omissions. The [separate queue](late_queue.py) moves one scheduled
+delivery to a later time and preserves its frame bytes, ports and queue
+sequence. Both participants receive their normal timer and input events.
+The controller does not manufacture an extra frame or discard a response.
+
+### Initial mismatch and correction
+
+In four first trials the normal traffic used the second attempt's session
+after a late reply. When Go was the recipient it reported `AUTH_FAILED`
+for either type of genuine older response. JavaScript and Python reported
+`superseded`. We kept the initial evidence digests and recorded a
+[revised hypothesis](late-method.md#first-observation-and-revised-hypothesis)
+before changing the Go receiver.
+
+The [Go lab router](../interop-001/goreceiver/lab_route_nine.go) now
+checks the signature, link and identity, clock, registry and policy before
+classifying a nonmatching attempt. Only the matching path can install
+a session and it still performs the full ordinary checks. Eight [Go
+controls](../interop-001/goreceiver/route_nine_late_test.go) cover both
+reply types, a pending or installed successor, and valid or invalid
+signatures. They check port state, receive floors, counts, readiness,
+probes and the one-credit charge. Invalid signatures still fail.
+
+### Measurements on 2026-12-19
+
+Use three restart patterns (single, passive, cross), two types of delayed
+reply and three arrival phases. Each of the resulting 18 schedules runs
+with JavaScript at 7 and Go at 13, then with the assignments reversed.
+The remaining 40 nodes use Python. The queue delivers the first reply
+once, within its five-second lifetime. The second HELLO leaves after
+3.2 seconds. All times are simulated.
+
+| Arrival of the earlier reply | Trials | Superseded | Completed exchanges |
+| --- | ---: | ---: | ---: |
+| While waiting for the second reply | 12 | 12 | 72 |
+| After the short return on the second session | 12 | 12 | 72 |
+| Between two post-restart exchanges | 12 | 12 | 72 |
+| Total | 36 | 36 | 216 |
+
+The [results](late-results.json) retain the normalized histories and
+original file digests. The 36 recordings had 39,210 transmitted frames,
+84,336 events, 2,070 readiness samples and 3,024 distinct public keys.
+The local controller observed 48 forced process replacements and 72
+clean final exits. A fresh repetition matched all normalized results.
+
+The [reviewer](late_review.py) validates the earlier reply at its actual
+arrival on a disposable BCP state copy. It charges the ordinary input
+budget and keeps the selected attempt and session on the main replay.
+The second attempt supplied the session on the short return and on
+all four subsequent DATA and RECEIPT transfers across the link per
+trial. Both ends agreed on each affected link at completion. In the 12
+forwarding cases, traffic in both directions used the same session before
+and after the delayed input. The reviewer also compares every normalized
+event and frame with a new Python run. The two original Go refusals fail
+this test on disposition, even though they preserved the session.
+
+These are results from one operator using local processes and modeled
+links. They cover one delayed frame per trial. They cannot establish
+correctness under arbitrary delays, repeated reordering, concurrent
+topology changes or sustained loss.
+
+### Reproduction and external participation
+
+With Python 3.13 and the locked BCP environment, Node.js 22, Go 1.26 and
+a Unix host, run the following from the repository root.
+
+```sh
+lab=experiments/route-009
+out=$(mktemp -d)
+export GOTOOLCHAIN=local GOPROXY=off
+python3 -I -B "$lab/late_trials.py" "$out/runs"
+python3 -I -B "$lab/late_kit.py" "$out/packages"
+```
+
+The [developer task](late-exercise.md) adds DELAY.md to the clarified
+exercise. Supply only exercise.zip until the first implementation is
+frozen. The [trusted reviewer](late-review.md) adds the delay queue,
+the reader and the fixed results to review.zip. Test a new pair of
+routers in one placement with the following command after extracting
+the trusted reviewer. Only the 18 data files are needed from a participant.
+
+```sh
+python3 -I -B experiments/route-009/late_review.py --placement /path/to/one-placement
+```
+
+The report must cover 108 exchanges, 18 superseded replies and 1,512
+distinct public keys. OS exits need an independent controller record.
+For the original project recordings supplied separately to the operator,
+use `late_review.py /path/to/both-placements --recorded` to also require
+the exact 36 original digests. Fresh trials must use fresh keys.
+
 ## Device exercise and C99 interface
 
 Give another team only `exercise.zip`. Its [standalone instructions](device-exercise.md)
