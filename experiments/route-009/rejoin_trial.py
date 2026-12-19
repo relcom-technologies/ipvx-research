@@ -13,14 +13,13 @@ from mixed_pair import check, close_process, receive, send
 from path_trial import PROFILE, Workers, canonical, digest, path, payload, placement, register_once, wiring
 from rejoin_kit import package
 from rejoin_review import SCHEMA, recording
-from rejoin_series import cases, label, series
+from rejoin_series import KINDS, cases, label, series
 
 
-def trial(i, j, mode, timing, rotation, task, binary, wasm, controller, dest, seen):
+def trial(i, j, mode, timing, kinds, task, binary, wasm, controller, dest, seen):
     ports = wiring(i, j)
     n = 1+(i+j) % 2
     target = path(3, i, n)[4 if mode == "data" else 3]
-    kinds = placement(i, j, rotation)
     with Workers(kinds, task, binary, wasm, ports=ports) as routers, ExitStack() as stack:
         queue = subprocess.Popen([sys.executable, "-IB", controller, str(i), str(j), mode, timing, dest],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -74,7 +73,7 @@ def trial(i, j, mode, timing, rotation, task, binary, wasm, controller, dest, se
                 available=event["available"], restarted=routers.kinds[target], clean=clean)
 
 
-def run(task, wasm, out):
+def run(task, wasm, out, singles=False):
     image = digest(wasm.read_bytes()).hex()
     check(image == "558f3dd872b75892f32f740766a906190d0ae0113fd44bc3b16ccac5576c9d1a", "image")
     out.mkdir(mode=0o700)
@@ -86,20 +85,35 @@ def run(task, wasm, out):
         binary = Path(work)/"router.test"
         subprocess.run(["go", "test", "-tags", "stacklab", "-c", "-o", binary, "."],
                        cwd=HERE.parent/"interop-001/goreceiver", check=True, timeout=160)
-        for rotation in range(3):
+        for variant in (KINDS if singles else range(3)):
+            rotation = None if singles else variant
+            folder = out/variant if singles else out
+            if singles:
+                folder.mkdir(mode=0o700)
+                rows = {}
             for args in cases():
                 key = label(rotation, *args)
-                print("starting", key, flush=True)
-                dest = out/(key+".json")
-                row = trial(*args, rotation, task, binary, wasm, controller, dest, seen)
-                print("observed", key, canonical(row).decode("ascii"), flush=True)
+                kinds = [variant]*4 if singles else placement(*args[:2], rotation)
+                print("starting", variant, key, flush=True)
+                dest = folder/(key+".json")
+                row = trial(*args, kinds, task, binary, wasm, controller, dest, seen)
+                print("observed", variant, key, canonical(row).decode("ascii"), flush=True)
                 rows[key] = row
+            if singles:
+                with (out/(variant+".json")).open("xb") as f:
+                    f.write(canonical(rows)+b"\n")
+                # The public reader receives only 48 recordings, exactly as
+                # it would when the controller belongs to a third party.
+                print("verified supplier", variant, canonical(series(folder, False)).decode("ascii"), flush=True)
     check(len(seen) == 12096 and digest(wasm.read_bytes()).hex() == image, "series keys or image")
-    with (out/"measured.json").open("xb") as f:
-        f.write(canonical(dict(module_sha256=image, trials=rows))+b"\n")
-    print("verified rejoin", canonical(series(out)).decode("ascii"), flush=True)
+    if not singles:
+        with (out/"measured.json").open("xb") as f:
+            f.write(canonical(dict(module_sha256=image, trials=rows))+b"\n")
+        print("verified rejoin", canonical(series(out)).decode("ascii"), flush=True)
 
 
 if __name__ == "__main__":
-    check(len(sys.argv) == 4, "usage: rejoin_trial.py TASK LOCAL_ROUTER.wasm NEW_DIRECTORY")
-    run(Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2]).resolve(strict=True), Path(sys.argv[3]))
+    check(len(sys.argv) == 4 or (len(sys.argv) == 5 and sys.argv[4] == "singles"),
+          "usage: rejoin_trial.py TASK LOCAL_ROUTER.wasm NEW_DIRECTORY [singles]")
+    run(Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2]).resolve(strict=True),
+        Path(sys.argv[3]), len(sys.argv) == 5)

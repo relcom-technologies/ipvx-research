@@ -43,3 +43,18 @@ the rotation and a hyphen, include measured.json and use
 `python3 -IB experiments/route-009/rejoin_series.py project ../records`.
 This mode also compares local declarations across the three series.
 It does not replace checking those outcomes at the actual endpoints.
+
+For the full local comparison use the three mixed rotations in one
+directory and three ordinary supplier directories named wasm, js and
+go under a second directory. The latter also contains the project's
+own declarations in wasm.json, js.json and go.json, outside each
+supplier folder. This is separate from checking another team's data.
+
+```sh
+python3 -IB experiments/route-009/rejoin_series.py compare ../mixed ../singles
+```
+
+The comparison requires distinct public keys across all 288 trials.
+Each set of 48 must match on the normalized signed history and
+declared application and control results. Omit private test material
+and do not add a supplier executable to these directories.

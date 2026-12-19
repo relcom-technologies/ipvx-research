@@ -52,11 +52,13 @@ directory. All times below are microseconds on the original clock.
   CONFIRM, then verify the peer's signed one-node ROUTE on the new
   session with sequence 1 and a two-second lifetime. Consume each
   short return locally. Keep `Ready` false until both provisional
-  links have received valid returns.
+  links have received valid returns. Report both peers in `Probes`
+  through the first CONFIRM. After the first short return report
+  only the other peer. After the second report an empty list.
 
 ## Follow traffic after recovery
 
-The queue endpoints use the experimental FreshReturn selector.
+The origin of the main object uses the experimental FreshReturn selector.
 Routers continue applying the same forwarding rules. The queue
 supplies all timers, incoming frames and route announcements.
 
@@ -75,7 +77,8 @@ The final object has exactly ten fields, `done`, `mode`, `timing`,
 `frames`, `exchanges`, `duplicates`, `size`, `content`, `evidence`
 and `available`. Require `done` to be true and check the mode and
 timing. The main object has 12 blocks of 208 bytes. Its byte count
-and SHA-256 are `size` and `content`. The two reverse blocks are separate. The boolean
+and SHA-256 are `size` and `content`. The two reverse blocks are
+separate. The boolean
 `available` reports whether the primary was available at 6500001.
 Check `evidence` against SHA-256 of the exact recording including
 the final LF.
@@ -84,11 +87,13 @@ all four live routers while ready and idle.
 
 Keep first outcomes, failures and local process observations as in
 `PATHS.md`. Give the reviewer only unchanged recordings and their
-digests. From the separate review package root, check one file at
-a time.
+digests. Name the files `PRIMARY-BACKUP-MODE-TIMING.json` in a
+separate directory with exactly 48 files. Keep checksums elsewhere.
+From the separate review package root check one file and the series.
 
 ```sh
 python3 -IB experiments/route-009/rejoin_review.py FILE
+python3 -IB experiments/route-009/rejoin_series.py supplier ../records
 ```
 
 Public replay checks signed frames, session changes, paths actually
