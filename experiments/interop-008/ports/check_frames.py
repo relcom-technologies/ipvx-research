@@ -37,9 +37,10 @@ class Trace:
         self.frames = self.octets = 0
         self.deadlines = [GRANT, GRANT]
 
-    def group(self, lane, side, at, first, position, plain):
+    def group(self, lane, side, at, first, position, plain, hops=7):
         """One issued record, captured once per edge in the direction of travel."""
         path = self.paths[lane]
+        require(type(hops) is int and 1 <= hops <= 7, "group length")
         require(0 <= at < self.deadlines[lane], "grant")
         nodes = path["nodes"][::-1] if side else path["nodes"]
         keys = path["reverse"][::-1] if side else path["forward"]
@@ -47,7 +48,7 @@ class Trace:
         seq = self.sequences[lane][side]
         count = min(8, (TOTAL-first+CHUNK-1)//CHUNK)
         sealed = None
-        for hop in range(7):
+        for hop in range(hops):
             size = 138 + len(plain)
             sec, usec = divmod(at, 1_000_000)
             require(self.raw.read(16) == PACKET.pack(sec, usec, size, size), "PCAP packet")
@@ -71,11 +72,11 @@ class Trace:
                 require(sealed == frame[78:-32], "payload changed in transit")
             self.frames += 1
             self.octets += size
+        return frame
 
 
-def audit(raw, source, fault, label):
+def replay(trace, source, fault):
     require((source, fault) in CASES, "unknown scenario")
-    trace = Trace(raw, source, label)
     data = payload(source)
     digest = sha256(data).digest()
     for lane, now, first in schedule(fault):
@@ -91,7 +92,11 @@ def audit(raw, source, fault, label):
     counts = [sum(pair[i] for pair in trace.sequences) for i in range(2)]
     require(counts == ([41, 5] if fault == "prefix7" else [34, 6]), "record counts")
     return dict(data=counts[0], acks=counts[1], edges=trace.frames, octets=trace.octets,
-                sha256=digest.hex(), pcap_sha256=sha256(raw).hexdigest())
+                sha256=digest.hex(), pcap_sha256=sha256(trace.raw.getvalue()).hexdigest())
+
+
+def audit(raw, source, fault, label):
+    return replay(Trace(raw, source, label), source, fault)
 
 
 def unique(pairs):
@@ -100,7 +105,7 @@ def unique(pairs):
     return row
 
 
-def check(directory):
+def check_results(directory, read_case):
     with (directory/"results.json").open("rb") as stream:
         manifest = stream.read(16385)
     require(len(manifest) <= 16384, "manifest size")
@@ -113,14 +118,18 @@ def check(directory):
         ids.add(label)
         pcap = directory/f"{source}-{fault}.pcap"
         with pcap.open("rb") as stream:
-            observed = audit(stream.read(500_000), source, fault, label)
+            observed = read_case(stream.read(500_000), source, fault, label)
         # These fields come from the supervisor and cannot be inferred from PCAP.
-        expected = dict(sender=source, fault=fault, label=label.hex(), trace=observed,
-                        file_sha256=observed["sha256"], accepted_acks=5,
-                        compared_bytes=8960 if fault == "prefix7" else 1)
+        expected = dict(sender=source, fault=fault, label=label.hex(),
+                        file_sha256=observed["trace"]["sha256"], accepted_acks=5,
+                        compared_bytes=8960 if fault == "prefix7" else 1, **observed)
         require(json.dumps(row, sort_keys=True) == json.dumps(expected, sort_keys=True),
                 "inconsistent report or field types")
     return sum(row["trace"]["edges"] for row in index)
+
+
+def check(directory):
+    return check_results(directory, lambda *args: dict(trace=audit(*args)))
 
 
 if __name__ == "__main__":

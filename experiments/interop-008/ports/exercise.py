@@ -79,11 +79,12 @@ def worker(go, directory, source, sending, setup):
 
 
 class Pair:
-    def __init__(self, tools, directory, source, label, resources, wrong_digest=False, hop=None):
+    def __init__(self, tools, directory, source, label, resources, wrong_digest=False, hop=None,
+                 outage=None):
         go, library = tools
         paths, keys = fixtures(source, label)
         self.paths = paths
-        self.transit = resources.enter_context(Transit(library, TOTAL, paths, hop=hop))
+        self.transit = resources.enter_context(Transit(library, TOTAL, paths, hop=hop, outage=outage))
         self.tx_dir, self.rx_dir = (Path(directory)/name for name in ("tx", "rx"))
         for path in (self.tx_dir, self.rx_dir):
             path.mkdir(mode=0o700)

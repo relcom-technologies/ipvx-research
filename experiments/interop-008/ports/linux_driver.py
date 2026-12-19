@@ -39,7 +39,7 @@ def receive(sock, a, b):
     return raw
 
 
-def worker(index, reply, fds):
+def worker(mode, index, reply, fds):
     drop()
     require(0 <= index < len(CASES) and len(fds) == 56 and len(set(fds)) == 56,
             "inherited ports")
@@ -73,13 +73,17 @@ def worker(index, reply, fds):
 
         sockets = [*ports.values(), *taps.values()]
         fabric.quiet(sockets)
-        row = trial(TOOLS, source, fault, OUTPUT, hop=hop)
+        if mode == "outage":
+            from outage import trial as run_trial
+        else:
+            run_trial = trial
+        row = run_trial(TOOLS, source, fault, OUTPUT, hop=hop)
         fabric.quiet(sockets)
         message = json.dumps([row, tapped.hexdigest()]).encode()
         require(len(message) <= 4096 and pipe.write(message) == len(message), "trial summary")
 
 
-def execute(index):
+def execute(mode, index):
     with ExitStack() as ports:
         fds = []
         for edge in EDGES * 2:
@@ -90,7 +94,7 @@ def execute(index):
         reader, writer = os.pipe()
         with os.fdopen(reader, "rb") as summary:
             ports.enter_context(os.fdopen(writer, "wb"))
-            cmd = [sys.executable, "-I", "-B", str(HERE/"linux_driver.py"), "--worker",
+            cmd = [sys.executable, "-I", "-B", str(HERE/"linux_driver.py"), mode, "--worker",
                    str(index), str(writer), *map(str, fds)]
             with subprocess.Popen(cmd, pass_fds=(writer, *fds), env={}, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.DEVNULL) as child:
@@ -152,7 +156,7 @@ def store(name, value):
               file=stream)
 
 
-def supervise():
+def supervise(mode):
     start = us()
     require(len(EDGES) == len(set(EDGES)) == 28 and set(EDGES) <= set(PAIRS), "port map")
     require(not OUTPUT.exists() and not OUTPUT.is_symlink(), "existing output")
@@ -163,7 +167,7 @@ def supervise():
         before = snapshot()
         for index, (source, fault) in enumerate(CASES):
             began = us()
-            row, digest = execute(index)
+            row, digest = execute(mode, index)
             require((row["sender"], row["fault"]) == (source, fault), "unexpected trial")
             fabric.verify_links()
             after = snapshot()
@@ -174,20 +178,26 @@ def supervise():
             before = after
         require(snapshot() == before, "extra traffic")
     store("results.json", rows)
-    frames = check(OUTPUT)
+    if mode == "outage":
+        from check_outage import check as verify
+        schema, totals = "INTEROP-008/outage/1", (1190, 1_446_662)
+    else:
+        verify, schema, totals = check, "INTEROP-008/veth/1", (1204, 1_457_778)
+    frames = verify(OUTPUT)
     octets = sum(t["octets"] for t in trials)
-    require((frames, octets) == (1204, 1_457_778), "incomplete capture set")
+    require((frames, octets) == totals, "incomplete capture set")
     elapsed = us()-start
     require(0 < elapsed <= 100_000_000, "lab budget")
-    store("links.json", dict(schema="INTEROP-008/veth/1", peer_sha256=peer, relay_sha256=relay,
+    store("links.json", dict(schema=schema, peer_sha256=peer, relay_sha256=relay,
                              no_ip=True, all_carrier=True, links_removed=True, elapsed_us=elapsed,
                              frames=frames, octets=octets, trials=trials))
 
 
 if __name__ == "__main__":
     require(sys.platform == "linux" and Path.cwd() == Path("/tmp"), "Linux lab required")
-    if len(sys.argv) == 1:
-        supervise()
+    require(len(sys.argv) >= 2 and sys.argv[1] in ("boundary", "outage"), "unknown experiment")
+    if len(sys.argv) == 2:
+        supervise(sys.argv[1])
     else:
-        require(len(sys.argv) == 60 and sys.argv[1] == "--worker", "invalid worker arguments")
-        worker(int(sys.argv[2]), int(sys.argv[3]), list(map(int, sys.argv[4:])))
+        require(len(sys.argv) == 61 and sys.argv[2] == "--worker", "invalid worker arguments")
+        worker(sys.argv[1], int(sys.argv[3]), int(sys.argv[4]), list(map(int, sys.argv[5:])))

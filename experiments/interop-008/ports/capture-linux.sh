@@ -2,9 +2,11 @@
 # A private, disposable Linux lab. No host paths or external network.
 set -euo pipefail
 set -C
-[[ $# == 2 && "$1" =~ ^sha256:[0-9a-f]{64}$ && -d "$2" ]] || exit 2
+[[ ( $# == 2 || $# == 3 ) && "$1" =~ ^sha256:[0-9a-f]{64}$ && -d "$2" ]] || exit 2
 image=$1
 out=$2
+mode=${3-boundary}
+[[ "$mode" == boundary || "$mode" == outage ]] || exit 2
 for file in peer relay.so; do
   [[ -f "$out/$file" && ! -L "$out/$file" ]] || exit 2
 done
@@ -15,6 +17,7 @@ COPYFILE_DISABLE=1 tar -cf - \
  experiments/route-001/select_path.py experiments/route-003/{topology,mesh,fabric}.py \
  experiments/stream-003/endpoint.py experiments/interop-007/binding.py \
  experiments/interop-008/ports/{linux_driver,fixture,exercise,peer,transit,check_frames}.py \
+ experiments/interop-008/ports/{outage,outage_relay,check_links,check_outage}.py \
  -C "$out" peer relay.so |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
  --cap-add=NET_ADMIN --cap-add=NET_RAW --security-opt no-new-privileges \
@@ -27,7 +30,7 @@ tar xf -
 cp peer relay.so /opt/stream/
 chmod 500 /opt/stream/peer /opt/stream/relay.so
 rv=0
-timeout -k 2 100 /opt/lab/bin/python -I -B experiments/interop-008/ports/linux_driver.py >&2 || rv=$?
+timeout -k 2 100 /opt/lab/bin/python -I -B experiments/interop-008/ports/linux_driver.py "$1" >&2 || rv=$?
 if test -d output; then
   cd output
   set --
@@ -36,4 +39,4 @@ if test -d output; then
   done
   if test "$#" -gt 0; then tar cf - "$@"; fi
 fi
-exit "$rv"' > "$out/transfer.tar"
+exit "$rv"' lab "$mode" > "$out/transfer.tar"

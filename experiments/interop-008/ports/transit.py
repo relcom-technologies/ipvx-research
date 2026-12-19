@@ -31,9 +31,10 @@ def build_library(directory: Path) -> Path:
 class Transit:
     """One experiment. Only directed link keys are provisioned to the relays."""
 
-    def __init__(self, library_path, total, paths, hop=None):
+    def __init__(self, library_path, total, paths, hop=None, outage=None):
         self._setup = library_path, total, paths
         self._hop = hop
+        self._outage = outage
         self._resources = ExitStack()
         self._lanes = {}
 
@@ -60,8 +61,10 @@ class Transit:
                 for i in range(1, 7):
                     # Ordered from the DATA source. ACK travels toward index 0.
                     keys = forward[i-1] + forward[i] + reverse[i] + reverse[i-1]
-                    relay = handles.enter_context(Relay(library, lane, i, total, path["nodes"],
-                                                        path["context"], keys))
+                    factory = (self._outage if self._outage is not None and
+                               lane == 0 and path["nodes"][i] == 7 else Relay)
+                    relay = handles.enter_context(factory(library, lane, i, total, path["nodes"],
+                                                          path["context"], keys))
                     relay.grant(0, path["until"])
                     relays.append(relay)
                 lanes[lane] = handles, relays, tuple(path["nodes"])

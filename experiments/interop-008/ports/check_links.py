@@ -46,7 +46,7 @@ def counters(actual, expected, name):
 
 
 def compare_capture(raw, row):
-    """Count from Ethernet source, destination and packet size after check_frames.check."""
+    """Count from Ethernet source, destination and packet size after authenticated replay."""
     # Columns are TX packets, TX bytes, RX packets, RX bytes, TX drops and RX drops.
     expected = {name: [0]*6 for name in interfaces()}
     pos = len(PCAP)
@@ -82,15 +82,15 @@ def totals(row, frames, octets):
             "elapsed time")
 
 
-def check(directory):
-    verified = check_frames.check(directory)
+def reconcile(directory, schema):
+    """Compare interface deltas with the captures already checked for this experiment."""
     results = document(bounded(directory/"results.json", 16_384))
     lines = bounded(directory/"attempts.jsonl", 4_096).split(b"\n")
     require(len(lines) == len(CASES)+1 and lines[-1] == b"", "attempt count or final LF")
     report = document(bounded(directory/"links.json", 65_536))
     fields(report, "schema peer_sha256 relay_sha256 no_ip all_carrier links_removed "
                    "elapsed_us frames octets trials")
-    require(report["schema"] == "INTEROP-008/veth/1", "link schema")
+    require(report["schema"] == schema, "link schema")
     for key in ("peer_sha256", "relay_sha256"):
         require(type(report[key]) is str and re.fullmatch("[0-9a-f]{64}", report[key]), key)
     # These are supervisor statements. Captures alone cannot prove isolation or cleanup.
@@ -113,6 +113,12 @@ def check(directory):
         elapsed += trial["elapsed_us"]
     totals(report, frames, octets)
     require(elapsed <= report["elapsed_us"], "trials exceed total elapsed time")
+    return frames, octets
+
+
+def check(directory):
+    verified = check_frames.check(directory)
+    frames, octets = reconcile(directory, "INTEROP-008/veth/1")
     require(verified == frames == 1_204 and octets == 1_457_778, "planned traffic")
     return frames, octets
 
