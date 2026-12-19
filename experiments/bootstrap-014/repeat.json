@@ -1,0 +1,251 @@
+{
+  "distinct_keys": 48,
+  "distinct_payload_ids": 1232,
+  "distinct_sessions": 32,
+  "reference_sha256": "b283b0831378085459cdb14081a5bcf1985e89022b47e19db44a1c44b7368b24",
+  "repeat": {
+    "data_probes": 608,
+    "independent_operators": false,
+    "late_sends": 18,
+    "outcomes": {
+      "POLICY_DENIED": 158,
+      "SENT": 402,
+      "UNAVAILABLE": 48
+    },
+    "paths": [
+      {
+        "certificate_to_dispatch_ns": 17542,
+        "certificate_to_install_ns": 2109792,
+        "certificate_to_receipt_ns": 56667,
+        "certificate_to_refusal_ns": 44473875,
+        "certificate_to_verified_ns": 2109792,
+        "control_octets": 939,
+        "late_offsets_ns": [],
+        "max_probe_lag_ns": 17693458,
+        "mode": "full",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 25,
+          "SENT": 51
+        },
+        "pause_ns": 0,
+        "relay": 3,
+        "request_to_certificate_ns": 307989708,
+        "request_to_refusal_ns": 352463583,
+        "reverse_blocked": 0,
+        "source": 1,
+        "verified_to_refusal_ns": 42364083
+      },
+      {
+        "certificate_to_dispatch_ns": 705066042,
+        "certificate_to_install_ns": 709872542,
+        "certificate_to_receipt_ns": 705170542,
+        "certificate_to_refusal_ns": 750074500,
+        "certificate_to_verified_ns": 709872542,
+        "control_octets": 939,
+        "late_offsets_ns": [
+          44604958,
+          145101833,
+          249269083,
+          349545375,
+          449768583,
+          550530792,
+          642902417
+        ],
+        "max_probe_lag_ns": 17603875,
+        "mode": "wait",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 58
+        },
+        "pause_ns": 0,
+        "relay": 3,
+        "request_to_certificate_ns": 307989708,
+        "request_to_refusal_ns": 1058064208,
+        "reverse_blocked": 0,
+        "source": 1,
+        "verified_to_refusal_ns": 40201958
+      },
+      {
+        "certificate_to_dispatch_ns": 29250,
+        "certificate_to_install_ns": 709362375,
+        "certificate_to_receipt_ns": 60375,
+        "certificate_to_refusal_ns": 43922500,
+        "certificate_to_verified_ns": 1136667,
+        "control_octets": 1697,
+        "late_offsets_ns": [],
+        "max_probe_lag_ns": 17624625,
+        "mode": "push",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 44,
+          "UNAVAILABLE": 14
+        },
+        "pause_ns": 708225708,
+        "relay": 3,
+        "request_to_certificate_ns": 307989708,
+        "request_to_refusal_ns": 351912208,
+        "reverse_blocked": 7,
+        "source": 1,
+        "verified_to_refusal_ns": 42785833
+      },
+      {
+        "certificate_to_dispatch_ns": 205056792,
+        "certificate_to_install_ns": 709386042,
+        "certificate_to_receipt_ns": 205114667,
+        "certificate_to_refusal_ns": 247219000,
+        "certificate_to_verified_ns": 207135625,
+        "control_octets": 1318,
+        "late_offsets_ns": [
+          44617833,
+          142659542
+        ],
+        "max_probe_lag_ns": 17692250,
+        "mode": "retry",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 48,
+          "UNAVAILABLE": 10
+        },
+        "pause_ns": 502250417,
+        "relay": 3,
+        "request_to_certificate_ns": 307989708,
+        "request_to_refusal_ns": 555208708,
+        "reverse_blocked": 5,
+        "source": 1,
+        "verified_to_refusal_ns": 40083375
+      },
+      {
+        "certificate_to_dispatch_ns": 30417,
+        "certificate_to_install_ns": 2119834,
+        "certificate_to_receipt_ns": 81584,
+        "certificate_to_refusal_ns": 42733042,
+        "certificate_to_verified_ns": 2119834,
+        "control_octets": 939,
+        "late_offsets_ns": [],
+        "max_probe_lag_ns": 16028000,
+        "mode": "full",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 25,
+          "SENT": 51
+        },
+        "pause_ns": 0,
+        "relay": 4,
+        "request_to_certificate_ns": 312097000,
+        "request_to_refusal_ns": 354830042,
+        "reverse_blocked": 0,
+        "source": 2,
+        "verified_to_refusal_ns": 40613208
+      },
+      {
+        "certificate_to_dispatch_ns": 705156792,
+        "certificate_to_install_ns": 711374834,
+        "certificate_to_receipt_ns": 705270792,
+        "certificate_to_refusal_ns": 752167792,
+        "certificate_to_verified_ns": 711374834,
+        "control_octets": 939,
+        "late_offsets_ns": [
+          43873792,
+          147436959,
+          246455417,
+          342680459,
+          443234875,
+          547927084,
+          650037667
+        ],
+        "max_probe_lag_ns": 19003458,
+        "mode": "wait",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 58
+        },
+        "pause_ns": 0,
+        "relay": 4,
+        "request_to_certificate_ns": 312097000,
+        "request_to_refusal_ns": 1064264792,
+        "reverse_blocked": 0,
+        "source": 2,
+        "verified_to_refusal_ns": 40792958
+      },
+      {
+        "certificate_to_dispatch_ns": 20375,
+        "certificate_to_install_ns": 711103792,
+        "certificate_to_receipt_ns": 56542,
+        "certificate_to_refusal_ns": 41724834,
+        "certificate_to_verified_ns": 950917,
+        "control_octets": 1697,
+        "late_offsets_ns": [],
+        "max_probe_lag_ns": 16391875,
+        "mode": "push",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 44,
+          "UNAVAILABLE": 14
+        },
+        "pause_ns": 710152875,
+        "relay": 4,
+        "request_to_certificate_ns": 312097000,
+        "request_to_refusal_ns": 353821834,
+        "reverse_blocked": 7,
+        "source": 2,
+        "verified_to_refusal_ns": 40773917
+      },
+      {
+        "certificate_to_dispatch_ns": 204439292,
+        "certificate_to_install_ns": 711023875,
+        "certificate_to_receipt_ns": 204491667,
+        "certificate_to_refusal_ns": 244703084,
+        "certificate_to_verified_ns": 206025000,
+        "control_octets": 1318,
+        "late_offsets_ns": [
+          44483250,
+          144103709
+        ],
+        "max_probe_lag_ns": 16313000,
+        "mode": "retry",
+        "observations": 76,
+        "outcomes": {
+          "POLICY_DENIED": 18,
+          "SENT": 48,
+          "UNAVAILABLE": 10
+        },
+        "pause_ns": 504998875,
+        "relay": 4,
+        "request_to_certificate_ns": 312097000,
+        "request_to_refusal_ns": 556800084,
+        "reverse_blocked": 5,
+        "source": 2,
+        "verified_to_refusal_ns": 38678084
+      }
+    ],
+    "physical_links": false,
+    "profiles": [
+      "2969f51c9fdddf9e6720dee3fd42bc6915f84010c4b95a932e7688ac078142c8",
+      "9f629ce62988ca1b3b40e8af190323d13fd29716b5d0d19c2ae460b6b92a19a5"
+    ],
+    "public_replay_attests_time": false,
+    "public_replay_decrypts": false,
+    "reverse_blocked": 24,
+    "sha256": {
+      "1-full.json": "d57881cf4505941abaf8d61d7c600360244218bb78e34c03969bbc6f60242745",
+      "1-push.json": "6f2e2621d448ce21181a8c0bea8080e4120db13852ecbecef33b510eaaa73637",
+      "1-retry.json": "f6dfef30bda7d12ff1f47030386d4f6ce9dd9f3342d18b4bd74f9b23f12c9cb1",
+      "1-wait.json": "de14f7707a4d156ac836e4dfb182bb966e514fb9ddc4fd33ae259cc4dfc63482",
+      "2-full.json": "d30e39aadc2c1192b4add66dc8bdfda07c4c83be0e3f64f3d080990048a2ee10",
+      "2-push.json": "d4e48c85ec50d630da6502a8e3a3f81e129d581a0526f9ba8b89334f9ffcad69",
+      "2-retry.json": "0f85b328d2c19123d733a8dc3689fe9988f64f6b0ba6a6a57fa75945747464bd",
+      "2-wait.json": "66a4560fe193b2d56932c4c70cf57418c7ab3f574982cf952afc2ff9a37a4017",
+      "chain-1.json": "9620060e8132cb4ca1c497098bff645b7025c16d9e9f20d1a13bc3433c29860e",
+      "chain-2.json": "61719c3fe7e96297d80f41928f2f255fb86998e6a78782387c155346f33b0e56"
+    },
+    "withdrawn_sends_after_verification": 0
+  },
+  "repeated_invariants": true,
+  "retained_repeat_frames": false
+}
