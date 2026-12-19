@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "425fe6054dc1fe49",
-      "source": "286 событий по HX-0286; авторы, основания, проверки и ограничения.",
+      "id": "db1c068409a8a145",
+      "source": "287 событий по HX-0287; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "7f74743a8fb9835f",
-      "source": "539.3 КиБ · 12 файлов",
+      "id": "c56ebfcdeffd68cd",
+      "source": "540.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "4a5e71129ee0f55d",
-      "source": "HX-0286 · Передача файла продолжилась после отключения модельной площадки",
+      "id": "2565e32a31b35ed2",
+      "source": "HX-0287 · Восемь узлов проверили продление запасного пути каждый у себя",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "bccc851a29846128",
-      "source": "Во всех четырёх опытах между Python и Go получатель сохранил 43 520 байт без искажений. На модели из 42 узлов отключили все связи с 20 узлами одной площадки. После потери итогового подтверждения в обоих направлениях потребовалось продлить разрешение на запасной путь.",
+      "id": "fc43e01d771506c9",
+      "source": "Во всех шести опытах получатель уже записал 43 520 байт, когда пропало итоговое подтверждение. После полного обмена Python и Go повторили только последние 2 560 байт. При потере запроса разрешение не продлил никто, при потере ответа его продлили четыре узла из восьми. В обоих случаях отправитель остановился без повтора.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,119 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "34dfe8dc5dcf543e",
-      "source": "Связали выбор двух путей с чтением файла, проверкой двух ответов и таймерами сторон. Повторная проверка охватила 1 308 служебных и 1 218 транспортных кадров. Восстановили совместимость вызова с тестом STREAM-010 и повторно сверили записи без нового прогона передачи.",
+      "id": "f8b2b6e4e80fe249",
+      "source": "Запрос отправляет сам отправитель. Проверили подписи и полноту исходящих записей при восстановлении, исправили разницу в одну микросекунду во времени отправки. Повторно сверили 1 920 кадров открытия, 58 отправок для продления и 1 638 пересылок данных и подтверждений. Прошли 260 тестов Python и 20 тестов Go.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6b599dce49ecbef5",
+      "source": "experiments/stream-015/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "76bf415e22d30ec2",
+      "source": "experiments/stream-015/profile.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "90b8085aaf7f397c",
+      "source": "experiments/stream-015/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "96d2d7244e7ba1f1",
+      "source": "experiments/stream-015/build.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4c3cdb82bfec857a",
+      "source": "experiments/stream-015/renewal.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8e32f88ed76c59ac",
+      "source": "experiments/stream-015/node15.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ad04ab440fa98a39",
+      "source": "experiments/stream-015/run15.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "74d58be60e26000f",
+      "source": "experiments/stream-015/verify15.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f12162aa67a88b8c",
+      "source": "experiments/stream-015/audit_delivery.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "89fcd39af8fed099",
+      "source": "experiments/stream-015/audit_waves.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9f39bfedf31cd4f8",
+      "source": "experiments/stream-015/test_restore.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "74da6fcde5a5c784",
+      "source": "experiments/stream-015/test_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c97f2d14895d2f43",
+      "source": "experiments/stream-015/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8ac0ad0f8b33dc4d",
+      "source": "experiments/interop-008/ports/peer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7fb4732427ed98e6",
+      "source": "experiments/interop-008/ports/peer.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "19bbd2c042ef8771",
+      "source": "План 89b688561cd6c27ef1222213d0bc76780b18c372, код f1e9f173f765b75ebfb3186a4d4c6c5b72030b13, результаты ff512f2d7be41dff98e18a8f001d6f64c3fcfaf9. Общий запуск на одном компьютере с моделью реестра. Смена состояния реестра в ходе продления, независимые операторы и NET-001-L остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4a5e71129ee0f55d",
+      "source": "HX-0286 · Передача файла продолжилась после отключения модельной площадки",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "bccc851a29846128",
+      "source": "Во всех четырёх опытах между Python и Go получатель сохранил 43 520 байт без искажений. На модели из 42 узлов отключили все связи с 20 узлами одной площадки. После потери итогового подтверждения в обоих направлениях потребовалось продлить разрешение на запасной путь.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "34dfe8dc5dcf543e",
+      "source": "Связали выбор двух путей с чтением файла, проверкой двух ответов и таймерами сторон. Повторная проверка охватила 1 308 служебных и 1 218 транспортных кадров. Восстановили совместимость вызова с тестом STREAM-010 и повторно сверили записи без нового прогона передачи.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9eea7177c4978400",
@@ -5042,29 +5147,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "8ac0ad0f8b33dc4d",
-      "source": "experiments/interop-008/ports/peer.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "7fb4732427ed98e6",
-      "source": "experiments/interop-008/ports/peer.go",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f9f25085b701791f",
       "source": "План b111091953387c963272de1042aa3205e5f3633d, код 6c1adfd40fcce15316b6d7ca879b50629bdb5c8a, результаты 4f41b0684392111f2a1fda7c02791f2f141c1c28. Один оператор и один компьютер. Состояние реестра задано в модели. Реальные площадки, автономное продление разрешений и NET-001-L остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ba441cd29bfe688d",
