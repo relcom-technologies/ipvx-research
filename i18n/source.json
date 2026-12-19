@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "7de7f11827a5475b",
-      "source": "280 событий по HX-0280; авторы, основания, проверки и ограничения.",
+      "id": "5755930ffef6dca0",
+      "source": "281 событий по HX-0281; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ef3359884c3086f0",
-      "source": "530.1 КиБ · 12 файлов",
+      "id": "812e18d37cc85128",
+      "source": "532.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "29ecd4553de751ab",
-      "source": "HX-0280 · Проверка продления разрешений IXO3 после подписанного изменения",
+      "id": "a2ba060e6f74eb57",
+      "source": "HX-0281 · Отзыв права передачи на двух путях IXO3 и открытые записи для разработчиков",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "af2bf0177bc772a9",
-      "source": "В шести опытах с 42 логическими узлами все 12 прежних разрешений перестали действовать до истечения срока. Сохранение обоих прав позволило выдать четыре новых разрешения. При отзыве права передавать данные или подтверждения контроллер отказал во всех восьми попытках продления на двух путях.",
+      "id": "f917b997e2fcacbb",
+      "source": "В 24 опытах на виртуальных линиях Ethernet все 14 рабочих процессов отклонили прежнее разрешение. В восьми опытах после продления файл дошёл целиком. При 16 отзывах узел отказался переслать очередь через 4,920–7,606 мс от начала местного подписания. Когда задерживали подтверждение, у получателя было на 10 240 байт больше, чем подтвердил отправитель.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,84 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "31a82e45e5f49be8",
-      "source": "Связали разрешение с номером подписанного решения и проверили новое состояние до обновления узлов. Тест выявил повторное принятие истёкшего разрешения после перевода часов на одну микросекунду назад. Исправили проверку времени. Прошли девять тестов. При повторном запуске все шесть записей совпали побайтно.",
+      "id": "2f7ab08f16c76658",
+      "source": "Сравнили одинаковые очереди при сохранении и отзыве прав до истечения срока. Сверили 8 576 управляющих и 5 180 рабочих кадров. В комплект разработчика включили шесть записей STREAM-007 без готовых ответов. Из них восстановили четыре коротких файла и по 33 280 разных байт двух больших файлов. Девять оценок остались прежними.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "063651862cffa80f",
+      "source": "experiments/stream-010/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0ac3759f4c1bf9c2",
+      "source": "experiments/stream-010/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "91d6a40037be1502",
+      "source": "experiments/stream-010/summary.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ed0ceb80e240ceef",
+      "source": "experiments/stream-010/test_queued_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "af980d33d31314f4",
+      "source": "experiments/stream-007/replay.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2921b1fee88da344",
+      "source": "experiments/stream-007/evidence/inputs.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c05b0a9e48c8a1e",
+      "source": "experiments/interop-001/export_inputs.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "035f5d439a8a7866",
+      "source": "Запуск 4e5c405a0fb6c4a86a7ad8c20720a224d4a80ee6, записи 75574e26983b94489a53a8bd638da289aa55159e, комплект 99d7b078f6a63610e8179ddc40d75a33d48e1b54. Один оператор и модель реестра. Доставку решения до освобождения очереди задавал сценарий. Одновременную отправку, пропуск уведомлений и задержку реестра ещё не проверяли.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "d0f6462d162bdcad",
+      "source": "До запуска пересобрали отсутствующий образ. В общей проверке совпали имена двух тестовых файлов. После переименования прошли 258 тестов Python, включая 13 тестов STREAM-010. Отдельно прошли четыре проверки Go под Linux. Агенты одной команды не представляют независимых производителей.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "29ecd4553de751ab",
+      "source": "HX-0280 · Проверка продления разрешений IXO3 после подписанного изменения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "af2bf0177bc772a9",
+      "source": "В шести опытах с 42 логическими узлами все 12 прежних разрешений перестали действовать до истечения срока. Сохранение обоих прав позволило выдать четыре новых разрешения. При отзыве права передавать данные или подтверждения контроллер отказал во всех восьми попытках продления на двух путях.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "31a82e45e5f49be8",
+      "source": "Связали разрешение с номером подписанного решения и проверили новое состояние до обновления узлов. Тест выявил повторное принятие истёкшего разрешения после перевода часов на одну микросекунду назад. Исправили проверку времени. Прошли девять тестов. При повторном запуске все шесть записей совпали побайтно.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "8222a318d9d5013d",
@@ -5022,19 +5092,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "8cc0c43715b9248f",
       "source": "Запуск 580cd550343381218c42841e9fb7addc0f4cbda2. Один контроллер, модель реестра в памяти и условные часы. Передачу решения работающим узлам, остановку кадров в очереди и задержку реального реестра ещё не измеряли.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "d5709dcbe1971181",
@@ -5649,11 +5709,6 @@
     {
       "id": "4b7dedda1d49cd5e",
       "source": "experiments/interop-008/test_client.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "9c05b0a9e48c8a1e",
-      "source": "experiments/interop-001/export_inputs.py",
       "context": "history.html:text:ul/li/a"
     },
     {
