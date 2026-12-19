@@ -548,6 +548,15 @@ without changing the status of an earlier experiment.
    requests and receipts across two outer session changes while
    preserving the central session. The original and repeated series
    completed 3,456 exchanges in 36 trials on a single simulated path.
+   In [the two-path experiment](../experiments/route-009/README.md#four-routers-on-two-disjoint-paths),
+   the same guest build ran at all 24 eligible two-port positions.
+   Across 324 trials with 36 disjoint path pairs, 216 process stops
+   led to 216 confirmed retries. All 1,664-byte objects matched.
+   The [next block](../experiments/route-009/README.md#return-after-the-timer)
+   experienced a second loss in six timer-only trials. A candidate
+   policy continued over the backup in six matched trials. A further
+   six returned to the original path after a transient omission and
+   new signed announcements. The policy remains experimental.
    Physical and independently authored implementations remain open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port and relay checks from

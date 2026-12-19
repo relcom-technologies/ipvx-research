@@ -220,3 +220,28 @@ delivery digests and process outcomes. Preserve distinct package
 identities if dependencies differ. Recheck all stored public records
 after extraction. Do not treat a newer advertisement as a guarantee
 against another loss.
+
+## Final reproduction on 2026-12-19
+
+At `d2499542301b3a6544124daae5c52f7066e2e60d` all 53 local tests
+passed. The [branch packages](README.md#repeat-the-two-path-exercise)
+were unpacked in a fresh directory. Their reader verified all 324
+two-path recordings together, refused the 24 changed copies and
+checked all 18 continuations.
+
+The same code was tested with the other draft at
+`71412d6bf2b7e23814b778a9c80b2d49034f2eab` in a temporary combined
+tree `de5bc3b386eb4456722563bc7e83b3413e85c1fd`. The exercise archive
+was byte-identical. The combined queue and reader included the other
+version of ROUTE-001. Their SHA-256 values were
+`2e8090979100ea7537b5430efa9954172b941afa96f691288560f1fbac05c4d0`
+and `ff60afb57dcb41831c2a228cc996cde121728a56ae4fb3bf0d41e570383b55c1`
+respectively.
+
+Each of the three fresh series in this tree completed 972 exchanges
+and matched the original normalized comparison
+`b3fcd1d79e867eaebfc3d6be3703e830d953842941c42bcc1034d0d1f0d71b5f`.
+The 18 fresh continuations matched the recorded comparison
+`3597ccc8610f1f6e36e93ded0687312ac91c2f0d86234132c9af541b5988cbe6`.
+The same operator ran both builds on one computer. These repetitions
+are excluded from the initial counts.

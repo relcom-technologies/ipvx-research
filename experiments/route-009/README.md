@@ -1588,6 +1588,134 @@ Renewal is a fixture input. This exercise preserves central frame
 order and does not measure loss, failover, arbitrary reordering,
 physical hardware or independent implementations.
 
+## Four routers on two disjoint paths
+
+Can the same router build take a position on either path? Can an
+endpoint finish its object if a relay stops after a send? The new
+[procedure](placement-method.md) enumerates eligible positions from
+the public registry and separates the initial trial from two changes
+of implementation. One [guest build](placement_build.sh) derives a
+table for all 24 two-port nodes from the fixed signed-task policy.
+The [generator](placement_source.py) checks the three earlier source
+hashes and the six placement expressions before creating a temporary
+translation unit. The original active guest still serves its earlier
+exercise. The [Node.js host](router-js/placements.mjs) derives its
+ports from the registry. Go receives wiring at startup.
+
+Use twelve seven-hop paths in six primary and six backup positions.
+Each of the [36 disjoint pairs](placements.json) shares only the
+endpoints. Four routers run in separate processes, two on each path.
+The queue runs the other eight relays and both endpoints. All 42
+registrations contribute to the checkpoint. Each trial uses new
+test keys. Wire format, controller clocks and local registry policy
+are the same across the three implementations.
+
+### Observations on 2026-12-19
+
+For each path pair run three cases, then rotate WebAssembly, JavaScript
+and Go so every position sees every implementation on the same inputs.
+The [first series](path-first.json) and [rotations](path-rotations.json)
+agree across 324 trials. Every path pair and assignment completed the
+1,664-byte object, verified every block and checked all receipts.
+The table reports totals per case across all three assignments.
+
+| Case | Trials | Completed logical exchanges | SIGKILL exits | Duplicate DATA deliveries | Repeat application writes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No outage | 108 | 972 | 0 | 0 | 0 |
+| Missed DATA | 108 | 972 | 108 | 0 | 0 |
+| Missed RECEIPT | 108 | 972 | 108 | 108 | 0 |
+
+Each trial includes one exchange in the opposite direction and
+eight blocks from the selected origin. After a stop both endpoint
+links stayed up. The one-second receipt deadline triggered a single
+retry using the [existing flow](../route-004/retry.py). The queue
+provides no failure indication to the selector. Each endpoint checks
+its local journal. The [controller](path_trial.py) observed 216 forced
+exits and 1,080 clean exits. The [public reader](path_review.py)
+checked 65,124 sends, including the final signature on each omitted
+delivery. The [series comparison](path_verify.py) checked 27,216
+distinct public keys. It refused 24 modified recording copies.
+
+### Return after the timer
+
+In the two rotations the sender still chose the backup one microsecond
+before the end of the two-second hold. At the exact deadline it chose
+the original path in all 144 stop cases, while the relay was still
+down. These were local selections only. The original announcement
+remained eligible in the five-second cache.
+
+The [continuation](return_trial.py) then actually sent the next block
+on two path pairs in opposite directions and all three rotations.
+The [18 results](return-first.json) cover 186 additional completed
+exchanges. Each column below describes six trials.
+
+| Observation | Timer only | Wait for a newer announcement | Transient loss and refresh |
+| --- | --- | --- | --- |
+| First missing delivery | Stopped process | Stopped process | One queue omission |
+| First send after hold | Original path, omitted again | Backup, delivered | Backup, delivered |
+| Next action | Retry on backup after one second | No retry | New announcement, then next block on primary |
+| Choice after the original routes expired | No route | No route | Primary |
+
+The [candidate](fresh_return.py) keeps the minimum hold. If normal
+selection would reuse the failed path, require an admitted route on
+that session with the same node sequence and edges. Its destination
+must have signed a strictly later issue time than on its successful
+backup receipt. Otherwise use ordinary disjoint selection. The
+filter can delay reuse when times are coarse or clocks change. A
+newer signed timestamp cannot prove bidirectional reachability.
+ROUTE-004 and the wire protocol are unchanged. This is a local
+experiment, outside the supplier assignment and pending review.
+
+### Repeat the two-path exercise
+
+First give the supplier only the [exercise](path-exercise.md). After
+the supplier freezes source and build instructions, use the separate
+[queue and review tools](path-tools.md). The reader consumes data
+without launching a participant. Never execute submitted code.
+Keep the first results and local exit records. The project examples
+below use trusted local builds with the [compiler setup](portable-example.md#preparation),
+Python 3.13 and the locked BCP environment, Go 1.26 and Node.js 22.
+Start at the repository root.
+
+```sh
+set -eu
+umask 077
+ulimit -c 0
+out=$(mktemp -d)
+lab=experiments/route-009
+export GOPROXY=off GOTOOLCHAIN=local
+python3 -IB "$lab/path_kit.py" "$out/kit"
+python3 -ISB -m zipfile -e "$out/kit/exercise.zip" "$out/task"
+python3 -ISB -m zipfile -e "$out/kit/review.zip" "$out/reader"
+python3 -IB "$lab/check_inventory.py" "$PWD" "$out/task" "$lab/placements.json"
+python3 -IB "$lab/checked_kit.py" "$out/material"
+python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+for r in 0 1 2; do
+  python3 -IB "$lab/path_trial.py" "$out/task" "$out/guest/router.wasm" "$out/trials-$r" "$r"
+  python3 -IB "$out/reader/$lab/path_verify.py" "$r" "$out/trials-$r"
+done
+python3 -IB "$lab/return_trial.py" "$out/task" "$out/guest/router.wasm" "$out/after"
+python3 -IB "$out/reader/$lab/return_verify.py" repeat "$out/after"
+```
+
+[Kit generator](path_kit.py) at `d2499542301b3a6544124daae5c52f7066e2e60d`.
+Keep the source revision with the SHA-256 values because the tools
+include the ROUTE-001 selector from their checkout.
+
+| Archive | SHA-256 |
+| --- | --- |
+| exercise.zip | `cd7f120f4b0784cfb8b97280e1f5cc7bc23513c561851b4b9848d59eeda588e2` |
+| queue.zip | `723a3bf1c66061159e2d46707c48893dc55ca869844062e20f51fde7443fab99` |
+| review.zip | `aeaa89acda86767827a6678f9239c3996a5b2fff6071be24f9c9cb4cbe7bd970` |
+
+The previous transit exercise retains its original bytes. Its tools now
+share channel, packet and replay helpers with this experiment. Use the
+earlier pinned revision for the original queue and reviewer hashes.
+Both exercises use synthetic clocks and one operator. Neither establishes
+physical convergence time, independent implementation, a live registry,
+multi-site operation or completion of the 1.0 acceptance transfer.
+
 ## Draft history
 
 The [attributed draft record](draft-history.jsonl) preserves the original
