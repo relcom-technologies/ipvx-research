@@ -168,6 +168,17 @@ the full 939-byte record without a reverse refusal. A cache miss required
 both frames. The controller scheduled fallback. Receiver-driven recovery,
 changes to the evidence and independently observed delivery remain open.
 
+[BOOTSTRAP-015](../experiments/bootstrap-015/README.md) replaced that
+scheduled fallback with a signed request for a specific checkpoint.
+In 912 local probes across two deployments a relay with no cached support
+installed the record after one request, or two when the first request
+or reply was withheld. With no provider it stopped after three attempts
+and remained closed in both directions. Thirty-six affected frames
+went out during issuance, none after issue in the recorded run.
+The query costs 115 bytes. Without loss the short form saves bytes only
+above 50% cache hits. Reboot recovery, a changing target and key or name
+changes during retrieval still require separate evidence.
+
 [STACK-010](../experiments/stack-010/README.md) used locally provisioned
 roots through enrollment, name verification, routing and withdrawal.
 With the same four device keys but different founding witnesses, eight
@@ -759,6 +770,9 @@ without changing the status of an earlier experiment.
    The [IXN4 exercise](../experiments/bootstrap-014/README.md#manufacturer-exercise)
    adds authentication of a checkpoint notice. Internal C, Go and Python
    readers agreed on 56 cases. A notice cannot grant permission.
+   The [IXQ5 exercise](../experiments/bootstrap-015/README.md#exercise-for-a-manufacturer)
+   covers the return request for missing state. Three internal readers
+   agreed on 48 examples. Attempt budgets belong to the calling process.
    Test with all Relcom services unreachable. Document the remaining trust
    assumptions, resource requirements and partition behaviour.
 4. Published implementation and redistribution terms, a process for changes,
