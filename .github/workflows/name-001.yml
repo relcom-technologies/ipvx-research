@@ -30,6 +30,7 @@ on:
       - 'experiments/stream-003/**'
       - 'experiments/stream-004/**'
       - 'experiments/stream-005/**'
+      - 'experiments/stream-006/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
       - 'experiments/compact-004/**'
@@ -88,6 +89,15 @@ jobs:
           go test -count=1 .
           go vet .
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet .
+      - name: Verify the experimental file opening in Python and Go
+        working-directory: experiments/stream-006
+        run: |
+          set -eu
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l *.go)"
+          go vet opening.go opening_test.go
+          go test -count=1 opening.go opening_test.go
+          python3 -B -m unittest -v
       - name: Compare both file receivers with the public INTEROP-008 histories
         working-directory: experiments/interop-008
         run: |

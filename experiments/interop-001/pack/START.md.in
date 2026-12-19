@@ -205,6 +205,11 @@ with the ingress time of each frame. Check the alternate grant and
 reconcile the captures with the [Linux counters](experiments/interop-008/ports/clock/links.json).
 Keep these observations separate from the scored sender histories.
 
+For the optional [IXO3 opening](experiments/stream-006/opening.md), use
+the [public example](experiments/stream-006/example.json). Check both
+receipts, return the common manifest and reject a swapped context pair.
+Record this separately from the nine scores.
+
 For [STACK-012](experiments/stack-012/README.md) build a local relay.
 Count bytes actually emitted after a conflict, including packets
 prepared before the conflict. Keep this outside the five scores.

@@ -565,7 +565,19 @@ class PublicInputs(unittest.TestCase):
         self.assertEqual(blob, package(self.sha, self.read, self.raw))
         with ZipFile(BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(set(z.namelist())), 242)
+            self.assertEqual(len(set(z.namelist())), 244)
+            opening = "experiments/stream-006/"
+            self.assertEqual({name for name in z.namelist() if name.startswith(opening)},
+                             {opening+"opening.md", opening+"example.json"})
+            example = json.loads(z.read(opening+"example.json"))
+            raw = b"".join(bytes.fromhex(value) for value in
+                           (example["source"], *example["opens"], *example["contexts"],
+                            *example["receipts"]))
+            self.assertEqual(len(raw), 660)
+            self.assertEqual(sha256(raw).hexdigest(),
+                             "18b746e1b15062a6b198b9d68141fbf8e684c23fbd61258be6fab393e1f68f3b")
+            self.assertEqual(example["transcript_sha256"], sha256(raw).hexdigest())
+            self.assertEqual(example["manifest"], raw[36:92].hex())
             self.assertEqual({name for name in z.namelist() if name.startswith("experiments/interop-009/")},
                              {"experiments/interop-009/sender.md", SENDER})
             self.assertEqual(sha256(z.read(SENDER)).hexdigest(), SENDER_DIGEST)

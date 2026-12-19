@@ -127,7 +127,7 @@ decisions. They cannot establish when a device physically transmits.
 The stricter replay passed all four STREAM-002, twelve STREAM-003 and
 twelve INTEROP-007 records from the original runs. The smallest margin
 before the recovery deadline was 986,317 µs in the
-[INTEROP-007 ACK case](../interop-007/evidence/b-40961-ack/node-2.json).
+INTEROP-007 case `b-40961-ack`.
 Earlier evidence lacks acceptance times for ordinary ACKs and exact
 local grant installation times. The recorded binaries remain unchanged.
 

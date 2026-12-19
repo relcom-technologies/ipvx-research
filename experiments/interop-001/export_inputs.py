@@ -30,6 +30,8 @@ CLIENT_DIGEST = "7ca410886cab0d5d5f2ad3ce4a6d0b2a19b0ea841e8add22729cb4d16801b3f
 SENDER = "experiments/interop-009/cases.json"
 SENDER_DIGEST = "04b230e0c8fec34cca57d2ac6cfdf109f06758570b6ec72760b9a5c9947931fe"
 NOTES = (
+    "experiments/stream-006/opening.md",
+    "experiments/stream-006/example.json",
     "experiments/interop-009/sender.md",
     "experiments/interop-008/client.md",
     "experiments/interop-008/ports/replay.md",
