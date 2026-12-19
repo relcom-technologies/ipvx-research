@@ -47,7 +47,7 @@ def guard():
     rows = interfaces()
     check(all("UP" not in r["flags"] and not r.get("addr_info") for r in rows.values()),
           "external address or active link")
-    check(not rows.keys().intersection(name(*p) for p in PAIRS), "existing fixture link")
+    check(rows.keys().isdisjoint(name(*p) for p in PAIRS), "existing fixture link")
 
 
 def verify_links(down=()):

@@ -79,3 +79,13 @@ byte. Fill a 64-entry cache under the control rate, try one more, then
 exercise aging and recovery. No traffic from these probes belongs to the
 captures. All keys are public fixtures. The experiment grants no live
 permissions or standards status.
+
+## Preparation failure and revised procedure
+
+On 2026-12-19 the first attempt at `f2ac0562bd0b936bafcdb9d9e791e70c60b5c1e1`
+stopped in the supervisor's isolation guard before any interface
+creation or packet. Python raised AttributeError because a dictionary
+keys view has no intersection method. There was no PCAP. Replace that
+test with the keys view's isdisjoint operation. Check both a clean and
+a colliding inventory in isolation before attempting source 1 again.
+Keep all resource limits, guards and acceptance criteria unchanged.
