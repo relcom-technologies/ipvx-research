@@ -53,11 +53,13 @@ def worker(n, config, mode, transit=False):
     return ["/opt/stream/worker"]
 
 
-def workers(lab, lanes, ports, total, checksum, stack, log, *, configure=None):
+def workers(lab, lanes, ports, total, checksum, stack, log, *, configure=None, grouped_worker=None):
+    baseline = grouped_worker is not None and log.get("mode") == "control"
     tasks = {}
     for n in sorted(set().union(*(lane["nodes"] for lane in lanes))):
         config, fds = configuration(n, lab.source, lanes, ports, total, checksum, lab.start//1000)
-        command = worker(n, config, log.get("mode"), "transit" in log)
+        command = (worker(n, config, log.get("mode"), "transit" in log)
+                   if grouped_worker is None else grouped_worker(n, config, log["mode"]))
         if configure is not None:
             configure(config)
         p = subprocess.Popen(command, pass_fds=fds, stdin=subprocess.PIPE,
@@ -100,7 +102,7 @@ def workers(lab, lanes, ports, total, checksum, stack, log, *, configure=None):
             p = tasks[n]
             status = f.readline(64)
             if n == 7:
-                check(status == b"held\n", "fault trigger")
+                check(not baseline and status == b"held\n", "fault trigger")
                 p.kill()
                 check(p.wait(timeout=2) == -signal.SIGKILL, "unexpected exit")
                 log.update(killed_us=lab.us(), killed=7, signal="SIGKILL")
@@ -113,7 +115,7 @@ def workers(lab, lanes, ports, total, checksum, stack, log, *, configure=None):
             # Final ACK has already left the receiver. No new permission
             # can be issued to a process that has completed.
             due = lab.us()+2_000_000
-    check("killed_us" in log, "no fault")
+    check(("killed_us" in log) != baseline, "unexpected relay outcome")
     for f, n in outputs.items():
         write(tasks[n], dict(ID=-1))
     for f, n in outputs.items():

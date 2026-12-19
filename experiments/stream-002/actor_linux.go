@@ -64,6 +64,7 @@ type result struct {
 	Events    map[string]uint64 `json:"events"`
 	Ports     []map[string]any  `json:"ports"`
 	Samples   []sample          `json:"samples"`
+	Groups    [][7]uint64       `json:"groups,omitempty"`
 }
 
 type actor struct {
@@ -111,7 +112,9 @@ func (a *actor) now() uint64 {
 
 func (a *actor) canResume() bool { return a.Profile == "STREAM-003" || a.Profile == "STREAM-007" }
 
-func (a *actor) fileObject() bool { return a.Profile == "STREAM-007" || a.Profile == "STREAM-010" }
+func (a *actor) fileObject() bool {
+	return a.Profile == "STREAM-007" || a.Profile == "STREAM-010" || a.Profile == "STREAM-020"
+}
 
 func (a *actor) setupObject() {
 	if a.FaultValue != nil {
@@ -131,7 +134,14 @@ func (a *actor) setupObject() {
 
 	// IXO3 supplies the actual digest only to the two endpoints. Python owns node 2.
 	demand(a.Node != 2, "unexpected Go file endpoint")
-	if a.Profile == "STREAM-010" {
+	if a.Profile == "STREAM-020" {
+		demand(a.Total == 706561 || a.Total == wireLimit, "STREAM-020 object")
+		if a.Node == 7 {
+			demand(a.Fault == "control" || a.Fault == "prefix7" || a.Fault == "ackgroup", "STREAM-020 fault")
+		} else {
+			demand(a.FaultValue == nil, "unexpected STREAM-020 fault field")
+		}
+	} else if a.Profile == "STREAM-010" {
 		demand(a.Total == 40961 && a.Fault == "", "STREAM-010 object")
 	} else {
 		demand(a.Total == 40961 || a.Total == wireLimit, "STREAM-007 worker")
@@ -175,6 +185,9 @@ func (a *actor) setup() {
 	a.setupObject()
 	a.log.Node = a.Node
 	a.log.Events = make(map[string]uint64)
+	if a.Profile == "STREAM-020" {
+		a.log.Samples = []sample{}
+	}
 	for _, l := range a.Lanes {
 		demand(l.ID >= 0 && l.ID <= 1 && a.links[l.ID] == nil && len(l.Nodes) == 8 && l.Nodes[0] == a.Source && l.Nodes[7] == 3-a.Source, "lane")
 		a.links[l.ID] = l
@@ -255,8 +268,20 @@ func (a *actor) check(l *lane) {
 // A batch comprises eight chunks or the remaining tail.
 const batch = 8 * Chunk
 
-func (a *actor) cut() uint64 { return a.Total / (2 * batch) * batch }
+func (a *actor) cut() uint64 {
+	if a.Profile == "STREAM-020" {
+		return a.Total / 2 / group20 * group20
+	}
+	return a.Total / (2 * batch) * batch
+}
 func (a *actor) sample(r Record, raw []byte) {
+	if a.Profile == "STREAM-020" {
+		if a.capture20(r.First) {
+			demand(len(a.log.Samples) < 1024, "STREAM-020 sample bound")
+			a.log.Samples = append(a.log.Samples, sample{a.now(), bytes.Clone(raw)})
+		}
+		return
+	}
 	if a.Total <= 65536 || r.First == 0 || r.First == a.cut() || r.First+batch == a.cut() || r.First+batch >= a.Total {
 		demand(len(a.log.Samples) < 100, "sample bound")
 		a.log.Samples = append(a.log.Samples, sample{a.now(), bytes.Clone(raw)})
@@ -294,6 +319,9 @@ func (a *actor) write(l *lane, p *Port, raw []byte) {
 }
 
 func (a *actor) relay() string {
+	if a.Profile == "STREAM-020" {
+		return a.relay20()
+	}
 	l := a.Lanes[0]
 	for {
 		p := a.wait(a.ports, 190000000)
@@ -332,6 +360,9 @@ func (a *actor) checkSender(l *lane, due uint64) uint64 {
 }
 
 func (a *actor) source() string {
+	if a.Profile == "STREAM-020" {
+		return a.source20()
+	}
 	l := a.links[0]
 	var page [batch]byte
 	for pos := uint64(0); pos < a.Total; {
@@ -384,6 +415,9 @@ func (a *actor) source() string {
 }
 
 func (a *actor) destination() string {
+	if a.Profile == "STREAM-020" {
+		return a.destination20()
+	}
 	if a.canResume() {
 		return a.resumable()
 	}
