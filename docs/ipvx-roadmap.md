@@ -29,6 +29,18 @@ checkpoint check failed before sync. No contract reads took place.
 The recorded code cannot distinguish which condition failed. A new
 [offline parser](../experiments/bcp02-net-001-l/preflight/checkpoint.py)
 separates the reasons for a future check. NET-001-L has no live delivery result.
+
+On 2026-12-20 the [diagnostic runner](../experiments/bcp02-net-001-l/preflight/series.py)
+was tested with synthetic sources and a simulated client. It keeps both pinned
+requests, records relative epoch order on a root mismatch and requires all four
+window closures. There was no new live read. The [offline timing trial](../experiments/bcp02-net-001-l/publication_budget.json)
+counted 12 adapter operations in eight batches for the deployment alone and 32
+in 13 batches for three nodes, four edges and two policies, plus a separate
+readiness probe in both cases. With injected delays the writer could report
+success after its six seconds had elapsed. It now rechecks time after the
+pipe writes and after the shared marker. Each node still checks at use.
+These boundaries do not predict live latency or establish a refresh schedule.
+
 The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
 tested Linux filtering and recovery with a synthetic registry. A cached
 reply despite the block is an inconclusive outcome.
