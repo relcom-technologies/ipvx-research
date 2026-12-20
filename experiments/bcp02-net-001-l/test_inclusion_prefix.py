@@ -1,8 +1,8 @@
 """Exercise the pending proof gate before every publication in a local EVM.
 
-No wallet, real transaction, network, or LC finality. The positive fixture
-models the two EVM sender addresses only in a disposable Node test process.
-The normal verifier must refuse those same artificial signatures.
+The full writer path uses two ephemeral test signers and 50-gas envelopes.
+The separate modeled fixture retains artificial senders for negative cases.
+Both use synthetic blocks, local EVM calls and offline packet delivery.
 """
 from copy import deepcopy
 from dataclasses import replace
@@ -28,6 +28,7 @@ from test_audit import NODE, repack
 from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
 from timeline import TimelineError
+from writer import RegistryWriter
 
 
 # Test process only. Keep the sender map out of the audit input and verifier.
@@ -55,9 +56,13 @@ class PrefixPublication(unittest.TestCase):
         cls.fixture = capture()
 
     def setUp(self):
-        self.data = deepcopy(self.fixture)
+        self.configure(self.fixture)
+
+    def configure(self, fixture, *, signed=False):
+        self.data = deepcopy(fixture)
+        self.signed = signed
         self.chain = replica(self.data)
-        self.args = arguments(self.data, self.chain)
+        self.args = arguments(self.data, self.chain, budget=1050 if signed else 550)
         self.delivery = None
         self.submissions, self.proved = [], []
         self.checked = self.chain.points[0]
@@ -67,12 +72,20 @@ class PrefixPublication(unittest.TestCase):
         self.review["binding"] = self.chain.binding.fingerprint
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.path = root / "public-fixture.jsonl"
-        self.slot = Decision(root, now=self.args["now"], checked=self.checked, **self.review)
-        self.addCleanup(self.slot.close)
         self.external = dict(self.review, keys=self.data["keys"], wallets=self.data["wallets"])
+        if self.signed:
+            self.now = self.args["now"]
+            self.slot = RegistryWriter(root, clock=lambda: self.now, checked=self.checked, **self.external)
+        else:
+            self.slot = Decision(root, now=self.args["now"], checked=self.checked, **self.review)
+        self.addCleanup(self.slot.close)
+        if self.signed:
+            self.record_calls(21, 3)
+            height, block, _ = self.slot.last_inclusion
+            self.args.update(setup=self.slot.setup_selection, block_number=height, block_hash=block)
         self.run_scope = RegistryRun(**self.args)
         self.lab = self.enterContext(bench(registry=self.chain, registry_run=self.run_scope))
-        if modeled:
+        if modeled and not self.signed:
             run = subprocess.run
 
             def trial(command, **options):
@@ -97,19 +110,27 @@ class PrefixPublication(unittest.TestCase):
     def milliseconds(self):
         return self.lab.tick // (SECOND // 1000)
 
-    def cut(self, index):
-        """Stop at included. No next call and no report for this stage."""
-        count = 20+index
+    def record_calls(self, count, lead):
         fee = int(self.data["fee"])
         for call in self.data["calls"][len(self.submissions):count]:
             tx, stamp = hexdata(call["hash"]), call["stamp"]
-            self.submissions.append(tx)
-            # These synthetic UTC times are also the source of the offline
-            # monotonic replay. Include submission time in the finality wait.
-            lead = self.lead_seconds if index > 2 else 3
-            self.slot.reserve(stamp-lead, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
-            self.slot.included(stamp+1, transaction=tx, receipt=hexdata(call["receipt"]),
-                               gas_used=20, gas_price=fee, status=1)
+            if self.signed:
+                self.now = stamp-lead
+                handoff = self.slot.reserve(hexdata(call["raw"]), nonce=call["nonce"])
+                self.assertEqual(handoff.transaction, tx)
+                self.submissions.append(handoff.transaction)
+                self.now = stamp+1
+                self.slot.included(encode(call["rpc"]))
+            else:
+                self.slot.reserve(stamp-lead, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
+                self.submissions.append(tx)
+                self.slot.included(stamp+1, transaction=tx, receipt=hexdata(call["receipt"]),
+                                   gas_used=20, gas_price=fee, status=1)
+
+    def cut(self, index):
+        """Stop at included. No next call and no report for this stage."""
+        count = 20+index
+        self.record_calls(count, self.lead_seconds if index > 2 else 3)
         raw = self.path.read_bytes()
         rows = check_copy(raw, self.slot.tip)
         self.assertEqual(len(rows), (43, 46, 49, 52)[index-1])
@@ -140,9 +161,11 @@ class PrefixPublication(unittest.TestCase):
 
     def accepted(self, index):
         cp = self.chain.points[index]
+        evidence = self.cut(index)
         if index > 1:
-            self.run_scope.expect(STAGES[index-1], cp.number, cp.block_hash)
-        self.run_scope.supply(**self.cut(index))
+            height, block = self.slot.last_inclusion[:2] if self.signed else (cp.number, cp.block_hash)
+            self.run_scope.expect(STAGES[index-1], height, block)
+        self.run_scope.supply(**evidence)
         return self.publish(index)
 
     def rejected(self, reason):
@@ -164,8 +187,9 @@ class PrefixPublication(unittest.TestCase):
         self.assertEqual(check_copy(self.path.read_bytes(), self.slot.tip)[-1]["event"], "included")
 
     def test_packets_across_four_audited_publications(self):
+        self.configure(capture("--writer"), signed=True)
         exercise(self, complete=True)
-        self.assertEqual(self.proved, [21, 22, 23, 24])
+        self.assertEqual(self.slot.setup_selection, self.data["selection"])
         complete = prepare(self.path.read_bytes(), tip=self.slot.tip, checked=self.checked,
                            observations=self.observations, submissions=self.submissions, **self.external)
         self.assertEqual(len(complete["anchors"]), 4)

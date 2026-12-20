@@ -1,6 +1,6 @@
-// Synthetic closed journal. No wallet, signer, deployment or network.
-// The envelopes use 50 gas and arbitrary r/s scalars. No valid submissions
-// are produced. test_audit.py models the two callers in a separate process.
+// Synthetic closed journal. All envelopes have only 50 gas and cannot execute.
+// The default fixture models the senders. --writer signs locally with two
+// throwaway keys in memory and exercises actual sender recovery.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -13,14 +13,19 @@ import { captureReads, packetKeys } from './capture_reads.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { createAddressFromString: address, bytesToHex, hexToBytes } = require('@ethereumjs/util');
-const { encodeRlp, keccak256, toBeHex, id, ZeroHash } = require('ethers');
+const { encodeRlp, keccak256, toBeHex, id, toQuantity, Wallet, ZeroHash } = require('ethers');
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const pins = read('../bcp02-reg-001-lc/protocol.json').contracts;
 const bloom = '0x'+'00'.repeat(256);
 const fee = 25000000000004n;
-const wallets = { W1: A, W2: B };
-const snapshots = process.argv[2] === '--snapshots';
+const signedFixture = process.argv[2] === '--writer';
+const snapshots = signedFixture || process.argv[2] === '--snapshots';
 assert.equal(process.argv.length, snapshots ? 3 : 2);
+const signers = signedFixture ? { W1: Wallet.createRandom(), W2: Wallet.createRandom() } : {};
+const wallets = signedFixture
+  ? Object.fromEntries(Object.entries(signers).map(([role, signer]) => [role, signer.address.toLowerCase()]))
+  : { W1: A, W2: B };
+const nonces = { W1: 0, W2: 0 };
 const keys = snapshots ? packetKeys() : { A: [key(1),key(2)], R: [key(3),key(4)], B: [key(5),key(6)], rotatedA: [key(7),key(8)] };
 let selection;
 const driver = registration('public-fixture', keys, input => { selection = input; });
@@ -66,7 +71,11 @@ while (!step.done) {
   const n = calls.length+1;
   const stamp = start + (n <= 21 ? n*12 : 1200*(n-21)+12);
   const input = c.iface.encodeFunctionData(method, args);
-  const raw = '0x02'+encodeRlp([toBeHex(11155111), toBeHex(n), '0x03', toBeHex(fee),
+  const nonce = nonces[wallet]++;
+  const raw = signedFixture ? await signers[wallet].signTransaction({
+    type: 2, chainId: 11155111, nonce, gasLimit: 50n, maxPriorityFeePerGas: 3n,
+    maxFeePerGas: fee, value: 0n, to: at, data: input
+  }) : '0x02'+encodeRlp([toBeHex(11155111), toBeHex(n), '0x03', toBeHex(fee),
     '0x32', at, '0x', input, [], '0x', '0x01', '0x01']).slice(2);
   const receipt = '0x02'+encodeRlp(['0x01','0x14',bloom,logs]).slice(2);
   // RLP(0) = 0x80. Construct both single-leaf paths without a trie library.
@@ -82,6 +91,15 @@ while (!step.done) {
   const hash = keccak256(raw);
   senders[hash] = caller;
   calls.push({ stage, stamp, root, hash, receipt: keccak256(receipt), block: parent });
+  if (signedFixture) {
+    const location = { blockNumber: toQuantity(100+n), blockHash: parent, transactionIndex: '0x0',
+      transactionHash: hash };
+    Object.assign(calls.at(-1), { raw, nonce, input, rpc: { ...location, from: caller, to: at,
+      status: '0x1', type: '0x2', gasUsed: '0x14', cumulativeGasUsed: '0x14',
+      effectiveGasPrice: toQuantity(fee), logsBloom: bloom,
+      logs: logs.map(([address, topics, data], i) => ({ ...location, address, topics, data,
+        logIndex: toQuantity(i), removed: false })) } });
+  }
   const [returned] = c.iface.decodeFunctionResult(method, result.returnValue);
   if (!snapshots) {
     step = driver.next(returned);

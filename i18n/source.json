@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "d583efe7be530f9f",
-      "source": "345 событий по HX-0345; авторы, основания, проверки и ограничения.",
+      "id": "aa2ed3b7e52ee3b6",
+      "source": "346 событий по HX-0346; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "882ab28767afc010",
-      "source": "606.6 КиБ · 12 файлов",
+      "id": "9cc1052f0cd4c281",
+      "source": "607.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1370,6 +1370,16 @@
       "id": "57252345c6d933d2",
       "source": "В обоих вариантах N07b отсчёт начинается, когда R впервые прочитал обновлённый снимок. Задержки заданы в модели. Время от отправки транзакции измеряется отдельно.",
       "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "092d156294d8a233",
+      "source": "В локальном опыте два тестовых ключа подписали все 24 операции. Для каждой операции проверили подпись и квитанцию. После каждого из четырёх обновлений реестра три узла прочитали новое состояние.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "3d0474a035c67f5d",
+      "source": "От подписанной операции до решения R",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "3d26ad68e0c0f796",
@@ -5387,8 +5397,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "02c652a48cdbe32a",
-      "source": "HX-0345 · Передача задания внешней команде",
+      "id": "6832a095ae3aa05f",
+      "source": "HX-0346 · От подписанного вызова реестра до решения маршрутизатора",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5397,8 +5407,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "165d77e8de18d8ba",
-      "source": "Материалы прочитаны по открытым ссылкам на конкретную ревизию. Эталонный читатель собран в отдельном каталоге. Все 562 строки совпали. Формат и входы упакованы для разработчика, ответы и указатель сценариев — для проверяющего.",
+      "id": "8d816d8b9f8d7784",
+      "source": "Два одноразовых тестовых ключа подписали 24 операции. Журнал сохранил резерв до выдачи каждой операции. В четырёх состояниях проверены доказательства включения и решения о доставке на пути A → R → B.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5407,14 +5417,69 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "ed34de3821fed97b",
-      "source": "Каждый ZIP собран дважды из одной ревизии Git. Файлы внутри побайтно сверены с анонимно скачанными оригиналами. Так команда может сохранить свой первый вывод до сравнения с эталоном.",
+      "id": "eae7b8ab54df85b0",
+      "source": "Хеш, плательщик и предел расходов получены из одних подписанных байтов. До проверки этапа предварительная квитанция не высвобождает резерв. Номера узлов и правил для следующих вызовов получены из событий контрактов.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "3df8ff881efe2369",
+      "source": "experiments/bcp02-net-001-l/writer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2b85b104de999811",
+      "source": "experiments/bcp02-net-001-l/writer.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5816834837e143ac",
+      "source": "experiments/bcp02-net-001-l/test_writer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d963f5bc3858dbd5",
+      "source": "Испытание прошло в памяти с искусственными блоками, часами и лимитом 50 единиц газа. Финальность Sepolia, физические устройства и работа независимых операторов требуют отдельных испытаний.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "02c652a48cdbe32a",
+      "source": "HX-0345 · Передача задания внешней команде",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "165d77e8de18d8ba",
+      "source": "Материалы прочитаны по открытым ссылкам на конкретную ревизию. Эталонный читатель собран в отдельном каталоге. Все 562 строки совпали. Формат и входы упакованы для разработчика, ответы и указатель сценариев — для проверяющего.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ed34de3821fed97b",
+      "source": "Каждый ZIP собран дважды из одной ревизии Git. Файлы внутри побайтно сверены с анонимно скачанными оригиналами. Так команда может сохранить свой первый вывод до сравнения с эталоном.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1a9576c5bc28a7aa",
@@ -5437,19 +5502,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2d03b2e1d15ee514",
       "source": "Проверена переносимость материалов проекта на одном Mac. Внешняя реализация, независимое авторство и испытание с действующим реестром остаются открытыми.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2b9506da9672420d",
@@ -5482,18 +5537,8 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "96760c45a9020ba5",
       "source": "experiments/bcp02-net-001-l/n08/result.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
