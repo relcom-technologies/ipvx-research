@@ -1,0 +1,110 @@
+{
+  "channel_results": {
+    "direct": {
+      "changed_paths": 0,
+      "paths": 1800,
+      "polling": {
+        "active_reverse_without_route": 0,
+        "late": 0,
+        "reverse": {
+          "EXPIRED": 3600,
+          "SENT": 58800
+        },
+        "selected": {
+          "EXPIRED": 3600,
+          "POLICY_DENIED": 42600,
+          "SENT": 16200
+        }
+      },
+      "transitions": {},
+      "with_recovery": {
+        "active_reverse_without_route": 0,
+        "late": 0,
+        "reverse": {
+          "EXPIRED": 3600,
+          "SENT": 58800
+        },
+        "selected": {
+          "EXPIRED": 3600,
+          "POLICY_DENIED": 42600,
+          "SENT": 16200
+        }
+      }
+    },
+    "gap": {
+      "changed_paths": 492,
+      "paths": 1800,
+      "polling": {
+        "active_reverse_without_route": 984,
+        "late": 6600,
+        "reverse": {
+          "EXPIRED": 7812,
+          "NO_AUTHORIZED_ROUTE": 2848,
+          "SENT": 46176,
+          "UNAVAILABLE": 5564
+        },
+        "selected": {
+          "EXPIRED": 7812,
+          "NO_AUTHORIZED_ROUTE": 2848,
+          "POLICY_DENIED": 23376,
+          "SENT": 22800,
+          "UNAVAILABLE": 5564
+        }
+      },
+      "transitions": {
+        "NO_AUTHORIZED_ROUTE to POLICY_DENIED": 984,
+        "NO_AUTHORIZED_ROUTE to SENT": 984
+      },
+      "with_recovery": {
+        "active_reverse_without_route": 0,
+        "late": 6600,
+        "reverse": {
+          "EXPIRED": 7812,
+          "NO_AUTHORIZED_ROUTE": 1864,
+          "SENT": 47160,
+          "UNAVAILABLE": 5564
+        },
+        "selected": {
+          "EXPIRED": 7812,
+          "NO_AUTHORIZED_ROUTE": 1864,
+          "POLICY_DENIED": 24360,
+          "SENT": 22800,
+          "UNAVAILABLE": 5564
+        }
+      }
+    },
+    "late": {
+      "changed_paths": 0,
+      "paths": 1800,
+      "polling": {
+        "active_reverse_without_route": 0,
+        "late": 3000,
+        "reverse": {
+          "EXPIRED": 4800,
+          "SENT": 57600
+        },
+        "selected": {
+          "EXPIRED": 4800,
+          "POLICY_DENIED": 38400,
+          "SENT": 19200
+        }
+      },
+      "transitions": {},
+      "with_recovery": {
+        "active_reverse_without_route": 0,
+        "late": 3000,
+        "reverse": {
+          "EXPIRED": 4800,
+          "SENT": 57600
+        },
+        "selected": {
+          "EXPIRED": 4800,
+          "POLICY_DENIED": 38400,
+          "SENT": 19200
+        }
+      }
+    }
+  },
+  "model_only": true,
+  "weighted_probabilities": false
+}

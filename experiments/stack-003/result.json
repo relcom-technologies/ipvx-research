@@ -1,0 +1,943 @@
+{
+  "revision": "f506be112e425d721169283e8de7228c9da1d0b2",
+  "date": "2026-12-18",
+  "scope": "Four local actors, synthetic registry and clock, no network",
+  "cases": [
+    {
+      "phase": "after-delivery",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "119cfdf85b8da12dd29ece1f85556c391ef7ed93fdf5b20d3975c219ff56d742",
+        "packet": "45ba320604ba1ece3cce87df289e6e020c5b54b3c90cd7ed0253c5f6a2957d3d"
+      },
+      "retry": {
+        "message": "119cfdf85b8da12dd29ece1f85556c391ef7ed93fdf5b20d3975c219ff56d742",
+        "packet": "5d4c431870b3c3833f227907ce311c5ba878dc987f61b41e36ee023ff7b1c92e"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "bfe552b6fe5e2109084bae71a8bd277d5108dbd5a05f100db4edeb1c2f3f20c6",
+        "resolved": 1,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "54a24a8ad111604e8405f0070d6e5ba44c1ca30c4f48df483ab889000cff9635"
+    },
+    {
+      "phase": "after-delivery",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "5698c50cf0124b798b553bf6506fb0ba0e3cee5e5a622bb070dd05dcdc4d0b3a",
+        "packet": "cb40753e3cc3ba5e5bd34a1ad231bf7f1fadc96456c011022ecf3ed28383d004"
+      },
+      "retry": {
+        "message": "5698c50cf0124b798b553bf6506fb0ba0e3cee5e5a622bb070dd05dcdc4d0b3a",
+        "packet": "c8a5c10f977ea2353131230167c7ee38f41f2f14aa92f624b36c7e0a1f7a59b5"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "2a665defb9bd838b7063267a9cd0b44ef29196c2e4b484b6d6d2f906313a75a8",
+        "resolved": 2,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "86a2b032bcd301d10743bf9345d3c7e8b0a457012e80efe75dd3fa8e39f0aa91"
+    },
+    {
+      "phase": "after-sync",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "f0b2209d4d8dbe32e719f9a5822d8688a02b523a12e258b645ec26d76d21c19a",
+        "packet": "e85935710b60f04dbcee9fd7a3c2c89a38c8ef85f672dcf7a3b2447687cb6d0d"
+      },
+      "retry": {
+        "message": "f0b2209d4d8dbe32e719f9a5822d8688a02b523a12e258b645ec26d76d21c19a",
+        "packet": "341701a17c5108cc61cfb53abfb0e7eb4956b6ac09c9e44348a9cbfcd98cc60d"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "f10068ba984ba9656820c8f4a73dd2e6383e34cc190ad3ce605a188fe90dd24b",
+        "resolved": 1,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "318f67517a08d19e8fa240aebfedc8c341a2441114bcc12b9c85c16591e29619"
+    },
+    {
+      "phase": "after-sync",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "0e89153107156af6e57e39f2888bc3e21579a23ededafcda713cec5264dad0d3",
+        "packet": "5bcc2be391a62b19ed4c70a147b3863071de6a19c61075b3cc1861ce161d75e3"
+      },
+      "retry": {
+        "message": "0e89153107156af6e57e39f2888bc3e21579a23ededafcda713cec5264dad0d3",
+        "packet": "4f7031e0ca61eac373531f32725027ede42ab2ce9b603cdb924df3f0c38b7b01"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "fc4622f6343b2cec15b34ca2cedfae4478e0aa3d37c691c2392117805af1a79e",
+        "resolved": 2,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "bd5613a0803b59e4b5c3c68d99ac18ad0ad8dbb9955dbdb8e8084d7e61a63b08"
+    },
+    {
+      "phase": "during-commit",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "09f64c75b9d1b168d704b442a8a8bc263842aba99a9222454b97b7107913d1b6",
+        "packet": "195628587f7720d81b7ed39e641fdf989f84edeb8b1740fb79d84638cb69b4c9"
+      },
+      "retry": {
+        "message": "09f64c75b9d1b168d704b442a8a8bc263842aba99a9222454b97b7107913d1b6",
+        "packet": "a0ce47d3af7ba2e5036eb6042f9eab8e8fd8c926c7eacaa72b1d9ddbaff42e54"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "df3f6ac39f3918e3e9f928d9115019ba3b8c2931e16c693cf5088b01d675591e",
+        "resolved": 1,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "72624afddbc7a453fcfd137eb1d73eb2d011d352839724dff18a4208036c450b"
+    },
+    {
+      "phase": "during-commit",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "9caff989461fe718c2c990e566b190a16590a58ecec36f01e735510872f71d01",
+        "packet": "d7c46714fc08ff47be2c03e238229e3d99a9ab652b20f119b890428df9f4d2ba"
+      },
+      "retry": {
+        "message": "9caff989461fe718c2c990e566b190a16590a58ecec36f01e735510872f71d01",
+        "packet": "b6dc46f47831ee6db6231406928edc457d2d887ad86f74dcbb6080ad74fa4102"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "cc56200061132c77cf7c98322e6be30c68dd522a72a46b1d4425dbddec9ee3c1",
+        "resolved": 2,
+        "prefix": 4480,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "6060aaa4a4f999a6cc5a206272e1a79d00b00759dc4b5e6898efddb03a44b7ca"
+    },
+    {
+      "phase": "after-commit",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "eb0b8d3bb14832be4a0b5078f1a1a3e6b44ef50bf3471e81b52640e6cc48b2b2",
+        "packet": "b90caacf824ae593caea023614f099bcede32a1dc322ffd52fdcab2f8ad82dd6"
+      },
+      "retry": {
+        "message": "eb0b8d3bb14832be4a0b5078f1a1a3e6b44ef50bf3471e81b52640e6cc48b2b2",
+        "packet": "b8a57bdc2ff161b821b11238fceef1988439801e90875a77425e9bbddc0b2f40"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "b4c82332f96e6fc00b178cfa41d50da221c077a3eae24fe4e1055139a2283475",
+        "resolved": 1,
+        "prefix": 4608,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "fdb4b02f39985f2d43e6bf61a8096f87c65203ff078d79ade04d6ec832ab4213"
+    },
+    {
+      "phase": "after-commit",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "0a2c8b2167be27a4cae60c8bbdf755e6e263d4d12c022de12f9e5b7faede6511",
+        "packet": "c11bfec2a4cc9c52514b48f094e7c8398acbd9abde935b70204d1ef66bebfabd"
+      },
+      "retry": {
+        "message": "0a2c8b2167be27a4cae60c8bbdf755e6e263d4d12c022de12f9e5b7faede6511",
+        "packet": "ee5f1503ea1f8d476b9ce190086980ebae88acd802616d97d3088078d7733cfc"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "61586cb06244ccaaaec3ca30716cbd130048b6d4515ca94ec125a7e680789d55",
+        "resolved": 2,
+        "prefix": 4608,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "ff35e98e749514be66a6b180ec0ccb87d8a757e22fbae62accf7cf05098bfdc7"
+    },
+    {
+      "phase": "before-link",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 1,
+      "lost": {
+        "message": "9ce3234a6e6523efeaffe2affd008ea64ec4c5d3e73f31c13247f05476cd7a42",
+        "packet": "27fc9debc11abaf8ac160596aa438aa0ffd9ba234e0ee673ad191b2d12bb0a18"
+      },
+      "retry": {
+        "message": "9ce3234a6e6523efeaffe2affd008ea64ec4c5d3e73f31c13247f05476cd7a42",
+        "packet": "a748830364d6ebd67497a85b9e90c61378cf6806976879ec8d50bd5adb51fbe8"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "a353a1a0e4d1e6d441c1cdede4b12cba1b632574df12c07375d9bc21d367ac74",
+        "resolved": 1,
+        "prefix": 8193,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "c352ae2a1b2dfd8243c907a07f255db87d895b4bd81b75d038f5c3917ed16c0c"
+    },
+    {
+      "phase": "before-link",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 1,
+      "lost": {
+        "message": "a8000078c74024cae5af5869c6ecb3d1be49c847281d5fa61bde7c48eb60cc8a",
+        "packet": "4b395a7c42675e8cba92874cf09057177d626374cdc05844e8965f1136cdf3ba"
+      },
+      "retry": {
+        "message": "a8000078c74024cae5af5869c6ecb3d1be49c847281d5fa61bde7c48eb60cc8a",
+        "packet": "71a589424bf56de617ffeee1bd0fde9b3ede486b29bbaabfd5d25c09081b3d89"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "338ed3d216f8032f897f92da00f6ff4e665d20869b51683b4c62c605e34752a6",
+        "resolved": 2,
+        "prefix": 8193,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "cd31f9414a739890ae0ea0dc11961fdbc1eb814fce98dc67ea40253daaeba7ff"
+    },
+    {
+      "phase": "after-link",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 1,
+      "lost": {
+        "message": "663f1e9e81eb59021bae9b636d5200409f4e11ad20a0f1b57ee77a04b2e59e06",
+        "packet": "bc56b86311efcf3c75c4a1a7ee34706fa19a8a35851c9931b227325a4ea96591"
+      },
+      "retry": {
+        "message": "663f1e9e81eb59021bae9b636d5200409f4e11ad20a0f1b57ee77a04b2e59e06",
+        "packet": "d381625222020b31e73b36aca52bf5603488960894902b47ac4aa5dcab91e25f"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "58d35f0f332a4b132b78a691ef663057724152b5e561310c6e954a33332d989d",
+        "resolved": 1,
+        "prefix": 8193,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "4ff3ac85c6dd30694bf5ccf07ac5a61ba0b0ee495950457a4829fee83999e664"
+    },
+    {
+      "phase": "after-link",
+      "stopped": 1,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 1,
+      "lost": {
+        "message": "06432fa9660ad55b40ae9123527814f6aebd98788f77e76e5cd4050018d54a0f",
+        "packet": "fd655be219d2c9b25e9b4e68029b203265d525bda29804acaf6bd9bf9367e1b1"
+      },
+      "retry": {
+        "message": "06432fa9660ad55b40ae9123527814f6aebd98788f77e76e5cd4050018d54a0f",
+        "packet": "9423382311e3069bce7b5dff7d465f6ea4d340a6413b25838478d5be72c865d6"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "d50e4cd4b41c64f5f96cd68c834c46709bcf490ec224661c14fb35093b929735",
+        "resolved": 2,
+        "prefix": 8193,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "7b7f12788a583e17ef53c69441d7c61886404615d1ae42d02974b14bbe6a9c42"
+    },
+    {
+      "phase": "after-receipt",
+      "stopped": 1,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "73c3f4215f3a9a6df8de1efc0b80ad1e2c33fb3b84ba7d401c020c8766f1028a",
+        "packet": "4c7bf7e25cfacd2f48b533025bae9fe3d5f2113bb71c4526f92f1f2e5367c6e8"
+      },
+      "retry": {
+        "message": "73c3f4215f3a9a6df8de1efc0b80ad1e2c33fb3b84ba7d401c020c8766f1028a",
+        "packet": "d0b62ec7a6bc0265065d149488ef3f77efcde76026685d6c987e26e6e544ee82"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "21c0d099789973d2ddb5db2d8ccfc4acc5e910ed7e725002baccc913b7333528",
+        "resolved": 2,
+        "prefix": 4480,
+        "outstanding": 1,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "bf876187569cef1c3f0e70a0c3656777edd0eb6eee3f748980f41862fc1529d7"
+    },
+    {
+      "phase": "after-receipt",
+      "stopped": 2,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 66,
+      "via_alternate": 30,
+      "lost": {
+        "message": "e5f007f4f8c1b9c45ca8ea2226f43fb168fb71eb834e9de80ca0a978cbef7537",
+        "packet": "a0760359add1b2abf642957d9e55cd92eaab55981428214fe72742ef4eebbb1a"
+      },
+      "retry": {
+        "message": "e5f007f4f8c1b9c45ca8ea2226f43fb168fb71eb834e9de80ca0a978cbef7537",
+        "packet": "dcff892ef8bab512e93e5ce109b62066e66ca146ae444922f3d8a25686af24ca"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "42fce95295a4bf7584f2933f9cb753d4986bb1796c91cae748ab18532636ba5e",
+        "resolved": 1,
+        "prefix": 4480,
+        "outstanding": 1,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "66d2d8c858d1f892ae9fe528d05290ac1fe02636766f72d5cac3708201a07ac3"
+    },
+    {
+      "phase": "sender-commit",
+      "stopped": 1,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 65,
+      "via_alternate": 29,
+      "lost": null,
+      "retry": null,
+      "reopened": {
+        "height": 1,
+        "digest": "78c6b7a7c7340f6e25e3d3e6d172b52ffed8c1e257b0fcd04ec45b2368a07bc7",
+        "resolved": 2,
+        "prefix": 4608,
+        "outstanding": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "1e561645a566d14357907c54caf47174e180302ab0981aff45f5e06c84f9da0d"
+    },
+    {
+      "phase": "sender-commit",
+      "stopped": 2,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 65,
+      "via_alternate": 29,
+      "lost": null,
+      "retry": null,
+      "reopened": {
+        "height": 1,
+        "digest": "a6e0ca6178fb97b60a9adcf7b466c67555d4265f235cc378086b1ca21be3000b",
+        "resolved": 1,
+        "prefix": 4608,
+        "outstanding": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "f25ae0d36bd5349ce3bd672ae92645ecffc6452be4175c9c2492458b45eb6447"
+    },
+    {
+      "phase": "after-reserve",
+      "stopped": 1,
+      "source": 1,
+      "destination": 2,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 65,
+      "via_alternate": 29,
+      "lost": null,
+      "retry": null,
+      "reopened": {
+        "height": 1,
+        "digest": "64692b58787208381afd704eea2e8a85d68c41095218569329ab100ebd8565cf",
+        "resolved": 2,
+        "prefix": 4608,
+        "outstanding": 8,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "2e0f730b4d339afd696c3e1a80b97ade4a1746542bb57d919e93630e90fa8009"
+    },
+    {
+      "phase": "after-reserve",
+      "stopped": 2,
+      "source": 2,
+      "destination": 1,
+      "bytes": 8193,
+      "original": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "saved": "7e3691790cd64b19d4edb1a80e988214515abeb53aa0f34ffbfe4b4bf405d120",
+      "chunks": 65,
+      "emitted": 65,
+      "via_alternate": 29,
+      "lost": null,
+      "retry": null,
+      "reopened": {
+        "height": 1,
+        "digest": "7c423f0690bb2d0e0d03e6ae6344ecc2380998e1d870363d868b421dfbf8c88d",
+        "resolved": 1,
+        "prefix": 4608,
+        "outstanding": 8,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 66,
+        "deliveries": 0,
+        "receipts": 65,
+        "completed": 65,
+        "sqlite_bytes": 90112,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 65,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 57344,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "728ca1201f7113f1cbbeaa0e55342fa81da2fb523d2826c177b0e9c01e7bbd36"
+    },
+    {
+      "phase": "after-sync",
+      "stopped": 2,
+      "source": 1,
+      "destination": 2,
+      "bytes": 1000000,
+      "original": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "saved": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "chunks": 7813,
+      "emitted": 7814,
+      "via_alternate": 3906,
+      "lost": {
+        "message": "8b75b5e87a1c058ec084d4d2b909ffbde7e2b1ea54ba7e4355dae092171ff360",
+        "packet": "6e0c457cbac192fbff12a7b067ef2d4649bb2e98612b4bbf450b693ce496d246"
+      },
+      "retry": {
+        "message": "8b75b5e87a1c058ec084d4d2b909ffbde7e2b1ea54ba7e4355dae092171ff360",
+        "packet": "f71b2ed3af844ab9414efbdc96d52c23700fb54fa97e1bfc9ad47e43cd890699"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "08684733620942c6a5ef28ca43b2883617cf27f0df1170c0a2b0013513962853",
+        "resolved": 1,
+        "prefix": 500096,
+        "pending": 0,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 7814,
+        "deliveries": 0,
+        "receipts": 7813,
+        "completed": 7813,
+        "sqlite_bytes": 5095424,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 7813,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 1519616,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "2378bcc8f12a14009ccca1a2a1f1c8e7697764d53ea46f531e13ab2c72d50b7c"
+    },
+    {
+      "phase": "after-receipt",
+      "stopped": 2,
+      "source": 2,
+      "destination": 1,
+      "bytes": 1000000,
+      "original": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "saved": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "chunks": 7813,
+      "emitted": 7814,
+      "via_alternate": 3906,
+      "lost": {
+        "message": "1753bd753fc79c37a94b0e0b4da17b2c0441d60066f4d826fe22af4b03c622f1",
+        "packet": "d1d7f46d2314568431c1727d6426137fee6f317bc0c9173123a4197e82e4aa89"
+      },
+      "retry": {
+        "message": "1753bd753fc79c37a94b0e0b4da17b2c0441d60066f4d826fe22af4b03c622f1",
+        "packet": "714e9bcc2eacd4d91821d63b7016f626c9e855f644f1eb19c27ede26c0107d5d"
+      },
+      "reopened": {
+        "height": 1,
+        "digest": "5d7ceaf4e3094de9e9d4fafdad57adaf5e8d30d17ffefd4c5ce8773142b90236",
+        "resolved": 1,
+        "prefix": 500096,
+        "outstanding": 1,
+        "empty_sessions": true,
+        "old_session": "AUTH_FAILED"
+      },
+      "refused": "POLICY_DENIED",
+      "no_path": "NO_AUTHORIZED_ROUTE",
+      "sender": {
+        "requests": 7814,
+        "deliveries": 0,
+        "receipts": 7813,
+        "completed": 7813,
+        "sqlite_bytes": 5103616,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 7813,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 1523712,
+        "page_size": 4096
+      },
+      "checkpoint_after_withdrawal": "06087ad4fcdb6f253342741cedecd4e96470289ef4bad2e27b28d5aafe923e92"
+    }
+  ]
+}

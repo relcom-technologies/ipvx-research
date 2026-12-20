@@ -1,0 +1,382 @@
+{
+  "checks": 816,
+  "deployments": [
+    {
+      "issued_ms": [
+        0,
+        3000,
+        5000,
+        9000,
+        12000,
+        13000,
+        18000,
+        20000
+      ],
+      "profile": "50e04d6275026e2488c94a327ca99580bf9a09f81e1097b56b58383cb0e21cad",
+      "source": 1,
+      "withdrawal": 6
+    },
+    {
+      "issued_ms": [
+        0,
+        3000,
+        6000,
+        10000,
+        12000,
+        14000,
+        19000,
+        20000
+      ],
+      "profile": "e29caa8f3afc6d82569900b39c97999573c8ca8c8b4f7be15afb1ae114d81944",
+      "source": 2,
+      "withdrawal": 7
+    }
+  ],
+  "independent_operators": false,
+  "issued_data": 796,
+  "late_sends": 18,
+  "measured_time": false,
+  "outcomes": {
+    "EXPIRED": 80,
+    "NO_AUTHORIZED_ROUTE": 20,
+    "POLICY_DENIED": 168,
+    "SENT": 528,
+    "UNAVAILABLE": 20
+  },
+  "paths": [
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [],
+      "mode": "direct",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 23,
+        "SENT": 43
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "c044ae4861877083a38bf93b532336c9ffd435074bb6679c7c74114477135d36",
+      "relay": 3,
+      "route_renewals": 12,
+      "sink_frames": 43,
+      "sink_octets": 43989,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 33
+      }
+    },
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [
+        0,
+        749
+      ],
+      "mode": "late",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 21,
+        "SENT": 45
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "de16bc7e7120b9c0885c3492bc812a838f734e816db2dfba69d49c1bb1db9399",
+      "relay": 3,
+      "route_renewals": 12,
+      "sink_frames": 45,
+      "sink_octets": 46035,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 33
+      }
+    },
+    {
+      "blocked_before_admission": 18,
+      "exposed_offsets_ms": [
+        0,
+        749,
+        750,
+        1000,
+        2000,
+        3000,
+        3499
+      ],
+      "mode": "gap",
+      "outcomes": {
+        "EXPIRED": 10,
+        "POLICY_DENIED": 9,
+        "SENT": 43,
+        "UNAVAILABLE": 8
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "70bd2a2118e1ac19bdaed4b9efcb67a8e43ec73f819b6d01b37616955951c345",
+      "relay": 3,
+      "route_renewals": 12,
+      "sink_frames": 43,
+      "sink_octets": 43989,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 5,
+        "SENT": 26,
+        "UNAVAILABLE": 4
+      }
+    },
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [],
+      "mode": "direct",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 23,
+        "SENT": 43
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "a30404003985c1793c13449a51e8ebd9da8d1d9e11c4719bca0d50204745b927",
+      "relay": 4,
+      "route_renewals": 12,
+      "sink_frames": 43,
+      "sink_octets": 43989,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 33
+      }
+    },
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [
+        0,
+        749
+      ],
+      "mode": "late",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 21,
+        "SENT": 45
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "d4202da71389b9c8ac3524cf711c4c939c5b5360e919dbddc1b235b634e45ecb",
+      "relay": 4,
+      "route_renewals": 12,
+      "sink_frames": 45,
+      "sink_octets": 46035,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 33
+      }
+    },
+    {
+      "blocked_before_admission": 18,
+      "exposed_offsets_ms": [
+        0,
+        749,
+        750,
+        1000,
+        2000,
+        3000,
+        3499
+      ],
+      "mode": "gap",
+      "outcomes": {
+        "EXPIRED": 10,
+        "POLICY_DENIED": 9,
+        "SENT": 43,
+        "UNAVAILABLE": 8
+      },
+      "plaintext_verified": false,
+      "probes": 70,
+      "queries": 35,
+      "queued_sha256": "940a6383e0f801da8fb0e9460dff6940fe518e69687c3a6e9bfb710e9b9c41cd",
+      "relay": 4,
+      "route_renewals": 12,
+      "sink_frames": 43,
+      "sink_octets": 43989,
+      "source": 1,
+      "still_permitted_direction": {
+        "EXPIRED": 5,
+        "SENT": 26,
+        "UNAVAILABLE": 4
+      }
+    },
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [],
+      "mode": "direct",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 14,
+        "SENT": 48
+      },
+      "plaintext_verified": false,
+      "probes": 66,
+      "queries": 33,
+      "queued_sha256": "450312e7b5811de5f38d3bd7e0e951a0a964b38fd89fe7b98b6fd321616870c9",
+      "relay": 3,
+      "route_renewals": 12,
+      "sink_frames": 48,
+      "sink_octets": 49104,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 31
+      }
+    },
+    {
+      "blocked_before_admission": 8,
+      "exposed_offsets_ms": [],
+      "mode": "late",
+      "outcomes": {
+        "EXPIRED": 8,
+        "POLICY_DENIED": 12,
+        "SENT": 46
+      },
+      "plaintext_verified": false,
+      "probes": 66,
+      "queries": 33,
+      "queued_sha256": "d38964e90fbb60bedb5cadbf3318f131ca60d5b64171eb90326b6776a4cb9b1b",
+      "relay": 3,
+      "route_renewals": 12,
+      "sink_frames": 46,
+      "sink_octets": 47058,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 4,
+        "SENT": 29
+      }
+    },
+    {
+      "blocked_before_admission": 12,
+      "exposed_offsets_ms": [],
+      "mode": "gap",
+      "outcomes": {
+        "EXPIRED": 10,
+        "NO_AUTHORIZED_ROUTE": 10,
+        "POLICY_DENIED": 5,
+        "SENT": 39,
+        "UNAVAILABLE": 2
+      },
+      "plaintext_verified": false,
+      "probes": 56,
+      "queries": 33,
+      "queued_sha256": "61cbbc48196ec78314c001faa9d31c82eda2eff738e17877dbfc4436f69bc1a4",
+      "relay": 3,
+      "route_renewals": 10,
+      "sink_frames": 39,
+      "sink_octets": 39897,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 5,
+        "NO_AUTHORIZED_ROUTE": 5,
+        "SENT": 22,
+        "UNAVAILABLE": 1
+      }
+    },
+    {
+      "blocked_before_admission": 4,
+      "exposed_offsets_ms": [],
+      "mode": "direct",
+      "outcomes": {
+        "EXPIRED": 4,
+        "POLICY_DENIED": 14,
+        "SENT": 48
+      },
+      "plaintext_verified": false,
+      "probes": 66,
+      "queries": 33,
+      "queued_sha256": "90428bffc4a7563611b83018f4253b94d109822451659857f969e22842591938",
+      "relay": 4,
+      "route_renewals": 12,
+      "sink_frames": 48,
+      "sink_octets": 49104,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 2,
+        "SENT": 31
+      }
+    },
+    {
+      "blocked_before_admission": 8,
+      "exposed_offsets_ms": [],
+      "mode": "late",
+      "outcomes": {
+        "EXPIRED": 8,
+        "POLICY_DENIED": 12,
+        "SENT": 46
+      },
+      "plaintext_verified": false,
+      "probes": 66,
+      "queries": 33,
+      "queued_sha256": "3aa7fc9a4c8597d824404c3df77f9d5201671621dfc49e7868b3958c9b4ecd62",
+      "relay": 4,
+      "route_renewals": 12,
+      "sink_frames": 46,
+      "sink_octets": 47058,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 4,
+        "SENT": 29
+      }
+    },
+    {
+      "blocked_before_admission": 12,
+      "exposed_offsets_ms": [],
+      "mode": "gap",
+      "outcomes": {
+        "EXPIRED": 10,
+        "NO_AUTHORIZED_ROUTE": 10,
+        "POLICY_DENIED": 5,
+        "SENT": 39,
+        "UNAVAILABLE": 2
+      },
+      "plaintext_verified": false,
+      "probes": 56,
+      "queries": 33,
+      "queued_sha256": "30337a07a8a8c123789935d51a8a895b2019773511148cea1f5e739862f45198",
+      "relay": 4,
+      "route_renewals": 10,
+      "sink_frames": 39,
+      "sink_octets": 39897,
+      "source": 2,
+      "still_permitted_direction": {
+        "EXPIRED": 5,
+        "NO_AUTHORIZED_ROUTE": 5,
+        "SENT": 22,
+        "UNAVAILABLE": 1
+      }
+    }
+  ],
+  "physical_links": false,
+  "public_replay_proves_process_order": false,
+  "sha256": {
+    "1-3-direct.json": "ecf0649759304496bb17f62a8b0e7edcd9754d5e5931f99b2253e781b9c57aa5",
+    "1-3-gap.json": "5aca3ce16e481c1d6762ba2a106dd1c2f124feff073c532424537e6f89e3dc5d",
+    "1-3-late.json": "854b52741049e41b161e662d3abb7bc5c6f357483dee1e0db1c4ffac8d20316d",
+    "1-4-direct.json": "8024dfe26ab92fd9e383630eae32cae9192ea8ab3975cd3ce99fdff29bc63b26",
+    "1-4-gap.json": "4d40819b5886e7f63226cda3b7e547a973d93f54846593fc5554a83bd8e0099c",
+    "1-4-late.json": "32c0c5833ff8763a05fcef571cae0508f49d1db4b471d689a90723d36d179f4a",
+    "2-3-direct.json": "ea4c268456f78d19c752275fa8104eee6fd4295d9a142365f1c292f8a5f2bd1d",
+    "2-3-gap.json": "c75a728bf7d5922e8a629c9d030899a172b4fbee3e46c2c0387af802e940a0a1",
+    "2-3-late.json": "bb5e6ecc769ecd30363c2bce7bda6df84a961ca944407d8e14af1c3ad55db9ae",
+    "2-4-direct.json": "3d236171ec711c7ed2a86a27d7d05378ccaf872ea978db7ecf0c5b02e156ff34",
+    "2-4-gap.json": "9bd3c2f42a95502b563d70b07b50b0630c597f06cd2efd10d6bad0fccf08e257",
+    "2-4-late.json": "0b868663dc62abcfe46e330ec9a3303eae70ce183172fa7c36cf45829be81390",
+    "chain-1.json": "590c943eb1d445e890b3d75cbf7a1d5ed79c710b5f5f1d3a5eb89ce2665cc26b",
+    "chain-2.json": "e2c2bb78e0995d3ebd0cc90cef2d4d3472d7899f31c33f613e1810c76063d0e0"
+  },
+  "still_permitted_direction": {
+    "EXPIRED": 40,
+    "NO_AUTHORIZED_ROUTE": 10,
+    "SENT": 348,
+    "UNAVAILABLE": 10
+  }
+}

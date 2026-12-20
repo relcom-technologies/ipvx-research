@@ -1,0 +1,208 @@
+[
+  {
+    "case": "install-before",
+    "checked_admissions": 1,
+    "checked_sends": 1,
+    "observations": [
+      {
+        "action": "exit",
+        "status": 73
+      },
+      {
+        "action": "block",
+        "code": "WAIT_SYNC",
+        "egress": 0,
+        "ingress": true,
+        "phase": "unacknowledged",
+        "ticket": false
+      },
+      {
+        "action": "retry",
+        "decision": "ACTIVE"
+      },
+      {
+        "action": "forward",
+        "delivered": true,
+        "egress": 1027,
+        "ingress": 1027
+      }
+    ],
+    "sent_bytes": 1027
+  },
+  {
+    "case": "install-after",
+    "checked_admissions": 1,
+    "checked_sends": 1,
+    "observations": [
+      {
+        "action": "exit",
+        "status": 74
+      },
+      {
+        "action": "block",
+        "code": "WAIT_SYNC",
+        "egress": 0,
+        "ingress": true,
+        "phase": "unacknowledged",
+        "ticket": false
+      },
+      {
+        "action": "retry",
+        "decision": "ACTIVE"
+      },
+      {
+        "action": "forward",
+        "delivered": true,
+        "egress": 1027,
+        "ingress": 1027
+      }
+    ],
+    "sent_bytes": 1027
+  },
+  {
+    "case": "conflict-before",
+    "checked_admissions": 2,
+    "checked_sends": 1,
+    "observations": [
+      {
+        "action": "forward",
+        "delivered": true,
+        "egress": 1027,
+        "ingress": 1027
+      },
+      {
+        "action": "exit",
+        "status": 73
+      },
+      {
+        "action": "block",
+        "code": "WAIT_SYNC",
+        "egress": 0,
+        "ingress": true,
+        "phase": "unacknowledged",
+        "ticket": true
+      },
+      {
+        "action": "retry",
+        "decision": "CONFLICT"
+      },
+      {
+        "action": "block",
+        "code": "REJECT",
+        "egress": 0,
+        "ingress": true,
+        "phase": "reconciled",
+        "ticket": true
+      },
+      {
+        "action": "block",
+        "code": "REJECT",
+        "egress": 0,
+        "ingress": true,
+        "phase": "reopened",
+        "ticket": true
+      }
+    ],
+    "sent_bytes": 1027
+  },
+  {
+    "case": "conflict-after",
+    "checked_admissions": 2,
+    "checked_sends": 1,
+    "observations": [
+      {
+        "action": "forward",
+        "delivered": true,
+        "egress": 1027,
+        "ingress": 1027
+      },
+      {
+        "action": "exit",
+        "status": 74
+      },
+      {
+        "action": "block",
+        "code": "WAIT_SYNC",
+        "egress": 0,
+        "ingress": true,
+        "phase": "unacknowledged",
+        "ticket": true
+      },
+      {
+        "action": "retry",
+        "decision": "CONFLICT"
+      },
+      {
+        "action": "block",
+        "code": "REJECT",
+        "egress": 0,
+        "ingress": true,
+        "phase": "reconciled",
+        "ticket": true
+      },
+      {
+        "action": "block",
+        "code": "REJECT",
+        "egress": 0,
+        "ingress": true,
+        "phase": "reopened",
+        "ticket": true
+      }
+    ],
+    "sent_bytes": 1027
+  },
+  {
+    "case": "same-head",
+    "checked_admissions": 2,
+    "checked_sends": 1,
+    "observations": [
+      {
+        "action": "block",
+        "code": "STALE",
+        "egress": 0,
+        "ingress": false,
+        "phase": "same-head",
+        "ticket": true
+      },
+      {
+        "action": "forward",
+        "delivered": true,
+        "egress": 1027,
+        "ingress": 1027
+      }
+    ],
+    "sent_bytes": 1027
+  },
+  {
+    "case": "missing",
+    "checked_admissions": 1,
+    "checked_sends": 0,
+    "observations": [
+      {
+        "action": "block",
+        "code": "WAIT_SYNC",
+        "egress": 0,
+        "ingress": true,
+        "phase": "missing",
+        "ticket": true
+      }
+    ],
+    "sent_bytes": 0
+  },
+  {
+    "case": "expired",
+    "checked_admissions": 1,
+    "checked_sends": 0,
+    "observations": [
+      {
+        "action": "block",
+        "code": "REJECT",
+        "egress": 0,
+        "ingress": true,
+        "phase": "expired",
+        "ticket": true
+      }
+    ],
+    "sent_bytes": 0
+  }
+]

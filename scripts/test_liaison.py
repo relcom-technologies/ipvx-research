@@ -18,6 +18,13 @@ spec.loader.exec_module(agent)
 
 
 class LiaisonTests(unittest.TestCase):
+    def budget_config(self):
+        # Budget tests need valid fixture prices even after the example expires.
+        config = json.loads((ROOT/'services/liaison/config.example.json').read_text())
+        for role in ('writer', 'reviewer'):
+            config[role]['pricing_valid_until'] = '2999-01-01'
+        return config
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
@@ -56,7 +63,7 @@ class LiaisonTests(unittest.TestCase):
 
     def test_owner_limit_of_one_dollar_holds_one_pair_and_refuses_the_rest(self):
         # Owner decision 2026-11-02: 1 USD/day shared by both providers.
-        config=json.loads((ROOT/'services/liaison/config.example.json').read_text())
+        config=self.budget_config()
         self.assertEqual(config['daily_budget_usd'],1);agent.validate_config(config)
         ledger=agent.Ledger(Path(self.directory.name)/'one.sqlite',config['daily_budget_usd'])
         ledger.reserve('pair',900_000,'fixture','fixture')
@@ -91,7 +98,7 @@ class LiaisonTests(unittest.TestCase):
             agent.call(NeverCalled(), 'fixture', self.ledger, 'expired', {'max_output_tokens':100})
 
     def test_budget_deferral_does_not_consume_the_comment_job(self):
-        config=json.loads((ROOT/'services/liaison/config.example.json').read_text());config['billing_authorized']=True
+        config=self.budget_config();config['billing_authorized']=True
         self.ledger.reserve('spent',3_000_000,'fixture','fixture')
         comment=dict(id='not-lost',text='A question',project_account=False)
         with self.assertRaisesRegex(agent.BudgetError,'budget_deferred'):
@@ -104,8 +111,7 @@ class LiaisonTests(unittest.TestCase):
             def count(self, prompt): return 100
             def generate(self, prompt, maximum):
                 return json.dumps(dict(decision='reply',reply='The profile has no minimum retention guarantee.',evidence=['profile'],reason='Matches supplied profile.',classification='question',proposal=None)), self.model, dict(input_tokens=100, output_tokens=30)
-        config=json.loads((ROOT/'services/liaison/config.example.json').read_text());config['billing_authorized']=True
-        for role in ('writer','reviewer'):config[role]['pricing_valid_until']='2999-01-01'
+        config=self.budget_config();config['billing_authorized']=True
         comment=dict(id='fixture-comment',text='How long are receipts retained?',project_account=False,source_url='https://www.moltbook.com/post/fixture')
         snapshot=dict(comments=[comment],coverage={'complete':False})
         result=agent.draft(comment,snapshot,{'profile':'No guaranteed minimum.'},config,self.ledger,Fake)

@@ -1,0 +1,756 @@
+{
+  "exit_us": 4035316,
+  "fault": "final",
+  "hold": "request",
+  "lost": "02000000000302000000000188b649584232020000020005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b000000000000a000000000000000aa000000000000000005f348e602d8c6013c86afc461db38efc17426ee478fdc1ef91456187f30e81213a1db567e60b10155a257a86748b728cb66e5e529158b4238d39793d37ffda7cd235cb72f7cd3de2a1812130836c74ea06cb9eff9cff838cafeddbd5a",
+  "mode": "ack",
+  "notice": {
+    "base": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400020005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b6e8beb1fa6dbb939d33fe2bd9628583ba4d0a30f691de6b93f2b3bb73e805b1900000000000000010000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000001017cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c3000000000000000101b592dba1f71c8ceabb3f26c487b3e98b75de0e17aff7d5adbdb67ec0a7937c5eeaa5295dd116fd31c8dabf3d86bfebe40dfece4451449ff772a574c5408eae07",
+    "begin": 2529269,
+    "decision": {
+      "at": 2529313,
+      "decision": "POLICY_DENIED",
+      "event": "decision",
+      "input": "cd6ff527078a7de038909cf5c5d78082972ef97dad748c6012811f281ae1c93a",
+      "node": 29,
+      "observed": 2527331,
+      "projection": "7d4cc624fb91656e997b046159b337abfdd129f4775b5332358807f5be2bc87e",
+      "revision": 2,
+      "rights": [
+        true,
+        false
+      ],
+      "signature": "b835cd05c5196482ea3a8418f7a0bf13af5ab2021aebbef0ef12d720cba4869c332458543435cf2ebc04252e1a72f013abf8d7307fb1a2447e226067096a2403"
+    },
+    "dispatch": 2531182,
+    "issued": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400020005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b6e8beb1fa6dbb939d33fe2bd9628583ba4d0a30f691de6b93f2b3bb73e805b1900000000000000020000000000000002a96c40d1be5e4685516623ce11614463b5d4976c0a6a9e7cf0c5fd4cf8f0b94957a16869a36bd9114a9aac06f4ff1a07f67243d60fe89e537600505124892c730000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000001017cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c3000000000000000202a1dcb6e07ff01b4b09876cf3cc8f18dc1825054939efb671d04534ded7537e3ab176dbee86cdcaff0059393c2573ffda0dd90afe4ac4768a7d1f5e8d90eea901",
+    "observed": "49585234dc3f5c3689a2552b829e91be633cacbf956fb16ee8f681e4f06a2b8590f238e30000000000000001499ccf939e01aeb17d93954d7c8fabd5181523ec1153be175c516d48b714a14903bfff7e621e8a42cd6186caa76ed36420ad76e1b4d508ec35d01ae87c0bba130000000077359400020005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b6e8beb1fa6dbb939d33fe2bd9628583ba4d0a30f691de6b93f2b3bb73e805b1900000000000000020000000000000002a96c40d1be5e4685516623ce11614463b5d4976c0a6a9e7cf0c5fd4cf8f0b94957a16869a36bd9114a9aac06f4ff1a07f67243d60fe89e537600505124892c730000000077359400040d3e2c50f57436bdae1587cd57358d87c418fd76e94ec73531b68ca36071a20000000000000001017cb72fd30e599be390903912c6b8ab8bb86694f35a1a21e080507b7b84b038c3000000000000000202a1dcb6e07ff01b4b09876cf3cc8f18dc1825054939efb671d04534ded7537e3ab176dbee86cdcaff0059393c2573ffda0dd90afe4ac4768a7d1f5e8d90eea901",
+    "ready": {
+      "at": 2525119,
+      "candidate": null,
+      "event": "hold",
+      "input": "cd6ff527078a7de038909cf5c5d78082972ef97dad748c6012811f281ae1c93a",
+      "node": 29,
+      "signature": "96b85fc674ba4a33f21dc35249670278bb0c731570d4d3455503521c559d1f0394afe94284697a0b3481f77c057f84b79174fdc6930037b82ae3a517bf51d500"
+    },
+    "seen": 2533368,
+    "sent": 2526533,
+    "states": [
+      [
+        4035326,
+        4035659,
+        {
+          "at": 4031592,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 2,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "bd1cba554b6d4b1c5bf6d8a3131a8f51b7bfd1a85104d24559243a1028f09b0f13ac82b1e0982d45f9d2b489e23d55fc38d51cf061c759b3d79a0f0d57211c09"
+        }
+      ],
+      [
+        4058259,
+        4058570,
+        {
+          "at": 4054514,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 42,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "4e370deaa8ce8f7247a9e343f89e250207babb9d80ef9d3a319b17dabfa77857a03a8c4a30b8ed1f2e31eec834857b33124953d3c0278d7978ace0d368048a0e"
+        }
+      ],
+      [
+        4077457,
+        4077966,
+        {
+          "at": 4073838,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 40,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "6e2005a19499b281663ba5e3a5fb8f35d58ad01eba3961f8bad9a519fe6df2030cb1450727c08ff344f488c523a964e199039dfc53542cdce41b366e04dd4c0c"
+        }
+      ],
+      [
+        4100566,
+        4100883,
+        {
+          "at": 4096774,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 35,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "b618b49ebc9411a1d60c29fc0fde1f22c99a1ec5639ccd9653a110c7d5cefd42532be0e04a37952fba59ddd38002faf8329431bfc92da8c9c5f5e0c896299405"
+        }
+      ],
+      [
+        4121101,
+        4121367,
+        {
+          "at": 4117280,
+          "event": "stop",
+          "grant": null,
+          "held": true,
+          "node": 29,
+          "projection": "7d4cc624fb91656e997b046159b337abfdd129f4775b5332358807f5be2bc87e",
+          "revision": 2,
+          "signature": "616f977924c3bb2b7f0a5c995448e3593ce8a0bcf4ac654d8fdb07c87321c8cada819a117e19ade0b0fb93ac2fc8fa4efebc8e04bcf74f5fcfd8f48822fde10f"
+        }
+      ],
+      [
+        4131936,
+        4132194,
+        {
+          "at": 4128105,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 25,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "9ba8abac928bfa929ed32ca87f6109f399fc7016d3bfbb5dff09b7f7984e9b061901a601c749025d63dc4ec6e7c3c8cb6660c7333785b2a7a6f2a52d776acd07"
+        }
+      ],
+      [
+        4142773,
+        4143063,
+        {
+          "at": 4139009,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 23,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "487fafdda4999fa3e78a26c554f59dfbab14e2c6ea53a9e68801f36ff6326b886a5debe420674cb82b887933c8357e389ea60bd9a85b92bb838e3f590d5cf30c"
+        }
+      ],
+      [
+        4153606,
+        4153815,
+        {
+          "at": 4149823,
+          "event": "stop",
+          "grant": null,
+          "held": false,
+          "node": 1,
+          "projection": "a894b87e62a21293dafc5d61fa61b6ca8a3c5a6c865d3a43cf640546e2e6ca80",
+          "revision": 1,
+          "signature": "01a9c80e509d1ca2e9aecb0bb794885ebe7840a31d66225e7123af659473267ce8e9435f7f34eca7af296a70aafbfc1f97ee8d4024353d6fd60600661388b709"
+        }
+      ]
+    ]
+  },
+  "receiver": [
+    [
+      4692,
+      4889,
+      {
+        "ack": "",
+        "at": 681,
+        "f": 1280,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 1280
+      }
+    ],
+    [
+      4970,
+      5055,
+      {
+        "ack": "",
+        "at": 850,
+        "f": 2560,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 2560
+      }
+    ],
+    [
+      5836,
+      5929,
+      {
+        "ack": "",
+        "at": 1726,
+        "f": 3840,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 3840
+      }
+    ],
+    [
+      6030,
+      6124,
+      {
+        "ack": "",
+        "at": 1928,
+        "f": 5120,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 5120
+      }
+    ],
+    [
+      6205,
+      6280,
+      {
+        "ack": "",
+        "at": 2085,
+        "f": 6400,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 6400
+      }
+    ],
+    [
+      6352,
+      6426,
+      {
+        "ack": "",
+        "at": 2232,
+        "f": 7680,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 7680
+      }
+    ],
+    [
+      6503,
+      6590,
+      {
+        "ack": "",
+        "at": 2393,
+        "f": 8960,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 8960
+      }
+    ],
+    [
+      6661,
+      6745,
+      {
+        "ack": "02000000000302000000000188b649584232020000080005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b000000000000000000000000000028000000000000000001ecbcab9452a308b22bd53b1f46f836f278b6479036e76503304975e78fe5a092d329b868b90d9438231795e73e833a7aa9809a3b73bf591ed544012b",
+        "at": 2546,
+        "f": 10240,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 10240
+      }
+    ],
+    [
+      7091,
+      7157,
+      {
+        "ack": "",
+        "at": 2963,
+        "f": 11520,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 11520
+      }
+    ],
+    [
+      7218,
+      7287,
+      {
+        "ack": "",
+        "at": 3094,
+        "f": 12800,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 12800
+      }
+    ],
+    [
+      7350,
+      7414,
+      {
+        "ack": "",
+        "at": 3220,
+        "f": 14080,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 14080
+      }
+    ],
+    [
+      7480,
+      7541,
+      {
+        "ack": "",
+        "at": 3347,
+        "f": 15360,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 15360
+      }
+    ],
+    [
+      7615,
+      7681,
+      {
+        "ack": "",
+        "at": 3489,
+        "f": 16640,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 16640
+      }
+    ],
+    [
+      7740,
+      7803,
+      {
+        "ack": "",
+        "at": 3609,
+        "f": 17920,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 17920
+      }
+    ],
+    [
+      7867,
+      7927,
+      {
+        "ack": "",
+        "at": 3734,
+        "f": 19200,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 19200
+      }
+    ],
+    [
+      7986,
+      8051,
+      {
+        "ack": "02000000000302000000000188b649584232020000080005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b000000000000280000000000000050000000000000000002db1cdfe418ace904a0f6cecdfd3d34d4c7310c6258839cf6c3d55d261a55bd486c2a32270ca62b03ee94f08e3c860200e4d492c4ae714416f04248de",
+        "at": 3857,
+        "f": 20480,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 20480
+      }
+    ],
+    [
+      8382,
+      8466,
+      {
+        "ack": "",
+        "at": 4269,
+        "f": 21760,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 21760
+      }
+    ],
+    [
+      8534,
+      8595,
+      {
+        "ack": "",
+        "at": 4402,
+        "f": 23040,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 23040
+      }
+    ],
+    [
+      8659,
+      8724,
+      {
+        "ack": "",
+        "at": 4530,
+        "f": 24320,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 24320
+      }
+    ],
+    [
+      8785,
+      8849,
+      {
+        "ack": "",
+        "at": 4657,
+        "f": 25600,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 25600
+      }
+    ],
+    [
+      8908,
+      8972,
+      {
+        "ack": "",
+        "at": 4779,
+        "f": 26880,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 26880
+      }
+    ],
+    [
+      9038,
+      9096,
+      {
+        "ack": "",
+        "at": 4904,
+        "f": 28160,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 28160
+      }
+    ],
+    [
+      9158,
+      9227,
+      {
+        "ack": "",
+        "at": 5035,
+        "f": 29440,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 29440
+      }
+    ],
+    [
+      9460,
+      9528,
+      {
+        "ack": "02000000000302000000000188b649584232020000080005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b0000000000005000000000000000780000000000000000031fc32acf4d2b1980f87e0ea352c0e318cf7c41d4841e865fdb741a0310a44d69310c3e80ff91b68dc65eef86df6ea6663f36a13bfc41329049828896",
+        "at": 5332,
+        "f": 30720,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 30720
+      }
+    ],
+    [
+      9817,
+      9891,
+      {
+        "ack": "",
+        "at": 5696,
+        "f": 32000,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 32000
+      }
+    ],
+    [
+      9957,
+      10029,
+      {
+        "ack": "",
+        "at": 5835,
+        "f": 33280,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 33280
+      }
+    ],
+    [
+      10092,
+      10166,
+      {
+        "ack": "",
+        "at": 5973,
+        "f": 34560,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 34560
+      }
+    ],
+    [
+      10233,
+      10300,
+      {
+        "ack": "",
+        "at": 6107,
+        "f": 35840,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 35840
+      }
+    ],
+    [
+      10397,
+      10462,
+      {
+        "ack": "",
+        "at": 6268,
+        "f": 37120,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 37120
+      }
+    ],
+    [
+      10536,
+      10617,
+      {
+        "ack": "",
+        "at": 6419,
+        "f": 38400,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 38400
+      }
+    ],
+    [
+      10688,
+      10773,
+      {
+        "ack": "",
+        "at": 6574,
+        "f": 39680,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 39680
+      }
+    ],
+    [
+      10848,
+      10920,
+      {
+        "ack": "02000000000302000000000188b649584232020000080005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b0000000000007800000000000000a0000000000000000004d81e892d3f3ff4ec6364b2b412f982af630e5fe28b87f886e134d68d21123ecc7e973f9bd384f46560f298733f25400d9b6ced53a6a1efba29aea4ac",
+        "at": 6723,
+        "f": 40960,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 40960
+      }
+    ],
+    [
+      11169,
+      11245,
+      {
+        "ack": "",
+        "at": 7048,
+        "f": 42240,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 42240
+      }
+    ],
+    [
+      11329,
+      17836,
+      {
+        "ack": "02000000000302000000000188b649584232020000020005c64bccbc1051f3fa430cee167d9b342bdc9676381040d461ddb97b032d1b000000000000a000000000000000aa000000000000000005f348e602d8c6013c86afc461db38efc17426ee478fdc1ef91456187f30e81213a1db567e60b10155a257a86748b728cb66e5e529158b4238d39793d37ffda7cd235cb72f7cd3de2a1812130836c74ea06cb9eff9cff838cafeddbd5a",
+        "at": 13640,
+        "f": 43520,
+        "lane": 0,
+        "matches": 0,
+        "op": "data",
+        "p": 43520
+      }
+    ],
+    [
+      null,
+      17839,
+      {
+        "at": 13643,
+        "limit": 7013643,
+        "op": "sealed"
+      }
+    ],
+    [
+      null,
+      4035287,
+      {
+        "at": 4002073,
+        "op": "closed",
+        "partial": false,
+        "reason": "grant"
+      }
+    ],
+    [
+      null,
+      4035295,
+      {
+        "done": true
+      }
+    ]
+  ],
+  "sha256": "7d21469392099bc6c2f0b2f891c734fd0df47f3cb7eb91ce02adb58ff8f02c3c",
+  "source": 2,
+  "timing": {
+    "events": [
+      {
+        "at": 4,
+        "deadline": 1000004,
+        "first": 0,
+        "lane": 0,
+        "op": "batch",
+        "seen": 4528
+      },
+      {
+        "at": 2653,
+        "digest": "",
+        "end": 10240,
+        "op": "accepted",
+        "seen": 6877
+      },
+      {
+        "at": 2663,
+        "deadline": 1002663,
+        "first": 10240,
+        "lane": 0,
+        "op": "batch",
+        "seen": 7023
+      },
+      {
+        "at": 3936,
+        "digest": "",
+        "end": 20480,
+        "op": "accepted",
+        "seen": 8164
+      },
+      {
+        "at": 3947,
+        "deadline": 1003947,
+        "first": 20480,
+        "lane": 0,
+        "op": "batch",
+        "seen": 8301
+      },
+      {
+        "at": 5401,
+        "digest": "",
+        "end": 30720,
+        "op": "accepted",
+        "seen": 9623
+      },
+      {
+        "at": 5408,
+        "deadline": 1005408,
+        "first": 30720,
+        "lane": 0,
+        "op": "batch",
+        "seen": 9745
+      },
+      {
+        "at": 6796,
+        "digest": "",
+        "end": 40960,
+        "op": "accepted",
+        "seen": 11022
+      },
+      {
+        "at": 6806,
+        "deadline": 5006806,
+        "first": 40960,
+        "lane": 0,
+        "op": "batch",
+        "seen": 11093
+      },
+      {
+        "at": 2510097,
+        "lane": 1,
+        "op": "renew",
+        "seen": 2514497,
+        "until": 6700000
+      },
+      {
+        "at": 4008594,
+        "lane": 1,
+        "op": "expired",
+        "seen": 4013007
+      }
+    ],
+    "finished": 4035216,
+    "renewed": null,
+    "stopped": 17842
+  },
+  "variant": "outbound",
+  "waves": {
+    "actions": [
+      [
+        2,
+        2514526,
+        2512648,
+        null,
+        2516593
+      ],
+      [
+        42,
+        2516633,
+        2515813,
+        null,
+        2519784
+      ],
+      [
+        40,
+        2519810,
+        2519291,
+        null,
+        2523250
+      ],
+      [
+        35,
+        2523266,
+        2522483,
+        null,
+        2526508
+      ]
+    ],
+    "origins": [
+      3853,
+      3870,
+      3883,
+      3934,
+      3934,
+      3932,
+      3930,
+      3877
+    ]
+  }
+}

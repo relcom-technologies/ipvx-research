@@ -1,0 +1,71 @@
+# IPvX offline review / Автономная проверка IPvX
+
+Git `{{REVISION}}`
+
+SHA-256 · `ipvx-inputs.zip` · `{{INPUTS_SHA256}}`
+
+## For the reviewer
+
+This archive contains expected answers. Give the implementer only the input
+ZIP. Record the original answers and their digests in the evidence form
+before comparing. Keep later attempts separate. Use Python 3.13 with its
+standard library. No repository, network or Relcom account is needed.
+
+Unpack the reviewer in an empty directory beside `ipvx-inputs.zip` and
+`answers/`. Keep only submitted JSON files in `answers/`. Never run submitted
+programs. From the reviewer directory verify the unsigned inventory and
+compare the printed input ZIP digest with the value above. Stop on any
+difference. `review.json` lists the nine input digests and case counts.
+
+Run each applicable command separately. Record the five primary scores
+and separate scores for the port, relay, file receiver and file sender.
+A zero exit means a match. On failure retain the differing IDs in `failed`
+or the input error. For the receiver and sender also record the first
+differing step in each history from `first_difference`. Authorship and
+release approval require separate evidence.
+
+## Для проверяющего
+
+Этот архив содержит ожидаемые ответы. Передайте разработчику только архив
+заданий. До сравнения сохраните первые ответы и внесите их контрольные
+суммы в форму наблюдений. Последующие попытки фиксируйте отдельно. Нужен
+Python 3.13 со стандартной библиотекой. Репозиторий, сеть и учётная запись
+Relcom не требуются.
+
+Распакуйте архив проверки в пустой каталог рядом с `ipvx-inputs.zip`
+и каталогом `answers/`. Поместите в `answers/` только полученные файлы JSON.
+Не запускайте присланные программы. Из каталога проверки сверьте файлы
+по списку без подписи и сравните выведенную сумму архива заданий со
+значением вверху. При расхождении остановитесь. В `review.json` указаны
+контрольные суммы и число примеров для каждого из девяти заданий.
+
+Запускайте нужные команды по одной. Запишите отдельно пять основных
+результатов и результаты проверок порта, транзита, приёма и отправки
+файла. Нулевой код выхода означает совпадение. При ошибке сохраните номера
+из `failed` или сообщение о неверных данных. Для приёмника и отправителя
+также запишите первый несовпавший шаг каждого сценария из `first_difference`.
+Для подтверждения независимости реализации и разрешения на выпуск нужны
+отдельные основания.
+
+## Checksums / Контрольные суммы
+
+Use `sha256sum` or `shasum -a 256`. Подойдёт `sha256sum` или `shasum -a 256`.
+
+```sh
+sha256sum -c SHA256SUMS.txt
+sha256sum ../ipvx-inputs.zip
+```
+
+## Comparisons / Сравнения
+
+```sh
+python3 -I -S -B experiments/interop-001/kit.py check ../answers/answer.json
+python3 -I -S -B experiments/interop-002/check_boot.py ../answers/boot-answer.json
+python3 -I -S -B experiments/interop-003/check_link.py ../answers/link-answer.json
+python3 -I -S -B experiments/interop-004/check_port.py ../answers/port-answer.json
+python3 -I -S -B experiments/interop-005/check_recovery.py ../answers/recovery-answer.json
+python3 -I -S -B experiments/interop-006/check_manual.py ../answers/extra-answer.json
+python3 -I -S -B experiments/interop-007/check_transit.py ../answers/transit-answer.json
+python3 -I -S -B experiments/interop-008/check_client.py ../answers/client-answer.json
+python3 -I -S -B experiments/interop-009/check_sender.py ../answers/sender-answer.json
+```

@@ -1,0 +1,79 @@
+{
+  "source_revision": "43e6ba6dbb411ec85c6f572ae0bc238fe312d7c8",
+  "date_utc": "2026-12-18",
+  "environment": "Darwin arm64, CPython 3.13.1",
+  "scope": "Four local child processes using pipes, synthetic state and a logical clock",
+  "network_used": false,
+  "live_consensus": false,
+  "independent_operators": false,
+  "net_001_l": "NOT_RUN",
+  "results": [
+    {
+      "scope": "local four-process exercise",
+      "compact": false,
+      "source_nft": 1,
+      "destination_nft": 2,
+      "resolved_name": "two.lab",
+      "bytes": 1000000,
+      "source_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "destination_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "initial_checkpoint": "298f74f7b08c4ab86cdaff0c7c06af15e5501ed2ca9e849d4e91b1fcb64c860a",
+      "final_checkpoint": "2e4ddc7c187c16cd3e58e70bb2fe4449964b36d742106fc54727eb2536d96c63",
+      "full_frames": 31275,
+      "compact_records": 0,
+      "body_bytes": {
+        "full": 34794384
+      },
+      "primary_stopped": true,
+      "dropped_receipt": {
+        "at_chunk": 3908,
+        "message": "8050fba31fb0cdc833c07a244d41cc052d01677e805331488bcb764fe4494b44",
+        "packet": "37d0d7aecf48d687ea155d21dd8175851666f4ffaa2a152b05ddce10d8b9e935"
+      },
+      "alternate_retry": {
+        "message": "8050fba31fb0cdc833c07a244d41cc052d01677e805331488bcb764fe4494b44",
+        "packet": "57be180fc8432869901f5d37a4a98bb6ab20c19c55318738647fa0d1848e2753"
+      },
+      "new_deliveries": 7813,
+      "duplicates": 1,
+      "completed_receipts": 7813,
+      "relay_after_withdrawal": "POLICY_DENIED",
+      "source_after_withdrawal": "NO_AUTHORIZED_ROUTE",
+      "local_transfer_ms": 15209
+    },
+    {
+      "scope": "local four-process exercise",
+      "compact": true,
+      "source_nft": 2,
+      "destination_nft": 1,
+      "resolved_name": "one.lab",
+      "bytes": 1000000,
+      "source_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "destination_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "initial_checkpoint": "b72cc03087e54b12d0e41225d218d79e7b905871f4689fa97d3bfcc86bfc092f",
+      "final_checkpoint": "e99f6d8a2147a421e0f543fd86671dab9aa5fde5facb56e5c7c00101e199bca4",
+      "full_frames": 28,
+      "compact_records": 31247,
+      "body_bytes": {
+        "full": 16728,
+        "compact": 16029456
+      },
+      "primary_stopped": true,
+      "dropped_receipt": {
+        "at_chunk": 3908,
+        "message": "9143dfc7e357dc8e9aa9ce81603f2d2b5ea76c7dda55160d62f0063f627483c9",
+        "packet": "7108fbee8450e3e744aa678fa9a3f22e305a88995ae1d5b78a1a153d7b62efd6"
+      },
+      "alternate_retry": {
+        "message": "9143dfc7e357dc8e9aa9ce81603f2d2b5ea76c7dda55160d62f0063f627483c9",
+        "packet": "1b78126a0c4589d0c101c6759cccc454316afdc8ef68429abf28b3779bf19983"
+      },
+      "new_deliveries": 7813,
+      "duplicates": 1,
+      "completed_receipts": 7813,
+      "relay_after_withdrawal": "POLICY_DENIED",
+      "source_after_withdrawal": "NO_AUTHORIZED_ROUTE",
+      "local_transfer_ms": 14486
+    }
+  ]
+}

@@ -1,0 +1,427 @@
+[
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": null,
+      "ledger": {
+        "attested": 0,
+        "attested_id": "",
+        "budgets": [
+          [
+            3,
+            0,
+            0
+          ]
+        ],
+        "floor": 0,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "frame": "02010000000402010000000588b549584e34495842312f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f074650000000000000003000000007735940416c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f9a0e817addd0968fecb386f6fb3f8231616ab674a93ef4b71692342ed3777cf34e8f255174c6e45710c770e655abd579077809b27e0a2b0010b6daf9e3290c68216bd2ce6208bb02edfabea3d7c7caa38e36b3dc0d4801662aa440625cfdd896855b90983aabdcc4f8569f67acd18fcd60f4a4cda8f03930cf19ed6e2826627c625bc69b537223a2391b1e68b8c19dfc99bec37b00029e81f73f58cb6e0995c810a6693e75fe7f4c616b0997415cefec38b69495132f15912cdd3d4fc92dea6075ae3c2f06866b5ccf6c70f6c83c73a880071f5f0b1ec89d5f6dadba3a46b73ecca2c9d7b433c84e8d72703cf743b21367f5f6145c451a5a1186fc84c6dfea143f5cc104d6325a662c684ae3f15032ca9930ccdd06",
+    "ms": 4000,
+    "op": "notice3",
+    "result": "RAISED"
+  },
+  {
+    "challenge": "495154332f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f07465040fdaf8f9258594e1472f1caecce00e413e1b88a3c7f91c83e8cbb2b09e0afbca",
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4000,
+        4010
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            0,
+            0
+          ]
+        ],
+        "floor": 4000,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4000,
+    "op": "clock3",
+    "replies": [
+      "01038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246940fa00faa1d4b6de04bdcceb7609a100411a6e66fcdc05bb0fc60aa123685ec60253df294c17f2bc14b306fdf13c8bb5ea68a2db71ebd189792c4883f50efd7e98b82d50a",
+      "02038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246940fa00faa49bbcef436c33b9e95da15841c4c7ff8c33b0721f7ce30c481b2e6bad3407e0c9f4b598ad3e6b8da04aafe0705e25da049e18bac859bcaca25fb45eb6ef69608",
+      "03038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246940fa00faa5358f87eae824f5d0f4039df4ccc60812a84fe49802237089d3ddfd325fa22c3ad4ba677e5ba095cd52842343ed6db289d8b31baca9664b1bbfcc4e4d2b63f01",
+      "04038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246940fa00faada19bd93a7bb9cc41b0a97af0c8ef62b2af8e7e9e11ab84585e1f8b67e8e7ae992cb32c9368749753b7eb14a748b8981021bc206cb336597e0f5101befb4890c"
+    ],
+    "result": "ACCEPT"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4010,
+        4020
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            1,
+            4270
+          ]
+        ],
+        "floor": 4010,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4010,
+    "op": "reserve",
+    "result": "RESERVED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4010,
+        4020
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            1,
+            4270
+          ]
+        ],
+        "floor": 4010,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4010,
+    "op": "drop",
+    "request": "02010000000502010000000488b549585135018c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246949f2d9a9cf9f1614b0aaaf6f23d933f4a3d7ee016beba24cdedbd33cbc8c688a3b8649547ac2c49958bb72aceb086e751d7f63b96c5e94fa9a3b99f853d58e40f",
+    "response": "02010000000402010000000588b54958553204020169495842312f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f074650000000000000003000000007735940416c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f9a0e817addd0968fecb386f6fb3f8231616ab674a93ef4b71692342ed3777cf34e8f255174c6e45710c770e655abd579077809b27e0a2b0010b6daf9e3290c68216bd2ce6208bb02edfabea3d7c7caa38e36b3dc0d4801662aa440625cfdd896855b90983aabdcc4f8569f67acd18fcd60f4a4cda8f03930cf19ed6e2826627c625bc69b537223a2391b1e68b8c19dfc99bec37b00029e81f73f58cb6e0995c810a6693e75fe7f4c616b0997415cefec38b69495132f15912cdd3d4fc92dea6075ae3c2f06866b5ccf6c70f6c83c73a880071f5f0b1ec89d5f6dadba3a46b73ecca2c9d7b433c84e8d72703cf743b21367f5f6145c451a5a1186fc84c6dfea143f5cc104d6325a662c684ae3f15032ca9930ccdd06a67264ffce14f2fc5431649018cb1b6fab13d81604f2111fddd31bbb95db14e972bd952234c8c7e9af21911ec44127b45a869489122575cdbd106a8e7f694532f1207b90cf6a145071b816daf3cf2fa3e5c7b13836eced38313b44e673a922ae9f6a8cc30892555c24373baaf99f4fb9ac1baa487cf28e389f1383555700fe6012f874a6fdf4dfd16733eeb8a6fa9dd156c453f4a0b7c1be3630473498e28cc225894e2918c1aebb2275b0e97f228dd76dac2e1cbf35f48be8f55b631b9fab5296e76695b952f3919ae623ad923a88140165a00f832b6fe10e0b43318dcc93f947527762d6853df97bf740ebb2e5091455cf175fab2ab637db3e3e1afa3fa7740101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec20000000000000001e9004c2ec125b2d042d88654c95f1822f0cdb42713d0b3f158677ec94231f6d00101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f910000000000000001e3bed635c9f819ea59b2a6f4247b79b99407ba45db9bac419da82047a00ef737",
+    "result": "DROPPED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": null,
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            1,
+            4270
+          ]
+        ],
+        "floor": 4010,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4020,
+    "op": "restart",
+    "result": "REOPENED"
+  },
+  {
+    "challenge": "495154332f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f0746504372d3ed01fa5f594c89d427622db310941fdaa41b9df43bc4f6251c2d988bf9d",
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4100,
+        4110
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            1,
+            4270
+          ]
+        ],
+        "floor": 4100,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4100,
+    "op": "clock3",
+    "replies": [
+      "01038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246941004100e208420702f8d940f1a1eca697c5135a488498706f4a4c55942417ea3d0aca10a80886c9ea86a575d6326619630384d9ad836dc71d315d4a2234facccc50c3705",
+      "02038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246941004100eaa7de075d963044fecf67ec808cdc0bfe09768e56294ebae9f01e1bcbe388fd0f4fc7113bf95a1ed79ff5a780e9c9fbfe05f829270e5ca81020a9dfa6b838301",
+      "03038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246941004100e4ff5aef45a2882ffa0195195fd58772eabb8376d61abb664f4d61a78e3f9cba13a0f5d8f770dcbcfb3103025b302464cc4fd3527bfae39f86a91610c3b60530d",
+      "04038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246941004100ea72f59fce2db2080a6adbdb391aa413bc442c037a6365e0a051025912bef4fd325eb719c2f9c034b023faa153b71be4b5b66c107f33ea11827e463156e7f0d0c"
+    ],
+    "result": "ACCEPT"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4270,
+        4280
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            2,
+            4530
+          ]
+        ],
+        "floor": 4270,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4270,
+    "op": "reserve",
+    "result": "RESERVED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4270,
+        4280
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            2,
+            4530
+          ]
+        ],
+        "floor": 4270,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4270,
+    "op": "drop",
+    "request": "02010000000502010000000488b549585135028c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694329e18e702b0d2f7b4b14d511a786593b7484e0476ca613c16073c97eebc2d8ad3356dc833d95549a79502b4580b6a9d74ed1f637f1ae8daeb2b22033d7a0a0b",
+    "response": "02010000000402010000000588b54958553204020169495842312f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f074650000000000000003000000007735940416c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f9a0e817addd0968fecb386f6fb3f8231616ab674a93ef4b71692342ed3777cf34e8f255174c6e45710c770e655abd579077809b27e0a2b0010b6daf9e3290c68216bd2ce6208bb02edfabea3d7c7caa38e36b3dc0d4801662aa440625cfdd896855b90983aabdcc4f8569f67acd18fcd60f4a4cda8f03930cf19ed6e2826627c625bc69b537223a2391b1e68b8c19dfc99bec37b00029e81f73f58cb6e0995c810a6693e75fe7f4c616b0997415cefec38b69495132f15912cdd3d4fc92dea6075ae3c2f06866b5ccf6c70f6c83c73a880071f5f0b1ec89d5f6dadba3a46b73ecca2c9d7b433c84e8d72703cf743b21367f5f6145c451a5a1186fc84c6dfea143f5cc104d6325a662c684ae3f15032ca9930ccdd06a67264ffce14f2fc5431649018cb1b6fab13d81604f2111fddd31bbb95db14e972bd952234c8c7e9af21911ec44127b45a869489122575cdbd106a8e7f694532f1207b90cf6a145071b816daf3cf2fa3e5c7b13836eced38313b44e673a922ae9f6a8cc30892555c24373baaf99f4fb9ac1baa487cf28e389f1383555700fe6012f874a6fdf4dfd16733eeb8a6fa9dd156c453f4a0b7c1be3630473498e28cc225894e2918c1aebb2275b0e97f228dd76dac2e1cbf35f48be8f55b631b9fab5296e76695b952f3919ae623ad923a88140165a00f832b6fe10e0b43318dcc93f947527762d6853df97bf740ebb2e5091455cf175fab2ab637db3e3e1afa3fa7740101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec20000000000000001e9004c2ec125b2d042d88654c95f1822f0cdb42713d0b3f158677ec94231f6d00101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f910000000000000001e3bed635c9f819ea59b2a6f4247b79b99407ba45db9bac419da82047a00ef737",
+    "result": "DROPPED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4530,
+        4540
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4530,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4530,
+    "op": "reserve",
+    "result": "RESERVED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4530,
+        4540
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4530,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4530,
+    "op": "drop",
+    "request": "02010000000502010000000488b549585135038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b246944054f18a9ef988d0576ace5c717c1775f40a69d8219f49832b042c6657fea8f29250d7776d4fc9a4439974a447df46a90b903ea235bfbaa3a8fed3335e679f06",
+    "response": "02010000000402010000000588b54958553204020169495842312f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f074650000000000000003000000007735940416c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f9a0e817addd0968fecb386f6fb3f8231616ab674a93ef4b71692342ed3777cf34e8f255174c6e45710c770e655abd579077809b27e0a2b0010b6daf9e3290c68216bd2ce6208bb02edfabea3d7c7caa38e36b3dc0d4801662aa440625cfdd896855b90983aabdcc4f8569f67acd18fcd60f4a4cda8f03930cf19ed6e2826627c625bc69b537223a2391b1e68b8c19dfc99bec37b00029e81f73f58cb6e0995c810a6693e75fe7f4c616b0997415cefec38b69495132f15912cdd3d4fc92dea6075ae3c2f06866b5ccf6c70f6c83c73a880071f5f0b1ec89d5f6dadba3a46b73ecca2c9d7b433c84e8d72703cf743b21367f5f6145c451a5a1186fc84c6dfea143f5cc104d6325a662c684ae3f15032ca9930ccdd06a67264ffce14f2fc5431649018cb1b6fab13d81604f2111fddd31bbb95db14e972bd952234c8c7e9af21911ec44127b45a869489122575cdbd106a8e7f694532f1207b90cf6a145071b816daf3cf2fa3e5c7b13836eced38313b44e673a922ae9f6a8cc30892555c24373baaf99f4fb9ac1baa487cf28e389f1383555700fe6012f874a6fdf4dfd16733eeb8a6fa9dd156c453f4a0b7c1be3630473498e28cc225894e2918c1aebb2275b0e97f228dd76dac2e1cbf35f48be8f55b631b9fab5296e76695b952f3919ae623ad923a88140165a00f832b6fe10e0b43318dcc93f947527762d6853df97bf740ebb2e5091455cf175fab2ab637db3e3e1afa3fa7740101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c00000000000000000000000000000000000000000000000000000000000000018ccc7443b8a69252e9a67717b577970714235ec20000000000000001e9004c2ec125b2d042d88654c95f1822f0cdb42713d0b3f158677ec94231f6d00101040000000000000000000000000000000000000000000000000000000000000000000000000000010000000077359400000000007735952c000000000000000000000000000000000000000000000000000000000000000287cf53b70190792dc5436bdfc9ac04d37c305f910000000000000001e3bed635c9f819ea59b2a6f4247b79b99407ba45db9bac419da82047a00ef737",
+    "result": "DROPPED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": null,
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4530,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4540,
+    "op": "restart",
+    "result": "REOPENED"
+  },
+  {
+    "challenge": "495154332f3bc11f58727d87628ded7d00ecfff83969fc0996053620e110940f46f07465040c79c055040db4ba123d286a6977d3a9369ecab0cdc96a241506c4cb3c1dfa3f",
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4600,
+        4610
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4600,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4600,
+    "op": "clock3",
+    "replies": [
+      "01038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b2469411f81202c4f0e07f62c314ebdf2a60f2f8f6b50a4ae54e235fde19e42172d6178b9cb4245852d62742485f59be89fb8612576309072709433f40594cd78da4da76631d06",
+      "02038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b2469411f81202c58f89b36f3aea62527969de6772b0b421faf719fd9d7bada8a0836128a7c402eafeb218172f751e3bb9b691bfad0e240c2c8c07a9a3c4988d593024295e4b0b",
+      "03038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b2469411f812026e542c6a1f17dc76690e566642dc31de8f4a8b5722b9b31e154b7f90e886fbf826778b7a6ae9e313cb327e6068c36eaa7d759495a82a7d8eaaf934554c390e0e",
+      "04038c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b2469411f81202ea2f7e922676e1c9614a208e2fca6d2a3355e6c51d4c69573d2dccd79bc6d2904a0fb25c718d0953c97121f9014d0bab052c740298054e2e992bf78815a1f101"
+    ],
+    "result": "ACCEPT"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4790,
+        4800
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4790,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4790,
+    "op": "reserve",
+    "result": "EXHAUSTED"
+  },
+  {
+    "check": {
+      "guard": "UNAVAILABLE",
+      "interval": [
+        4791,
+        4801
+      ],
+      "ledger": {
+        "attested": 3,
+        "attested_id": "8c3321d815062a8f4b6ec21662cc7a70751be3681fe03329884f365e57b24694",
+        "budgets": [
+          [
+            3,
+            3,
+            4790
+          ]
+        ],
+        "floor": 4791,
+        "identity": "16c906028a22357cc653094bb33074a53e9c214ecb84e364fe66654166bcb46f",
+        "installed": 2,
+        "selector": 0,
+        "target": 3,
+        "timestamp": 3000
+      }
+    },
+    "ms": 4791,
+    "op": "data",
+    "result": "CLOSED"
+  }
+]

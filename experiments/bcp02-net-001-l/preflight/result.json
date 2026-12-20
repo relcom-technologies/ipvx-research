@@ -1,0 +1,147 @@
+{
+  "scope": "Helios readiness and REG-001 run 6 runtime checks only",
+  "date_utc": "2026-12-18",
+  "net_001_l": "NOT_RUN",
+  "sepolia_transactions": 0,
+  "wallets_used": false,
+  "network_rules_changed": false,
+  "source_revision": "0b3aef15d0cac7291a31cab2ba912fd0856b6301",
+  "source_sha256": {
+    "bcp/__init__.py": "183223c3e23ebfafe93004b990e1613c99e9877b966b319fea59852507767476",
+    "bcp/wire.py": "810d114423fd0a61e6a0079081b32f7a30b9e242f744e5cc4baa97484cf8019d",
+    "bcp/state.py": "5f04f57c9439706649f6e9ec912251909f75913fa7779c0c336a9efd7a5a0caa",
+    "adapters/__init__.py": "e2d6b70b85527ab6da7e6bb572c6a2666d8fb03443794938a1b467af5745ebfc",
+    "adapters/bcp02/__init__.py": "9ab295b8a42b34730854e7e74db348248c247483f595c04c5082b2f621d5dcd8",
+    "adapters/bcp02/binding.py": "48067e9a4944bf58d4fc718fa575e84259697dc3dde8c37c1f5cbf6c8ddae4bf",
+    "adapters/bcp02/codec.py": "8f010d6d48945b60bf4c59cff4dda47bcdeea27309512c7901749a0bd23c803d",
+    "adapters/bcp02/reader.py": "fe53a873df1ac6b98439b65954c3c061cc51febf674bbabfaf1a7a126b7942ae",
+    "adapters/bcp02/rpc.py": "f48597305bef4ce4cb682321bd6f16244c4800114610cbe4886650a9a6eafd8c",
+    "adapters/bcp02/store.py": "bc244aae4f680bd8bd11c87130de42d5cacf4024f3c734cd16ab17b02b2ef09b",
+    "lightclient/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lightclient/bcp02/__init__.py": "b6d9ff25f11122e5600998f79ee15dea81df842875597a5bd01037b916e468ac",
+    "lightclient/bcp02/light.py": "b9660aade73c8483d54902a9f922d3d36f34f3e55830395d01a8e1a1bdd8a7ad",
+    "experiments/bcp02-reg-001-lc/protocol.json": "25e2a2a7a6af4d9111aa37fd111433ab32c5b23bdc7cd11008dc02b3f1f2a5b1",
+    "experiments/bcp02-reg-001-lc/result.json": "dc92594c71e807c05edf9f2752c3adf770e2406d700065570de4652dd4effd2d",
+    "experiments/bcp02-net-001-l/observe.py": "9697684bae901d7227a5cec5c34555b9a6705e450a85aafcff361903680a3237",
+    "experiments/bcp02-net-001-l/reader.py": "e195e7f606266bc8ed3b70c7c7ea5238d751b88ebb7eecdb84c273c36d461b99",
+    "experiments/bcp02-net-001-l/protocol.json": "b0e7f8ae59124b66dfc4cd3ccbc6cc1e5fe626fdae2381155ef1d8806fb9777a"
+  },
+  "observer": "experiments/bcp02-net-001-l/observe.py",
+  "helios": {
+    "version": "0.12.0",
+    "source_commit": "2af9b41887e069144ee56cd710f3ddca195473f8",
+    "release_asset": "helios_linux_amd64.tar.gz",
+    "release_tarball_sha256": "dd2746b11323f8f4a4e4613891b275148f34963bf4912cab79a34316a02a94b4",
+    "built_by_project": false,
+    "endpoint": "http://127.0.0.1:8545",
+    "execution_rpc": "https://rpc.sepolia.ethpandaops.io",
+    "consensus_rpc": "https://lodestar-sepolia.chainsafe.io",
+    "bootstrap_blocks_behind_head": 64,
+    "checkpoint_rule": "the finalized beacon root of one epoch, taken on the day of the read, used only if both operators return the same root",
+    "checkpoint_sources": [
+      "https://lodestar-sepolia.chainsafe.io/eth/v1/beacon/headers/finalized",
+      "https://checkpoint-sync.sepolia.ethpandaops.io/eth/v1/beacon/states/finalized/finality_checkpoints"
+    ],
+    "binary_sha256": "a7f777b430c04f030b1f337c157a13a368aea11c14315b7be79095026f619180",
+    "strict_checkpoint_age": true
+  },
+  "beacon": {
+    "root": "0x9abc7523d73e200417ab634af455c49fe08215041c68ce6e1f1b6874b6394749",
+    "epoch": 369465,
+    "slot": 11822880,
+    "agreement": true
+  },
+  "contracts": {
+    "chain_id": 11155111,
+    "names": [
+      "NodeRegistry",
+      "TransitPolicy",
+      "ConnectionPolicy"
+    ],
+    "addresses": [
+      "0x69A23A6E1b55D05Ae4CBD76fe17De5E9bACde639",
+      "0xf44c3948039E43A34B4Dd90BF57af3f86857Da3A",
+      "0x7F9e74b8b2E8C62A88D144eb6FE082f0BB0b83F6"
+    ],
+    "runtime_keccak256": [
+      "0x84a6bd96a923d2681b9a1510c38a7f4c252b343d32141c7a0e308cfb04d8425d",
+      "0x46e7801660634a89fa4951ee0b0c784654f1cba602b925c270d6764401079915",
+      "0x46fa4640ac414d3109938d0c7a57ca8213d8fc64b528c6616b490d062aa71bdd"
+    ],
+    "runtime_keccak256_source": "eth_getCode on three public RPCs, all equal, 2026-11-06; the read re-verifies each code against the state root"
+  },
+  "limits": {
+    "cpu_quota_percent": 50,
+    "memory_max_mib": 512,
+    "unit_timeout_s": 2300,
+    "observer_timeout_s": 2100
+  },
+  "observations": {
+    "exit_code": 2,
+    "service_runtime_ms": 1171594,
+    "cpu_time_ms": 12787,
+    "memory_peak_systemd": "73.2M",
+    "swap_peak_bytes": 0,
+    "log_lines": 202,
+    "warning_lines": 97,
+    "error_lines": 0,
+    "cleanup_verified": {
+      "unit_inactive": true,
+      "port_free": true,
+      "no_helios_process": true
+    }
+  },
+  "trace_sha256": "dc3ac01124fb5ffc12721edac3904ba153d018de19ac5411c16d887d04d63b94",
+  "derived": {
+    "outcome": "STOPPED",
+    "failed_opening": {
+      "first_ready_ms": 1165036,
+      "reason": "STATE_UNAVAILABLE",
+      "stopped_utc": 1797610105
+    },
+    "windows": [
+      {
+        "first_ready_ms": 10000,
+        "verified_ms": 10532,
+        "block": 12363650,
+        "age_s": 798,
+        "first_busy_ms": 45002,
+        "sampled_duration_ms": 35002
+      },
+      {
+        "first_ready_ms": 395013,
+        "verified_ms": 395559,
+        "block": 12363681,
+        "age_s": 799,
+        "first_busy_ms": 425014,
+        "sampled_duration_ms": 30001
+      },
+      {
+        "first_ready_ms": 780025,
+        "verified_ms": 780208,
+        "block": 12363712,
+        "age_s": 800,
+        "first_busy_ms": 810026,
+        "sampled_duration_ms": 30001
+      }
+    ],
+    "ready_intervals_ms": [
+      385013,
+      385012,
+      385011
+    ],
+    "header_intervals_s": [
+      384,
+      384
+    ],
+    "previous_header_margin_s": [
+      617,
+      616
+    ],
+    "startup_samples": 0,
+    "probes": 234,
+    "max_probe_interval_ms": 5001,
+    "max_read_ms": 546,
+    "last_sample_ms": 1165036
+  }
+}
