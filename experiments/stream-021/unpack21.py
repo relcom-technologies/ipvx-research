@@ -8,9 +8,9 @@ sys.path.insert(0, str(HERE))
 from verify21 import FILES, INPUT_LIMIT, PLAN, bounded, check, document, unpack
 
 
-def extract(folder, target):
+def extract(folder, target, *, experiment="STREAM-021"):
     manifest = document(bounded(folder/"observed.json", 65536))
-    check(manifest["schema"] == "STREAM-021/results/1", "result schema")
+    check(manifest["schema"] == experiment+"/results/1", "result schema")
     target.mkdir(mode=0o700)
     trials = [(source, total, mode) for total, mode in PLAN for source in (1, 2)]
     for case, record in zip(trials, manifest["trials"], strict=True):

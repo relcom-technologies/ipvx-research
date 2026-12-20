@@ -28,6 +28,9 @@ DIGEST = {706561: "92247e3fb2be791d972786d5b8e2781b99e378fbdd46c4fe9df615d60034d
 
 
 class Participant(Opening, Refresh, Speaker):
+    schema = "STREAM-021/node/1"
+    domain = DOMAIN
+
     def __init__(self, n, ports, fds, args, journal, stack):
         self.source, self.total = args["source"], args["total"]
         self.checksum = bytes.fromhex(DIGEST[self.total])
@@ -40,7 +43,7 @@ class Participant(Opening, Refresh, Speaker):
         super().__init__(n, (sign(n), encrypt(n)), ports,
                          dict(origin=args["origin"], roster=roster, quiet=False), journal)
         # Speaker.export consults this ROUTE-005 test flag during discovery.
-        self.log = dict(schema="STREAM-021/node/1", node=n, source=self.source, quiet=False,
+        self.log = dict(schema=self.schema, node=n, source=self.source, quiet=False,
                         total=self.total, checkpoint=self.point.encode().hex(), events=[])
         self.stack, self.fds = stack, fds
         self.proc = None
@@ -218,12 +221,12 @@ class Participant(Opening, Refresh, Speaker):
 
     def save(self):
         check(self.log.pop("quiet") is False, "discovery omission")
-        self.log["signature"] = self.sign.sign(DOMAIN+canonical(self.log)).hex()
+        self.log["signature"] = self.sign.sign(self.domain+canonical(self.log)).hex()
         with Path(f"/tmp/bcp-{self.n}.json").open("xb") as file:
             file.write(canonical(self.log)+b"\n")
 
 
-def main():
+def main(participant=Participant):
     drop()
     n = int(sys.argv[1])
     check(n in PEERS, "node")
@@ -243,7 +246,7 @@ def main():
         args = json.loads(data)
         pairs = [p for p in assigned(args["source"]) if p[0] == n]
         bulk = dict(zip(pairs, fds[count:], strict=True))
-        actor = Participant(n, ports, bulk, args, stack.enter_context(closing(Journal())), stack)
+        actor = participant(n, ports, bulk, args, stack.enter_context(closing(Journal())), stack)
         check(actor.us() < 0, "late startup")
         # A failed peer can end a trial early. Retain the partial journal.
         def terminate(*_):
@@ -253,7 +256,8 @@ def main():
         try:
             actor.run()
         finally:
-            actor.save()
+            if "signature" not in actor.log:
+                actor.save()
 
 
 if __name__ == "__main__":

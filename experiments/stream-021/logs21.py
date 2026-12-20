@@ -1,4 +1,4 @@
-"""Reconcile the 42 signed STREAM-021 logs, bulk lifetimes and passive BCP tap."""
+"""Reconcile signed STREAM-021/022 logs, bulk lifetimes and the passive BCP tap."""
 from collections import defaultdict
 from pathlib import Path
 from struct import unpack_from
@@ -14,6 +14,7 @@ from bcp.wire import decode_ethernet, digest
 
 
 DOMAIN = b"IPvX/STREAM-021/report\0"
+DOMAIN22 = b"IPvX/STREAM-022/report\0"
 FIXTURE = state()
 POINT = FIXTURE.packet.checkpoint
 LIMIT = 4096
@@ -21,25 +22,27 @@ FIELDS = dict(tx=2, rx=2, choose=2, launch=1, ready=0, grant=3,
               killed=0, sent=0, received=0, stop=0, stopped=0)
 
 
-def _events(case, n, source, total, done):
+def _events(case, n, source, total, done, outage):
     data = bounded(case/f"bcp-{n}.json", 512*1024)
     report = document(data)
     events, signature = report.get("events"), report.get("signature")
     check(type(events) is list and 0 < len(events) <= LIMIT
           and type(signature) is str and len(signature) == 128, "participant fields")
-    signed = dict(schema="STREAM-021/node/1", node=n, source=source, total=total,
+    schema = "STREAM-022/node/1" if outage else "STREAM-021/node/1"
+    signed = dict(schema=schema, node=n, source=source, total=total,
                   checkpoint=POINT.encode().hex(), events=events)
     sig = bytes.fromhex(signature)
     check(signature == sig.hex() and data == canonical(dict(signed, signature=signature))+b"\n",
           "noncanonical participant or wrong scope")
-    verify(FIXTURE.key(n), sig, DOMAIN+canonical(signed))
+    verify(FIXTURE.key(n), sig, (DOMAIN22 if outage else DOMAIN)+canonical(signed))
+    fields = dict(FIELDS, held=0) if outage else FIELDS
     last = 0
     for event in events:
         check(type(event) is list and len(event) >= 2, "event fields")
         at, op, *args = event
         check(type(at) is int and last <= at <= done, "participant clock")
         last = at
-        check(type(op) is str and FIELDS.get(op) == len(args), "event type or arity")
+        check(type(op) is str and fields.get(op) == len(args), "event type or arity")
         if op in ("tx", "rx"):
             peer, key = args
             check(type(peer) is int and peer in PEER_LINKS[n] and type(key) is str
@@ -49,7 +52,7 @@ def _events(case, n, source, total, done):
     return events
 
 
-def _links(events):
+def _links(events, held):
     tx, rx = {}, {}
     sent, received = defaultdict(list), defaultdict(list)
     for n, rows in events.items():
@@ -64,13 +67,22 @@ def _links(events):
             check(len(ledger) < LIMIT and key not in ledger, "duplicate or excess frame")
             ledger[key] = at
             order[pair].append(key)
-    check(sent == received and tx and all(at <= rx[key] for key, at in tx.items()),
-          "control pairing, order or time")
+    check(tx and received.keys() <= sent.keys(), "control pairing")
+    for pair, keys in sent.items():
+        seen = received.get(pair, [])
+        check(keys[:len(seen)] == seen and all(tx[key] <= rx[key] for key in seen),
+              "control pairing, order or time")
+        # A stopped speaker cannot report its next ingress. Keep each tap and
+        # transmission, including a same-round frame already in flight.
+        if len(seen) < len(keys):
+            check(held is not None and pair[1] == 7 and
+                  all(tx[key] >= FIRST and (tx[key]-FIRST)//STEP >= (held-FIRST)//STEP
+                      for key in keys[len(seen):]), "unpaired control transmission")
     return {key: (a, b, tx[key]) for (a, b), keys in sent.items() for key in keys}, sent
 
 
-def _tap(case, events, done):
-    tx, order = _links(events)
+def _tap(case, events, done, held):
+    tx, order = _links(events, held)
     data = bounded(case/"control.pcap", 8*1024**2)
     check(data.startswith(HEADER), "PCAP header")
     offset = len(HEADER)
@@ -101,25 +113,30 @@ def _tap(case, events, done):
     return raw, frames
 
 
-def _lifetime(n, events, raw, lanes, row, run, stop_us, pids):
+def _lifetime(n, events, raw, lanes, row, run, stop_us, pids, outage):
     source = run["source"]
     dead = n == 7 and run["mode"] != "control"
     endpoint = n in (1, 2)
     terminal = ("sent" if n == source else "received") if endpoint else (
         "killed" if dead else "stopped")
-    shutdown = ["stop", "stopped"] if terminal == "stopped" else ["stop"]
+    if dead and outage:
+        terminal = "held"
+    shutdown = {"held": ["held"], "stopped": ["stop", "stopped"]}.get(terminal, ["stop"])
     check([e[1] for e in events[-len(shutdown):]] == shutdown, "events after shutdown")
     phases = [(at, op) for at, op, *_ in events if op not in ("tx", "rx", "choose", "grant")]
-    tail = shutdown if terminal == "stopped" else [terminal, "stop"]
+    tail = shutdown if terminal in ("held", "stopped") else [terminal, "stop"]
     check([op for _, op in phases] == ["launch", "ready", *tail], "bulk lifecycle")
     times = {op: at for at, op in phases}
-    check(stop_us <= times["stop"], "early participant shutdown")
+    if terminal != "held":
+        check(stop_us <= times["stop"], "early participant shutdown")
     check(type(row) is dict and type(row.get("node")) is int and row["node"] == n, "bulk node")
     start, end = row.get("start_us"), row.get("end_us")
     check(type(start) is int and type(end) is int and times["ready"] <= start <= end
           and row.get("status") == ("held" if dead else terminal), "bulk worker lifetime")
     if terminal == "stopped":
         check(times["stop"] <= end <= times["stopped"], "relay shutdown")
+    elif terminal == "held":
+        check(end <= times["held"] <= run["killed_us"] <= stop_us, "relay snapshot time")
     else:
         check(end <= times[terminal] <= stop_us, "bulk exit")
         if dead:
@@ -144,7 +161,7 @@ def _lifetime(n, events, raw, lanes, row, run, stop_us, pids):
             launched = True
         elif op == "ready":
             ready = True
-        elif op in ("sent", "received", "killed", "stop"):
+        elif op in ("sent", "received", "killed", "held", "stop"):
             closed = True
         elif op == "grant":
             k, lane, until = args
@@ -164,9 +181,9 @@ def _lifetime(n, events, raw, lanes, row, run, stop_us, pids):
     check(initial == lanes, "initial grant order")
 
 
-def logs(case, source, total, rows, run, stop_us):
+def logs(case, source, total, rows, run, stop_us, *, outage=False):
     """Return all local events, exact Ethernet bytes by digest and tap-order link lengths."""
-    check(type(run) is dict, "trial result")
+    check(type(run) is dict and type(outage) is bool, "trial result")
     done = run.get("done_us")
     check(type(source) is int and source in (1, 2) and type(total) is int
           and total in (706561, 1_000_000_000) and type(run.get("source")) is int
@@ -179,8 +196,12 @@ def logs(case, source, total, rows, run, stop_us):
     paths = [path(i, 0, source) for i in (3, 23)]
     check(type(rows) is dict and all(type(n) is int for n in rows)
           and rows.keys() == set().union(*paths), "bulk worker set")
-    events = {n: _events(case, n, source, total, done) for n in PEERS}
-    raw, frames = _tap(case, events, done)
+    events = {n: _events(case, n, source, total, done, outage) for n in PEERS}
+    held = None
+    if outage and run["mode"] != "control":
+        check(events[7][-1][1] == "held", "missing final relay snapshot")
+        held = events[7][-1][0]
+    raw, frames = _tap(case, events, done, held)
     pids = set()
     for n, items in events.items():
         choices = [e[2:] for e in items if e[1] == "choose"]
@@ -189,7 +210,7 @@ def logs(case, source, total, rows, run, stop_us):
               "opening choices")
         if n in rows:
             lanes = [i for i, p in enumerate(paths) if n in p]
-            _lifetime(n, items, raw, lanes, rows[n], run, stop_us, pids)
+            _lifetime(n, items, raw, lanes, rows[n], run, stop_us, pids, outage)
         else:
             check(items[-1][1] == "stop" and items[-1][0] >= stop_us
                   and all(e[1] in ("tx", "rx") for e in items[:-1]), "unassigned participant")

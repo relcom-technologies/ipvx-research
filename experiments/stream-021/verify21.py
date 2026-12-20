@@ -20,10 +20,15 @@ FILES = {**LIMITS, **{f"bcp-{n}.json": 512*1024 for n in range(1, 43)}}
 
 def start(case):
     setup = document(bounded(case/"control.json", 65536))
-    fields(setup, "schema distinct_pids ready_us stop_us frames")
+    return barrier(setup, "STREAM-021")
+
+
+def barrier(setup, experiment):
+    extension = " outage" if experiment == "STREAM-022" else ""
+    fields(setup, "schema distinct_pids ready_us stop_us frames"+extension)
     numbers(setup, "distinct_pids stop_us frames")
     ready = setup["ready_us"]
-    check(setup["schema"] == "STREAM-021/setup/1" and setup["distinct_pids"] == 42 and
+    check(setup["schema"] == experiment+"/setup/1" and setup["distinct_pids"] == 42 and
           type(ready) is list and len(ready) == 42 and
           all(type(t) is int and -2_000_000 <= t < 0 for t in ready) and ready == sorted(ready),
           "startup barrier")
@@ -65,18 +70,21 @@ def coverage(source, total, mode, lanes, grants, rows):
     return counts, late
 
 
-def audit(case, source, total, mode):
+def audit(case, source, total, mode, *, outage_check=None):
     check(type(source) is int and source in (1, 2) and type(total) is int and
           type(mode) is str and (total, mode) in PLAN, "case")
-    report, run, rows = records(case, source, total, mode, limits=FILES, experiment="STREAM-021")
-    stop, count = start(case)
-    events, raw, frames = logs(case, source, total, rows, run, stop)
+    outage = outage_check is not None
+    experiment = "STREAM-022" if outage else "STREAM-021"
+    report, run, rows = records(case, source, total, mode, limits=FILES, experiment=experiment)
+    setup = document(bounded(case/"control.json", 65536))
+    stop, count = barrier(setup, experiment)
+    events, raw, frames = logs(case, source, total, rows, run, stop, outage=outage)
     check(count == len(raw) == len(frames), "control frame count")
     startup = {n: [e for e in log if e[0] < FIRST and e[1] in ("tx", "rx", "choose")]
                for n, log in events.items()}
     with ExitStack() as stack:
         cores, lanes, seq = replay(startup, raw, source, total, DIGEST[total], stack)
-        grants = waves(events, raw, cores, lanes, seq, source, rows, run)
+        grants = waves(events, raw, cores, lanes, seq, source, rows, run, outage=outage)
     control = dict(source=source, frames=frames)
     account = trace(rows, lanes, control, report, total, mode)
     check((account["bulk_frames"], account["bulk_octets"], account["samples"]) ==
@@ -91,6 +99,8 @@ def audit(case, source, total, mode):
         elapsed["retry_complete_us"] = replayed[6]-event["attempt"]
         elapsed["stop_to_retry_us"] = event["retry"]-run["killed_us"]
         elapsed["post_stop_rounds"] = sum(FIRST+k*STEP > run["killed_us"] for k in range(rounds))
+    if outage:
+        elapsed.update(outage_check(setup, run, rows, events, grants, rounds))
     return dict(source=source, total=total, mode=mode, sha256=run["reopened"],
                 attempts=len(rows[source]["groups"]), repeated_bytes=1280*rows[3-source]["duplicates"],
                 local_grants=local, rounds=rounds, groups_after_primary_expiry=late,
@@ -100,21 +110,22 @@ def audit(case, source, total, mode):
                 peak_child_kib=report["peak_child_kib"], **elapsed, **account)
 
 
-def verify(archive, source, total, mode):
+def verify(archive, source, total, mode, *, outage_check=None):
     with TemporaryDirectory() as root:
         unpack(archive, Path(root), limits=FILES)
-        result = audit(Path(root), source, total, mode)
+        result = audit(Path(root), source, total, mode, outage_check=outage_check)
         result["archive_sha256"] = sha256(bounded(archive, INPUT_LIMIT)).hexdigest()
         return result
 
 
-def matrix(folder):
+def matrix(folder, *, outage_check=None):
     results = []
     for total, mode in PLAN:
         for source in (1, 2):
             name = f"{source}-{total}-{mode}.tar.xz"
-            results.append(verify(folder/name, source, total, mode))
-    return dict(schema="STREAM-021/results/1", trials=results)
+            results.append(verify(folder/name, source, total, mode, outage_check=outage_check))
+    experiment = "STREAM-021" if outage_check is None else "STREAM-022"
+    return dict(schema=experiment+"/results/1", trials=results)
 
 
 if __name__ == "__main__":

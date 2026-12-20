@@ -38,15 +38,17 @@ def line(p, deadline):
     return os.read(p.stdout.fileno(), 64)
 
 
-def launch(source, total, mode, controls, receivers, stack):
+def launch(source, total, mode, controls, receivers, stack, experiment, outage):
     children = {}
     deadline = clock()+20_000_000
     for n in PEERS:
         selected = [controls[n, b] for b in PEER_LINKS[n]]
         fds = [s.fileno() for s in selected] + [s.fileno() for (a, b), s in receivers.items() if a == n]
-        cmd = [sys.executable, "-I", "-B", str(HERE/"participant21.py"), str(n), *map(str, fds)]
+        script = HERE/"participant21.py" if outage is None else outage.script
+        cmd = [sys.executable, "-I", "-B", str(script), str(n), *map(str, fds)]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             env={}, pass_fds=fds)
+                             env={}, pass_fds=fds,
+                             process_group=0 if outage is not None and n == 7 else None)
         children[n] = p
         stack.callback(cleanup, p)
         for s in selected:
@@ -67,14 +69,17 @@ def launch(source, total, mode, controls, receivers, stack):
         check(line(p, origin) == b"READY\n", "participant not ready")
         ready.append(clock()-origin)
     check(max(ready) < 0 and all(p.poll() is None for p in children.values()), "startup")
-    return origin, children, dict(schema="STREAM-021/setup/1", distinct_pids=count, ready_us=ready)
+    return origin, children, dict(schema=experiment+"/setup/1", distinct_pids=count, ready_us=ready)
 
 
-def collect(origin, children, taps, setup, source):
+def collect(origin, children, taps, setup, source, outage):
     pending = {p.stdout: n for n, p in children.items()}
     finished = set()
     stop_at = None
     count = 0
+    stopped = None
+    if outage is not None:
+        setup["outage"] = None
     with Path("control.pcap").open("xb", buffering=0) as capture:
         capture.write(pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1))
         while True:
@@ -83,7 +88,9 @@ def collect(origin, children, taps, setup, source):
             if stop_at is not None and now >= stop_at:
                 check(now < stop_at+200_000, "missed quiet interval")
                 setup["stop_us"] = now
-                for p in children.values():
+                for n, p in children.items():
+                    if n == stopped:
+                        continue
                     check(p.stdin.write(b"STOP\n") == 5, "stop command")
                     p.stdin.close()
                 break
@@ -91,6 +98,10 @@ def collect(origin, children, taps, setup, source):
                 if fd in pending:
                     n = pending.pop(fd)
                     line = os.read(fd.fileno(), 64)
+                    if n == 7 and outage is not None:
+                        setup["outage"] = outage.cut(children, line, origin)
+                        stopped = n
+                        continue
                     check(n <= 2 and line == (b"sent\n" if n == source else b"received\n"),
                           f"unexpected participant exit {n}")
                     finished.add(n)
@@ -109,21 +120,27 @@ def collect(origin, children, taps, setup, source):
                       raw[:6] == (b"\xff"*6 if raw[20] == 1 else mac(b)), "tap direction")
                 capture.write(pack("<IIII", NOW+at//1_000_000, at%1_000_000, len(raw), len(raw))+raw)
     for n, p in children.items():
+        if n == stopped:
+            check(p.returncode == -signal.SIGKILL and not p.stdout.read(1), "router exit")
+            continue
         check(p.wait(timeout=2) == 0 and not p.stdout.read(1), f"participant exit {n}")
     fabric.quiet(list(taps))
     setup["frames"] = count
 
 
-def readback(origin, source, total, mode):
+def readback(origin, source, total, mode, experiment, setup):
     with Path("received.bin").open("rb") as f:
         checksum = file_digest(f, "sha256").hexdigest()
         check(checksum == DIGEST[total] and f.tell() == total, "file readback")
-    run = dict(schema="STREAM-021/run/1", mode=mode, source=source, total=total, go=1, python=2,
+    run = dict(schema=experiment+"/run/1", mode=mode, source=source, total=total, go=1, python=2,
                reopened=checksum, size=total, complete=True, done_us=clock()-origin)
     check(run["done_us"] < 178_000_000, "driver limit")
     if mode != "control":
-        data = json.loads(Path("bcp-7.json").read_bytes())
-        death, = [e[0] for e in data["events"] if e[1] == "killed"]
+        if "outage" in setup:
+            death = setup["outage"]["worker_us"]
+        else:
+            data = json.loads(Path("bcp-7.json").read_bytes())
+            death, = [e[0] for e in data["events"] if e[1] == "killed"]
         run.update(killed=7, killed_us=death, signal="SIGKILL")
     store("run.json", run)
 
@@ -137,10 +154,11 @@ def socket_counts(receivers):
     return result
 
 
-def supervise(source, total, mode):
+def supervise(source, total, mode, *, outage=None):
     check(shutil.disk_usage("/tmp").free > total+128*1024**2, "scratch capacity")
     start = clock()
-    report = dict(schema="STREAM-021/supervisor/1", source=source, total=total, exit_code=1)
+    experiment = "STREAM-021" if outage is None else "STREAM-022"
+    report = dict(schema=experiment+"/supervisor/1", source=source, total=total, exit_code=1)
     with fabric.fabric(), ExitStack() as stack:
         controls, taps, receivers = {}, {}, {}
         for role, edges in [(controls, PAIRS), (taps, PAIRS), (receivers, assigned(source))]:
@@ -160,9 +178,10 @@ def supervise(source, total, mode):
         before, lo = fabric.counters(), loopback()
         children, setup = {}, {}
         try:
-            origin, children, setup = launch(source, total, mode, controls, receivers, stack)
-            collect(origin, children, taps, setup, source)
-            readback(origin, source, total, mode)
+            origin, children, setup = launch(source, total, mode, controls, receivers, stack,
+                                             experiment, outage)
+            collect(origin, children, taps, setup, source, outage)
+            readback(origin, source, total, mode, experiment, setup)
             report["exit_code"] = 0
         except BaseException:
             for child in children.values():

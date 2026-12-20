@@ -4,7 +4,8 @@ from collections import Counter, deque
 from refresh21 import FIRST, STEP, TTL
 from profile5 import PROFILE, check, connection, edge, elapsed, mac
 from topology import path
-from bcp.wire import decode_ethernet, digest, uint
+from bcp.core import verify
+from bcp.wire import decode_ethernet, digest, signing_inputs, uint
 from select_path import choose
 
 
@@ -67,12 +68,50 @@ def _frame(wire, pair, link, context, k):
     return frame
 
 
-def _replay(events, raw, cores, lanes, sequences, source, rows, run):
+def _unreceived(state, wire, sent):
+    """Audit the tapped TX against node 7's frozen view, without a receive.
+
+    The opening and TX checks already bind the live session, exact sequence,
+    directed suffix, round and nonce. Never advance the dead node's journal,
+    clock, cache or sequence floors for an unobserved RX.
+    """
+    _, _, frame = decode_ethernet(wire, PROFILE)
+    f, inputs = frame.fields, signing_inputs(frame)
+    peer = f["path"][0]
+    state.check(PROFILE, f["checkpoint"], elapsed(sent)["now"])
+    state.neighbors(peer, 7)
+    state.node(peer, role=2)
+    state.authorize_path(f["path"], f["edges"], epochs=tuple(e for _, e in f["nodes"]))
+    verify(state.key(peer), f["signature"], inputs["route_link"])
+    for n, sig, data in zip(f["path"], f["node_signatures"], inputs["route_nodes"], strict=True):
+        verify(state.key(n), sig, data)
+
+
+def _delivery(outgoing, incoming, held, raw, state):
+    check(incoming.keys() <= outgoing.keys(), "unmatched refresh input")
+    missing, gaps = Counter(), set()
+    for key, (pair, at) in outgoing.items():
+        if key in incoming:
+            peer, received = incoming[key]
+            check(pair == peer and at <= received and pair not in gaps, "refresh delivery")
+            continue
+        # A TX earlier than the snapshot can still be in flight in that round.
+        k = (at-FIRST)//STEP
+        check(held is not None and pair[1] == 7 and k >= (held-FIRST)//STEP,
+              "unexpected missing refresh")
+        gaps.add(pair)
+        missing[k, pair[0]] += 1
+        _unreceived(state, raw[key], at)
+    return missing
+
+
+def _replay(events, raw, cores, lanes, sequences, source, rows, run, outage):
     links = _links(lanes, source)
     grants = {(n, i): [] for i, lane in enumerate(lanes) for n in lane["nodes"]}
     check(set(rows) == {n for n, _ in grants} and set(rows) <= events.keys(), "bulk roles")
+    lost = outage and run["mode"] != "control"
     stops = [at for log in events.values() for at, op, *_ in log if op == "stop"]
-    check(len(stops) == len(events) and min(stops) >= FIRST, "missing stop")
+    check(len(stops) == len(events)-int(lost) and min(stops) >= FIRST, "missing stop")
     last = (min(stops)-FIRST)//STEP
     final = FIRST+last*STEP
     check(3 <= last < 114 and final+1_000_000 <= min(stops) <= max(stops) < final+STEP,
@@ -82,6 +121,12 @@ def _replay(events, raw, cores, lanes, sequences, source, rows, run):
         check(type(killed) is int and FIRST+3*STEP <= killed < final, "post-stop wave")
     else:
         check(killed is None, "control stop")
+    held = None
+    if lost:
+        held, marker = events[7][-1]
+        check(marker == "held" and type(held) is int and
+              FIRST+3*STEP <= rows[7]["end_us"] <= held <= killed, "outage snapshot")
+    cutoff = held if lost else killed
     traffic, outgoing, incoming = Counter(), {}, {}
     seq = sequences.copy()
 
@@ -92,6 +137,8 @@ def _replay(events, raw, cores, lanes, sequences, source, rows, run):
         ready = finished = dead = False
         first = 3 if n == source else 0
         for at, op, *args in log:
+            if lost and n == 7:
+                check(not dead and at <= held and op not in ("stop", "stopped"), "after snapshot")
             if pending:
                 action = pending.popleft()
                 check([op, *args][:len(action)] == action, "missing local extension or grant")
@@ -100,8 +147,11 @@ def _replay(events, raw, cores, lanes, sequences, source, rows, run):
                 action = None
             if op == "ready":
                 ready = True
+            elif op == "held":
+                check(lost and n == 7 and ready and at == held and not args, "unexpected snapshot")
+                dead = finished = True
             elif op == "killed":
-                check(n == 7 and at == killed and not dead, "unexpected worker death")
+                check(not outage and n == 7 and at == killed and not dead, "unexpected worker death")
                 dead = finished = True
             elif op in ("sent", "received"):
                 finished = True
@@ -116,7 +166,7 @@ def _replay(events, raw, cores, lanes, sequences, source, rows, run):
                 check(all(type(x) is int for x in args) and ready and not finished and
                       number == k and until == start+TTL <= 190_000_000 and
                       (not history or at < history[-1][1] < until) and
-                      (i or killed is None or start <= killed), "local grant timing")
+                      (i or cutoff is None or start <= cutoff), "local grant timing")
                 _policy(cores[n], lanes[i], i, at, seen[k, i])
                 history.append((at, until))
                 continue
@@ -172,22 +222,25 @@ def _replay(events, raw, cores, lanes, sequences, source, rows, run):
             check(all(n in seen.get((k, i), {}) for k in range(last+1) for i in (0, 1)),
                   "missing endpoint wave")
 
-    check(outgoing.keys() == incoming.keys() and
-          all(pair == incoming[key][0] and at <= incoming[key][1]
-              for key, (pair, at) in outgoing.items()), "refresh delivery")
+    missing = _delivery(outgoing, incoming, held, raw, cores[7].state)
+    neighbors = [a for a, b in links if b == 7]
     for k in range(last+1):
         start = FIRST+k*STEP
-        check(traffic[k, 1] == 14 and (traffic[k, 0] == 14 if killed is None or start+1_000_000 <= killed
-              else traffic[k, 0] == 7 if start > killed else 7 <= traffic[k, 0] <= 14),
+        if lost and start > held:
+            check(len(neighbors) == 2 and all(missing[k, a] == 1 for a in neighbors),
+                  "outage coverage")
+        end = start+(STEP if lost else 1_000_000)
+        check(traffic[k, 1] == 14 and (traffic[k, 0] == 14 if cutoff is None or end <= cutoff
+              else traffic[k, 0] == 7 if start > cutoff else 7 <= traffic[k, 0] <= 14),
               "round coverage")
     for (n, _), history in grants.items():
         check(history and history[0][0] <= rows[n]["start_us"] < history[0][1], "worker start grant")
     return grants
 
 
-def waves(events, raw, cores, lanes, sequences, source, rows, run):
+def waves(events, raw, cores, lanes, sequences, source, rows, run, *, outage=False):
     """Return local (issued_us, until_us) histories keyed by (node, lane)."""
     try:
-        return _replay(events, raw, cores, lanes, sequences, source, rows, run)
+        return _replay(events, raw, cores, lanes, sequences, source, rows, run, outage)
     except (KeyError, IndexError, TypeError, OverflowError) as exc:
         raise ValueError("malformed wave evidence") from exc
