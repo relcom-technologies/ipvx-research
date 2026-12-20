@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "534666f7977e8e1d",
-      "source": "337 событий по HX-0337; авторы, основания, проверки и ограничения.",
+      "id": "16a53ce827ad99a8",
+      "source": "339 событий по HX-0339; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ab5db3079d5af1f7",
-      "source": "598.6 КиБ · 12 файлов",
+      "id": "bf25a25b9a13be56",
+      "source": "600.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1354,6 +1354,51 @@
     {
       "id": "40754ebd7b2156f6",
       "source": "Четыре образца для разработчиков",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "370ce2b46fc9d26f",
+      "source": "Как проверить операцию в более раннем блоке",
+      "context": "experiments.html:text:section/div/h2"
+    },
+    {
+      "id": "97085476b17ceaba",
+      "source": "Модель · без сети",
+      "context": "experiments.html:text:section/div/span"
+    },
+    {
+      "id": "69bb279d695688e1",
+      "source": "Узел должен получить контрольную точку отдельно от доказательства. В этом примере точку 130 задаёт модель. По хешам предыдущих блоков идём от неё назад к операции в блоке 122.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "9e925dd9066306ea",
+      "source": "Дошли до 122",
+      "context": "experiments.html:text:div/div/strong"
+    },
+    {
+      "id": "f4f5229eacaa470e",
+      "source": "Сбой на 126",
+      "context": "experiments.html:text:div/div/strong"
+    },
+    {
+      "id": "03a92dc20f8dad30",
+      "source": "В первой цепочке все восемь ссылок верны. В блоке 122 мы проверили операцию и квитанцию.",
+      "context": "experiments.html:text:figure/figcaption/p"
+    },
+    {
+      "id": "c3d7e071bc7e3950",
+      "source": "Во второй раз мы изменили только заголовок блока 126. Его хеш перестал совпадать с записью в блоке 127. Проверка остановилась, хотя блоки 130 и 122 остались прежними.",
+      "context": "experiments.html:text:figure/figcaption/p"
+    },
+    {
+      "id": "14c23d066bebcc29",
+      "source": "Как проверяли связь между блоками",
+      "context": "experiments.html:text:main/section/a"
+    },
+    {
+      "id": "6dffd46621bd62bc",
+      "source": "Что меняется при переходе от 512 к 513 ссылкам",
       "context": "experiments.html:text:section/p/a"
     },
     {
@@ -5257,8 +5302,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "14f6d31590bfbd57",
-      "source": "HX-0337 · Как маршрутизатор различает три причины отказа",
+      "id": "7904fb62b6ca20b2",
+      "source": "HX-0339 · Предел длины доказательства для 21 операции",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5267,8 +5312,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "5d3ce0e05c3ff41d",
-      "source": "В полном локальном опыте R отклонил квитанцию после отзыва B → A. Данные от A ещё доходили до B. После отзыва R → B следующий пакет остановился. При смене ключей R отклонил старое приветствие A и принял новое для дальнейшей проверки.",
+      "id": "622fb553fff78c5b",
+      "source": "В архиве REG-001 №6 первая и последняя операции подготовки разделены 185 блоками. В модели три узла приняли наборы с самым длинным путём в 185, 265 и 512 ссылок. При 513 ссылках все три узла отказали.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5277,8 +5322,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "2258855a0210102a",
-      "source": "Свежие пакеты и сеансы позволили отделить отзыв разрешения от истечения срока. Первый тест позднего подтверждения дал TIME_UNTRUSTED из-за непрочитанной записи. При опросе всех узлов раз в 5 с прошла точка 130 для операции в блоке 122. Без проверенной привязки выдача остановилась.",
+      "id": "056037eb18635504",
+      "source": "В короткой модели операции шли подряд. Мы повторили реальные интервалы по высоте и добавили блоки после последней операции. При 512 ссылках набор из 21 доказательства занял 11 199 121 байт. При 513 ссылках отказ вызван пределом пути, а не размером набора.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5287,18 +5332,23 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "5eed7d24c41dba0d",
-      "source": "experiments/bcp02-net-001-l/registry_scope.py",
+      "id": "05243bc85ec2ad56",
+      "source": "experiments/bcp02-reg-001/runs/run-6-transactions.json",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9ca1ee9e1e94420e",
-      "source": "experiments/bcp02-net-001-l/test_registry_scope.py",
+      "id": "8c814ac155b6d2cb",
+      "source": "experiments/bcp02-net-001-l/setup_span.mjs",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "3a5cbc37af0828e1",
-      "source": "experiments/bcp02-net-001-l/selected_packets.py",
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a3f785e7a954f8c",
+      "source": "experiments/bcp02-net-001-l/proof.mjs",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5312,24 +5362,114 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "7a69ab51670c96dc",
-      "source": "assets/registry-stages.css",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "02b7a03ed5618d42",
       "source": "Ограничения",
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "2bc52bfddfba5e87",
-      "source": "Приветствие с новым ключом только начинает проверку соседа. Возобновление маршрута не показано. Опыт проведён в памяти с моделью финальности.",
+      "id": "a515e2c28a8061ac",
+      "source": "Из архива взяты только расстояния между блоками. Операции, заголовки, часы и финальность смоделированы. Это проверка формата и пределов локальной программы.",
       "context": "history.html:text:details/ul/li"
     },
     {
       "id": "63bcd56de7bd488a",
       "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
       "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3207c50a12c088c6",
+      "source": "HX-0338 · Проверка включения операции перед выдачей состояния",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "82cd2246bf50b2f1",
+      "source": "Перед четырьмя выдачами проверены журналы из 43, 46, 49 и 52 записей. В отдельном опыте для операции в блоке 122 проверены восемь ссылок от блока 130. При изменении заголовка 126 все три узла получили отказ. Прежний снимок не заменён.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "953de8005c4031ea",
+      "source": "Полный журнал из 53 записей доступен только в конце. Перед каждой выдачей нужна проверка накопленных записей и точки чтения. Первые тесты ошибочно ожидали пустой канал. Подписанный отказ доставляется всем трём узлам. Время проверки входит в прежний лимит 6 с.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "51d2bd2a11dc2e2b",
+      "source": "experiments/bcp02-net-001-l/audit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c632fb724d2b2b64",
+      "source": "experiments/bcp02-net-001-l/audit.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eeae23b5a44e463f",
+      "source": "experiments/bcp02-net-001-l/proof.test.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2c1ae93a1d37c801",
+      "source": "experiments/bcp02-net-001-l/inclusion.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5eed7d24c41dba0d",
+      "source": "experiments/bcp02-net-001-l/registry_scope.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1d7ef57030d52e7f",
+      "source": "experiments/bcp02-net-001-l/snapshots.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f30daa42bb2a2b2",
+      "source": "experiments/bcp02-net-001-l/state_pipe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "116dd7416893dccd",
+      "source": "assets/inclusion-path.css",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "bbc8c55a83c17736",
+      "source": "Финальность и два отправителя полного опыта смоделированы. Штатная программа отвергает их искусственные подписи. Отдельная проверка одной операции прошла без подмены отправителя. Сроки и доставка в действующей сети не измерены.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "14f6d31590bfbd57",
+      "source": "HX-0337 · Как маршрутизатор различает три причины отказа",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "5d3ce0e05c3ff41d",
+      "source": "В полном локальном опыте R отклонил квитанцию после отзыва B → A. Данные от A ещё доходили до B. После отзыва R → B следующий пакет остановился. При смене ключей R отклонил старое приветствие A и принял новое для дальнейшей проверки.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "2258855a0210102a",
+      "source": "Свежие пакеты и сеансы позволили отделить отзыв разрешения от истечения срока. Первый тест позднего подтверждения дал TIME_UNTRUSTED из-за непрочитанной записи. При опросе всех узлов раз в 5 с прошла точка 130 для операции в блоке 122. Без проверенной привязки выдача остановилась.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "9ca1ee9e1e94420e",
+      "source": "experiments/bcp02-net-001-l/test_registry_scope.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3a5cbc37af0828e1",
+      "source": "experiments/bcp02-net-001-l/selected_packets.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a69ab51670c96dc",
+      "source": "assets/registry-stages.css",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2bc52bfddfba5e87",
+      "source": "Приветствие с новым ключом только начинает проверку соседа. Возобновление маршрута не показано. Опыт проведён в памяти с моделью финальности.",
+      "context": "history.html:text:details/ul/li"
     },
     {
       "id": "75aed442d7e26b20",
@@ -5349,16 +5489,6 @@
     {
       "id": "a4a0350fd69e3f00",
       "source": "experiments/bcp02-net-001-l/registry.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "8f30daa42bb2a2b2",
-      "source": "experiments/bcp02-net-001-l/state_pipe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "1d7ef57030d52e7f",
-      "source": "experiments/bcp02-net-001-l/snapshots.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -11952,21 +12082,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "51d2bd2a11dc2e2b",
-      "source": "experiments/bcp02-net-001-l/audit.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "c632fb724d2b2b64",
-      "source": "experiments/bcp02-net-001-l/audit.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "7a3f785e7a954f8c",
-      "source": "experiments/bcp02-net-001-l/proof.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "5fb1ba7b56dbe688",
       "source": "experiments/bcp02-net-001-l/audit_fixture.mjs",
       "context": "history.html:text:ul/li/a"
@@ -12657,11 +12772,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "eeae23b5a44e463f",
-      "source": "experiments/bcp02-net-001-l/proof.test.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "95b7feffbb0e9a01",
       "source": "Ревизия f6ff5eba6ea51b1ec81ba43237cd00877130a557. Из 24 вызовов только для 23-го проверена связка доказательства и журнала. Проверка реальных квитанций и источника финальности остаётся открытой.",
       "context": "history.html:text:details/ul/li"
@@ -12859,11 +12969,6 @@
     {
       "id": "d88168c43a46447b",
       "source": "experiments/bcp02-net-001-l/capture.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "2c1ae93a1d37c801",
-      "source": "experiments/bcp02-net-001-l/inclusion.mjs",
       "context": "history.html:text:ul/li/a"
     },
     {

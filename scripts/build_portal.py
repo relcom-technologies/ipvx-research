@@ -155,6 +155,26 @@ exp+='''<section class="prose" id="registry-stages" aria-labelledby="rs-title">
 <p><a href="history.html#HX-0337">Как проверяли передачу пакетов <span aria-hidden="true">→</span></a></p>
 <p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Четыре образца для разработчиков</a></p>
 </section>'''
+exp+='''<section class="prose" id="inclusion-path" aria-labelledby="ip-title">
+<div class="gate-head"><h2 id="ip-title">Как проверить операцию в более раннем блоке</h2><span class="badge">Модель · без сети</span></div>
+<p>Узел должен получить контрольную точку отдельно от доказательства. В этом примере точку 130 задаёт модель. По хешам предыдущих блоков идём от неё назад к операции в блоке 122.</p>
+<figure>
+<div class="ip-chains">
+<div class="ip-row ip-ok"><strong>Дошли до 122</strong>
+<ol aria-hidden="true"><li><code>130</code></li><li><code>129</code></li><li><code>128</code></li><li><code>127</code></li><li><code>126</code></li><li><code>125</code></li><li><code>124</code></li><li><code>123</code></li><li><code>122</code></li></ol>
+</div>
+<div class="ip-row ip-stop"><strong>Сбой на 126</strong>
+<ol aria-hidden="true"><li><code>130</code></li><li><code>129</code></li><li><code>128</code></li><li><code>127</code></li><li><code>126</code></li><li><code>125</code></li><li><code>124</code></li><li><code>123</code></li><li><code>122</code></li></ol>
+</div>
+</div>
+<figcaption>
+<p>В первой цепочке все восемь ссылок верны. В блоке 122 мы проверили операцию и квитанцию.</p>
+<p>Во второй раз мы изменили только заголовок блока 126. Его хеш перестал совпадать с записью в блоке 127. Проверка остановилась, хотя блоки 130 и 122 остались прежними.</p>
+</figcaption>
+</figure>
+<a href="history.html#HX-0338">Как проверяли связь между блоками <span aria-hidden="true">→</span></a>
+<p><a href="history.html#HX-0339">Что меняется при переходе от 512 к 513 ссылкам <span aria-hidden="true">→</span></a></p>
+</section>'''
 exp+=render_bcp(ROOT,compact=True)
 exp+=article('Живой стенд: lab.ipvx.org','<p>Отдельный живой стенд использует пять ВМ на трёх физических хостах, синтетических агентов без LLM и административный IP. Это другая конфигурация, чем записанный strict-LLM-опыт с тремя гостями без INET/IPv6. Ни тот, ни другой не реализуют блокчейн-реестр BCP; конфигурация подложки между гипервизорами отдельно не подтверждена. На <a href="https://lab.ipvx.org/?lang=ru#mesh">lab.ipvx.org</a> видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода. Страница только для просмотра: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p>')
 exp+=article('Завершённый опыт: модели в гостевых ОС без TCP/IP','<p>A, B и R работали внутри трёх гостевых ОС на разных физических хостах. Две локальные модели выполнили четыре совместные задачи через IPvX и через IP-контроль. Внешнее управление сохраняло IP.</p><p><a class="button" href="packet-replay.html#observatory">Исследовать задачи и узлы</a> · <a href="data/strict-agent-manifest.json">Манифест записи</a> · <a href="data/strict-readiness-2026-10-27.json">Предшествующая проверка готовности</a></p>')
@@ -179,7 +199,7 @@ for ref in ('llm','native','documents','scale'):
  exp=exp[:end]+discuss('experiments.'+ref,'Обсудить опыт на форуме')+exp[end:]
 exp+=render_research_links(ROOT)
 experiments=layout('experiments.html','Эксперименты',exp)
-(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"><link rel="stylesheet" href="assets/registry-stages.css"></head>'))
+(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"><link rel="stylesheet" href="assets/registry-stages.css"><link rel="stylesheet" href="assets/inclusion-path.css"></head>'))
 draft=f'''<section class="prose" id="internet-draft">
 <h2 lang="en">{DRAFT_TITLE}</h2><p><code>draft-ipvx-architecture-00</code></p><p>{DRAFT_STATUS}</p>
 <p class="gate-foot"><a class="button" hreflang="en" href="rfc/draft-ipvx-architecture-00.txt">Читать Internet-Draft (TXT)</a>

@@ -46,6 +46,23 @@ try{
       el.scrollWidth<=el.clientWidth+1;
     });
     if(!stages)throw Error(`Invalid registry stages for ${lang}/${width}`);
+    const inclusion=await page.locator('#inclusion-path').evaluate(el=>{
+     const lists=[...el.querySelectorAll('.ip-row ol')];
+     const vertical=matchMedia('(max-width:620px)').matches;
+     const mark=(node)=>getComputedStyle(node,'::before').content;
+     return lists.length===2 && el.scrollWidth<=el.clientWidth+1 &&
+       lists.every((list,row)=>{
+        const boxes=[...list.children].map(c=>c.getBoundingClientRect());
+        return boxes.length===9 && boxes.every((r,i)=>{
+         const item=list.children[i];
+         return item.textContent===String(130-i) && item.scrollWidth<=item.clientWidth+1 &&
+          r.left>=0 && r.right<=innerWidth &&
+          (!i || (vertical?r.top>=boxes[i-1].bottom:r.left>=boxes[i-1].right)) &&
+          (!i || (row && i>4?mark(item)==='none':mark(item).includes(row && i===4?'×':vertical?'↓':'→')));
+        });
+       });
+    });
+    if(!inclusion)throw Error(`Invalid inclusion diagram for ${lang}/${width}`);
    }
    if(name==='packet-replay'){
     await page.locator('#agent-message:enabled').waitFor();

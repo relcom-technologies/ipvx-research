@@ -24,7 +24,7 @@ from bcp.state import Attestation, Connection, Edge, Node, Snapshot, StateView
 from bcp.wire import Checkpoint, Reader, Reject, fixed, require, uint
 from lightclient.bcp02.light import NO_CL_ROOT
 from reader import PROBE_SECONDS
-from snapshots import SnapshotPort
+from snapshots import SnapshotPort, uses_run6
 
 
 ERRORS = (None, "STATE_UNAVAILABLE", "STATE_CONFLICT", "STATE_STALE",
@@ -55,12 +55,17 @@ def check_publication_fd(fd, access):
     require(stat.S_ISREG(info.st_mode) and info.st_nlink == 0 and mode == access, "STATE_UNAVAILABLE")
 
 
-def context(binding, selection):
+def context(binding, selection, *, not_after=None):
     ids, edges, rules = selection.nfts, selection.edges, selection.connections
     require((len(ids), len(edges), len(rules)) == (3, 4, 2)
             and not set(edges).intersection(rules), "STATE_UNAVAILABLE")
-    return sha256(b"IPvX NET-001-L local state v1\0" + binding.fingerprint +
+    base = sha256(b"IPvX NET-001-L local state v1\0" + binding.fingerprint +
                   b"".join(uint(n, 32) for n in ids) + b"".join(edges + rules)).digest()
+    if not_after is None:
+        require(not uses_run6(binding), "STATE_UNAVAILABLE")
+        return base
+    require(type(not_after) is int and 0 < not_after < 2**64, "STATE_UNAVAILABLE")
+    return sha256(b"IPvX NET-001-L permit expiry v1\0" + base + uint(not_after, 8)).digest()
 
 
 def body(snapshot, scope):
@@ -115,8 +120,9 @@ class Publisher:
         require(type(port) is SnapshotPort, "STATE_UNAVAILABLE")
         self.port = port
         self.scope = port._reader.selection
-        self.context = context(port.binding, self.scope)
         self._run = port.registry_run
+        self.context = context(port.binding, self.scope,
+                               not_after=self._run.not_after if self._run is not None else None)
         if self._run is not None:
             require(publication is not None, "STATE_UNAVAILABLE")
             self._run.attach(port.binding, self.scope)
@@ -156,7 +162,7 @@ class Publisher:
             view = self.port._read(self.scope, now=utc, clock_trusted=clock_trusted).view
             require(view.packet == view.latest and view.attestation == ATTESTED, "STATE_CONFLICT")
             if self._run is not None:
-                index = self._run.check(view.latest)
+                index = self._run.check(view.latest, now=utc)
                 require(index is not None, "STATE_UNAVAILABLE")
             data = body(view.latest, self.scope)
             # Never renew a lease by calling poll() before the next probe is due.
@@ -173,9 +179,12 @@ class Publisher:
         def check_time():
             # Reuse the original readiness tick and the header's clock fence.
             # Signing, pipe writes and the marker can consume the whole lease.
-            now, _ = reader._time(clock_trusted)
+            now, current_utc = reader._time(clock_trusted)
+            if self._run is not None:
+                self._run.check_time(current_utc, reader._fence)
             reader._fence.until_ns(view)
             require(now - tick <= LIFETIME_NS, "STATE_UNAVAILABLE")
+            return current_utc
 
         # A stopped receiver or a full pipe ends the run even if an earlier
         # receiver already got this record. The sole writer must release all
@@ -190,7 +199,7 @@ class Publisher:
                 try:
                     require(os.pwrite(self.publication, marker, 0) == PUBLICATION_SIZE, "STATE_UNAVAILABLE")
                     if not status:
-                        check_time()
+                        released = check_time()
                 except (Reject, OSError):
                     # Suppress a late or incomplete marker. Never reissue this
                     # sequence. Each receiver still checks time at use.
@@ -201,7 +210,7 @@ class Publisher:
         if status:
             raise Reject(ERRORS[status])
         if self._run is not None:
-            self._run._published(index, view.latest.checkpoint)
+            self._run._published(index, view.latest.checkpoint, released)
             self.port._published_ns = tick
         self._key = key
         return view.latest.checkpoint
@@ -210,14 +219,15 @@ class Publisher:
 class PipePort:
     """Single-consumer AdapterCore port. Drain queued changes before every use."""
 
-    def __init__(self, fd, public, binding, selection, *, publication=None,
+    def __init__(self, fd, public, binding, selection, *, publication=None, not_after=None,
                  wall=time.time, monotonic=time.monotonic):
         require(stat.S_ISFIFO(os.fstat(fd).st_mode), "STATE_UNAVAILABLE")
         os.set_blocking(fd, False)
         self.fd = fd
         self._key = Ed25519PublicKey.from_public_bytes(public)
         self.binding, self.selection, self.limits = binding, selection, Limits()
-        self.context = context(binding, selection)
+        self.not_after = not_after
+        self.context = context(binding, selection, not_after=not_after)
         self.publication = publication
         if publication is not None:
             check_publication_fd(publication, os.O_RDONLY)
@@ -295,6 +305,9 @@ class PipePort:
         try:
             tick, utc = self._fence.sample(self.monotonic(), self.wall(), clock_trusted=clock_trusted)
             require(type(now) is int and abs(now-utc) <= 5, "TIME_UNTRUSTED")
+            if self.not_after is not None:
+                self._fence.before(self.not_after)
+                require(now < self.not_after, "TIME_UNTRUSTED")
             return tick, utc
         except Reject as err:
             self._failure = err.code

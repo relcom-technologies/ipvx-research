@@ -111,8 +111,9 @@ def bench(*, full=True, age=800, delay=0, registry=None, registry_run=None):
                     stack.callback(os.close, fd)
             lab.sender = Publisher(lab.source, [w for _, w in pipes.values()],
                                    publication=writer)
+            expiry = registry_run.not_after if registry_run is not None else None
             lab.ports = {name: PipePort(pipes[name][0], lab.sender.public, binding, lab.scope,
-                                        publication=marker, **clocks)
+                                        publication=marker, not_after=expiry, **clocks)
                          for name, marker in zip(pipes, markers, strict=True)}
         yield lab
 

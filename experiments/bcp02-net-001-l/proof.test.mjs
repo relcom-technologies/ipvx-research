@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
-import { proveInclusion } from './proof.mjs';
-import { fixture } from './proof_fixture.mjs';
+import { proveInclusion, checkObservedPair } from './proof.mjs';
+import { fixture, extendWithdrawal, breakAt126 } from './proof_fixture.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { decodeRlp, encodeRlp, id, keccak256, toBeHex, ZeroHash } = require('ethers');
@@ -94,4 +94,32 @@ test('reject a committed failure, wrong event or type, fee and cumulative gas er
                          { previousGas: 62000 }, { previousGas: 63000 }, { priorType: 5 }]) {
     await assert.rejects(check(await fixture(options)));
   }
+});
+
+test('verify a public N07a receipt at 122 against checkpoint 130 with ordinary sender recovery', async () => {
+  const { expected, evidence, digest } = await fixture();
+  const header = decodeRlp(evidence.header);
+  header[8] = toBeHex(122);
+  evidence.header = encodeRlp(header);
+  const included = keccak256(evidence.header);
+  const anchor = extendWithdrawal(evidence);
+  const transaction = expected.submittedHash.slice(2);
+  const pair = {
+    spentBefore: '100',
+    reserve: { event: 'reserve', call: 23, sequence: 47, utc: 123454, stage: 'N07a',
+      gas: '100000', fee_per_gas: '8', upper_wei: '800100', transaction },
+    included: { event: 'included', sequence: 48, utc: 123457, transaction,
+      receipt: digest.slice(2), gas_used: '40000', gas_price: '8', spent_wei: '320100' }
+  };
+  const verify = (proof, point = anchor, journal = pair) =>
+    checkObservedPair(expected, point, proof, journal, anchor.timestamp + 50);
+  const result = await verify(evidence);
+  assert.equal(result.blockHash, included);
+  assert.equal(result.blockNumber, 122);
+  assert.equal(result.checkpointHash, anchor.blockHash);
+  assert.equal(anchor.blockNumber, 130);
+  await assert.rejects(verify(breakAt126(evidence)));
+  await assert.rejects(verify(evidence, { ...anchor, stateRoot: id('other root') }));
+  await assert.rejects(verify(evidence, anchor, { ...pair,
+    included: { ...pair.included, receipt: id('other receipt').slice(2) } }));
 });

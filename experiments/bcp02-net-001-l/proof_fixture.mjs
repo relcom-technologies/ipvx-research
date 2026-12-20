@@ -5,7 +5,7 @@ import { iface } from '../../contracts/bcp02/reg001/runner.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { createMPT, createMerkleProof } = require('@ethereumjs/mpt');
-const { Transaction, encodeRlp, getBytes, hexlify, id, keccak256, toBeHex, ZeroHash } = require('ethers');
+const { Transaction, decodeRlp, encodeRlp, getBytes, hexlify, id, keccak256, toBeHex, ZeroHash } = require('ethers');
 const quantity = n => n ? toBeHex(n) : '0x';
 const key = n => getBytes(encodeRlp(quantity(n)));
 const bloom = '0x'+'00'.repeat(256);
@@ -53,4 +53,39 @@ export async function fixture({ index = 1, badEvent = false, previousGas = 22000
   const evidence = { header, descendants: [], index, transaction: await path(txs, index),
     current: await path(receipts, index), previous: index ? await path(receipts, index-1) : null };
   return { expected, anchor, evidence, digest: keccak256(receipt) };
+}
+
+// Synthetic eight-link branch ending before any subsequent registry action.
+export function extendWithdrawal(evidence) {
+  const fields = decodeRlp(evidence.header);
+  assert.equal(fields.length, 21);
+  assert.equal(fields[8], toBeHex(122));
+  assert.deepEqual(evidence.descendants, []);
+  const stateRoot = fields[3];
+  const includedAt = Number(fields[11]);
+  assert.ok(Number.isSafeInteger(includedAt + 96));
+  let blockHash = keccak256(evidence.header);
+  const children = [];
+  // Empty transaction and receipt tries, zero gas used, unchanged state.
+  fields[4] = fields[5] = keccak256(encodeRlp('0x'));
+  fields[10] = '0x';
+  for (let height = 123; height <= 130; ++height) {
+    fields[0] = blockHash;
+    fields[8] = toBeHex(height);
+    fields[11] = toBeHex(includedAt + 12 * (height - 122));
+    const raw = encodeRlp(fields);
+    children.push(raw);
+    blockHash = keccak256(raw);
+  }
+  evidence.descendants.push(...children);
+  return { blockNumber: 130, blockHash, stateRoot, timestamp: includedAt + 96, chainId: 11155111 };
+}
+
+export function breakAt126(evidence) {
+  const copy = structuredClone(evidence);
+  const fields = decodeRlp(copy.descendants[3]);
+  assert.equal(fields[8], toBeHex(126));
+  fields[3] = ZeroHash;
+  copy.descendants[3] = encodeRlp(fields);
+  return copy;
 }

@@ -1,4 +1,4 @@
-"""Read-only, post-run NET-001-L audit. No writer, signer or RPC.
+"""Read-only NET-001-L audit of completed cases or a pending publication. No writer, signer or RPC.
 
 The reviewer supplies the detached journal tip, approved review inputs,
 public key, runtime recheck and LC checkpoints, submission hashes and
@@ -46,12 +46,31 @@ def anchor(point, now):
                          stateRoot="0x"+digest(point.state_root), timestamp=point.timestamp)
 
 
-def prepare(raw, *, tip, envelope, reviewed, public_key, binding, checked, observations,
-            submissions, wallets, keys):
+def prepare(raw, **external):
     """Replay the complete accounting from byte zero. Do not reopen a Decision."""
+    return _replay(raw, None, **external)
+
+
+def prepare_prefix(raw, *, candidate, now, published=(), **external):
+    """Stop at the last included event. The current case has no report yet."""
+    return _replay(raw, (candidate, now, published), **external)
+
+
+def _replay(raw, pending, /, *, tip, envelope, reviewed, public_key, binding, checked,
+            observations, submissions, wallets, keys):
     rows = check_copy(raw, tip)
-    need(len(rows) == 53 and type(observations) in (tuple, list) and len(observations) == 4
-         and type(submissions) in (tuple, list) and len(submissions) == 24, "incomplete audit")
+    need(type(observations) in (tuple, list) and type(submissions) in (tuple, list),
+         "incomplete audit")
+    count = len(submissions)
+    if pending is None:
+        need(len(rows) == 53 and len(observations) == 4 and count == 24, "incomplete audit")
+    else:
+        # claim, reserve/included pairs and one observed per PREVIOUS stage.
+        need(21 <= count <= 24 and len(observations) == count-21
+             and len(rows) == 1+2*count+len(observations), "incomplete prefix")
+        published = pending[2]
+        need(type(published) is tuple and len(published) == len(observations)
+             and all(type(t) is int and t > 0 for t in published), "publication times")
     limits = terms(reviewed)
     need(digest(binding) == limits["light_binding_sha256"], "light binding")
     plan = registry_plan(limits["run_id"], wallets, keys)
@@ -106,13 +125,23 @@ def prepare(raw, *, tip, envelope, reviewed, public_key, binding, checked, obser
                           included=dict(included, gas_used=str(used), gas_price=str(price), spent_wei=str(spent)),
                           spentBefore=str(before)))
         if n >= 21:
-            point, evidence = observations[n-21]
-            encoded, block = anchor(point, rows[i].get("utc"))
+            current = pending is not None and n == count
+            if current:
+                point, observed, _ = pending
+                need(type(observed) is int and last_time <= observed < limits["not_after"],
+                     "candidate time")
+            else:
+                point, evidence = observations[n-21]
+                observed = rows[i].get("utc")
+            encoded, block = anchor(point, observed)
             need(point.number > previous.number and point.timestamp > previous.timestamp
                  and point.block_hash != previous.block_hash, "checkpoint did not advance")
-            take("observed", stage=stage, checkpoint=encoded, evidence=digest(evidence))
-            need(stage != "setup" or last_time < limits["setup_deadline"], "setup observation")
-            anchors.append(dict(stage=stage, block=block, observed=last_time))
+            if not current:
+                take("observed", stage=stage, checkpoint=encoded, evidence=digest(evidence))
+                if pending is not None:
+                    need(observed >= published[n-21], "report before publication")
+            need(stage != "setup" or observed < limits["setup_deadline"], "setup observation")
+            anchors.append(dict(stage=stage, block=block, observed=observed))
             previous = point
     need(i == len(rows), "trailing entries")
     return dict(plan=plan, deployment=limits["contracts"], initial=initial, anchors=anchors, pairs=pairs)
@@ -120,17 +149,30 @@ def prepare(raw, *, tip, envelope, reviewed, public_key, binding, checked, obser
 
 def audit(raw, proofs, **external):
     """Check all transaction and receipt paths. Never authorize another call."""
-    request = prepare(raw, **external)
+    return _prove(prepare(raw, **external), proofs, prefix=False, timeout=90)
+
+
+def audit_prefix(raw, proofs, *, candidate, now, timeout, **external):
+    """Return checked coordinates for the pending stage, never a completion report."""
+    request = prepare_prefix(raw, candidate=candidate, now=now, **external)
+    need(0 < timeout <= 6, "prefix timeout")
+    return _prove(request, proofs, prefix=True, timeout=timeout)
+
+
+def _prove(request, proofs, *, prefix, timeout):
     need(type(proofs) is bytes and 0 < len(proofs) <= 16*1024*1024, "proof size")
     paths = json.loads(proofs, object_pairs_hook=unique)
-    need(type(paths) is list and len(paths) == 24, "proof count")
+    need(type(paths) is list and len(paths) == len(request["pairs"]), "proof count")
     for path in paths:
         need(type(path) is dict and set(path) == {"header", "descendants", "index", "transaction",
              "current", "previous"} and type(path["index"]) is int and 0 <= path["index"] < 65536,
              "proof fields")
+    command = ["node", "--import", "./contracts/bcp02/test/offline.mjs",
+               "experiments/bcp02-net-001-l/audit.mjs"]
+    if prefix:
+        command.append("--prefix")
     result = subprocess.run(
-        ["node", "--import", "./contracts/bcp02/test/offline.mjs", "experiments/bcp02-net-001-l/audit.mjs"],
-        cwd=ROOT, timeout=90, input=encode(dict(request=request, proofs=paths)),
+        command, cwd=ROOT, timeout=timeout, input=encode(dict(request=request, proofs=paths)),
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     need(result.returncode == 0, "inclusion audit failed")
     return json.loads(result.stdout, object_pairs_hook=unique)

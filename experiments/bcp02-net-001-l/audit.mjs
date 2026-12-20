@@ -1,17 +1,28 @@
 // The only public audit entry point is audit.py. It checks the signed review,
-// detached inputs, journal, budgets and four checkpoints before this step.
+// detached inputs, journal, budgets and each checkpoint before this step.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { checkObservedPair } from './proof.mjs';
 import { registration } from './registry.mjs';
 
-export async function checkStages(request, proofs) {
+export function checkStages(request, proofs) {
+  return replay(request, proofs, false);
+}
+
+export function checkPrefix(request, proofs) {
+  return replay(request, proofs, true);
+}
+
+async function replay(request, proofs, prefix) {
   const { plan, deployment, initial, pairs, anchors } = structuredClone(request);
-  assert.equal(pairs.length, 24);
+  assert.ok(Array.isArray(pairs) && pairs.length >= 21 && pairs.length <= 24);
+  if (!prefix) assert.equal(pairs.length, 24);
   assert.ok(Array.isArray(proofs) && proofs.length === pairs.length);
-  assert.deepEqual(anchors.map(item => item.stage), ['setup', 'N07b', 'N07a', 'N06']);
-  const driver = registration(plan.run_id, plan.public_keys);
+  const stages = ['setup', 'N07b', 'N07a', 'N06'];
+  assert.deepEqual(anchors.map(item => item.stage), stages.slice(0, pairs.length-20));
+  let selection;
+  const driver = registration(plan.run_id, plan.public_keys, value => { selection = value; });
   let next = driver.next();
   let spent = 0n, lastHeight = initial.blockNumber, lastTime = BigInt(initial.timestamp);
   let lastIndex = -1, lastHash;
@@ -40,16 +51,24 @@ export async function checkStages(request, proofs) {
     lastTime = blockTimestamp;
     lastIndex = index;
     lastHash = blockHash;
+    assert.equal(result.checkpointHash, block.blockHash);
     spent += result.gasUsed * result.gasPrice;
     next = driver.next(result.result);
   }
-  assert.equal(next.done, true);
-  return { calls: pairs.length, stages: anchors.length, spent_wei: String(spent),
-    nodes: Object.fromEntries(Object.entries(next.value.nfts).map(([k, v]) => [k, String(v)])),
-    rules: next.value.rules };
+  assert.equal(next.done, pairs.length === 24);
+  assert.ok(selection);
+  if (prefix) {
+    const { stage, block } = anchors.at(-1);
+    return { stage, selection, blockNumber: lastHeight, blockHash: lastHash,
+      checkpointHash: block.blockHash };
+  }
+  return { calls: pairs.length, stages: anchors.length, spent_wei: String(spent), ...selection };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { request, proofs } = JSON.parse(readFileSync(0, 'utf8'));
-  process.stdout.write(JSON.stringify(await checkStages(request, proofs))+'\n');
+  const prefix = process.argv[2] === '--prefix';
+  assert.equal(process.argv.length, prefix ? 3 : 2);
+  const verify = prefix ? checkPrefix : checkStages;
+  process.stdout.write(JSON.stringify(await verify(request, proofs))+'\n');
 }
