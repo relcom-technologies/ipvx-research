@@ -17,6 +17,22 @@ try{
    if(await page.locator('.language-switch a').count()!==4)throw Error('Language navigation missing');
    if(await page.locator('.translation-note').count()!==1)throw Error('Unmarked translation');
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error(`${name}/${lang}/${width} overflows`);
+   if(name==='experiments'){
+    const chart=await page.locator('#refresh-windows .rw-line').evaluate(el=>{
+     const items=[...el.querySelectorAll('li')];
+     const labels=items.map(x=>x.querySelector('span').getBoundingClientRect());
+     const vertical=matchMedia('(max-width:520px)').matches;
+     const size=x=>vertical?x.height:x.width;
+     const total=size(el.getBoundingClientRect());
+     const spans=[15000,360011,25001,360010,25001,370015,15000];
+     const duration=spans.reduce((a,b)=>a+b);
+     return items.length===7 && total>0 &&
+      items.every((x,i)=>Math.abs(size(x.getBoundingClientRect())-total*spans[i]/duration)<1) &&
+      labels.every((r,i)=>r.left>=0 && r.right<=innerWidth &&
+       !labels.slice(i+1).some(s=>s.top<r.bottom && s.bottom>r.top && s.left<r.right && s.right>r.left));
+    });
+    if(!chart)throw Error(`Invalid registry timeline for ${lang}/${width}`);
+   }
    if(name==='packet-replay'){
     await page.locator('#agent-message:enabled').waitFor();
     if(await page.locator('#agent-message option').count()!==48)throw Error('Missing actual deliveries');

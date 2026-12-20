@@ -63,11 +63,23 @@ sources agreed at epoch 369842. Helios 0.12.0 verified all three contract
 runtimes and immutable links in four distinct finalized blocks. All four
 windows closed. Probe-to-verification spans were 541, 169, 407 and 245 ms.
 The first includes bootstrap. There were 360 to 371 seconds between the last
-ready sample and the next opening. The 300-second refresh condition remains
-unmet on this schedule. No registry selection for A/R/B, packet delivery,
+ready sample and the next opening. The unconditional 300 s refresh of version 0.1
+was not met on this schedule. No registry selection for A/R/B, packet delivery,
 wallet or transaction was involved. Earlier failures remain unexplained.
 The [offline journal check](../experiments/bcp02-net-001-l/audit_diagnostic.py)
 verifies timing and event consistency. No raw proofs were retained.
+
+An [offline replay of all 244 probes](../experiments/bcp02-net-001-l/refresh_replay.json)
+distinguishes the unconditional 300 s interval in 0.1 from the 0.2 proposal.
+The latter requires a full read at each transition to ready and every 300 s
+while continuously ready. Each of three local cores accepted four distinct
+snapshots and 232 repeats. Under unchanged permissions, data and receipts
+passed in the four windows and at three intervening 300 s boundaries.
+A [separate local EVM replay](../experiments/bcp02-net-001-l/test_refresh_cycle.py)
+on the same schedule produced two policy refusals and a key refusal at the
+relay. Full-read costs were simulated, using deployment-only spans.
+Live selection costs and revocation latency remain unknown. The proposal
+is still open and NET-001-L has no live delivery result.
 
 In a [separate local test](../experiments/bcp02-net-001-l/test_l1_cycle.py),
 the relay's actual refusal after each cumulative change was passed to the
