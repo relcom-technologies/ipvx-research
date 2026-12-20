@@ -69,9 +69,15 @@ class SnapshotPort:
         require(resume is None or self._tip is None and type(resume) is Checkpoint, "STATE_UNAVAILABLE")
         require(not barrier or self._tip is not None, "STATE_UNAVAILABLE")
         try:
+            if self.registry_run is not None:
+                _, utc = self._reader._time(clock_trusted)
+                self.registry_run.check_time(utc, self._reader._fence)
             view = self._reader.poll(clock_trusted=clock_trusted,
                                      confirmed_core_checkpoint=self._tip if barrier else resume)
             self._polled_ns = self._reader._last_probe_ns
+            if self.registry_run is not None:
+                tick, utc = self._reader._time(clock_trusted)
+                self.registry_run.check_time(utc, self._reader._fence)
             if view is None:
                 return None
             if resume is not None:
@@ -79,8 +85,15 @@ class SnapshotPort:
                 self._resumed = resume
             # A correct light-client answer may still describe a different run.
             # Reject it before installing a tip or making it available locally.
-            if self.registry_run is not None and self.registry_run.check(view.latest) is None:
-                return None
+            if self.registry_run is not None:
+                remaining = (PROBE_SECONDS + 1)*SECOND - (tick-self._polled_ns)
+                index = self.registry_run.check(view.latest, now=utc, timeout=remaining/SECOND)
+                if index is None:
+                    return None
+                tick, utc = self._reader._time(clock_trusted)
+                require(tick-self._polled_ns <= (PROBE_SECONDS + 1)*SECOND, "STATE_UNAVAILABLE")
+                self.registry_run.check_time(utc, self._reader._fence)
+                self._reader._fence.until_ns(view)
             self._tip = cp = view.latest.checkpoint
             self._anchor()
             if cp in self._history:
@@ -109,6 +122,11 @@ class SnapshotPort:
         require(selection == self._reader.selection, "STATE_UNAVAILABLE")
         if self.registry_run is not None and self._tip is None and not self._failure:
             raise Reject("STATE_UNAVAILABLE")
+        # A local rejection after an LC read can leave the LC store ahead
+        # of the published point. Preserve the original terminal reason.
+        # LC outages still use WindowReader's transition to STATE_STALE.
+        if self.registry_run is not None and self._failure and not self._reader._failure:
+            raise Reject(self._failure)
         self._anchor()
         if self._failure and self._failure != "STATE_UNAVAILABLE":
             raise Reject(self._failure)
@@ -117,6 +135,8 @@ class SnapshotPort:
             raise Reject(self._failure)
         tick, wall = self._reader._time(clock_trusted)
         require(type(now) is int and abs(wall-now) <= 5, "TIME_UNTRUSTED")
+        if self.registry_run is not None:
+            self.registry_run.check_time(max(now, wall), self._reader._fence)
         require(self._polled_ns is not None and tick-self._polled_ns <= (PROBE_SECONDS + 1)*SECOND,
                 "STATE_UNAVAILABLE")
         require(current.latest.checkpoint == self._tip, "STATE_CONFLICT")

@@ -505,6 +505,7 @@ class CumulativeCases(unittest.TestCase):
                         peer = children.enter_context(fixture_process(["--peer", fd, marker], [fd, marker]))
                         config = dict(public=public, profile=chain.binding.profile.hex(),
                                       binding=chain.binding.fingerprint.hex(), local_nft=nft,
+                                      addresses=[a.hex() for a in chain.binding.addresses],
                                       nfts=chain.selection.nfts, edges=[e.hex() for e in chain.selection.edges],
                                       connections=[c.hex() for c in chain.selection.connections])
                         self.assertEqual(drive(peer, config), "ready")

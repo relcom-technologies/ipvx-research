@@ -92,6 +92,15 @@ and accepted the new one for a challenge. This does not reauthorize a route.
 A second reader in JavaScript checks [four internal snapshot bodies](../experiments/bcp02-net-001-l/selection-vectors.json).
 Both readers belong to this project. Inclusion and finality were simulated.
 
+The [pre-publication test](../experiments/bcp02-net-001-l/test_inclusion_prefix.py)
+checks 43, 46, 49 and 52 journal entries before releasing each stage. The
+closed audit still needs all 53 entries. On a separate branch, altering the
+header at 126 broke the link from checkpoint 130 to the receipt at 122.
+All three readers refused state. The offline run models LC finality and
+the two EVM senders. The normal verifier rejects those artificial signatures.
+A [single synthetic receipt](../experiments/bcp02-net-001-l/proof.test.mjs)
+also passed with ordinary sender recovery. Live latency remains unmeasured.
+
 In a [separate local test](../experiments/bcp02-net-001-l/test_l1_cycle.py),
 the relay's actual refusal after each cumulative change was passed to the
 L1 timeline. A correct policy refusal at 20,000 ms qualified. At 20,001 ms

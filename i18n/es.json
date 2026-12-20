@@ -5172,5 +5172,21 @@
   "14f6d31590bfbd57": "HX-0337 · Cómo distingue el enrutador tres motivos de rechazo",
   "5d3ce0e05c3ff41d": "En la prueba local completa, R rechazó el acuse tras revocarse el permiso B → A. Los datos de A aún llegaban a B. La revocación del permiso R → B detuvo el siguiente paquete. Tras el cambio de claves, R rechazó el saludo anterior de A y aceptó el nuevo para continuar la verificación.",
   "2258855a0210102a": "Los paquetes y las sesiones recientes permitieron distinguir la revocación de la caducidad. La primera prueba de confirmación tardía devolvió TIME_UNTRUSTED por un registro sin leer. Cuando todos los nodos leyeron cada 5 s, se aceptó el punto 130 para una operación en el bloque 122. Sin un vínculo verificado, se detuvo la distribución.",
-  "2bc52bfddfba5e87": "El saludo con la nueva clave solo inicia la verificación del vecino. No se demostró el restablecimiento de la ruta. La prueba se ejecutó en memoria con la finalidad de los bloques simulada."
+  "2bc52bfddfba5e87": "El saludo con la nueva clave solo inicia la verificación del vecino. No se demostró el restablecimiento de la ruta. La prueba se ejecutó en memoria con la finalidad de los bloques simulada.",
+  "5171364977f0afdd": "338 eventos hasta HX-0338 con autores, motivos, comprobaciones y límites.",
+  "cd618beb86f7d73d": "599,9 KiB · 12 archivos",
+  "370ce2b46fc9d26f": "Cómo verificar una transacción en un bloque anterior",
+  "97085476b17ceaba": "Modelo sin conexión",
+  "69bb279d695688e1": "El nodo debe obtener el punto de control por separado de la prueba. En este ejemplo el modelo proporciona el punto 130. Seguimos los hashes de los bloques anteriores hasta la operación en el bloque 122.",
+  "9e925dd9066306ea": "Hasta el 122",
+  "f4f5229eacaa470e": "Fallo en el 126",
+  "03a92dc20f8dad30": "En la primera prueba coincidieron los ocho enlaces. Verificamos la transacción y su recibo en el bloque 122.",
+  "c3d7e071bc7e3950": "En la segunda prueba cambiamos solo la cabecera del bloque 126. Su hash dejó de coincidir con el valor del bloque 127. La verificación se detuvo aunque los bloques 130 y 122 seguían intactos.",
+  "14c23d066bebcc29": "Cómo comprobamos los enlaces entre los bloques",
+  "3207c50a12c088c6": "HX-0338 · Verificación de la inclusión de una operación antes de distribuir el estado",
+  "82cd2246bf50b2f1": "Antes de las cuatro distribuciones se verificaron 43, 46, 49 y 52 entradas del diario. Otra prueba verificó los ocho enlaces desde el bloque 130 hasta una operación del bloque 122. Al modificar la cabecera 126, los tres nodos recibieron un rechazo. La instantánea anterior no se reemplazó.",
+  "953de8005c4031ea": "El diario completo de 53 entradas solo existe al final. Cada distribución requiere verificar las entradas acumuladas y el punto de lectura. Las primeras pruebas esperaban por error un canal vacío. Los tres nodos reciben un rechazo firmado. La verificación cuenta dentro del límite de 6 s.",
+  "e75ac9abebdecb9d": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+  "116dd7416893dccd": "assets/inclusion-path.css",
+  "bbc8c55a83c17736": "La finalidad de los bloques y los dos emisores se simularon en la prueba completa. El verificador habitual rechaza sus firmas artificiales. Una operación independiente superó la prueba con la recuperación habitual del emisor. No se midieron tiempos ni entregas en la red activa."
 }

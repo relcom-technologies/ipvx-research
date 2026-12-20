@@ -1,18 +1,22 @@
 """Bind NET-001-L snapshots to the approved plan and checked setup events.
 
-This is a local consistency check, not an inclusion or finality proof. The
-coordinator owns the signed review, checked receipts, journal and deadlines.
-No query, signing service or transaction is available here.
+The reader authenticates every transition against its own LC checkpoint,
+the signed plan and a detached journal prefix. The coordinator supplies the
+evidence. No chain access, signing service or transaction is available here.
 """
+from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 import re
+import subprocess
+
+from cryptography.exceptions import InvalidSignature
 
 from adapters.bcp02.binding import Selection
 from adapters.bcp02.codec import CHAIN_ID, hexdata, keccak256
-from audit import STAGES, registry_plan
+from audit import STAGES, audit_prefix, registry_plan
 from bcp.state import Connection, Edge, Node, Snapshot
-from bcp.wire import Checkpoint, require, uint
+from bcp.wire import Checkpoint, Reject, require, uint
 from reader import run6_binding
 from review import encode, need, review
 
@@ -98,6 +102,13 @@ class RegistryRun:
                              binary_sha256=binding.client_binary_sha256) == binding, CONFLICT)
         ids, rules, self.selection = _selection(plan, binding, setup)
         self.binding = binding
+        self._review = dict(envelope=envelope, reviewed=dict(reviewed), public_key=bytes(public_key),
+                            binding=binding.fingerprint, wallets=plan["wallets"], keys=plan["public_keys"])
+        self._setup = deepcopy(setup)
+        self._evidence = self._verified = None
+        self._prefix = b""
+        self._published_points = []
+        self._issued = []
         self._states = tuple(_expected(plan, binding, ids, rules, stage) for stage in STAGES)
         self._index = -1
         self._point = binding.bootstrap_execution
@@ -136,7 +147,56 @@ class RegistryRun:
             anchor.encode()
         self._pending = block_number, block_hash, anchor
 
-    def check(self, snapshot):
+    def supply(self, *, raw, tip, proofs, checked, observations, submissions):
+        """Freeze one journal cut and detached inputs before the next ready read.
+
+        The operator supplies the independently retained tip, submission IDs,
+        deployment recheck and prior observations. No future report is needed.
+        """
+        need(self._pending is not None and self._evidence is None and self._verified is None,
+             "unexpected evidence")
+        need(type(raw) is bytes and 0 < len(raw) <= 65536 and type(tip) is bytes
+             and type(proofs) is bytes and 0 < len(proofs) <= 16*1024*1024, "evidence size")
+        need(type(checked) is Checkpoint and type(observations) in (tuple, list)
+             and len(observations) == self._index+1 and type(submissions) in (tuple, list)
+             and len(submissions) == 22+self._index, "stage inputs")
+        need(all(type(pair) in (tuple, list) and len(pair) == 2 and type(pair[0]) is Checkpoint
+                 and type(pair[1]) is bytes for pair in observations)
+             and all(type(tx) is bytes for tx in submissions), "detached inputs")
+        self._evidence = dict(raw=raw, tip=tip, proofs=proofs, checked=checked,
+                              observations=tuple(map(tuple, observations)), submissions=tuple(submissions))
+
+    def _verify_inclusion(self, index, cp, now, timeout):
+        """The candidate is the reader's verified point, never a proof field."""
+        inputs = self._evidence
+        require(inputs is not None, "STATE_UNAVAILABLE")
+        require(inputs["raw"].startswith(self._prefix) and
+                [point for point, _ in inputs["observations"]] == self._published_points, CONFLICT)
+        try:
+            result = audit_prefix(candidate=cp, now=now, timeout=timeout,
+                                  published=tuple(self._issued), **self._review, **inputs)
+            number, block_hash, _ = self._pending
+            expected = dict(stage=STAGES[index], selection=self._setup, blockNumber=number,
+                            blockHash="0x"+block_hash.hex(), checkpointHash="0x"+cp.block_hash.hex())
+            require(encode(result) == encode(expected), CONFLICT)
+        except (OSError, subprocess.SubprocessError):
+            raise Reject("STATE_UNAVAILABLE") from None
+        except (InvalidSignature, ValueError, TypeError, RecursionError, OverflowError):
+            raise Reject(CONFLICT) from None
+        return inputs["raw"]
+
+    @property
+    def not_after(self):
+        return self._review["reviewed"]["not_after"]
+
+    def check_time(self, now, fence=None):
+        limits = self._review["reviewed"]
+        deadline = limits["setup_deadline"] if self._index < 0 else self.not_after
+        require(limits["not_before"] <= now < deadline, "TIME_UNTRUSTED")
+        if fence is not None:
+            fence.before(deadline)
+
+    def check(self, snapshot, *, now, timeout=None):
         """Check the prospective publication. Do not advance on partial delivery."""
         require(self._attached, "STATE_UNAVAILABLE")
         cp = snapshot.checkpoint
@@ -157,10 +217,21 @@ class RegistryRun:
                     require(cp == anchor, CONFLICT)
                 index += 1
         require(index >= 0 and snapshot == replace(self._states[index], checkpoint=cp), CONFLICT)
+        self.check_time(now)
+        if index != self._index:
+            if self._verified is None:
+                # A publication-only recheck may never start another proof.
+                require(timeout is not None and timeout > 0, "STATE_UNAVAILABLE")
+                prefix = self._verify_inclusion(index, cp, now, timeout)
+                self._verified = cp, prefix
+            require(self._verified[0] == cp, CONFLICT)
         return index
 
-    def _published(self, index, checkpoint):
+    def _published(self, index, checkpoint, utc):
         if index != self._index:
-            self._pending = None
+            self._prefix = self._verified[1]
+            self._published_points.append(checkpoint)
+            self._issued.append(utc)
+            self._pending = self._verified = self._evidence = None
             self._index = index
         self._point = checkpoint

@@ -307,7 +307,8 @@ def continuous():
 def report():
     run = replay()
     files = ("publication_budget.py", "reader.py", "snapshots.py", "state_pipe.py",
-             "cadence.py", "freshness.py", "registry_scope.py", "audit.py", "decision.py",
+             "cadence.py", "freshness.py", "registry_scope.py", "audit.py", "audit.mjs",
+             "registry.mjs", "proof.mjs", "inclusion.mjs", "decision.py",
              "review.py", "preflight/result.json", "../bcp02-reg-001-lc/protocol.json")
     sources = {key: HERE/key for key in files}
     sources["window_delivery.py"] = Path(__file__)

@@ -76,6 +76,7 @@ def peer(fd, publication):
     """Run a single core with only its read end and the local public pins."""
     config = json.loads(sys.stdin.readline())
     binding = SimpleNamespace(profile=bytes.fromhex(config["profile"]),
+                              addresses=tuple(map(bytes.fromhex, config["addresses"])),
                               fingerprint=bytes.fromhex(config["binding"]))
     scope = Selection(config["nfts"], tuple(map(bytes.fromhex, config["edges"])),
                       tuple(map(bytes.fromhex, config["connections"])))

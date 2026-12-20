@@ -26,3 +26,18 @@ class RegistryStages(unittest.TestCase):
                 self.assertEqual(re.findall(r'href="([^"]+)"', section), [
                     f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
                     f"https://github.com/relcom-technologies/ipvx-research/blob/main/{VECTORS}"])
+
+    def test_inclusion_diagram_in_all_languages(self):
+        css = sha256((ROOT / "assets/inclusion-path.css").read_bytes()).hexdigest()[:16]
+        for lang in ("", ".en", ".de", ".es"):
+            with self.subTest(lang=lang):
+                page = (ROOT / f"experiments{lang}.html").read_text()
+                self.assertEqual(page.count('id="inclusion-path"'), 1)
+                self.assertEqual(page.count(f'href="assets/inclusion-path.css?v={css}"'), 1)
+                section = page.split('id="inclusion-path"', 1)[1].split('</section>', 1)[0]
+                self.assertIn(f'href="history{lang}.html#HX-0338"', section)
+                self.assertEqual(re.findall(r'class="ip-row (ip-\w+)"', section), ["ip-ok", "ip-stop"])
+                self.assertEqual(re.findall(r"<code>(\d+)</code>", section),
+                                 [str(n) for n in range(130, 121, -1)]*2)
+                self.assertIn("<figcaption>", section)
+                self.assertNotIn("<script", section)

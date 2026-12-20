@@ -8,6 +8,7 @@ import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
 import { key } from '../../contracts/bcp02/reg001/runner.mjs';
 import { registration } from './registry.mjs';
 import { checkInclusion } from './inclusion.mjs';
+import { extendWithdrawal, breakAt126 } from './proof_fixture.mjs';
 import { captureReads, packetKeys } from './capture_reads.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
@@ -133,6 +134,12 @@ if (snapshots) {
   assert.deepEqual(selection.nodes, { A: '4', R: '5', B: '6' });
   assert.deepEqual(selection.rules, step.value.rules);
   assert.deepEqual(Object.keys(stages), ['setup', 'N07b', 'N07a', 'N06']);
+  // Separate branch of the fixture. The original 23rd and 24th calls
+  // are not descendants of this checkpoint and must never be appended.
+  const evidence = structuredClone(proofs[21]);
+  const anchor = extendWithdrawal(evidence);
+  output.later = { anchor, evidence, parent: keccak256(evidence.descendants.at(-2)),
+    broken: breakAt126(evidence) };
   Object.assign(output, { selection, addresses, codes, hashes: pins.runtime_keccak256,
     edges, connections, stages });
 }

@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
-import { MemoryBackend, key } from '../../contracts/bcp02/reg001/runner.mjs';
+import { inclusionInterface } from './inclusion.mjs';
+import { MemoryBackend, key, iface } from '../../contracts/bcp02/reg001/runner.mjs';
 import { registration } from './registry.mjs';
 import './selection_vectors.test.mjs';
 
@@ -14,6 +15,17 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const pins = read('../bcp02-reg-001-lc/protocol.json').contracts;
 const plan = read('./protocol.json');
 const keys = { A: [key(1),key(2)], R: [key(3),key(4)], B: [key(5),key(6)], rotatedA: [key(7),key(8)] };
+
+test('the offline verifier uses exactly the compiled methods and events it needs', () => {
+  for (const name of ['NodeRegistry', 'TransitPolicy', 'ConnectionPolicy']) {
+    const methods = name === 'NodeRegistry' ? ['register', 'setKeys', 'Transfer', 'NodeChanged']
+      : ['propose', 'consent', 'withdraw', 'Proposed', 'Consented', 'Withdrawn'];
+    const expected = iface(name).fragments.filter(f => methods.includes(f.name));
+    const describe = list => list.map(f => f.format('full')).sort();
+    assert.equal(expected.length, methods.length);
+    assert.deepEqual(describe(inclusionInterface(name).fragments), describe(expected));
+  }
+});
 
 // Execute constructors locally and put each result at its historical address
 // before constructing the next policy. This includes all Solidity immutables.

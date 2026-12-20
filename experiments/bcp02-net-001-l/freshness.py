@@ -58,6 +58,11 @@ class ClockFence:
             self._failed = True
             raise
 
+    def before(self, deadline):
+        """A UTC deadline cannot be extended by a backward clock adjustment."""
+        require(not self._failed and self._tick is not None and type(deadline) is int
+                and self._tick + self._peak < deadline*SECOND, "TIME_UNTRUSTED")
+
     def until_ns(self, view):
         """Exclusive local deadline for the supplied already verified C and L.
 

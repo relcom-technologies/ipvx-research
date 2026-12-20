@@ -73,6 +73,9 @@ class CheckedPublication(unittest.TestCase):
 
     def start(self):
         self.run_scope = RegistryRun(**self.args)
+        # These isolated scope tests have synthetic checkpoints and receipts.
+        # test_inclusion_prefix.py exercises the actual mandatory proof gate.
+        self.enterContext(patch.object(self.run_scope, "_verify_inclusion", return_value=b""))
         self.lab = self.enterContext(bench(registry=self.chain, registry_run=self.run_scope))
         return self.lab
 

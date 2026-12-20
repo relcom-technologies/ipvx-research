@@ -3,10 +3,39 @@
 // A receipt is not a proof of finality or authority to make the next call.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { iface } from '../../contracts/bcp02/reg001/runner.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
-const { AbiCoder, getAddress, id, keccak256, ZeroAddress, ZeroHash } = require('ethers');
+const { AbiCoder, Interface, getAddress, id, keccak256, ZeroAddress, ZeroHash } = require('ethers');
+
+// The reader has a six-second publication budget. Avoid compiling Solidity
+// on every checkpoint. The offline suite compares all declarations against
+// the pinned contracts, including indexed fields and result types.
+const policy = [
+  'event Consented(bytes32 indexed ruleId, uint64 version, uint256 indexed partyNft, uint64 epoch)',
+  'event Proposed(bytes32 indexed ruleId, uint64 version, uint256 source, uint256 destination, uint64 sourceEpoch, uint64 destinationEpoch)',
+  'event Withdrawn(bytes32 indexed ruleId, uint64 version, uint256 indexed partyNft)',
+  'function consent(bytes32 ruleId, uint64 expectedVersion, uint256 partyNft)',
+  'function withdraw(bytes32 ruleId, uint64 expectedVersion, uint256 partyNft)',
+];
+const bindings = new Map([
+  ['NodeRegistry', new Interface([
+    'event NodeChanged(uint256 indexed tokenId, address indexed owner, uint64 keyEpoch, bytes32 signingKey, bytes32 encryptionKey, uint8 status, uint8 roles)',
+    'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)',
+    'function register(bytes32 signingKey, bytes32 encryptionKey, uint8 roles) returns (uint256 tokenId)',
+    'function setKeys(uint256 tokenId, bytes32 signingKey, bytes32 encryptionKey, uint8 roles)',
+  ])],
+  ['TransitPolicy', new Interface([...policy,
+    'function propose(uint256 fromNft, uint256 toNft, bytes32 salt, uint32 cost, uint16 maxCiphertext, uint32 trafficMask) returns (bytes32 ruleId)',
+  ])],
+  ['ConnectionPolicy', new Interface([...policy,
+    'function propose(uint256 sourceNft, uint256 destinationNft, bytes32 salt, uint32 trafficMask, uint8 maxHops, uint16 maxCiphertext, bytes32[] allowedEdges) returns (bytes32 ruleId)',
+  ])],
+]);
+
+export function inclusionInterface(contract) {
+  assert.ok(bindings.has(contract));
+  return bindings.get(contract);
+}
 
 function address(value) {
   const result = getAddress(value);
@@ -30,7 +59,7 @@ function proposal(contract, to, args) {
 
 export function checkInclusion({ wallets, deployment, step, submittedHash, reserved, tx, receipt }) {
   const { contract, wallet, method, args } = step;
-  const abi = iface(contract);
+  const abi = inclusionInterface(contract);
   const from = address(wallets[wallet]), to = address(deployment[contract]);
   assert.notEqual(address(wallets.W1), address(wallets.W2));
   assert.equal(tx.chainId, 11155111n);
