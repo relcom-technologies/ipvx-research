@@ -2093,8 +2093,8 @@ while the new request waited all left its slot intact. All 160 retries
 produced a duplicate delivery decision, with no second write for that ID.
 There were 64 timely first replies to X and 48 timely completions of X.
 Two project implementations agreed on every report. Timing and local
-policy changes were scheduled. Restart and durable application recovery
-are open.
+policy changes were scheduled. A [follow-up](recovery-method.md) tests abrupt stops
+of the sender around receipt commit.
 
 ### Give another team the client exercise
 
@@ -2135,6 +2135,33 @@ cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
 sh "$lab/settlement_check.sh" "$out/evm/effective.json" "$out/client"
 python3 -IB "$lab/settlement_run.py" "$out/evm/effective.json" "$out/repeat"
 python3 -IB "$out/client/reader/$lab/settlement_review.py" "$out/client/records" "$out/repeat"
+```
+
+## Sender recovery after a receipt
+
+The [recovery series](recovery-method.md) stops the sender process
+around receipt commit and application notification. In two series of
+46 stops each, the recovered status and pending notification matched
+the [C99 prediction](recovery-first.txt). In ten cases per series the
+application saw the same notification again after a stop before the
+acknowledgement was saved. The stable key is (sender, message ID, phase).
+
+Give another implementer only the [standalone task](recovery-exercise.md).
+Preserve their first answer before sharing results. To reproduce locally,
+use the same environment and fresh `out` and `lab` variables as the
+client comparison above, after generating the local EVM input.
+
+```sh
+effective="$out/evm/effective.json"
+python3 -B -m unittest discover -s "$lab" -p test_recovery.py -v
+cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/recovery.c" -o "$out/model"
+"$out/model" > "$out/model.txt"
+cmp "$lab/recovery-first.txt" "$out/model.txt"
+python3 -IB "$lab/recovery_run.py" "$effective" "$out/restored.txt" > "$out/recovery.log" 2>&1 || {
+  tail -20 "$out/recovery.log"
+  exit 1
+}
+cmp "$out/model.txt" "$out/restored.txt"
 ```
 
 ## Draft history
