@@ -3,8 +3,8 @@
 // throwaway keys in memory and exercises actual sender recovery.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
-import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
+import { A, B } from '../../contracts/bcp02/test/evm.mjs';
+import { freshRun6, pins } from './run6_fixture.mjs';
 import { key } from '../../contracts/bcp02/reg001/runner.mjs';
 import { registration } from './registry.mjs';
 import { checkInclusion } from './inclusion.mjs';
@@ -12,10 +12,8 @@ import { extendWithdrawal, breakAt126 } from './proof_fixture.mjs';
 import { captureReads, packetKeys } from './capture_reads.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
-const { createAddressFromString: address, bytesToHex, hexToBytes } = require('@ethereumjs/util');
+const { createAddressFromString: address, bytesToHex } = require('@ethereumjs/util');
 const { encodeRlp, keccak256, toBeHex, id, toQuantity, Wallet, ZeroHash } = require('ethers');
-const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
-const pins = read('../bcp02-reg-001-lc/protocol.json').contracts;
 const bloom = '0x'+'00'.repeat(256);
 const fee = 25000000000004n;
 const signedFixture = process.argv[2] === '--writer';
@@ -29,26 +27,8 @@ const nonces = { W1: 0, W2: 0 };
 const keys = snapshots ? packetKeys() : { A: [key(1),key(2)], R: [key(3),key(4)], B: [key(5),key(6)], rotatedA: [key(7),key(8)] };
 let selection;
 const driver = registration('public-fixture', keys, input => { selection = input; });
-const evm = await MemoryEVM.create();
+const { evm, contracts } = await freshRun6();
 const state = evm.evm.stateManager;
-const contracts = {};
-for (const [i, name] of pins.names.entries()) {
-  const built = await evm.construct(name, pins.addresses.slice(0, i));
-  const target = pins.addresses[i].toLowerCase();
-  // Copy the fresh constructor state as well as immutable-bearing code.
-  // The pinned SimpleStateManager stores both separately by address.
-  await state.putCode(address(target), await state.getCode(address(built.address)));
-  const prefix = built.address+'_';
-  for (const [slot, value] of [...state.topStorageStack()]) {
-    if (slot.startsWith(prefix)) await state.putStorage(address(target), hexToBytes(slot.slice(prefix.length)), value);
-  }
-  assert.equal(keccak256(await state.getCode(address(target))), pins.runtime_keccak256[i]);
-  contracts[name] = { ...built, address: target };
-}
-for (let i=0; i<3; i++) {
-  const [n] = await evm.call(contracts.NodeRegistry, 'register', [key(41+i), key(51+i), 1]);
-  assert.equal(n, BigInt(i+1));
-}
 
 const deployment = Object.fromEntries(pins.names.map(name => [name, contracts[name].address]));
 const addresses = Object.values(deployment), codes = {};

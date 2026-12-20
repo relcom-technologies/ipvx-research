@@ -5292,5 +5292,15 @@
   "1dacc3264fa66560": "HX-0347 · When the router saw the registry change",
   "0712cda8ac2b6863": "Three changes crossed a local transport that acknowledged the transaction hash. Each record covers dispatch of the signed bytes, acknowledgement, receipt arrival, checked head, snapshot publication, R’s read and refusal. Preparation after reservation is accounted for separately.",
   "a368bb1c9896506f": "The sender, reader and router use one monotonic clock. The transaction hash and inclusion proof bind the receipt to its block. A missing acknowledgement closes the slot after one attempt.",
-  "6c6edc1e46da52ea": "The bytes crossed a local socket pair. The test controls intervals and blocks. Physical networking, real latency and Sepolia finality require a separate run."
+  "6c6edc1e46da52ea": "The bytes crossed a local socket pair. The test controls intervals and blocks. Physical networking, real latency and Sepolia finality require a separate run.",
+  "676731f67c1c942b": "348 events through HX-0348 with authors, rationale, checks and limits.",
+  "4e1c4c96d83caafe": "609.5 KiB · 12 files",
+  "49b5f847db387080": "In a local replay of 24 calls the participants paid for 7,092,411 gas. The header recorded 4,993,920. Differences between successive receipts matched the charges to the payers.",
+  "e90116a17464c564": "How gas was measured for 24 operations",
+  "cabd58ca55a11a69": "HX-0348 · Gas paid by the two participants",
+  "aa18e144facc173b": "Each header follows the format active at its timestamp on Sepolia. The two block gas counters explain why the sum paid can exceed the value in the header.",
+  "00cd75575a3d8de2": "experiments/bcp02-net-001-l/gas/rehearse.mjs",
+  "77fff4cb1eb585c7": "experiments/bcp02-net-001-l/gas/result.json",
+  "40524689f57b2292": "experiments/bcp02-net-001-l/reg001_archive.mjs",
+  "d314ec6b7ddfe929": "The experiment used a private chain, temporary keys and a fixed test gas price. A live registry run requires a fresh state check and separate spending limits set by the owner."
 }

@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "b159a5d4c0256bf2",
-      "source": "347 событий по HX-0347; авторы, основания, проверки и ограничения.",
+      "id": "676731f67c1c942b",
+      "source": "348 событий по HX-0348; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "fd05fb4285235409",
-      "source": "608.5 КиБ · 12 файлов",
+      "id": "4e1c4c96d83caafe",
+      "source": "609.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1390,6 +1390,16 @@
       "id": "4f65fa26f1586518",
       "source": "В локальном опыте получатель подтвердил хеш переданных байтов. В N07b от передачи до отказа прошло 422,180 с на часах модели, из них 20 с после первого чтения R.",
       "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "49b5f847db387080",
+      "source": "В локальном повторе 24 вызовов участники оплатили 7 092 411 единиц газа. В заголовке блока указано 4 993 920. Разности между соседними квитанциями совпали со списаниями у плательщиков.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "e90116a17464c564",
+      "source": "Как посчитали расходы на 24 операции",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "1acb5de07c7f9f24",
@@ -5417,8 +5427,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "1dacc3264fa66560",
-      "source": "HX-0347 · Когда маршрутизатор увидел изменение реестра",
+      "id": "cabd58ca55a11a69",
+      "source": "HX-0348 · Сколько газа оплачивают два участника",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5427,24 +5437,79 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0712cda8ac2b6863",
-      "source": "Три изменения прошли через локальный транспорт с подтверждением хеша. Для каждой операции записаны передача подписанных байтов, ответ транспорта, получение квитанции, проверенный заголовок, выдача снимка, чтение R и отказ. Время подготовки после резерва учитывается отдельно.",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "0369683b41e6de45",
       "source": "Основание",
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a368bb1c9896506f",
-      "source": "Одни монотонные часы обслуживают отправителя, читателя и маршрутизатор. Хеш операции и доказательство связывают квитанцию с блоком. Потеря подтверждения закрывает слот после одной попытки.",
+      "id": "aa18e144facc173b",
+      "source": "Формат каждого заголовка определяется временем активации Amsterdam в Sepolia. Два счётчика блока объясняют, почему сумма оплаченного газа может превысить одно значение в заголовке.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7a3f785e7a954f8c",
+      "source": "experiments/bcp02-net-001-l/proof.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "eeae23b5a44e463f",
+      "source": "experiments/bcp02-net-001-l/proof.test.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "00cd75575a3d8de2",
+      "source": "experiments/bcp02-net-001-l/gas/rehearse.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "77fff4cb1eb585c7",
+      "source": "experiments/bcp02-net-001-l/gas/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "40524689f57b2292",
+      "source": "experiments/bcp02-net-001-l/reg001_archive.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d314ec6b7ddfe929",
+      "source": "Опыт использовал частную цепь, временные ключи и заданную цену газа. Для запуска с реестром нужны свежая проверка состояния и отдельные пределы расходов владельца.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "1dacc3264fa66560",
+      "source": "HX-0347 · Когда маршрутизатор увидел изменение реестра",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "0712cda8ac2b6863",
+      "source": "Три изменения прошли через локальный транспорт с подтверждением хеша. Для каждой операции записаны передача подписанных байтов, ответ транспорта, получение квитанции, проверенный заголовок, выдача снимка, чтение R и отказ. Время подготовки после резерва учитывается отдельно.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a368bb1c9896506f",
+      "source": "Одни монотонные часы обслуживают отправителя, читателя и маршрутизатор. Хеш операции и доказательство связывают квитанцию с блоком. Потеря подтверждения закрывает слот после одной попытки.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "382a119b2401fc6c",
@@ -5467,24 +5532,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "6c6edc1e46da52ea",
       "source": "Байты прошли через локальную сокетную пару. Интервалы и блоки задаёт тест. Физическая сеть, реальные задержки и финальность Sepolia требуют отдельного прогона.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6832a095ae3aa05f",
@@ -5772,11 +5822,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "7a3f785e7a954f8c",
-      "source": "experiments/bcp02-net-001-l/proof.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "a515e2c28a8061ac",
       "source": "Из архива взяты только расстояния между блоками. Операции, заголовки, часы и финальность смоделированы. Это проверка формата и пределов локальной программы.",
       "context": "history.html:text:details/ul/li"
@@ -5804,11 +5849,6 @@
     {
       "id": "c632fb724d2b2b64",
       "source": "experiments/bcp02-net-001-l/audit.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "eeae23b5a44e463f",
-      "source": "experiments/bcp02-net-001-l/proof.test.mjs",
       "context": "history.html:text:ul/li/a"
     },
     {

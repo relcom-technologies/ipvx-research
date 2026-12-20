@@ -50,6 +50,44 @@ test('walk from the trusted checkpoint to an earlier inclusion without skipping 
   }
 });
 
+test('Sepolia receipt accounting and header shape on both sides of Amsterdam', async () => {
+  const activation = 1791294816;
+  const suffix = [id('block access list'), quantity(11296768)];
+  function at(original, timestamp, gas, extra) {
+    const f = structuredClone(original);
+    const h = decodeRlp(f.evidence.header);
+    h[10] = quantity(gas);
+    h[11] = quantity(timestamp);
+    f.evidence.header = encodeRlp([...h, ...extra]);
+    Object.assign(f.anchor, { timestamp, blockHash: keccak256(f.evidence.header) });
+    return f;
+  }
+  const original = await fixture(); // committed cumulative 62,000, payer delta 40,000
+  const old = at(original, activation - 12, 62000, []);
+  const next = at(original, activation, 45000, suffix);
+  assert.equal((await check(old)).gasUsed, 40000n);
+  assert.equal((await check(next)).gasUsed, 40000n);
+  assert.equal((await check(at(original, activation, 31000, suffix))).gasUsed, 40000n);
+  for (const [time, gas, extra] of [
+    [activation - 12, 61999, []], [activation - 12, 62000, suffix],
+    [activation, 62000, []], [activation, 62000, suffix.slice(0, 1)],
+    [activation, 30999, suffix], [activation, 45000, ['0x12', suffix[1]]],
+    [activation, 45000, [suffix[0], '0x0001']], [activation, 45000, [suffix[0], '0x01'+'00'.repeat(8)]]
+  ]) await assert.rejects(check(at(original, time, gas, extra)));
+  const child = decodeRlp(next.evidence.header);
+  child[0] = old.anchor.blockHash;
+  child[8] = quantity(old.anchor.blockNumber + 1);
+  const raw = encodeRlp(child);
+  old.evidence.descendants.push(raw);
+  old.anchor = { ...old.anchor, blockNumber: old.anchor.blockNumber + 1,
+    timestamp: activation, blockHash: keccak256(raw) };
+  assert.equal((await check(old)).blockNumber, old.anchor.blockNumber - 1);
+  const staleShape = encodeRlp(child.slice(0, 21));
+  old.evidence.descendants[0] = staleShape;
+  old.anchor.blockHash = keccak256(staleShape);
+  await assert.rejects(check(old));
+});
+
 test('transaction and receipt share a proven index, including zero and RLP boundaries', async () => {
   for (const index of [0, 1, 127, 128, 256]) {
     const sample = await fixture({ index, base: index ? 6 : 1, priorType: index === 128 ? 0 : 2 });

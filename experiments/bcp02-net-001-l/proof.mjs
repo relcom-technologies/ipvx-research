@@ -19,11 +19,30 @@ function number(raw, max = 8) {
   return BigInt(raw);
 }
 
-function fields(raw, length) {
+function fields(raw) {
   const values = decodeRlp(raw);
-  assert.ok(Array.isArray(values) && values.length === length);
+  assert.ok(Array.isArray(values));
   assert.equal(encodeRlp(values), raw);
   return values;
+}
+
+// The format follows the Sepolia timestamp schedule, including within a path
+// crossing activation. Header authentication remains the caller's responsibility.
+export function readSepoliaHeader(raw) {
+  const values = fields(raw);
+  assert.ok(values.every(value => typeof value === 'string'));
+  const timestamp = number(values[11]);
+  const amsterdam = timestamp >= 1791294816n;
+  assert.equal(values.length, amsterdam ? 23 : 21);
+  if (amsterdam) {
+    assert.equal(bytes(values[21], 32).length, 32); // EIP-7928 block access list hash
+    number(values[22]); // EIP-7843 canonical uint64 slot
+  }
+  const blockGas = number(values[10]);
+  assert.ok(blockGas <= number(values[9]));
+  // EIP-8037: each dimension fits in blockGas. Charges after refunds and
+  // calldata floors fit in the sum of the two dimensions.
+  return { values, timestamp, maxCumulativeGas: amsterdam ? 2n * blockGas : blockGas };
 }
 
 async function proven(root, index, proof) {
@@ -49,7 +68,9 @@ function receipt(raw, current) {
   const type = getBytes(raw)[0];
   if (current) assert.equal(type, 2);
   if (type < 0xc0) assert.ok(type >= 1 && type <= 4);
-  const [status, cumulative, bloom, logs] = fields(type >= 0xc0 ? raw : '0x'+raw.slice(4), 4);
+  const record = fields(type >= 0xc0 ? raw : '0x'+raw.slice(4));
+  assert.equal(record.length, 4);
+  const [status, cumulative, bloom, logs] = record;
   assert.ok(status === '0x01' || (!current && status === '0x'));
   assert.equal(bytes(bloom, 256).length, 256);
   assert.ok(Array.isArray(logs));
@@ -70,16 +91,14 @@ function inclusionHeader(anchor, header, descendants) {
   for (let i = descendants.length; i >= 0; --i) {
     const raw = i === 0 ? header : descendants[i-1];
     assert.equal(keccak256(bytes(raw, 2048)), hash);
-    const h = fields(raw, 21);
-    assert.ok(h.every(v => typeof v === 'string'));
+    const { values: h, timestamp: stamp, maxCumulativeGas } = readSepoliaHeader(raw);
     assert.equal(number(h[8]), BigInt(height+i));
-    const stamp = number(h[11]);
     assert.ok(stamp > 0n && stamp < time);
     if (i === descendants.length) {
       assert.equal(h[3], anchor.stateRoot);
       assert.equal(stamp, BigInt(anchor.timestamp));
     }
-    if (!i) return { h, blockHash: hash, blockNumber: height };
+    if (!i) return { h, maxCumulativeGas, blockHash: hash, blockNumber: height };
     assert.equal(bytes(h[0], 32).length, 32);
     hash = h[0];
     time = stamp;
@@ -91,12 +110,10 @@ export async function proveInclusion(expected, anchor, evidence) {
   anchor = { ...anchor };
   const { header, descendants, index, transaction, current, previous } = evidence;
   assert.ok(Number.isSafeInteger(index) && index >= 0 && index < 65536);
-  const { h, blockHash, blockNumber } = inclusionHeader(anchor, header, descendants);
+  const { h, maxCumulativeGas, blockHash, blockNumber } = inclusionHeader(anchor, header, descendants);
   assert.equal(bytes(h[4], 32).length, 32);
   assert.equal(bytes(h[5], 32).length, 32);
   const base = number(h[15], 32);
-  const blockGas = number(h[10]);
-  assert.ok(blockGas <= number(h[9]));
   const raw = await proven(h[4], index, transaction);
   assert.equal(keccak256(raw), expected.submittedHash);
   const decoded = Transaction.from(raw);
@@ -106,7 +123,7 @@ export async function proveInclusion(expected, anchor, evidence) {
   const gasPrice = price > decoded.maxFeePerGas ? decoded.maxFeePerGas : price;
   const encoded = await proven(h[5], index, current);
   const { cumulative, logs } = receipt(encoded, true);
-  assert.ok(cumulative <= blockGas);
+  assert.ok(cumulative <= maxCumulativeGas);
   let before = 0n;
   if (index === 0) {
     assert.equal(previous, null);
