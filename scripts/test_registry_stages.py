@@ -32,7 +32,7 @@ class RegistryStages(unittest.TestCase):
                 self.assertIn("HELLO", section)
                 self.assertEqual(page.count(f'href="assets/registry-stages.css?v={css}"'), 1)
                 self.assertEqual(re.findall(r'href="([^"]+)"', section), [
-                    f"history{lang}.html#HX-0349", f"history{lang}.html#HX-0348", f"history{lang}.html#HX-0347", f"history{lang}.html#HX-0346", f"history{lang}.html#HX-0341", f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
+                    f"history{lang}.html#HX-0350", f"history{lang}.html#HX-0349", f"history{lang}.html#HX-0348", f"history{lang}.html#HX-0347", f"history{lang}.html#HX-0346", f"history{lang}.html#HX-0341", f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
                     f"https://github.com/relcom-technologies/ipvx-research/blob/main/{VECTORS}"])
 
     def test_reader_exercise_has_the_same_inputs_in_every_language(self):

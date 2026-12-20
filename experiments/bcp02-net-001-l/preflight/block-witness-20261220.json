@@ -1,0 +1,112 @@
+{
+  "scope": "One owner-authorized read-only observation through pinned Helios on the dedicated BCP VM.",
+  "code_commit": "5b91c710b10762cda0529dd07a74e568ffbbf302",
+  "client_version": "helios-0.12.0",
+  "chain_id": 11155111,
+  "node_version": "24.22.2",
+  "node_binary_sha256": "904a6d3484241d466989f9df9ba3aab822b1496191bdb28230eb491a55c32a52",
+  "payload_archive_sha256": "9b555cc178b678d043b725dbed695341e0dff6fbaded0eab0f1ff02f6acff26a",
+  "payload_manifest_sha256": "e46b6d9d0dcf1f022206046752c8799a0d05758a97e85096f739026fad4f25e3",
+  "service": {
+    "exit_status": 0,
+    "result": "success",
+    "dynamic_user": true,
+    "restart": "no",
+    "cpu_quota_percent": 50,
+    "memory_limit_bytes": 536870912,
+    "swap_limit_bytes": 0,
+    "runtime_limit_seconds": 2300,
+    "elapsed_ms": 322640.898,
+    "peak_memory_bytes": 120160256,
+    "cpu_usage_ns": 6891098000
+  },
+  "stdout_sha256": "181f6a2f68ef4f3fc8931defba0794d4933684d4cb8a0c1dba080cc1abb0e03e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "records": [
+    {
+      "binary_sha256": "a7f777b430c04f030b1f337c157a13a368aea11c14315b7be79095026f619180",
+      "checkpoint_contract": "NET-001-L/two-source-bundle/1",
+      "stage": "executable",
+      "utc": 1797769141
+    },
+    {
+      "stage": "decoder_loaded",
+      "utc": 1797769142
+    },
+    {
+      "root": "0x20fac7e8bbff3c673f8bf8734e0e2e197439491d19e9f44b6c735fee06408760",
+      "stage": "checkpoint_agreement",
+      "utc": 1797769143
+    },
+    {
+      "stage": "helios_started",
+      "utc": 1797769143
+    },
+    {
+      "elapsed_ms": 316751,
+      "stage": "ready",
+      "utc": 1797769459
+    },
+    {
+      "age_s": 799,
+      "number": 12376123,
+      "stage": "finalized_head",
+      "utc": 1797769459
+    },
+    {
+      "descendants": 0,
+      "stage": "header_encoding",
+      "utc": 1797769459
+    },
+    {
+      "number": 12376123,
+      "stage": "block_content_read",
+      "utc": 1797769460
+    },
+    {
+      "stage": "block_receipts_read",
+      "transactions": 233,
+      "utc": 1797769460
+    },
+    {
+      "stage": "root_reconstruction",
+      "utc": 1797769461
+    },
+    {
+      "stage": "cleanup_checked",
+      "utc": 1797769463
+    },
+    {
+      "block": 12376123,
+      "block_hash": "0x0a293054998f16153d04bcc3cfc7955ac32dbcaf175fb27cdc24fe59a3a6b6b2",
+      "descendants": 0,
+      "elapsed_ms": 3986,
+      "finalized_hash": "0x0a293054998f16153d04bcc3cfc7955ac32dbcaf175fb27cdc24fe59a3a6b6b2",
+      "finalized_height": 12376123,
+      "proven_indices": [
+        0,
+        232
+      ],
+      "receipts": 233,
+      "receipts_root": "0x7c6301317a3598e1cd5bb9aec4eaa626ab0d8d1fe7a324dc25a9044ce31f42d7",
+      "stage": "completed",
+      "submitted_transactions": 0,
+      "timestamp": 1797768660,
+      "transactions": 233,
+      "transactions_root": "0x9aa9b563a6c0e94230c262800150ddafac8f5304b19b0845b5e8d469ae6600b9",
+      "utc": 1797769463
+    }
+  ],
+  "cleanup": {
+    "checked_at": "2026-12-20T12:25:07Z",
+    "unit_unloaded": true,
+    "source_directory_removed": true,
+    "runtime_directory_removed": true,
+    "helios_process_absent": true,
+    "loopback_listener_absent": true
+  },
+  "limitations": [
+    "One finalized public block. No IPvX registry submission, live route change, or multi-operator result.",
+    "The retained record contains root hashes and positions, not complete third-party transaction or receipt bodies."
+  ]
+}

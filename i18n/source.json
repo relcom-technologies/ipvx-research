@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "2af59883f8b7010f",
-      "source": "349 событий по HX-0349; авторы, основания, проверки и ограничения.",
+      "id": "d5b09196054e7c9f",
+      "source": "350 событий по HX-0350; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "c814d9995ccbb19b",
-      "source": "610.5 КиБ · 12 файлов",
+      "id": "8c1ede2bfe9ef373",
+      "source": "611.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1400,6 +1400,16 @@
       "id": "6a6a2e131a47a6ca",
       "source": "Сборщик воспроизвёл корни транзакций и квитанций эталонного блока Ethereum. В локальном прогоне IPvX проверяющий принял собранные доказательства для 24 операций на четырёх этапах.",
       "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "dde5e220de116496",
+      "source": "На выделенной ВМ Helios вернул блок Sepolia 12 376 123. По 233 транзакциям и 233 квитанциям восстановлены оба корня. Чтение и сверка заняли 3,986 с после готовности клиента.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "b424f88a4f956bb2",
+      "source": "Результат чтения на выделенной ВМ",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "c671c34f3bd9ba06",
@@ -5437,8 +5447,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "29bded562cd6075c",
-      "source": "HX-0349 · От данных блока до доказательства включения",
+      "id": "608aebd6c8b64d16",
+      "source": "HX-0350 · Квитанции финализированного блока Sepolia",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5452,8 +5462,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "0b4c77bf06d2ce2e",
-      "source": "Для каждого блока пересчитывается хеш заголовка. В блоках с вызовом реестра дополнительно восстанавливаются два дерева. Следующую операцию по-прежнему разрешает проверка журнала и отдельно подтверждённого состояния.",
+      "id": "a1d97ff73a047159",
+      "source": "Два закреплённых источника согласовали контрольную точку. Сверен хеш заголовка и построены пути для первой и последней операций. Журнал и завершение службы сверены до удаления временных файлов.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5462,9 +5472,54 @@
       "context": "history.html:text:section/details/h3"
     },
     {
+      "id": "a31d91adb1b750f7",
+      "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "01307b4e4cd84b5c",
+      "source": "experiments/bcp02-net-001-l/preflight/block_witness.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
       "id": "2a7460cd2f3327bd",
       "source": "experiments/bcp02-net-001-l/witness.py",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "de0c3925bc195a19",
+      "source": "experiments/bcp02-net-001-l/test_witness.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "067b0f814ce1f835",
+      "source": "Выполнено одно чтение существующего блока. Операций записи не отправляли. Влияние живого изменения реестра на доставку пакета остаётся открытым.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "29bded562cd6075c",
+      "source": "HX-0349 · От данных блока до доказательства включения",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "0b4c77bf06d2ce2e",
+      "source": "Для каждого блока пересчитывается хеш заголовка. В блоках с вызовом реестра дополнительно восстанавливаются два дерева. Следующую операцию по-прежнему разрешает проверка журнала и отдельно подтверждённого состояния.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "0d5e2e7dea9dc978",
@@ -5482,34 +5537,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "de0c3925bc195a19",
-      "source": "experiments/bcp02-net-001-l/test_witness.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "e75ac9abebdecb9d",
       "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2466fc3abc0ec11d",
       "source": "Ответы на локальном HTTP-соединении подал тестовый сервер. Доступность полных ответов и время сбора на выделенной ВМ с Helios предстоит измерить.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "cabd58ca55a11a69",
