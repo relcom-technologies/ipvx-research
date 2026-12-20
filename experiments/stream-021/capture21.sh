@@ -17,6 +17,7 @@ case "$mode" in
 esac
 archive="$out/$who-$size-$mode.tar.xz"
 [[ ! -e "$archive" && ! -L "$archive" ]] || exit 2
+[[ "$(docker image inspect --format '{{.Id}} {{.Architecture}}' "$image")" == "$image arm64" ]] || exit 2
 COPYFILE_DISABLE=1 tar -cf - \
  bcp/{__init__,build,core,journal,state,wire}.py runners/bcp02/routes.py \
  experiments/route-001/select_path.py experiments/route-003/{topology,mesh,fabric}.py \
