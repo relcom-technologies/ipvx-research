@@ -76,7 +76,14 @@ def observe(checkpoint, binary_digest, *, emit, clock_trusted, wall=time.time,
                 emit(dict(tick, event="probe", ready=available))
                 if available and not ready:
                     if store is None:
-                        anchor = bootstrap(transport, config["bootstrap_blocks_behind_head"])
+                        initial = transport
+                        if diagnostic is not None:
+                            from diagnostics import TimedLoopback
+                            diagnostic(dict(event="bootstrap_start", window=1,
+                                            elapsed_ms=tick["elapsed_ms"]))
+                            initial = TimedLoopback(LoopbackEndpoint(config["endpoint"]),
+                                                    diagnostic, monotonic=monotonic)
+                        anchor = bootstrap(initial, config["bootstrap_blocks_behind_head"])
                         binding = run6_binding(checkpoint=checkpoint, bootstrap=anchor,
                                                binary_sha256=binary_digest)
                         store = Store(":memory:", binding.fingerprint)

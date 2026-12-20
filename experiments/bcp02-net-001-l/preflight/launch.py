@@ -17,7 +17,8 @@ class Refused(Exception):
     """Only fixed reason codes are safe for the public diagnostic log."""
 
 
-def binary_pin():
+def references():
+    """Return the checked protocol and result from the same immutable bytes."""
     plan = (REG / "protocol.json").read_bytes()
     if sha256(plan).hexdigest() != REG_DIGEST:
         raise Refused("protocol_changed")
@@ -28,7 +29,11 @@ def binary_pin():
     record = json.loads(result)
     if protocol["helios"]["version"] != VERSION or record["client_version"] != "helios-" + VERSION:
         raise Refused("release_changed")
-    return record["helios_binary_sha256"]
+    return protocol, record
+
+
+def binary_pin():
+    return references()[1]["helios_binary_sha256"]
 
 
 def check(path):
