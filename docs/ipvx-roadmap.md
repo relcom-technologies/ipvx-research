@@ -688,8 +688,7 @@ With one branch missing refreshes both endpoints used the other branch.
 With both stale they sent no DATA. Fresh announcements restored the
 primary. Python and Go replayed all 1,799 frames and signed observations
 from three runs. One operator supplied topology, initial public state
-and a common clock. Autonomous bulk renewal, asynchronous startup and
-operation across independent domains still need measurement.
+and a common clock. This trial used short application messages.
 
 [ROUTE-006](../experiments/route-006/README.md) started 42 routing
 processes at different times in each of four runs. Local retries
@@ -720,8 +719,20 @@ enabled recovery in 905.353 ms from restart. Four other trials needed
 a fresh handshake and recovered in 3,608.718 to 3,615.615 ms. Python
 and Go checked 5,452 frames and 30 completed exchanges. Two consecutive
 lost confirmations in a separate model exceeded the recovery bound.
-Reordering, loss during active transfers, large autonomous transfers
-and separate administrations remain open.
+Reordering and restarting the routing process during an active
+large transfer still need measurement.
+
+[STREAM-021](../experiments/stream-021/README.md) combined 42 local BCP
+processes with 14 bulk workers. Each selected node checked both directions
+of its path before granting its own worker use. No common process issued
+refreshes. All twelve files arrived. In each interrupted billion-byte
+transfer the alternate still carried new groups after the last primary
+grant expired. Python and Go replayed the signed control observations.
+The stopped process handled bulk forwarding. Its BCP participant kept
+receiving announcements and ceased forwarding them. The peers used a
+common clock, public test keys and a synthetic registry under one
+administrator. A restart during transfer, a live policy change and
+operation across independent networks remain open.
 
 ## Architecture to test
 
@@ -760,7 +771,7 @@ and separate administrations remain open.
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
 | 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-008](../experiments/route-008/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
-| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [STREAM-011](../experiments/stream-011/README.md), [STREAM-012](../experiments/stream-012/README.md), [STREAM-013](../experiments/stream-013/README.md), [STREAM-014](../experiments/stream-014/README.md), [STREAM-015](../experiments/stream-015/README.md), [STREAM-016](../experiments/stream-016/README.md), [STREAM-017](../experiments/stream-017/README.md), [STREAM-018](../experiments/stream-018/README.md), [STREAM-019](../experiments/stream-019/README.md), [STREAM-020](../experiments/stream-020/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
+| 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [STREAM-011](../experiments/stream-011/README.md), [STREAM-012](../experiments/stream-012/README.md), [STREAM-013](../experiments/stream-013/README.md), [STREAM-014](../experiments/stream-014/README.md), [STREAM-015](../experiments/stream-015/README.md), [STREAM-016](../experiments/stream-016/README.md), [STREAM-017](../experiments/stream-017/README.md), [STREAM-018](../experiments/stream-018/README.md), [STREAM-019](../experiments/stream-019/README.md), [STREAM-020](../experiments/stream-020/README.md), [STREAM-021](../experiments/stream-021/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
 | 0.9 | [INTEROP-001](../experiments/interop-001/README.md), interoperability | At least two independently authored implementations and three independently administered networks. Exchange roles, rotate credentials and reproduce failures. Publish a compatibility matrix, deviations and raw evidence with secrets removed. |
 | 1.0 | Open specification and reproducible network | Pass the acceptance exercise below, resolve implementation rights, publish the complete versioned specification, test suite and results, and record the decision under the project's review process. |

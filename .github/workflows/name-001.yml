@@ -56,6 +56,7 @@ on:
       - 'experiments/stream-018/**'
       - 'experiments/stream-019/**'
       - 'experiments/stream-020/**'
+      - 'experiments/stream-021/**'
       - 'experiments/bcp02-net-001-l/reader.py'
       - 'adapters/bcp02/requirements.lock'
       - 'experiments/bcp02-net-001-l/freshness.py'
@@ -447,6 +448,19 @@ jobs:
           tail -n 12 large.jsonl > "$work/two.jsonl"
           python3 -I -B -S "$work/review/check19.py" large-1 "$work/one.jsonl"
           python3 -I -B -S "$work/review/check19.py" large-2 "$work/two.jsonl"
+      - name: Replay local routing and bulk worker decisions from archived evidence only
+        working-directory: experiments/stream-021
+        run: |
+          set -eu
+          bash -n capture21.sh
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -p 'test_*.py'
+          python3 -I -B verify21.py evidence > "$RUNNER_TEMP/stream-021.json"
+          work=$(mktemp -d)
+          python3 -I -B unpack21.py evidence "$work/cases"
+          cd ../interop-001/goreceiver
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l stream_twenty_one_test.go)"
+          IPVX_STREAM21="$work/cases" go test -tags stacklab -count=1 -run '^TestStreamTwentyOne' -v .
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5
