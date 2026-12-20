@@ -18,6 +18,37 @@ class LoopbackCollection(unittest.TestCase):
     def setUpClass(cls):
         cls.fixture = capture("--witness")
 
+    def test_one_finalized_block_measurement_uses_newest_nonempty_ancestor(self):
+        from preflight.block_witness import measure
+        fixture = self.fixture
+        call = fixture["calls"][21]
+        blocks = {int(b["number"], 16): b for b in [call["rpcBlock"], *fixture["laterHeaders"]]}
+        tip = blocks[130]
+        requests = []
+        class RPC:
+            def batch(self, calls, timeout):
+                result = []
+                for method, params in calls:
+                    requests.append((method, params))
+                    if method == "eth_getBlockReceipts":
+                        result.append([call["rpc"]])
+                    elif method == "eth_chainId":
+                        result.append(hex(11155111))
+                    elif method == "web3_clientVersion":
+                        result.append("helios-0.12.0")
+                    else:
+                        b = tip if method == "eth_getBlockByHash" or params[0] == "finalized" else blocks[int(params[0],16)]
+                        result.append(b if params[1] else {**b, "transactions": [tx["hash"] for tx in b["transactions"]]})
+                return result
+        log = []
+        rpc = RPC()
+        report = measure(rpc, rpc, now=lambda:int(tip["timestamp"],16)+24, stage=lambda name, **_:log.append(name))
+        self.assertEqual((report["block"], report["finalized_height"], report["descendants"]), (122, 130, 8))
+        self.assertEqual(report["proven_indices"], [0])
+        self.assertEqual(report["receipts_root"], call["rpcBlock"]["receiptsRoot"])
+        self.assertEqual(log[-1], "root_reconstruction")
+        self.assertEqual([p for m,p in requests if m=="eth_getBlockReceipts"], [["0x7a"]])
+
     def test_receipt_at_122_reaches_checkpoint_130_over_loopback(self):
         fixture = self.fixture
         call = fixture["calls"][21]

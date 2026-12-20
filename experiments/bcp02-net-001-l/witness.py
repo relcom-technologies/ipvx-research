@@ -1,5 +1,6 @@
 """Collect one NET-001-L stage from the operator's pinned loopback light client."""
 import math
+from pathlib import Path
 import subprocess
 import time
 
@@ -8,7 +9,7 @@ from adapters.bcp02.rpc import strict_json
 from bcp.wire import Checkpoint, Reject, require
 from lightclient.bcp02.light import LightBinding, LoopbackHTTP
 from review import encode
-from audit import ROOT
+ROOT = Path(__file__).resolve().parents[2]
 
 LIMIT = 16 * 1024 * 1024
 HEADER_KEYS = """hash parentHash sha3Uncles miner stateRoot transactionsRoot receiptsRoot
@@ -19,7 +20,34 @@ slotNumber""".split()
 
 class WitnessHTTP(LoopbackHTTP):
     """Only these two reads, always to the LightBinding's loopback endpoint."""
-    rpc_methods = frozenset(("eth_getBlockByNumber", "eth_getBlockReceipts"))
+    def batch(self, calls, timeout):
+        require(len(calls) == 1, "STATE_UNAVAILABLE")
+        method, params = calls[0]
+        require(method in ("eth_getBlockByNumber", "eth_getBlockReceipts"), "STATE_UNAVAILABLE")
+        self._id += 1
+        body = encode([dict(jsonrpc="2.0", id=self._id, method=method, params=params)])
+        reply = self._exchange("POST", "/", body, timeout)
+        require(type(reply) is list and len(reply) == 1, "STATE_UNAVAILABLE")
+        row = reply[0]
+        require(type(row) is dict and row.get("jsonrpc") == "2.0" and type(row.get("id")) is int
+                and row["id"] == self._id and "error" not in row and "result" in row, "STATE_UNAVAILABLE")
+        return [row["result"]]
+
+
+def convert(request, timeout):
+    result = subprocess.run(
+        ["node", "--max-old-space-size=160", "--import", "./contracts/bcp02/test/offline.mjs",
+         "experiments/bcp02-net-001-l/witness.mjs"], cwd=ROOT, input=encode(request),
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout, check=True)
+    require(len(result.stdout) <= LIMIT, "STATE_UNAVAILABLE")
+    return strict_json(result.stdout)
+
+
+def header_fields(block):
+    fields = {k: block[k] for k in HEADER_KEYS if k in block}
+    require(all(v is None or (type(v) is str and len(v) <= 514) for v in fields.values()),
+            "STATE_UNAVAILABLE")
+    return fields
 
 
 def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, transport=None):
@@ -42,14 +70,6 @@ def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, tr
     def read(method, params):
         result, = rpc.batch([(method, params)], remaining())
         return result
-
-    def convert(request):
-        result = subprocess.run(
-            ["node", "--import", "./contracts/bcp02/test/offline.mjs",
-             "experiments/bcp02-net-001-l/witness.mjs"], cwd=ROOT, input=encode(request),
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=remaining(), check=True)
-        require(len(result.stdout) <= LIMIT, "STATE_UNAVAILABLE")
-        return strict_json(result.stdout)
 
     try:
         require(type(previous) is bytes and 0 < len(previous) <= LIMIT, "STATE_UNAVAILABLE")
@@ -81,15 +101,12 @@ def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, tr
             point, parent = execution_header(block)
             require(point.number == height and point.block_hash == expected and 0 < point.timestamp < newer
                     and (height != checkpoint.number or point == checkpoint), "STATE_UNAVAILABLE")
-            fields = {k: block[k] for k in HEADER_KEYS if k in block}
-            require(all(v is None or (type(v) is str and len(v) <= 514) for v in fields.values()),
-                    "STATE_UNAVAILABLE")
-            headers.append(fields)
+            headers.append(header_fields(block))
             expected, newer = parent, point.timestamp
             if targets:
                 require(all(address == point.block_hash for address, _ in targets), "STATE_UNAVAILABLE")
                 receipts = read("eth_getBlockReceipts", [hex(height)])
-                paths = convert(dict(block=block, receipts=receipts, targets=[t for _, t in targets]))
+                paths = convert(dict(block=block, receipts=receipts, targets=[t for _, t in targets]), remaining())
                 require(type(paths) is list and len(paths) == len(targets), "STATE_UNAVAILABLE")
                 path_size += len(encode(paths))
                 require(path_size <= LIMIT, "STATE_UNAVAILABLE")
@@ -97,7 +114,7 @@ def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, tr
 
         # Validate the canonical encoding/hash of every header, including the
         # intervening blocks without registry calls. Emit in original call order.
-        raw = convert(dict(headers=headers))
+        raw = convert(dict(headers=headers), remaining())
         require(len(raw) == len(headers), "STATE_UNAVAILABLE")
         size = len(previous)
         for height, paths in sorted(blocks.items()):
