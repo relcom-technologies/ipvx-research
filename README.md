@@ -18,9 +18,16 @@ prototypes in a four-process transfer with a relay exit and revocation.
 [STACK-002](experiments/stack-002/README.md) runs the full framing over
 isolated Linux virtual Ethernet. Its small public capture can be verified
 offline with the included test keys and signed statements.
-The [read-only Sepolia series](experiments/bcp02-net-001-l/README.md#9-проверка-окон-18-декабря-2026-года)
-stopped at the fourth mandatory read. The live NET-001-L delivery experiment
-is still pending.
+[The architecture draft](docs/ipvx-architecture-draft.md) is a working
+copy for discussion before any IETF submission. The
+[visual walkthrough](https://ipvx.org/architecture.en.html#process)
+traces a browser request and a receipt. The
+[42-node map](assets/process/routes.html) replays three local routing outcomes.
+
+The [18 December read-only Sepolia series](experiments/bcp02-net-001-l/README.md#9-проверка-окон-18-декабря-2026-года)
+stopped at the fourth mandatory read. The [20 December series](experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json)
+verified the three contract runtimes and links in four closed windows.
+The live NET-001-L delivery experiment is still pending.
 
 ## Run
 

@@ -10,6 +10,10 @@ They do not assign wire versions, adopt an RFC, grant a licence, authorize a
 run or claim a release. [BCP 0.2](proposals/bcp-0.2/README.md) remains the
 experimental wire profile. Preserve its vectors and results.
 
+The [first architecture working copy](ipvx-architecture-draft.md) sets out
+the proposed independent implementation exercise. Its intended category is
+Experimental. This is a pre-submission document with no IETF status.
+
 ## Baseline
 
 [REG-001](../experiments/bcp02-reg-001/README.md) measured Sepolia registry
@@ -33,7 +37,7 @@ separates the reasons for a future check. NET-001-L has no live delivery result.
 On 2026-12-20 the [diagnostic runner](../experiments/bcp02-net-001-l/preflight/series.py)
 was tested with synthetic sources and a simulated client. It keeps both pinned
 requests, records relative epoch order on a root mismatch and requires all four
-window closures. There was no new live read. The [offline timing trial](../experiments/bcp02-net-001-l/publication_budget.json)
+window closures. This test did not contact Sepolia. The [offline timing trial](../experiments/bcp02-net-001-l/publication_budget.json)
 counted 12 adapter operations in eight batches for the deployment alone and 32
 in 13 batches for three nodes, four edges and two policies, plus a separate
 readiness probe in both cases. With injected delays the writer could report
@@ -53,6 +57,23 @@ missed two updates and then rejected the queue. With a one-second local
 timer, each core consumed all 231 publications without packet arrivals and
 the first transfer succeeded. All processing costs were simulated.
 
+Later on 2026-12-20, one authorized [read-only series](../experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json)
+used the pinned three-checkpoint response for the second source. Both
+sources agreed at epoch 369842. Helios 0.12.0 verified all three contract
+runtimes and immutable links in four distinct finalized blocks. All four
+windows closed. Probe-to-verification spans were 541, 169, 407 and 245 ms.
+The first includes bootstrap. There were 360 to 371 seconds between the last
+ready sample and the next opening. The 300-second refresh condition remains
+unmet on this schedule. No registry selection for A/R/B, packet delivery,
+wallet or transaction was involved. Earlier failures remain unexplained.
+The [offline journal check](../experiments/bcp02-net-001-l/audit_diagnostic.py)
+verifies timing and event consistency. No raw proofs were retained.
+
+In a [separate local test](../experiments/bcp02-net-001-l/test_l1_cycle.py),
+the relay's actual refusal after each cumulative change was passed to the
+L1 timeline. A correct policy refusal at 20,000 ms qualified. At 20,001 ms
+it did not. Expired frames and an unavailable reader did not qualify either.
+Times and finality were simulated. Live revocation delays are still unknown.
 
 The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
 tested Linux filtering and recovery with a synthetic registry. A cached

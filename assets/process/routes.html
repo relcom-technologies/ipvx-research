@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Выбор пути в сети из 42 узлов · ROUTE-005 · IPvX</title>
+  <meta name="description" content="Что выбрал отправитель в трёх опытах IPvX, когда сведения о маршрутах обновлялись через обе ветви, только через запасную или ни через одну.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="routes.css">
+  <script defer src="routes.js"></script>
+</head>
+<body>
+  <header>
+    <a class="back" href="../../architecture.html#process"><span aria-hidden="true">←</span> К устройству сети</a>
+    <span class="code">IPvX / ROUTE-005</span>
+  </header>
+  <main>
+    <h1>Как узел выбирает маршрут</h1>
+    <p class="lead">Узел 1 хочет передать узлу 2 сообщение из 208 байт. В сети 42 узла и две ветви. Если за пять секунд сведения о пути не обновились, отправитель перестаёт его использовать.</p>
+    <section class="study" aria-label="Сравнение трёх запусков">
+      <div class="controls" hidden>
+        <h2 id="question">По каким ветвям пришли обновления?</h2>
+        <div class="choices" role="group" aria-labelledby="question">
+          <button type="button" aria-pressed="true" data-mode="full">По обеим</button>
+          <button type="button" aria-pressed="false" data-mode="primary">Только по запасной</button>
+          <button type="button" aria-pressed="false" data-mode="both">Ни по одной</button>
+        </div>
+      </div>
+      <noscript>
+        <h2>Три результата опыта</h2>
+        <p>Когда обновления приходили по обеим ветвям, узел 1 выбрал маршрут через узел 3 из 12 вариантов. Когда обновления пришли только по запасной ветви, он выбрал путь через узел 23 из шести вариантов. Без обновлений узел не отправил пакет. Для переключения схемы нужен JavaScript.</p>
+      </noscript>
+      <div class="board" hidden>
+        <figure>
+          <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title map-desc" viewBox="0 0 840 550">
+            <title id="map-title">Две ветви сети от узла 1 к узлу 2</title>
+            <desc id="map-desc"></desc>
+            <g id="drawing"></g>
+          </svg>
+          <figcaption>
+            <span><i class="route"></i>Выбранный путь</span>
+            <span><i class="link"></i>Другая линия</span>
+            <span><i class="expired"></i>Сведения устарели</span>
+            <span><i class="silent"></i>Узел пропустил обновление</span>
+          </figcaption>
+        </figure>
+        <div class="result">
+          <div class="code">Узел 1 → Узел 2</div>
+          <div role="status" aria-atomic="true">
+            <h2 id="decision"></h2>
+            <p id="reason"></p>
+            <dl>
+              <div><dt>Доступно путей</dt><dd id="available"></dd></div>
+              <div><dt>Стоимость пути</dt><dd id="cost"></dd></div>
+              <div><dt>До квитанции</dt><dd id="receipt"></dd></div>
+            </dl>
+            <p class="itinerary" id="itinerary"></p>
+          </div>
+          <button type="button" class="play" id="play">Показать ход пакета</button>
+          <p class="small">Движение на схеме условное. Время от выбора пути до получения квитанции взято из журнала отправителя.</p>
+        </div>
+      </div>
+    </section>
+    <section class="notes">
+      <div>
+        <h2>Почему путь меняется</h2>
+        <p>Узел складывает веса семи переходов и выбирает наименьшую сумму среди свежих разрешённых путей. На основной ветви минимальная сумма равна 7, на запасной — 14. Это условная стоимость, она не показывает задержку.</p>
+      </div>
+      <div>
+        <h2>Что измерили</h2>
+        <p>Три отдельных запуска, в каждом показана вторая попытка с плановым временем 10,40 с. Все 52 виртуальные линии Ethernet оставались включёнными. В следующей попытке обновления вернулись и узел снова выбрал основную ветвь.</p>
+        <p>На одном компьютере с Linux работали 42 процесса. Один оператор задал схему и тестовый реестр. Взаимодействие независимых операторов здесь не проверяли.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>19 декабря 2026 года</span>
+    <a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/experiments/route-005/results.md">Результаты ROUTE-005 на GitHub ↗</a>
+  </footer>
+</body>
+</html>
