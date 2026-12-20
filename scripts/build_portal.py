@@ -30,42 +30,41 @@ def rfc_rows():
 RFC_TOPICS = (
     ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture'),
     ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap'),
-    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', None),
-    ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', None),
-    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', None),
-    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', None),
-    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', None),
-    ('IPvX Name Resolution System', 'IRS, имена и разрешение идентификаторов', None),
-    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', None),
-    ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', None),
-    ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', None),
-    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', None),
+    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry'),
+    ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format'),
+    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery'),
+    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', 'routing'),
+    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', 'transit-authorization'),
+    ('IPvX Name Resolution System', 'IRS, имена и разрешение идентификаторов', 'name-resolution'),
+    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport'),
+    ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', 'ethernet'),
+    ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', 'security'),
+    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability'),
 )
 
 
 def render_program():
-    available, planned = [], []
+    available = []
     for title, description, slug in RFC_TOPICS:
         heading = f'<h4 lang="en">{html.escape(title)}</h4><p>{html.escape(description)}</p>'
-        if slug is None:
-            planned.append(f'<li>{heading}</li>')
-            continue
         name = f'rfc/draft-shkittin-ipvx-{slug}-00'
         links = (f'<a href="{name}.html" hreflang="en">English · HTML</a>'
+                 f'<a href="{name}.pdf" hreflang="en" type="application/pdf">English · PDF</a>'
                  f'<a href="{name}-ru.html" hreflang="ru">Русский · HTML</a>'
                  f'<a href="{name}-ru.pdf" hreflang="ru" type="application/pdf">Русский · PDF</a>')
+        if slug == 'bootstrap':
+            links += f'<a href="{name}-vectors.json" type="application/json">Тестовые данные · JSON</a>'
         available.append(f'<li>{heading}<div class="draft-formats">{links}</div></li>')
     return f'''<section class="prose" id="internet-draft">
 <h2>Программа Internet-Draft</h2>
-<p>В программе 12 тем. Номера в списке показывают порядок работы. Два первых черновика открыты для обсуждения. Авторы ещё не подавали их в IETF. Номера RFC им не присвоены. Предлагаемая категория обоих документов — Experimental.</p>
+<p>Все 12 черновиков открыты для обсуждения в редакции 00. Номера в списке обозначают порядок чтения. Авторы ещё не подавали документы в IETF. Номера RFC им не присвоены. Предлагаемая категория — Experimental.</p>
 <h3>Черновики для обсуждения</h3><ol class="draft-topics">{''.join(available)}</ol>
-<h3>Планируемые документы</h3><ol class="draft-topics" start="3">{''.join(planned)}</ol>
 </section>'''
 
 
 DRAFT_TITLE='Программа Internet-Draft'
 DRAFT_LINK='Черновики Internet-Draft →'
-DRAFT_STATUS='Два черновика для обсуждения на русском и английском языках и план следующих десяти документов.'
+DRAFT_STATUS='Двенадцать черновиков со схемами на русском и английском языках. Каждый доступен в HTML и PDF.'
 PROGRESS_LINK='<a href="experiments.html#ipvx-1">На пути к IPvX 1.0 <span aria-hidden="true">→</span></a>'
 RELEASE_GOAL='Цель IPvX 1.0 — открытый стандарт, который любой производитель сможет реализовать независимо от Relcom.'
 LAB_STATUS='Имена и выбор маршрута проверили на тестовых данных. Передачу пакетов с действующим реестром ещё не запускали.'

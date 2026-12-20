@@ -43,13 +43,16 @@ class ArchitectureDraft(unittest.TestCase):
         self.assertFalse((ROOT / "rfc" / (NAME+".md")).exists())
 
     def test_public_program_links_and_reading_copies(self):
-        names = {f"draft-shkittin-ipvx-{topic}-00{ext}"
-                 for topic in ("architecture", "bootstrap")
-                 for ext in (".html", "-ru.html", "-ru.pdf")}
+        topics = ("architecture", "bootstrap", "identity-registry", "packet-format",
+                  "neighbor-discovery", "routing", "transit-authorization", "name-resolution",
+                  "transport", "ethernet", "security", "interoperability")
+        names = {f"draft-shkittin-ipvx-{topic}-00{ext}" for topic in topics
+                 for ext in (".html", ".pdf", "-ru.html", "-ru.pdf")}
+        vectors = "draft-shkittin-ipvx-bootstrap-00-vectors.json"
         for suffix in ("", ".en", ".de", ".es"):
             page = Links(ROOT / f"rfcs{suffix}.html")
             self.assertTrue({"internet-draft", "early-draft"} <= page.ids)
-            self.assertEqual({f"rfc/{name}" for name in names},
+            self.assertEqual({f"rfc/{name}" for name in names | {vectors}},
                              {link for link in page.links if link.startswith("rfc/draft-shkittin-")})
         for name in names:
             path = ROOT / "rfc" / name
@@ -58,15 +61,20 @@ class ArchitectureDraft(unittest.TestCase):
                 continue
             doc = Links(path)
             self.assertIn("../rfcs.html#internet-draft", doc.links)
-            self.assertIn("../assets/process.css", doc.links)
+            topic = name.removeprefix("draft-shkittin-ipvx-").split("-00")[0]
+            stylesheet = "draft-series.css"
+            if topic in ("architecture", "bootstrap"):
+                stylesheet = "process.css"
+            elif topic == "identity-registry":
+                stylesheet = "draft-identity.css"
+            self.assertIn("../assets/" + stylesheet, doc.links)
+            self.assertIn(name.removesuffix(".html") + ".pdf", doc.links)
             text = path.read_text().lower()
             self.assertNotIn("<style", text)
             self.assertNotIn("mailto:", text)
             self.assertIn("<svg", text)
-            vectors = "draft-shkittin-ipvx-bootstrap-00-vectors.json"
-            allowed = names
+            allowed = names | {vectors}
             if name.startswith("draft-shkittin-ipvx-bootstrap-"):
-                allowed = names | {vectors}
                 self.assertIn(vectors, doc.links)
                 self.assertGreaterEqual(text.count(f'href="{vectors}"'), 2)
             for link in doc.links:

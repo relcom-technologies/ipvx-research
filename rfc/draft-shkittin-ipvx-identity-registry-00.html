@@ -1,0 +1,333 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Identity and Registry</title><link rel="stylesheet" href="../assets/draft-identity.css?v=2448a586dc085bf7"></head><body><nav><a href="../rfcs.html#internet-draft">← All drafts</a><a href="#toc">Contents</a><a href="draft-shkittin-ipvx-identity-registry-00-ru.html">Русский</a><a href="draft-shkittin-ipvx-identity-registry-00.pdf">PDF · EN ↓</a><a href="#tests">Trials</a></nav><header>
+<p>draft-shkittin-ipvx-identity-registry-00 · 20 December 2026</p><h1>IPvX Identity and Registry</h1>
+<p><b>Alexey Shkittin and Nikolay Labaznikov</b><br>Reliable Communications s.r.o.</p><p class="status">IPvX project draft for public review · Proposed category Experimental. This document has not been submitted to the IETF. No RFC number has been assigned.</p></header><main><h2>Abstract</h2><p>An IPvX node can change its keys, owner or point of attachment. A peer needs to know which changes preserve the node reference and which invalidate earlier permissions. This document proposes a registry record, transition rules and a procedure for reading one verified state. An Ethernet example shows how an endpoint checks a router before sending HELLO. Two offline cases have identical node records but different admission results.</p>
+<details id="toc" open><summary>Contents</summary><ol>
+<li><a href="#intro">Introduction</a></li>
+<li><a href="#identity">A Node Reference and Its Scope</a></li>
+<li><a href="#record">The Node Record</a></li>
+<li><a href="#lifecycle">Registration and Changes of Authority</a></li>
+<li><a href="#snapshot">Reading One Verified State</a></li>
+<li><a href="#decision">From Identity to Neighbor Admission</a></li>
+<li><a href="#changes">Changes During Operation</a></li>
+<li><a href="#tests">Interoperability Experiment</a></li>
+<li><a href="#status">Implementation Status</a></li>
+<li><a href="#security">Security Considerations</a></li>
+<li><a href="#privacy">Privacy Considerations</a></li>
+<li><a href="#iana">IANA Considerations</a></li>
+<li><a href="#references">References</a></li>
+</ol></details>
+<h2 id="intro">1. Introduction</h2>
+<p>Endpoint A sees a device on an Ethernet link. The device claims to be router R, token 5. A can check three separate claims. Does token 5 identify the expected record? Which public keys does the current owner authorize? May A and R start a session now? Each question needs different evidence.</p>
+<p>In this document the owner is the account that controls a token in the configured registry. The operator runs the device. These can be different parties. For example, an organization can retain the account that changes keys while a router signs messages with its own local key.</p>
+<figure id="fig-1"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="146" viewBox="0 0 540 146">
+  <title>Three questions before a session</title>
+  <desc>Resolve the scoped identifier, verify the keys, then check admission.</desc>
+  <rect x="4" y="5" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Which node?</text>
+  <line x1="134" y1="23" x2="149.0" y2="23.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,23.00 148.00,20.00 148.00,26.00" fill="#527577" />
+  <rect x="155" y="5" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Chain, registry, token 5</text>
+  <line x1="356" y1="23" x2="371.0" y2="23.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,23.00 370.00,20.00 370.00,26.00" fill="#527577" />
+  <rect x="377" y="5" width="159" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRef</text>
+  <rect x="4" y="54" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="76.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Which keys?</text>
+  <line x1="134" y1="72" x2="149.0" y2="72.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,72.00 148.00,69.00 148.00,75.00" fill="#527577" />
+  <rect x="155" y="54" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="76.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Verified entry at one block</text>
+  <line x1="356" y1="72" x2="371.0" y2="72.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,72.00 370.00,69.00 370.00,75.00" fill="#527577" />
+  <rect x="377" y="54" width="159" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="76.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Owner, epoch, keys</text>
+  <rect x="4" y="103" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="125.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">May A start?</text>
+  <line x1="134" y1="121" x2="149.0" y2="121.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,121.00 148.00,118.00 148.00,124.00" fill="#527577" />
+  <rect x="155" y="103" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="125.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Both nodes, both rules, policy</text>
+  <line x1="356" y1="121" x2="371.0" y2="121.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,121.00 370.00,118.00 370.00,124.00" fill="#527577" />
+  <rect x="377" y="103" width="159" height="36" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="125.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Decision on HELLO</text>
+</svg></div><figcaption>Figure 1. Three questions before a session</figcaption></figure>
+<p>This experiment refines the registry model of <a href="#ARCH">[ARCH]</a>. It specifies how independent implementations compare identities, interpret a record and withdraw authority derived from it. <a href="#BOOT">[BOOT]</a> supplies the procedure for obtaining and verifying Ethereum evidence over Ethernet without IPv4 or IPv6. The project calls its experimental profile BCP 0.2. That label is unrelated to the IETF Best Current Practice series.</p>
+<p>This document specifies no new packet, global allocation authority, name service or ledger consensus protocol. A manufacturer can implement the reader using the referenced formats, locally selected anchors and its own verifier. No Relcom endpoint, account or software library is required by this procedure.</p>
+<h3 id="terms">1.1. Conventions</h3>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+<h2 id="identity">2. A Node Reference and Its Scope</h2>
+<p>A NodeRef identifies one registry entry. ChainRef consists of the execution chain identifier and execution genesis block hash. NodeRef adds the NodeRegistry contract address and tokenId. A reader MUST compare all four values for equality. It MUST reject token zero for this profile. A token number alone is local to one registry on one chain.</p>
+<figure id="fig-2"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="115" viewBox="0 0 540 115">
+  <title>NodeRef reconstructed from local context and a packet</title>
+  <desc>Three context fields and a token form a 116-octet test value.</desc>
+  <text x="195" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Verified local context</text>
+  <text x="466" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">In the frame</text>
+  <line x1="5" y1="23" x2="393" y2="23" stroke="#527577" stroke-width="1.15" />
+  <line x1="401" y1="23" x2="535" y2="23" stroke="#527577" stroke-width="1.15" />
+  <rect x="5" y="31" width="116" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="63.0" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Chain ID</text>
+  <text x="63.0" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">32 octets</text>
+  <rect x="125" y="31" width="125" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="187.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Genesis hash</text>
+  <text x="187.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">32 octets</text>
+  <rect x="254" y="31" width="139" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="323.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRegistry</text>
+  <text x="323.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">20 octets</text>
+  <rect x="401" y="31" width="134" height="48" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="468.0" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">tokenId</text>
+  <text x="468.0" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">32 octets</text>
+  <text x="270" y="101" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRef   =   32 + 32 + 20 + 32   =   116 octets</text>
+</svg></div><figcaption>Figure 2. NodeRef reconstructed from local context and a packet</figcaption></figure>
+<p>For the comparison tests, concatenate the four fields in the order shown. Use unsigned big-endian integers and the exact hash and address octets. Preserve leading zeros. The 116-octet test value is a comparison aid. It adds no field to a frame. A receiver MUST expand the 32-octet token number using the locally verified profile before comparing a packet reference <a href="#WIRE">[WIRE]</a>.</p>
+<p>For example, A can move to another Ethernet port without changing its NodeRef. The new link requires its own neighbor checks. If another registry allocates token 5, a peer MUST treat it as a different reference even when both records contain identical keys.</p>
+<h3 id="context">2.1. Identity and authorization context</h3>
+<p>The architecture uses IPX:NFT:SC as a logical notation. IPX is the current 20-octet owner account. NFT denotes the node reference. SC selects a connection policy contract and a 32-octet rule identifier. Neither the owner account nor the rule is part of NodeRef. A MAC address locates an interface on one link. These labels define no URI syntax.</p>
+<p>The 32-octet profile_id also binds the three contract addresses and runtime code hashes, the trust mode and other parameters <a href="#WIRE">[WIRE]</a>. A reader MUST NOT reuse admission state across profiles. An unchanged NodeRef can occur in two profiles or on diverging histories with the same genesis. Independently installed trust anchors and verified continuity select the history <a href="#BOOT">[BOOT]</a>.</p>
+<h2 id="record">3. The Node Record</h2>
+<p>For a given tokenId the node(tokenId) read interface returns six fields in the order below <a href="#VIEWS">[VIEWS]</a>. Field widths refer to the logical values. Each result occupies one 32-octet word in the Ethereum contract interface. Storage packs two fields into one word as specified in Section 5.</p>
+<div class="scroll" tabindex="0"><table id="record-fields"><caption>Table 1. Fields returned by node(tokenId)</caption><thead>
+<tr><th data-label="Field">Field</th><th data-label="Octets">Octets</th><th data-label="Meaning">Meaning</th></tr>
+</thead><tbody>
+<tr><td data-label="Field">owner</td><td data-label="Octets">20</td><td data-label="Meaning">Account controlling this entry</td></tr>
+<tr><td data-label="Field">keyEpoch</td><td data-label="Octets">8</td><td data-label="Meaning">Unsigned generation of authority</td></tr>
+<tr><td data-label="Field">signingKey</td><td data-label="Octets">32</td><td data-label="Meaning">Ed25519 public key</td></tr>
+<tr><td data-label="Field">encryptionKey</td><td data-label="Octets">32</td><td data-label="Meaning">X25519 public key for HPKE</td></tr>
+<tr><td data-label="Field">status</td><td data-label="Octets">1</td><td data-label="Meaning">0 absent, 1 active, 2 inactive</td></tr>
+<tr><td data-label="Field">roles</td><td data-label="Octets">1</td><td data-label="Meaning">Bit 0 endpoint, bit 1 router</td></tr>
+</tbody></table></div>
+<figure id="fig-3"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="148" viewBox="0 0 540 148">
+  <title>Separate control of the record and operational keys</title>
+  <desc>Only public keys are stored in the registry.</desc>
+  <rect x="4" y="4" width="150" height="49" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="79.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Owner account</text>
+  <text x="79.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Manages the entry</text>
+  <line x1="154" y1="28" x2="180.0" y2="28.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="185.00,28.00 179.00,25.00 179.00,31.00" fill="#527577" />
+  <rect x="186" y="4" width="166" height="49" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="269.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">NodeRegistry</text>
+  <text x="269.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">Public record</text>
+  <line x1="352" y1="28" x2="378.0" y2="28.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="383.00,28.00 377.00,25.00 377.00,31.00" fill="#527577" />
+  <rect x="384" y="4" width="152" height="49" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="460.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Peer</text>
+  <text x="460.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Checks evidence</text>
+  <line x1="269" y1="53" x2="269" y2="73" stroke="#527577" stroke-width="1.15" />
+  <line x1="130" y1="73" x2="407" y2="73" stroke="#527577" stroke-width="1.15" />
+  <line x1="130" y1="73" x2="130.0" y2="86.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="130.00,91.00 133.00,85.00 127.00,85.00" fill="#527577" />
+  <line x1="407" y1="73" x2="407.0" y2="86.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="407.00,91.00 410.00,85.00 404.00,85.00" fill="#527577" />
+  <rect x="4" y="92" width="253" height="49" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="130.5" y="113.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">signingKey   /   Ed25519</text>
+  <text x="130.5" y="128.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Verify signatures</text>
+  <rect x="282" y="92" width="254" height="49" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="409.0" y="113.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">encryptionKey   /   X25519</text>
+  <text x="409.0" y="128.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Encrypt for this recipient</text>
+</svg></div><figcaption>Figure 3. Separate control of the record and operational keys</figcaption></figure>
+<p>For an active entry the owner and epoch MUST be nonzero. The two public keys MUST be distinct, nonzero and valid for their respective algorithms <a href="#RFC8032">[RFC8032]</a> <a href="#RFC9180">[RFC9180]</a>. Valid roles are 1, 2 or 3. A reader MUST check the bit required for the requested function. The contract checks length by type, nonzero values and inequality on write <a href="#REG">[REG]</a>. An implementation MUST also perform the suite checks when it uses a key.</p>
+<p>An inactive entry retains its nonzero owner and epoch with both keys and roles cleared. For an absent token node() returns six zero values and ownerOf() reverts. An RPC failure alone gives no evidence of absence. A reader MUST NOT use an absent or inactive entry to authenticate traffic.</p>
+<h2 id="lifecycle">4. Registration and Changes of Authority</h2>
+<p>The following transitions specify the observable behavior of the experiment <a href="#REG">[REG]</a>. Registration allocates an unused positive token starting at 1. The caller becomes the owner. The contract stores the two public keys and the role mask. The owner SHOULD keep management credentials separate from the operational keys. The reader MUST use the final state after all callbacks at a verified checkpoint.</p>
+<p>To enroll a device, the operator generates the two key pairs locally and provides the public keys to the owner over an authenticated channel. The owner submits register and returns the assigned token number. Before use, the device MUST verify the resulting entry and compare both public keys against its local pairs.</p>
+<div class="scroll" tabindex="0"><table id="transitions"><caption>Table 2. Effects of a successful operation</caption><thead>
+<tr><th data-label="Operation">Operation</th><th data-label="Who can act">Who can act</th><th data-label="Immediate result">Immediate result</th></tr>
+</thead><tbody>
+<tr><td data-label="Operation">register</td><td data-label="Who can act">Any caller with valid inputs</td><td data-label="Immediate result">Active, epoch 1</td></tr>
+<tr><td data-label="Operation">setKeys</td><td data-label="Who can act">Current owner, active or inactive entry</td><td data-label="Immediate result">Active, epoch + 1</td></tr>
+<tr><td data-label="Operation">revoke</td><td data-label="Who can act">Current owner, active entry</td><td data-label="Immediate result">Inactive, epoch + 1</td></tr>
+<tr><td data-label="Operation">Transfer</td><td data-label="Who can act">Owner or approved ERC-721 operator</td><td data-label="Immediate result">Inactive, epoch + 1</td></tr>
+</tbody></table></div>
+<figure id="fig-4"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="147" viewBox="0 0 540 147">
+  <title>Transfer and reactivation of token 5</title>
+  <desc>The same reference survives two changes of epoch.</desc>
+  <text x="270" y="16" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRef stays the same throughout</text>
+  <rect x="4" y="41" width="134" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="71.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Active</text>
+  <text x="71.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Owner X  /  epoch 1</text>
+  <rect x="203" y="41" width="134" height="54" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="270.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Inactive</text>
+  <text x="270.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Owner Y  /  epoch 2</text>
+  <rect x="402" y="41" width="134" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="469.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Active</text>
+  <text x="469.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Owner Y  /  epoch 3</text>
+  <line x1="138" y1="68" x2="197.0" y2="68.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="202.00,68.00 196.00,65.00 196.00,71.00" fill="#527577" />
+  <text x="170" y="58" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31">Transfer</text>
+  <line x1="337" y1="68" x2="396.0" y2="68.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="401.00,68.00 395.00,65.00 395.00,71.00" fill="#527577" />
+  <text x="369" y="58" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31">setKeys</text>
+  <rect x="4" y="110" width="532" height="31" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="270.0" y="129.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Owners renew consent to rules for the current epochs</text>
+</svg></div><figcaption>Figure 4. Transfer and reactivation of token 5</figcaption></figure>
+<p>Every successful setKeys increments keyEpoch, even with identical inputs. Transfer also invalidates the old keys on a transfer to the same owner. Approval to transfer a token alone does not permit setting keys or consenting to policy. The new owner must explicitly activate the entry. No transition burns or reallocates a token. An operation that would wrap a 64-bit epoch MUST fail without changing state.</p>
+<p>Several changes can precede one finalized read. A reader may observe an epoch jump without observing an inactive intermediate state. It MUST invalidate every dependency on the old epoch even if the owner and key bytes again match.</p>
+<h2 id="snapshot">5. Reading One Verified State</h2>
+<p>Select the locally provisioned profile, network and registry before processing a candidate record. Bind all node and policy reads to the same verified finalized execution block and state root. An implementation MUST NOT combine a key from one block with an owner, role, epoch or rule from another. An event or transaction receipt is only a reason to refresh.</p>
+<h3 id="readers">5.1. Two ways to obtain the fields</h3>
+<p>In the validated-node profile use local validating execution and consensus clients for the reads in <a href="#VIEWS">[VIEWS]</a>. Pin reads to the finalized block hash with requireCanonical=true. For an existing token compare ownerOf with the owner from node(). A mismatch or failed read blocks use. For an all-zero node() result do not require a successful ownerOf call.</p>
+<p>In the Ethernet bootstrap profile verify the chain of evidence in <a href="#BOOT">[BOOT]</a> before decoding storage. A peer response or remote eth_call alone MUST NOT be accepted as proof. Verify the configured code hashes and exact storage layout <a href="#LAYOUT">[LAYOUT]</a>. The positions below apply only to that build.</p>
+<figure id="fig-5"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="162" viewBox="0 0 540 162">
+  <title>Five storage words for one token k</title>
+  <desc>A record uses an owner slot and four data slots.</desc>
+  <text x="56" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">m(k,2)</text>
+  <text x="322" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Four consecutive words starting at m(k,6)</text>
+  <line x1="4" y1="23" x2="107" y2="23" stroke="#527577" stroke-width="1.15" />
+  <line x1="113" y1="23" x2="535" y2="23" stroke="#527577" stroke-width="1.15" />
+  <rect x="4" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="55.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">owner</text>
+  <text x="55.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">160 bits</text>
+  <rect x="111" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="162.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">keyEpoch</text>
+  <text x="162.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">64 bits</text>
+  <rect x="218" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="269.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">signingKey</text>
+  <text x="269.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">256 bits</text>
+  <rect x="325" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="376.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">encryptionKey</text>
+  <text x="376.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">256 bits</text>
+  <rect x="432" y="31" width="103" height="48" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="483.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">roles + status</text>
+  <text x="483.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">16 bits</text>
+  <line x1="483" y1="79" x2="483.0" y2="99.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="483.00,104.00 486.00,98.00 480.00,98.00" fill="#527577" />
+  <text x="118" y="119" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Low 16 bits of the last word</text>
+  <text x="118" y="137" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31">Example for router R</text>
+  <rect x="238" y="105" width="144" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="310.0" y="126.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">roles   /   0x02</text>
+  <text x="310.0" y="141.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Bits 15 to 8</text>
+  <rect x="387" y="105" width="148" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="461.0" y="126.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">status   /   0x01</text>
+  <text x="461.0" y="141.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Bits 7 to 0</text>
+</svg></div><figcaption>Figure 5. Five storage words for one token k</figcaption></figure>
+<p>Let m(k,b) be the unsigned value of Keccak-256 over BE32(k) followed by BE32(b). BE32 is a 32-octet big-endian unsigned integer. Slot addition is modulo 2^256. Preserve key octet order. For the packed word use status = word &amp; 255 and roles = (word &gt;&gt; 8) &amp; 255. Unused high bits MUST be zero. A verified absent slot reads as zero. A missing proof supplies no value.</p>
+<h2 id="decision">6. From Identity to Neighbor Admission</h2>
+<p>Use the decision order below for the A-to-R bootstrap experiment <a href="#BOOT">[BOOT]</a>. A starts with HELLO disabled. The evidence covers A, R and both directed rules at one checkpoint. A MUST keep HELLO disabled unless the complete result is ELIGIBLE. This permission covers only the candidate R in the selected context.</p>
+<figure id="fig-6"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="165" viewBox="0 0 540 165">
+  <title>Decision order after the trust checks</title>
+  <desc>Missing evidence blocks use. Verified refusal denies it.</desc>
+  <rect x="4" y="4" width="313" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="26.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Complete, fresh and verified evidence?</text>
+  <rect x="4" y="65" width="313" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="87.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Both nodes, both rules and local policy pass?</text>
+  <line x1="317" y1="22" x2="401.0" y2="22.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,22.00 400.00,19.00 400.00,25.00" fill="#527577" />
+  <text x="361" y="16" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31" font-weight="bold">No</text>
+  <rect x="407" y="4" width="129" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="471.5" y="26.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">BLOCKED</text>
+  <line x1="160" y1="40" x2="160.0" y2="59.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="160.00,64.00 163.00,58.00 157.00,58.00" fill="#527577" />
+  <text x="181" y="56" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31" font-weight="bold">Yes</text>
+  <line x1="317" y1="83" x2="401.0" y2="83.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,83.00 400.00,80.00 400.00,86.00" fill="#527577" />
+  <text x="361" y="77" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31" font-weight="bold">No</text>
+  <rect x="407" y="65" width="129" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="471.5" y="87.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">DENIED</text>
+  <line x1="160" y1="101" x2="160.0" y2="120.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="160.00,125.00 163.00,119.00 157.00,119.00" fill="#527577" />
+  <text x="181" y="117" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31" font-weight="bold">Yes</text>
+  <rect x="4" y="126" width="313" height="35" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="147.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">ELIGIBLE</text>
+  <line x1="317" y1="143" x2="401.0" y2="143.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,143.00 400.00,140.00 400.00,146.00" fill="#527577" />
+  <rect x="407" y="126" width="129" height="35" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="471.5" y="147.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">HELLO</text>
+</svg></div><figcaption>Figure 6. Decision order after the trust checks</figcaption></figure>
+<p>First honor persistent CONFLICT or RECOVERY as specified in <a href="#BOOT">[BOOT]</a>. Two independently verified incompatible finalized roots for one slot require CONFLICT. Expired trust or lost rollback protection requires RECOVERY. An unauthenticated assertion cannot establish a conflict.</p>
+<p>Return BLOCKED for incomplete, invalid or stale evidence, unavailable trustworthy time or an unfinished refresh. For the bootstrap interval [lo, hi], execution timestamp t and configured age bound M, require t &lt;= lo and hi - t &lt;= M. Replaying a proof MUST NOT restart its lifetime.</p>
+<p>With complete fresh evidence, return DENIED if a node fails the active record checks, A lacks the endpoint role (mask 1), R lacks the router role (mask 2), the public keys of A do not match its local pairs, either directed transit rule fails, or local policy refuses. Each rule MUST name the correct ordered pair and match the current epochs, version, both consents and applicable terms. Only success permits HELLO.</p>
+<p>For example, a missing proof of the owner of R yields BLOCKED. A complete, verified record showing that R has been deactivated yields DENIED. Neither case permits a fallback to an old session.</p>
+<p>The peer still has to demonstrate possession of its signing key in the authenticated exchange. Delivery of routed data additionally requires the applicable connection and path permissions <a href="#ARCH">[ARCH]</a>.</p>
+<h2 id="changes">7. Changes During Operation</h2>
+<p>A reader MUST bind cached decisions to the profile, checkpoint, complete node references, owner accounts, epochs, keys, roles and relevant rule identifiers, versions, terms and consents. It MAY store references to an immutable snapshot instead of copying each field. It MUST retain the verified history and rollback protection required by <a href="#BOOT">[BOOT]</a>.</p>
+<figure id="fig-7"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="146" viewBox="0 0 540 146">
+  <title>A packet waiting when the epoch changes</title>
+  <desc>A queued packet loses authorization before release.</desc>
+  <rect x="4" y="4" width="158" height="52" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="83.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Queue</text>
+  <text x="83.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Selected at epoch 1</text>
+  <line x1="162" y1="30" x2="185.0" y2="30.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="190.00,30.00 184.00,27.00 184.00,33.00" fill="#527577" />
+  <rect x="191" y="4" width="158" height="52" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="270.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Verified change</text>
+  <text x="270.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">Epoch 2 replaces 1</text>
+  <line x1="349" y1="30" x2="372.0" y2="30.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="377.00,30.00 371.00,27.00 371.00,33.00" fill="#527577" />
+  <rect x="378" y="4" width="158" height="52" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="457.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Before release</text>
+  <text x="457.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Epoch 1 is obsolete</text>
+  <line x1="457" y1="56" x2="457.0" y2="76.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="457.00,81.00 460.00,75.00 454.00,75.00" fill="#527577" />
+  <rect x="266" y="82" width="270" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="401.0" y="106.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Do not send on the old grant</text>
+  <text x="401.0" y="121.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Recheck before any new send</text>
+  <text x="125" y="99" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">The node reference is unchanged</text>
+  <text x="125" y="117" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#172b31">The old grant is no longer usable</text>
+</svg></div><figcaption>Figure 7. A packet waiting when the epoch changes</figcaption></figure>
+<h3 id="invalidation">7.1. Invalidation and reactivation</h3>
+<p>During a bootstrap refresh suspend dependent permissions. On success install the verified snapshot and invalidate affected decisions as one local operation. A sender MUST recheck the selected generation at the point of use, including before releasing a queued packet. No new use of the old authority is permitted after local invalidation. An earlier packet checkpoint cannot override a newer verified withdrawal.</p>
+<p>A changed node epoch invalidates sessions and path decisions that depended on it. Old bilateral consents may still be visible in storage. Under <a href="#POLICY">[POLICY]</a> a party proposes a rule for the current epochs and both owners consent to that version. A policy withdrawal alone increments the rule version and clears both consents. It need not change either node record.</p>
+<p>An implementation MUST reject rollback to an older checkpoint or a lower epoch for the same entry in a verified continuing history. An unexpected owner, key, status or role change without an epoch increment in that history MUST block use pending verification. After restart recompute admission. Never restore a cached positive decision alone.</p>
+<h2 id="tests">8. Interoperability Experiment</h2>
+<h3 id="fixtures">8.1. Two independent histories</h3>
+<p>Start each run with a clean store for the corresponding synthetic base in <a href="#VECTORS">[VECTORS]</a>. Never load one case as a successor of the other. The chain identifier is 42424242. The registry address consists of twenty octets of value 0x31. Both cases use tokens 4 and 5, distinct base roots and finalized slot 96. Use the context, time interval, keys and proofs supplied for each case <a href="#BOOT">[BOOT]</a>.</p>
+<div class="scroll" tabindex="0"><table id="nodes"><caption>Table 3. Expected node records in both runs</caption><thead>
+<tr><th data-label="Node">Node</th><th data-label="Token">Token</th><th data-label="Owner">Owner</th><th data-label="Epoch">Epoch</th><th data-label="Status + roles">Status + roles</th></tr>
+</thead><tbody>
+<tr><td data-label="Node">A</td><td data-label="Token">4</td><td data-label="Owner">0xa1</td><td data-label="Epoch">1</td><td data-label="Status + roles">0x0101 (endpoint)</td></tr>
+<tr><td data-label="Node">R</td><td data-label="Token">5</td><td data-label="Owner">0xb2</td><td data-label="Epoch">1</td><td data-label="Status + roles">0x0201 (router)</td></tr>
+</tbody></table></div>
+<p>Owner addresses in the table are left padded with zeros to 20 octets. Compare each signing key and encryption key to inputs.keys.A or inputs.keys.R in that order. In each expected.slot_value_pairs array, pairs 0 through 4 describe A and 5 through 9 describe R. Numbering starts at zero. These expected values are comparison outputs, never a source of trust.</p>
+<div class="scroll" tabindex="0"><table id="outcomes"><caption>Table 4. The reverse rule changes the result</caption><thead>
+<tr><th data-label="Case">Case</th><th data-label="A to R">A to R</th><th data-label="R to A">R to A</th><th data-label="Decision at A">Decision at A</th></tr>
+</thead><tbody>
+<tr><td data-label="Case">allow</td><td data-label="A to R">v1, bits 3</td><td data-label="R to A">v1, bits 3</td><td data-label="Decision at A">ELIGIBLE</td></tr>
+<tr><td data-label="Case">deny</td><td data-label="A to R">v1, bits 3</td><td data-label="R to A">v2, bits 0</td><td data-label="Decision at A">DENIED</td></tr>
+</tbody></table></div>
+<p>In both cases the two node epochs are 1. In the reverse agreement at index 16, version occupies the low 64 bits, the two epochs the next two 64-bit ranges and consents the next octet. Mask 3 means both owners consented. With mask 0 neither consent is present. For the independent test use traffic bit 1, 128 octets and cost 1.</p>
+<p>Compare all 18 expected slot and value pairs. Only pair 16 differs between these two arrays. This statement concerns the arrays. The starting roots, proofs and frames also differ. A reader that looks only at the two node records would make the same decision in both cases and fail this test.</p>
+<h3 id="trials">8.2. Additional checks and success criteria</h3>
+<p>Use two independently written readers. Record the input revision and digest, configuration, selected checkpoint, decoded records, effective rule versions, decision and first transmitted frame. Compare the records field by field. Run the tests below from a clean baseline each time. Use a separate controlled ledger for state changes. Editing a proved word in place only tests evidence rejection.</p>
+<div class="scroll" tabindex="0"><table id="checks"><caption>Table 5. Independent observations to compare</caption><thead>
+<tr><th data-label="Action or input">Action or input</th><th data-label="Expected observation">Expected observation</th></tr>
+</thead><tbody>
+<tr><td data-label="Action or input">Same token and genesis, different registry</td><td data-label="Expected observation">Different NodeRef</td></tr>
+<tr><td data-label="Action or input">Same NodeRef, different trust mode</td><td data-label="Expected observation">No cached admission reused</td></tr>
+<tr><td data-label="Action or input">Missing proof for one key</td><td data-label="Expected observation">BLOCKED, no HELLO</td></tr>
+<tr><td data-label="Action or input">Complete proof of inactive R</td><td data-label="Expected observation">DENIED, no HELLO</td></tr>
+<tr><td data-label="Action or input">A has only the router role</td><td data-label="Expected observation">DENIED, no HELLO</td></tr>
+<tr><td data-label="Action or input">Transfer R to its own owner at epoch 1</td><td data-label="Expected observation">Inactive at 2, both keys cleared</td></tr>
+<tr><td data-label="Action or input">Set new keys after that transfer</td><td data-label="Expected observation">Active at 3, old grants ineffective</td></tr>
+<tr><td data-label="Action or input">Repeat setKeys with identical values</td><td data-label="Expected observation">Epoch advances again</td></tr>
+<tr><td data-label="Action or input">Revoke only the reverse rule</td><td data-label="Expected observation">Node epochs unchanged, DENIED</td></tr>
+<tr><td data-label="Action or input">Restart without a verified refresh</td><td data-label="Expected observation">No HELLO from a saved decision</td></tr>
+</tbody></table></div>
+<p>For the queue test, hold a packet after selection, then install a verified snapshot where its grant is no longer effective. Release the queue. No packet may leave under the superseded decision. Repeat with the original snapshot and an unchanged grant as a positive control. An unexpected transmission, wrong field or different decision fails the corresponding test.</p>
+<p>Measure time to obtain usable state and time from local verification to invalidation separately. Report unresolved cases and upstream IP dependencies. This experiment imposes no universal deadline for ledger finality or revocation propagation.</p>
+<h2 id="status">9. Implementation Status</h2>
+<p>The project publishes a registry contract <a href="#REG">[REG]</a>, bilateral policy code <a href="#POLICY">[POLICY]</a>, a read interface <a href="#VIEWS">[VIEWS]</a> and synthetic examples <a href="#VECTORS">[VECTORS]</a>. Comparing stored expected values illustrates the decision boundary. It does not validate the underlying proofs. The independent reader, ownership transition and queue experiments in Section 8 are proposed work. This document reports no successful multi-vendor or live network trial.</p>
+<h2 id="security">10. Security Considerations</h2>
+<p>An entry identifies control of a record. It does not establish a legal identity, a unique human or a trustworthy router. Anyone can register multiple entries. A party can also copy a public key from another record. A verifier MUST bind proof of possession to the intended profile, NodeRef, epoch and fresh session transcript. It MUST NOT identify a node by a public key alone.</p>
+<p>A compromised operational key requires replacement and reauthorization. Reusing the compromised key in a later epoch does not restore secrecy. Loss of the owner credential is different. This contract provides no privileged recovery path. An operator without control of the entry may need a new NodeRef and new approvals. A reader MUST NOT infer succession from a matching name, MAC address or manufacturer.</p>
+<p>Withholding updates can prevent admission. A locally fresh view may also lag a submitted change. Local invalidation cannot recall packets already sent. Limit work per unverified source, bound caches and use the proof and time limits of the selected profile. Keep private keys outside registry records, diagnostic logs and published fixtures.</p>
+<h2 id="privacy">11. Privacy Considerations</h2>
+<p>Stable token numbers link sessions. A common owner can link multiple nodes, and policy records can expose relationships. Rotation does not erase public history. Use isolated test accounts, collect only necessary observations and remove personal data before sharing results.</p>
+<h2 id="iana">12. IANA Considerations</h2>
+<p>This document requests no IANA actions. The node registry described here is operated within a selected IPvX deployment.</p>
+<section class="references"><h2 id="references">13. References</h2><p>The sources below pin the experiment to revision c26a4b573b78 of the IPvX Research project. The two companion drafts are project publications.</p>
+<h3>13.1. Normative References</h3>
+<p id="RFC2119"><b>[RFC2119]</b> <a href="https://www.rfc-editor.org/rfc/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a></p>
+<p id="RFC8174"><b>[RFC8174]</b> <a href="https://www.rfc-editor.org/rfc/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a></p>
+<p id="RFC8032"><b>[RFC8032]</b> <a href="https://www.rfc-editor.org/rfc/rfc8032">Edwards-Curve Digital Signature Algorithm (EdDSA)</a></p>
+<p id="RFC9180"><b>[RFC9180]</b> <a href="https://www.rfc-editor.org/rfc/rfc9180">Hybrid Public Key Encryption</a></p>
+<p id="BOOT"><b>[BOOT]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-bootstrap-00.html">IPvX Network Bootstrap and Trust Establishment</a></p>
+<p id="WIRE"><b>[WIRE]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/wire-format.json">BCP 0.2 Wire Format and Deployment Context</a></p>
+<p id="VIEWS"><b>[VIEWS]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/contract-views.json">BCP 0.2 Contract Read Interfaces</a></p>
+<p id="LAYOUT"><b>[LAYOUT]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json">NodeRegistry Storage Layout and Compilation Evidence</a></p>
+<p id="REG"><b>[REG]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/NodeRegistry.sol">NodeRegistry Contract</a></p>
+<p id="POLICY"><b>[POLICY]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol">BilateralPolicy Contract</a></p>
+<h3>13.2. Informative References</h3>
+<p id="ARCH"><b>[ARCH]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-architecture-00.html">IPvX Network Architecture</a></p>
+<p id="VECTORS"><b>[VECTORS]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json">IPvX Bootstrap over Ethernet, IXBS Version 2. Synthetic Test Data</a></p>
+</section><h2>Document Preparation</h2><p>OpenAI Codex assisted with drafting, translation, diagrams and local consistency checks. The authors are responsible for reviewing the technical decisions and examples.</p></main><footer><a href="#toc">↑ Contents</a></footer></body></html>
