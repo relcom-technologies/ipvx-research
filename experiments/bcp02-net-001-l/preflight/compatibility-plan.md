@@ -32,3 +32,17 @@ Retain all prior decisions and capture failures as observed.
 4. Bind the report to the trace and sources. Preserve all outcomes and
    state which decisions remain open for the operator. Test offline under
    the existing workflow. No change to lifetime, chain or trust anchors.
+
+## Follow-up after a974d350
+
+When R did not read two records, its oldest unread entry failed the time
+check despite a newer record in the pipe. Keep that refusal. Test an
+independent one-second service timer in each node's serial event loop.
+The timer must work without packet input. It may inspect a descriptor but
+only the existing core can validate and commit a snapshot. Check a timer
+that fires after a pipe write but before the common marker. During that gap
+the old view must remain unavailable. Make no new RPC and do not skip a
+sequence or move a signed deadline. A suspended process, a time error, the
+writer's exit or the fourth read failure must never allow stale delivery.
+Report clock phases as simulated. Do not prescribe an implementation timer
+as a requirement for IPvX on the wire.
