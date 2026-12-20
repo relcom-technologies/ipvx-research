@@ -41,6 +41,9 @@ try{
       codes('.rs-steps')==='setup,N07b,N07a,N06' &&
       el.querySelector('a[href$="#HX-0336"]') && el.querySelector('a[href$="#HX-0337"]') &&
       Boolean(el.querySelector('a[href$="/selection-vectors.json"]')) &&
+      el.querySelector('a[href$="#HX-0341"]') &&
+      el.querySelectorAll('.rs-clock > div').length===3 &&
+      [...el.querySelectorAll('.rs-clock > div')].every(x=>x.scrollWidth<=x.clientWidth+1) &&
       boxes.every((r,i)=>!i || (vertical?r.top>=boxes[i-1].bottom:r.left>=boxes[i-1].right-1)) &&
       [...el.querySelectorAll('li')].every(x=>x.scrollWidth<=x.clientWidth+1) &&
       el.scrollWidth<=el.clientWidth+1;

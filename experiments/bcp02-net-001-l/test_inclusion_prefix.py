@@ -15,9 +15,11 @@ import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.codec import hexdata, hx
-from audit import ROOT, STAGES, audit_prefix, prepare, prepare_prefix
+from audit import ROOT, STAGES, audit, audit_prefix, prepare, prepare_prefix
+from bcp import build
 from bcp.wire import Checkpoint, Reject
 from decision import Decision, check_copy
+from delivery_evidence import DeliveryEvidence
 from publication_budget import bench, SECOND
 from registry_scope import RegistryRun
 from review import encode
@@ -25,6 +27,7 @@ from selected_packets import exercise
 from test_audit import NODE, repack
 from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
+from timeline import TimelineError
 
 
 # Test process only. Keep the sender map out of the audit input and verifier.
@@ -39,7 +42,8 @@ const { Transaction } = require('ethers');
 const { request, proofs, senders } = JSON.parse(readFileSync(0, 'utf8'));
 const getter = mock.getter(Transaction.prototype, 'from', function () { return senders[this.hash]; });
 if (proofs.length < 24) await assert.rejects(checkStages(request, proofs));
-const result = await checkPrefix(request, proofs);
+const verify = process.argv[1] === "closed" ? checkStages : checkPrefix;
+const result = await verify(request, proofs);
 assert.equal(getter.mock.calls.length, proofs.length);
 process.stdout.write(JSON.stringify(result));
 """
@@ -54,7 +58,8 @@ class PrefixPublication(unittest.TestCase):
         self.data = deepcopy(self.fixture)
         self.chain = replica(self.data)
         self.args = arguments(self.data, self.chain)
-        self.observations, self.submissions, self.proved = [], [], []
+        self.delivery = None
+        self.submissions, self.proved = [], []
         self.checked = self.chain.points[0]
 
     def start(self, *, modeled=True):
@@ -71,16 +76,26 @@ class PrefixPublication(unittest.TestCase):
             run = subprocess.run
 
             def trial(command, **options):
-                self.assertEqual(command, NODE+["experiments/bcp02-net-001-l/audit.mjs", "--prefix"])
-                self.assertTrue(0 < options["timeout"] <= 6)
+                closed = command[-1] != "--prefix"
+                suffix = [] if closed else ["--prefix"]
+                self.assertEqual(command, NODE+["experiments/bcp02-net-001-l/audit.mjs"]+suffix)
+                self.assertTrue(0 < options["timeout"] <= (90 if closed else 6))
                 packet = json.loads(options["input"])
                 self.assertEqual(set(packet), {"proofs", "request"})
-                self.proved.append(len(packet["proofs"]))
+                if not closed:
+                    self.proved.append(len(packet["proofs"]))
                 options["input"] = encode(dict(packet, senders=self.data["senders"]))
-                return run(NODE+["--input-type=module", "-e", MODEL], **options)
+                return run(NODE+["--input-type=module", "-e", MODEL, "closed" if closed else "prefix"], **options)
 
             self.enterContext(patch("audit.subprocess.run", side_effect=trial))
         return self.lab
+
+    @property
+    def observations(self):
+        return [] if self.delivery is None else self.delivery.observations
+
+    def milliseconds(self):
+        return self.lab.tick // (SECOND // 1000)
 
     def cut(self, index):
         """Stop at included. No next call and no report for this stage."""
@@ -89,7 +104,10 @@ class PrefixPublication(unittest.TestCase):
         for call in self.data["calls"][len(self.submissions):count]:
             tx, stamp = hexdata(call["hash"]), call["stamp"]
             self.submissions.append(tx)
-            self.slot.reserve(stamp-3, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
+            # These synthetic UTC times are also the source of the offline
+            # monotonic replay. Include submission time in the finality wait.
+            lead = self.lead_seconds if index > 2 else 3
+            self.slot.reserve(stamp-lead, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
             self.slot.included(stamp+1, transaction=tx, receipt=hexdata(call["receipt"]),
                                gas_used=20, gas_price=fee, status=1)
         raw = self.path.read_bytes()
@@ -103,20 +121,22 @@ class PrefixPublication(unittest.TestCase):
                     submissions=list(self.submissions), observations=list(self.observations),
                     proofs=encode(self.data["proofs"][:count]))
 
+    lead_seconds = 300
+
     def publish(self, index):
         cp = self.chain.points[index]
         lab = self.lab
+        raw = self.path.read_bytes()
+        if index == 1:
+            window = (self.args["reviewed"]["setup_deadline"] - lab.epoch) * 1000
+            self.delivery = DeliveryEvidence(self.slot, publisher=lab.sender, window_ms=window,
+                                             now_ms=self.milliseconds, utc=lab.wall)
+        else:
+            self.delivery.transition(raw, block=self.run_scope._pending[0], point=cp, epoch=lab.epoch)
         self.assertEqual(lab.sender.poll(clock_trusted=True), cp)
         self.assertEqual(self.run_scope.stage, STAGES[index-1])
-        views = [port.read(lab.scope, now=lab.wall(), clock_trusted=True).view.latest
-                 for port in lab.ports.values()]
-        self.assertEqual([v.checkpoint for v in views], [cp]*3)
-        self.assertEqual(views, [views[0]]*3)
-        # Separate synthetic case record, always after the three successful reads.
-        digest = sha256(encode(self.data["calls"][19+index])).digest()
-        self.slot.observed(lab.wall(), stage=STAGES[index-1], point=cp, evidence=digest)
-        self.observations.append((cp, digest))
-        return views[0]
+        return self.delivery.read(raw, stage=self.run_scope.stage, point=cp,
+                                  selection=lab.scope, ports=lab.ports)
 
     def accepted(self, index):
         cp = self.chain.points[index]
@@ -149,7 +169,159 @@ class PrefixPublication(unittest.TestCase):
         complete = prepare(self.path.read_bytes(), tip=self.slot.tip, checked=self.checked,
                            observations=self.observations, submissions=self.submissions, **self.external)
         self.assertEqual(len(complete["anchors"]), 4)
-        self.assertEqual(len(check_copy(self.path.read_bytes(), self.slot.tip)), 53)
+        raw = self.path.read_bytes()
+        rows = check_copy(raw, self.slot.tip)
+        self.assertEqual(len(rows), 53)
+        closed = audit(raw, encode(self.data["proofs"]), tip=self.slot.tip, checked=self.checked,
+                       observations=self.observations, submissions=self.submissions, **self.external)
+        self.assertEqual((closed["calls"], closed["stages"]), (24, 4))
+        evidence = []
+        for pos, (point, record) in zip((43, 46, 49, 52), self.delivery.reports, strict=True):
+            row = rows[pos]
+            data = json.loads(record)
+            self.assertEqual(record, encode(data))
+            self.assertEqual(data["tip"], row["previous"])
+            self.assertEqual(data["transaction"], rows[pos-1]["transaction"])
+            self.assertEqual(data["checkpoint"], point.encode().hex())
+            self.assertEqual(data["utc"], row["utc"])
+            self.assertEqual(sha256(record).hexdigest(), row["evidence"])
+            evidence.append(data)
+        self.assertNotIn("reason", evidence[0])
+        self.assertEqual([(e["stage"], e["kind"], e["reason"], e["relay"], e["forbidden_frames"],
+                           e["rejected_ms"]-e["observed_ms"], e["l1_ms"]) for e in evidence[1:]], [
+            ("N07b", 6, "POLICY_DENIED", 5, 0, 20_000, 423_000),
+            ("N07a", 5, "POLICY_DENIED", 5, 0, 750, 700_750),
+            ("N06", 5, "KEY_REVOKED", 5, 0, 1_250, 701_250)])
+        self.assertEqual(self.delivery.timeline.phase, "outage")
+        self.assertEqual(self.delivery.timeline.advance(self.milliseconds()), 1_011_250)
+        # Replacing a detached report with a digest of a call alone must fail.
+        bad = self.observations
+        bad[-1] = (point, sha256(encode(self.data["calls"][-1])).digest())
+        with self.assertRaisesRegex(ValueError, "journal fields"):
+            prepare(raw, tip=self.slot.tip, checked=self.checked, observations=bad,
+                    submissions=self.submissions, **self.external)
+
+    def stopped(self, count):
+        rows = check_copy(self.path.read_bytes(), self.slot.tip)
+        self.assertTrue(self.delivery.failed)
+        self.assertEqual(len(self.delivery.reports), count-21)
+        self.assertEqual((rows[-1]["event"], rows[-2]["call"]), ("included", count))
+        with self.assertRaisesRegex(ValueError, "closed journal"):
+            self.slot.reserve(self.lab.wall(), stage="N07a", transaction=b"x"*32, gas=50,
+                              fee_per_gas=int(self.data["fee"]))
+
+    def test_refusal_one_ms_late_never_opens_next_transaction(self):
+        with self.assertRaisesRegex(TimelineError, "first rejection deadline"):
+            exercise(self, complete=True, delays_ms=(20_001, 750, 1250))
+        self.stopped(22)
+        self.assertEqual(self.delivery.timeline.measurements, [])
+
+    def test_original_short_submission_lead_exceeds_active_budget(self):
+        # The same blocks with all three submissions just 3 s before their
+        # modeled block consume 1603 active seconds before the last refusal.
+        self.lead_seconds = 3
+        with self.assertRaisesRegex(TimelineError, "active limit"):
+            exercise(self, complete=True)
+        self.stopped(24)
+
+    def test_forward_after_refusal_keeps_mutation_pending(self):
+        refuse = DeliveryEvidence.refuse
+
+        def counted(driver, relay, frame, **kwargs):
+            kwargs["emitted"] = lambda: 1
+            return refuse(driver, relay, frame, **kwargs)
+
+        with patch.object(DeliveryEvidence, "refuse", counted):
+            with self.assertRaisesRegex(TimelineError, "forbidden forwarding"):
+                exercise(self, complete=True)
+        self.stopped(22)
+
+    def test_missing_state_cannot_count_as_policy_denial(self):
+        refuse = DeliveryEvidence.refuse
+
+        def unavailable(driver, relay, frame, **kwargs):
+            with patch.object(relay.adapter, "read", side_effect=Reject("STATE_UNAVAILABLE")):
+                return refuse(driver, relay, frame, **kwargs)
+
+        with patch.object(DeliveryEvidence, "refuse", unavailable):
+            with self.assertRaisesRegex(TimelineError, "wrong refusal"):
+                exercise(self, complete=True)
+        self.stopped(22)
+
+    def test_one_port_cannot_confirm_all_three_reads(self):
+        lab = self.start()
+        lab.ports["B"] = lab.ports["R"]
+        with self.assertRaisesRegex(ValueError, "three receivers"):
+            self.accepted(1)
+        self.stopped(21)
+
+    def test_second_read_cannot_restart_deadline(self):
+        read = DeliveryEvidence.read
+
+        def prior(driver, raw, **kwargs):
+            if kwargs["stage"] == "N07b":
+                kwargs["ports"]["R"].read(self.lab.scope, now=self.lab.wall(), clock_trusted=True)
+                self.lab.tick += SECOND // 1000
+            return read(driver, raw, **kwargs)
+
+        with patch.object(DeliveryEvidence, "read", prior):
+            with self.assertRaisesRegex(ValueError, "already observed"):
+                exercise(self, complete=True)
+        self.stopped(22)
+
+    def test_reissued_point_cannot_restart_deadline(self):
+        read = DeliveryEvidence.read
+
+        def reissued(driver, raw, **kwargs):
+            if kwargs["stage"] == "N07b":
+                relay = kwargs["ports"]["R"]
+                first = relay.read(self.lab.scope, now=self.lab.wall(), clock_trusted=True)
+                self.assertEqual(first.view.latest.checkpoint, kwargs["point"])
+                self.lab.tick += SECOND // 1000
+                self.assertEqual(driver.publisher.poll(clock_trusted=True), kwargs["point"])
+                self.assertEqual(driver.publisher.publication_number, relay.publication_number + 1)
+            return read(driver, raw, **kwargs)
+
+        with patch.object(DeliveryEvidence, "read", reissued):
+            with self.assertRaisesRegex(ValueError, "already observed"):
+                exercise(self, complete=True)
+        self.stopped(22)
+        self.assertEqual(self.delivery.timeline.measurements, [])
+
+    def test_another_publisher_cannot_confirm_the_same_snapshot(self):
+        lab = self.start()
+        inputs = self.cut(1)
+        self.run_scope.supply(**inputs)
+        other_run = RegistryRun(**self.args)
+        other_run.supply(**inputs)
+        read = DeliveryEvidence.read
+
+        def mixed(driver, raw, **kwargs):
+            with bench(registry=replica(self.data), registry_run=other_run) as other:
+                self.assertEqual(other.sender.poll(clock_trusted=True), kwargs["point"])
+                self.assertEqual(other.sender.publication_number, lab.sender.publication_number)
+                self.assertNotEqual(other.sender.public, lab.sender.public)
+                kwargs["ports"] = dict(lab.ports, B=other.ports["B"])
+                return read(driver, raw, **kwargs)
+
+        with patch.object(DeliveryEvidence, "read", mixed):
+            with self.assertRaisesRegex(ValueError, "three receivers"):
+                self.publish(1)
+        self.stopped(21)
+
+    def test_signed_receipt_already_denied_by_previous_policy(self):
+        original = build.packet
+
+        def over_limit(*args, **kwargs):
+            if args[1] == 6 and args[7] == h("receipt before withdrawal"):
+                kwargs["max_hops"] = 3
+            return original(*args, **kwargs)
+
+        from integration.bcp02.tests.cycle_fixture import h
+        with patch.object(build, "packet", side_effect=over_limit):
+            with self.assertRaisesRegex(Reject, "POLICY_DENIED"):
+                exercise(self, complete=True)
+        self.stopped(22)
 
     def later(self, *, broken=False, wrong_receipt=False):
         self.start()
@@ -178,6 +350,10 @@ class PrefixPublication(unittest.TestCase):
     def test_prove_receipt_through_eight_descendants(self):
         self.later()
         self.assertEqual(self.publish(2).checkpoint.number, 130)
+        self.assertEqual(check_copy(self.path.read_bytes(), self.slot.tip)[-1]["event"], "included")
+        with self.assertRaisesRegex(ValueError, "outstanding evidence"):
+            self.slot.reserve(self.lab.wall(), stage="N07a", transaction=b"x"*32, gas=50,
+                              fee_per_gas=int(self.data["fee"]))
         self.assertEqual(self.proved, [21, 22])
 
     def test_changed_intermediate_header_stops_all_three_nodes(self):

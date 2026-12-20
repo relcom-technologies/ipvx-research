@@ -142,6 +142,11 @@ class Publisher:
         self.public = self._key.public_key().public_bytes_raw()
         self._sequence = 0
 
+    @property
+    def publication_number(self):
+        """For the local recorder, after poll has completed successfully."""
+        return self._sequence
+
     def poll(self, *, clock_trusted, barrier=False):
         require(self._key is not None, "STATE_UNAVAILABLE")
         key, self._key = self._key, None
@@ -240,6 +245,21 @@ class PipePort:
         self._fence = ClockFence()
         self._latest = self._failure = None
         self._sequence = self._tick = 0
+
+    @property
+    def publication_number(self):
+        """Last authenticated sequence, meaningful only after a successful read."""
+        return self._sequence
+
+    def has_seen(self, checkpoint):
+        """Conservative local evidence only. A new sequence can repeat a checkpoint."""
+        return checkpoint in self._history
+
+    def follows(self, publisher):
+        """Compare public bindings and the local marker, without reading state."""
+        return (self.publication is not None and publisher.publication is not None
+                and self._public == publisher.public and self.context == publisher.context
+                and os.path.sameopenfile(self.publication, publisher.publication))
 
     def _accept(self, record, utc, tick):
         require(len(record) == SIZE, "STATE_UNAVAILABLE")

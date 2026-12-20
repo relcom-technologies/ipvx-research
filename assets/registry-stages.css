@@ -46,6 +46,18 @@
 #registry-stages .rs-steps li:first-child strong { color: var(--positive); }
 #registry-stages .rs-steps li:nth-child(2) strong,
 #registry-stages .rs-steps li:nth-child(3) strong { color: var(--negative); }
+#registry-stages .rs-clock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  gap: 12px;
+}
+#registry-stages .rs-clock div {
+  padding: 10px 0;
+  border-top: 3px solid var(--ink);
+}
+#registry-stages .rs-clock div:nth-child(2) { border-color: var(--positive); }
+#registry-stages .rs-clock div:last-child { border-color: var(--negative); }
+#registry-stages .rs-clock span { display: block; font-size: 15px; }
 #registry-stages .rs-note { font-size: 14px; color: var(--muted); }
 @media (max-width: 850px) {
   #registry-stages .rs-steps li { grid-template-columns: 3.5em minmax(0, 1fr); gap: 2px 8px; }
