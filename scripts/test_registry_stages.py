@@ -36,6 +36,7 @@ class RegistryStages(unittest.TestCase):
                 self.assertEqual(page.count(f'href="assets/inclusion-path.css?v={css}"'), 1)
                 section = page.split('id="inclusion-path"', 1)[1].split('</section>', 1)[0]
                 self.assertIn(f'href="history{lang}.html#HX-0338"', section)
+                self.assertIn(f'href="history{lang}.html#HX-0339"', section)
                 self.assertEqual(re.findall(r'class="ip-row (ip-\w+)"', section), ["ip-ok", "ip-stop"])
                 self.assertEqual(re.findall(r"<code>(\d+)</code>", section),
                                  [str(n) for n in range(130, 121, -1)]*2)

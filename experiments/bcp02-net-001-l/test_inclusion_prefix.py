@@ -15,7 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.codec import hexdata, hx
-from audit import STAGES, audit_prefix, prepare, prepare_prefix
+from audit import ROOT, STAGES, audit_prefix, prepare, prepare_prefix
 from bcp.wire import Checkpoint, Reject
 from decision import Decision, check_copy
 from publication_budget import bench, SECOND
@@ -23,6 +23,7 @@ from registry_scope import RegistryRun
 from review import encode
 from selected_packets import exercise
 from test_audit import NODE, repack
+from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
 
 
@@ -55,6 +56,8 @@ class PrefixPublication(unittest.TestCase):
         self.args = arguments(self.data, self.chain)
         self.observations, self.submissions, self.proved = [], [], []
         self.checked = self.chain.points[0]
+
+    def start(self, *, modeled=True):
         self.review = {k: self.args[k] for k in ("envelope", "reviewed", "public_key")}
         self.review["binding"] = self.chain.binding.fingerprint
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -62,8 +65,6 @@ class PrefixPublication(unittest.TestCase):
         self.slot = Decision(root, now=self.args["now"], checked=self.checked, **self.review)
         self.addCleanup(self.slot.close)
         self.external = dict(self.review, keys=self.data["keys"], wallets=self.data["wallets"])
-
-    def start(self, *, modeled=True):
         self.run_scope = RegistryRun(**self.args)
         self.lab = self.enterContext(bench(registry=self.chain, registry_run=self.run_scope))
         if modeled:
@@ -342,3 +343,48 @@ class PrefixPublication(unittest.TestCase):
 
         with patch("registry_scope.audit_prefix", side_effect=late):
             self.rejected("TIME_UNTRUSTED")
+
+    def simulate_setup(self, extra, size):
+        # Only the relative positions come from the archive. Keep the synthetic
+        # clock and review window separate from any historical permit.
+        data = json.loads(subprocess.check_output(
+            NODE+["experiments/bcp02-net-001-l/setup_span.mjs"], cwd=ROOT, timeout=30,
+            input=encode(dict(source=self.data, extra=extra))))
+        cp = Checkpoint(data["number"], hexdata(data["parent"]),
+                        hexdata(data["root"]), data["stamp"])
+        old = self.chain.points[1]
+        self.chain.states[hx(cp.block_hash)] = self.chain.states[hx(old.block_hash)]
+        self.chain.el[hx(cp.block_hash)] = dict(number=hex(cp.number), hash=hx(cp.block_hash),
+            stateRoot=hx(cp.state_root), timestamp=hex(cp.timestamp), parentHash=data["prior"])
+        self.chain.points[1:] = [cp]
+        self.data.update(calls=data["calls"], proofs=data["proofs"])
+        fee = int(self.data["fee"])
+        review = inputs(self.checked, self.data["start"], binding=self.chain.binding.fingerprint,
+                        registry_plan_sha256=self.args["reviewed"]["registry_plan_sha256"],
+                        setup_deadline=cp.timestamp+1000, not_after=cp.timestamp+8200,
+                        max_fee_per_gas_wei=fee, max_total_fee_wei=550*fee)
+        self.args.update({k: review[k] for k in ("envelope", "reviewed", "public_key")})
+        self.args.update(block_number=286, block_hash=hexdata(data["calls"][-1]["block"]),
+                         anchor=cp if extra else None)
+        self.start()
+        self.assertEqual(len(data["proofs"][0]["descendants"]), 185+extra)
+        cut = self.cut(1)
+        self.assertEqual(len(cut["proofs"]), size)
+        self.run_scope.supply(**cut)
+        if extra <= 327:
+            self.assertEqual(self.publish(1).checkpoint, cp)
+        else:
+            self.rejected("STATE_CONFLICT")
+        self.assertEqual(self.proved, [21])
+
+    def test_setup_archive_spacing(self):
+        self.simulate_setup(0, 2745845)
+
+    def test_setup_archive_spacing_plus_eighty_blocks(self):
+        self.simulate_setup(80, 4813924)
+
+    def test_setup_longest_first_path_512(self):
+        self.simulate_setup(327, 11199121)
+
+    def test_setup_longest_first_path_513_stops_before_publication(self):
+        self.simulate_setup(328, 11224972)

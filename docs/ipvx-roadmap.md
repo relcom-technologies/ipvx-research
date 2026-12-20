@@ -98,6 +98,10 @@ closed audit still needs all 53 entries. On a separate branch, altering the
 header at 126 broke the link from checkpoint 130 to the receipt at 122.
 All three readers refused state. The offline run models LC finality and
 the two EVM senders. The normal verifier rejects those artificial signatures.
+[Replaying the relative block heights](../experiments/bcp02-net-001-l/setup_span.mjs)
+of the 21 setup operations from REG-001 run 6, the longest synthetic path
+spanned 185 links before adding any trailing blocks. Three readers accepted
+512 links and rejected 513, both below the 16 MiB proof bundle limit.
 A [single synthetic receipt](../experiments/bcp02-net-001-l/proof.test.mjs)
 also passed with ordinary sender recovery. Live latency remains unmeasured.
 

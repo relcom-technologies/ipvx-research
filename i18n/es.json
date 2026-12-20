@@ -5188,5 +5188,14 @@
   "953de8005c4031ea": "El diario completo de 53 entradas solo existe al final. Cada distribución requiere verificar las entradas acumuladas y el punto de lectura. Las primeras pruebas esperaban por error un canal vacío. Los tres nodos reciben un rechazo firmado. La verificación cuenta dentro del límite de 6 s.",
   "e75ac9abebdecb9d": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
   "116dd7416893dccd": "assets/inclusion-path.css",
-  "bbc8c55a83c17736": "La finalidad de los bloques y los dos emisores se simularon en la prueba completa. El verificador habitual rechaza sus firmas artificiales. Una operación independiente superó la prueba con la recuperación habitual del emisor. No se midieron tiempos ni entregas en la red activa."
+  "bbc8c55a83c17736": "La finalidad de los bloques y los dos emisores se simularon en la prueba completa. El verificador habitual rechaza sus firmas artificiales. Una operación independiente superó la prueba con la recuperación habitual del emisor. No se midieron tiempos ni entregas en la red activa.",
+  "16a53ce827ad99a8": "339 eventos hasta HX-0339 con autores, motivos, comprobaciones y límites.",
+  "bf25a25b9a13be56": "600,9 KiB · 12 archivos",
+  "6dffd46621bd62bc": "Qué cambia al pasar de 512 a 513 enlaces",
+  "7904fb62b6ca20b2": "HX-0339 · Límite de longitud de las pruebas para 21 transacciones",
+  "622fb553fff78c5b": "En el archivo de la sexta ejecución de REG-001, 185 bloques separan la primera y la última transacción de preparación. En el modelo, tres nodos aceptaron conjuntos de pruebas con rutas máximas de 185, 265 y 512 enlaces. Los tres rechazaron el conjunto de 513 enlaces.",
+  "056037eb18635504": "El modelo corto usaba bloques consecutivos. Reprodujimos los intervalos registrados entre alturas de bloque y añadimos bloques tras la última transacción. Con 512 enlaces, las 21 pruebas ocuparon 11.199.121 bytes. Con 513, la ruta superó la longitud permitida. El conjunto seguía dentro del límite de tamaño.",
+  "05243bc85ec2ad56": "experiments/bcp02-reg-001/runs/run-6-transactions.json",
+  "8c814ac155b6d2cb": "experiments/bcp02-net-001-l/setup_span.mjs",
+  "a515e2c28a8061ac": "Del archivo solo se tomaron los intervalos entre bloques. Simulamos las transacciones, las cabeceras, los relojes y la finalidad para comprobar el formato y los límites del programa local."
 }

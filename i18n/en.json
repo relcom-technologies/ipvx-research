@@ -5188,5 +5188,14 @@
   "953de8005c4031ea": "The full 53-entry journal exists only at the end. Each publication requires a check of the entries to date and the read checkpoint. The first tests incorrectly expected an empty channel. All three nodes receive a signed refusal. Verification counts toward the existing 6 s limit.",
   "e75ac9abebdecb9d": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
   "116dd7416893dccd": "assets/inclusion-path.css",
-  "bbc8c55a83c17736": "Finality and both senders were simulated in the full test. The standard verifier rejects their artificial signatures. One separate transaction passed verification using ordinary sender recovery. No live timing or delivery was measured."
+  "bbc8c55a83c17736": "Finality and both senders were simulated in the full test. The standard verifier rejects their artificial signatures. One separate transaction passed verification using ordinary sender recovery. No live timing or delivery was measured.",
+  "16a53ce827ad99a8": "339 events through HX-0339 with authors, rationale, checks and limits.",
+  "bf25a25b9a13be56": "600.9 KiB · 12 files",
+  "6dffd46621bd62bc": "What changes between 512 and 513 links",
+  "7904fb62b6ca20b2": "HX-0339 · Proof length limit for 21 transactions",
+  "622fb553fff78c5b": "In the REG-001 run 6 archive, 185 blocks separate the first and last setup transactions. In the model, three nodes accepted proof sets whose longest paths had 185, 265 and 512 links. All three rejected the set at 513 links.",
+  "056037eb18635504": "The shorter model used consecutive blocks. We replayed the recorded differences in block height and added blocks after the last transaction. At 512 links the 21 proofs occupied 11,199,121 bytes. At 513 links the path exceeded its limit while the set still fit within its size limit.",
+  "05243bc85ec2ad56": "experiments/bcp02-reg-001/runs/run-6-transactions.json",
+  "8c814ac155b6d2cb": "experiments/bcp02-net-001-l/setup_span.mjs",
+  "a515e2c28a8061ac": "Only the block intervals came from the archive. We simulated the transactions, headers, clocks and finality to test the format and the limits of the local program."
 }
