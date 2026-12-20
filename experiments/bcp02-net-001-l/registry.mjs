@@ -20,7 +20,7 @@ function call(stage, party, contract, method, args) {
   return { stage, wallet: wallets[party], contract, method, args };
 }
 
-export function* registration(runId, publicKeys) {
+export function* registration(runId, publicKeys, onSetup) {
   assert.match(runId, /^[A-Za-z0-9-]{1,64}$/);
   const keys = structuredClone(publicKeys);
   const unique = new Set();
@@ -49,6 +49,13 @@ export function* registration(runId, publicKeys) {
     for (const party of [from, to]) {
       yield call('setup', party, contract, 'consent', [id, 1n, nfts[party]]);
     }
+  }
+
+  // Return a detached copy immediately after the 21st checked result.
+  // Never wait for withdrawals to discover the initial read selection.
+  if (onSetup !== undefined) {
+    onSetup({ nodes: Object.fromEntries(Object.entries(nfts).map(([k, v]) => [k, String(v)])),
+      rules: { ...rules } });
   }
 
   // Withdrawing RB also breaks the B-R session. Exercise the reverse receipt first.

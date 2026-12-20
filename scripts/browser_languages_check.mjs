@@ -32,6 +32,20 @@ try{
        !labels.slice(i+1).some(s=>s.top<r.bottom && s.bottom>r.top && s.left<r.right && s.right>r.left));
     });
     if(!chart)throw Error(`Invalid registry timeline for ${lang}/${width}`);
+    const stages=await page.locator('#registry-stages').evaluate(el=>{
+     const items=[...el.querySelectorAll('.rs-path li')];
+     const codes=selector=>[...el.querySelectorAll(selector+' code')].map(e=>e.textContent).join(',');
+     const vertical=matchMedia('(max-width:460px)').matches;
+     const boxes=items.map(e=>e.getBoundingClientRect());
+     return codes('.rs-path')==='A · 4,R · 5,B · 6' &&
+      codes('.rs-steps')==='setup,N07b,N07a,N06' &&
+      el.querySelector('a[href$="#HX-0336"]') && el.querySelector('a[href$="#HX-0337"]') &&
+      Boolean(el.querySelector('a[href$="/selection-vectors.json"]')) &&
+      boxes.every((r,i)=>!i || (vertical?r.top>=boxes[i-1].bottom:r.left>=boxes[i-1].right-1)) &&
+      [...el.querySelectorAll('li')].every(x=>x.scrollWidth<=x.clientWidth+1) &&
+      el.scrollWidth<=el.clientWidth+1;
+    });
+    if(!stages)throw Error(`Invalid registry stages for ${lang}/${width}`);
    }
    if(name==='packet-replay'){
     await page.locator('#agent-message:enabled').waitFor();

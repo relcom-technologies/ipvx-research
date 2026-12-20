@@ -54,7 +54,9 @@ The invocation below starts in the repository root and transfers only
 the fixture and its selected sources through stdin. CI checks the stored
 record without requesting any network capability. This command uses
 the current reader. For the archived source revision in the manifest,
-omit `"$lab/freshness.py"` as it predates the elapsed-time checks.
+omit `"$lab/freshness.py"` and `experiments/bcp02-reg-001-lc/protocol.json`.
+The current reader uses the latter to distinguish the local fixture from
+the pinned deployment. The archived run predates both checks.
 
 ```sh
 lab=experiments/bcp02-net-001-l
@@ -64,6 +66,7 @@ COPYFILE_DISABLE=1 tar -cf - \
   adapters/bcp02/binding.py adapters/bcp02/codec.py adapters/bcp02/reader.py \
   adapters/bcp02/rpc.py adapters/bcp02/store.py adapters/bcp02/tests/fixtures.py \
   adapters/bcp02/tests/contract-reads.json lightclient/bcp02/light.py \
+  experiments/bcp02-reg-001-lc/protocol.json \
   lightclient/bcp02/tests/test_light.py "$lab/reader.py" "$lab/snapshots.py" "$lab/n08_lab.py" |
 docker run --pull=never --rm --network none --read-only --cap-drop=ALL \
   --cap-add=NET_ADMIN --security-opt no-new-privileges --pids-limit 24 \

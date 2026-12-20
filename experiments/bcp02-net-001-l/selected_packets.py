@@ -1,0 +1,149 @@
+"""Local packet checks using the NFT numbers issued by the EVM fixture."""
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
+
+from bcp import build
+from bcp.wire import Reject, ethernet, uint
+from integration.bcp02.journal import BoundJournal
+from integration.bcp02.runtime import AdapterCore
+from integration.bcp02.tests.cycle_fixture import encryption, h, mac, signing
+from publication_budget import SECOND
+
+
+def exercise(case, *, complete=False):
+    lab = case.start()
+    if complete:
+        # Keep the oldest point within the 1800 s budget across 1200 s gaps.
+        lab.epoch = case.chain.points[1].timestamp + 400
+    setup = case.accepted(1)
+    a, r, b = lab.scope.nfts
+    ar, ra, rb, br = lab.scope.edges
+    ab, ba = lab.scope.connections
+    profile, cp = setup.profile, setup.checkpoint
+    case.enterContext(patch("integration.bcp02.runtime.time", SimpleNamespace(monotonic=lab.monotonic)))
+    # Test key slots and local MAC addresses are independent of registry IDs.
+    cores, keys, links = {}, {}, {}
+    for slot, (role, nft) in enumerate(zip(("A", "R", "B"), lab.scope.nfts, strict=True), 1):
+        keys[nft], links[nft] = signing(slot), mac(slot)
+        journal = BoundJournal(":memory:", profile, nft)
+        case.addCleanup(journal.close)
+        cores[nft] = AdapterCore(lab.ports[role], journal, lab.scope, nft, links[nft],
+                                 decryption_key=encryption(slot))
+
+    def clock():
+        return dict(now=lab.wall(), monotonic=lab.monotonic(), clock_trusted=True)
+
+    def receive(src, dst, frame):
+        target = b"\xff"*6 if frame.kind == 1 else links[dst]
+        return cores[dst].receive(ethernet(target, links[src], frame.encode()), **clock())
+
+    def handshake(src, dst, label):
+        first, second = setup.nodes[src], setup.nodes[dst]
+        nonce = h(f"{label}:{src}:{dst}")
+        hello = build.hello(profile, src, first.epoch, nonce, cp, first.roles, links[src], keys[src])
+        cores[src].sent_hello(hello, **clock())
+        receive(src, dst, hello)
+        transcript = (uint(src, 32) + uint(dst, 32) + uint(first.epoch, 8) + uint(second.epoch, 8)
+                      + nonce + h(f"reply:{label}:{src}:{dst}") + links[src] + links[dst] + cp.encode()
+                      + bytes((first.roles, second.roles, 0, 0)) + uint(lab.wall()+200, 8))
+        challenge = build.handshake(profile, 2, transcript, keys[dst])
+        cores[dst].sent_challenge(challenge, **clock())
+        receive(dst, src, challenge)
+        confirm = build.handshake(profile, 3, transcript, keys[src])
+        cores[src].sent_confirm(confirm, **clock())
+        receive(src, dst, confirm)
+        return confirm.fields["session"]
+
+    def forward(frame, session):
+        src, relay, dst = frame.fields["path"]
+        case.assertEqual(relay, r)
+        decision = receive(src, r, frame)
+        case.assertEqual((decision.action, decision.plaintext), ("FORWARD", None))
+        onward = build.rewrap(decision.frame, session, 1, 1, keys[r])
+        case.assertEqual(onward.fields["immutable"], frame.fields["immutable"])
+        return receive(r, dst, onward)
+
+    def outbound(label, left, sequence):
+        payload, message = label.encode(), h("message " + label)
+        return cores[a].prepare_data(plaintext=payload, path=(a, r, b), edges=((ar, 1), (rb, 1)),
+            connection=ab, session=left, sequence=sequence, message=message, packet_id=h("data " + label),
+            key=keys[a], expires=lab.wall()+60, **clock())
+
+    def request(label):
+        left, right = handshake(a, r, label), handshake(r, b, label)
+        payload, message = label.encode(), h("message " + label)
+        data = outbound(label, left, 1)
+        delivered = forward(data, right)
+        case.assertEqual((delivered.disposition, delivered.plaintext), ("NEW", payload))
+        digest = delivered.frame.fields["request_hash"]
+        plain = build.receipt_plaintext(a, message, digest, 1)
+        receipt = build.packet(profile, 6, cp, setup.nodes[b], setup.nodes[a], setup.connections[ba],
+            message, h("receipt " + label), plain, (b, r, a), ((br, 1), (ra, 1)),
+            right, 1, 0, keys[b], keys[b], X25519PublicKey.from_public_bytes(setup.nodes[a].encryption_key),
+            issued=lab.wall(), expires=lab.wall()+60, request_hash=digest)
+        return receipt, left
+
+    def wait(index):
+        # Consume every publication before the next busy probe. Prepare
+        # the pending frame one second before the next ready response.
+        at = (case.chain.points[index].timestamp-case.chain.points[1].timestamp)*SECOND
+        lab.chain.syncing = {"busy": True}
+        for tick in range(lab.tick+5*SECOND, at, 5*SECOND):
+            lab.tick = tick
+            case.assertEqual(lab.sender.poll(clock_trusted=True), cp)
+            case.assertEqual([lab.read(p) for p in lab.ports.values()], ["ACCEPT"]*3)
+        lab.chain.syncing = False
+        lab.tick = at-SECOND
+
+    first, left = request("control")
+    case.assertEqual(forward(first, left).disposition, "RECEIPT")
+    wait(2)
+    held, _ = request("before withdrawal")
+    changed = case.accepted(2)
+    case.assertLess(lab.wall(), held.fields["expires"])
+    case.assertEqual(cores[r].state(**clock()).view.latest, changed)
+    with case.assertRaisesRegex(Reject, "POLICY_DENIED"):
+        receive(b, r, held)
+    case.assertEqual(cores[r].journal.saved_checkpoint(), changed.checkpoint)
+    if not complete:
+        return
+
+    # Reverse permission has gone. A forward transfer still works until
+    # the separate R-B withdrawal. Use the same session for both frames.
+    cp = changed.checkpoint
+    wait(3)
+    left, right = handshake(a, r, "edge"), handshake(r, b, "edge")
+    control = forward(outbound("forward control", left, 1), right)
+    case.assertEqual((control.disposition, control.plaintext), ("NEW", b"forward control"))
+    pending = outbound("before edge change", left, 2)
+    case.assertEqual(pending.fields["checkpoint"], cp)
+    changed = case.accepted(3)
+    case.assertLess(lab.wall(), pending.fields["expires"])
+    case.assertEqual(cores[r].state(**clock()).view.latest, changed)
+    with case.assertRaisesRegex(Reject, "POLICY_DENIED"):
+        receive(a, r, pending)
+
+    # A-R is still a valid neighbor pair. Check rotation using only HELLO,
+    # independent of the previously disabled R-B hop and B-A connection.
+    cp = changed.checkpoint
+    wait(4)
+    handshake(a, r, "before rotation")
+    node = changed.nodes[a]
+    pending = build.hello(profile, a, node.epoch, h("old hello"), cp, node.roles, links[a], keys[a])
+    cores[a].sent_hello(pending, **clock())
+    rotated = case.accepted(4)
+    case.assertEqual(cores[r].state(**clock()).view.latest, rotated)
+    with case.assertRaisesRegex(Reject, "KEY_REVOKED"):
+        receive(a, r, pending)
+    case.assertEqual(cores[r].journal.saved_checkpoint(), rotated.checkpoint)
+
+    # A valid HELLO with the replacement key only starts a challenge.
+    # It cannot restore either the old neighbor permissions or the route.
+    lab.tick += SECOND
+    node = rotated.nodes[a]
+    fresh = build.hello(profile, a, node.epoch, h("new hello"), rotated.checkpoint,
+                        node.roles, links[a], signing(101))
+    cores[a].sent_hello(fresh, **clock())
+    case.assertEqual(receive(a, r, fresh).action, "PENDING_CHALLENGE")
