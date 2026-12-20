@@ -1,4 +1,5 @@
 """Verify the public pre-submission copy and its offline reading paths."""
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
@@ -62,9 +63,20 @@ class ArchitectureDraft(unittest.TestCase):
             self.assertNotIn("<style", text)
             self.assertNotIn("mailto:", text)
             self.assertIn("<svg", text)
+            vectors = "draft-shkittin-ipvx-bootstrap-00-vectors.json"
+            allowed = names
+            if name.startswith("draft-shkittin-ipvx-bootstrap-"):
+                allowed = names | {vectors}
+                self.assertIn(vectors, doc.links)
+                self.assertGreaterEqual(text.count(f'href="{vectors}"'), 2)
             for link in doc.links:
                 if link.startswith("draft-shkittin-"):
-                    self.assertIn(link.split("#")[0], names)
+                    self.assertIn(link.split("#")[0], allowed)
+
+    def test_published_bootstrap_vectors(self):
+        path = ROOT / "rfc" / "draft-shkittin-ipvx-bootstrap-00-vectors.json"
+        self.assertEqual(sha256(path.read_bytes()).hexdigest(),
+                         "648f6b9d0dc7efe20a7ff55b373116d00b2b251b2061f9f7decb1c8e4b0fb34d")
 
     def test_public_paths_in_all_editions(self):
         for suffix in ("", ".en", ".de", ".es"):
