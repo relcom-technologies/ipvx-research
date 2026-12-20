@@ -1,0 +1,45 @@
+{
+  "id": "NET-001-L/two-source-bundle/1",
+  "status": "proposal",
+  "scope": "one separately approved read-only BCP diagnostic",
+  "reg_protocol_sha256": "25e2a2a7a6af4d9111aa37fd111433ab32c5b23bdc7cd11008dc02b3f1f2a5b1",
+  "sources": [
+    "https://lodestar-sepolia.chainsafe.io/eth/v1/beacon/headers/finalized",
+    "https://checkpoint-sync.sepolia.ethpandaops.io/eth/v1/beacon/states/finalized/finality_checkpoints"
+  ],
+  "first": "canonical finalized non-optimistic header, recompute SSZ root",
+  "second": "data only, three complete checkpoint pairs, no envelope flags asserted",
+  "agreement": "same root, exact slot == 32 * finalized.epoch, nonzero, different from REG-001-LC, age 0..1209600 s",
+  "order": [
+    "finalized",
+    "previous_justified",
+    "current_justified"
+  ],
+  "consensus": "Helios 0.12.0, unchanged REG-001-LC client and sources",
+  "fallback": false,
+  "retries": 0,
+  "transactions": 0,
+  "source_review": [
+    {
+      "repository": "ethpandaops/checkpointz",
+      "tag": "v0.32.0",
+      "revision": "23edd3c151c1e468f289fc6c1d58d1fb65c77d52",
+      "sha256": {
+        "pkg/api/handler.go": "1ea774e428cc66f1ac08dff7358d3b36494a76b4ce2b5145e37667dd1ae2568b",
+        "pkg/api/response.go": "21c2f38e46cb9f783265e57cc65924a304713e00a271a41a5b5668100c7c70a3",
+        "pkg/beacon/default.go": "54ecad775a076952981c339fb99c3e1656f1b85341fa2e54d5c3f5152264b362",
+        "pkg/beacon/download.go": "38c4a7affc3dd46e0beda737369e22f5f0b3a114a6d213440b29718c8586114d",
+        "pkg/service/eth/eth.go": "77470b9a86436991009b7f6bb47202b4d4220317d5a1795ea7f0c040ff9e6f73"
+      }
+    },
+    {
+      "repository": "ethpandaops/go-eth2-client",
+      "tag": "v0.1.6",
+      "revision": "745c3f52d19ef02121501270cc331aced5c59234",
+      "sha256": {
+        "api/v1/finality.go": "a9bf9129670573deecec48b550ec73f55cbbc7a2749e03a3e67ba32f4e145eb0",
+        "spec/phase0/checkpoint.go": "f180ec5cdf8e5ab2acd3502e57385c38e151badf0812796d51edab099aefb53b"
+      }
+    }
+  ]
+}

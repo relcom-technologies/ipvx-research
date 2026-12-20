@@ -7,7 +7,7 @@ import re
 
 from adapters.bcp02.codec import beacon_header
 from bcp.wire import Reject
-from preflight import checkpoint
+from preflight import bundle_contract, checkpoint
 
 
 GENESIS = 1655733600
@@ -16,7 +16,7 @@ REASONS = frozenset({
     "invalid_format", "root_mismatch", "slot_epoch_mismatch", "repeated_root",
     "zero_checkpoint", "header_not_finalized", "point_not_finalized",
     "header_optimistic", "point_optimistic", "header_not_canonical",
-    "future_checkpoint", "stale_checkpoint", "header_root_mismatch",
+    "future_checkpoint", "stale_checkpoint", "header_root_mismatch", "invalid_bundle",
 })
 RELATIONS = frozenset({"point_behind", "point_ahead", "same_boundary"})
 
@@ -26,7 +26,16 @@ def _reject(reason):
 
 
 def assess(head, point, previous, utc):
-    """Return one sanitized event from two decoded responses, with no I/O."""
+    """Default contract. Both sources must explicitly supply status flags."""
+    return _assess(head, point, previous, utc, bundle=False)
+
+
+def assess_bundle(head, point, previous, utc):
+    """Separate proposal. The second service supplies a bundle, not flags."""
+    return _assess(head, point, previous, utc, bundle=True)
+
+
+def _assess(head, point, previous, utc, *, bundle):
     event = checkpoint.check(head, point, previous)
     if event["stage"] != "checkpoint_agreement":
         # The comparison gate validates both integer representations first.
@@ -39,13 +48,13 @@ def assess(head, point, previous, utc):
 
     if event["root"] == "0x" + "00"*32 or event["epoch"] == 0:
         return _reject("zero_checkpoint")
-    flags = (
-        (head.get("finalized"), True, "header_not_finalized"),
-        (point.get("finalized"), True, "point_not_finalized"),
-        (head.get("execution_optimistic"), False, "header_optimistic"),
-        (point.get("execution_optimistic"), False, "point_optimistic"),
-        (head["data"].get("canonical"), True, "header_not_canonical"),
-    )
+    flags = [(head.get("finalized"), True, "header_not_finalized")]
+    if not bundle:
+        flags.append((point.get("finalized"), True, "point_not_finalized"))
+    flags.append((head.get("execution_optimistic"), False, "header_optimistic"))
+    if not bundle:
+        flags.append((point.get("execution_optimistic"), False, "point_optimistic"))
+    flags.append((head["data"].get("canonical"), True, "header_not_canonical"))
     for value, expected, reason in flags:
         if type(value) is not bool:
             return _reject("invalid_format")
@@ -59,6 +68,9 @@ def assess(head, point, previous, utc):
         return _reject("future_checkpoint")
     if age > MAX_AGE:
         return _reject("stale_checkpoint")
+
+    if bundle and not bundle_contract.complete(point, (utc-GENESIS)//(12*32)):
+        return _reject("invalid_bundle")
 
     # Validate the wire shape first. The shared SSZ verifier reports the same
     # code for a malformed header and for a different computed root.

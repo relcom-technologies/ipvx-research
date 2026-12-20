@@ -135,7 +135,15 @@ def summarize(rows):
     # Keep it separate from successes. A truncated file is never a failure report.
     failed = None
     if stopped:
-        check(0 <= end["utc"]-utc <= 31, "stop time")
+        # A ready probe is timestamped before its 3 s exchange. The first
+        # opening also spends up to 2 x 3 s on bootstrap before the shared
+        # 30 s adapter clock. Retain the existing whole-second UTC margin.
+        limit = 31
+        if pending is not None:
+            limit += 3 if previous_read is not None else 9
+        # Even a late read must start before 2100 s. Keep the same absolute
+        # horizon as cutoff (2100 + 30 s in flight + 5 s clock tolerance).
+        check(0 <= end["utc"]-utc <= limit and end["utc"]-start["utc"] <= 2135, "stop time")
         if failed_probe is None:
             check(pending is not None, "missing failed opening")
             if windows:

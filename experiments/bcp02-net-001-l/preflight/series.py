@@ -20,7 +20,7 @@ sys.path[:0] = [str(HERE.parents[1]), str(HERE)]
 from bcp.wire import Reject
 import cadence
 import observe
-from preflight import beacon, fetch, launch
+from preflight import beacon, bundle_contract, fetch, launch
 
 
 class Stop(Exception):
@@ -88,7 +88,7 @@ def encode(event):
 
 
 def run(binary, *, clock_trusted, emit, diagnostic, wall=time.time, monotonic=time.monotonic,
-        sleep=time.sleep):
+        sleep=time.sleep, checkpoint_contract=None):
     """Refuse the first failed gate. Only a complete, validated record returns 0."""
     def stage(name, **details):
         diagnostic(dict(stage=name, utc=int(wall()), **details))
@@ -98,8 +98,18 @@ def run(binary, *, clock_trusted, emit, diagnostic, wall=time.time, monotonic=ti
         return 2
     tick, utc = monotonic(), wall()
     try:
-        checked = launch.check(binary)
         protocol, record = launch.references()
+        # Pick one response contract before any lookup. Never retry under a
+        # different interpretation, even for an otherwise identical root.
+        assess = beacon.assess
+        if checkpoint_contract is None:
+            stage("checkpoint_contract", contract_id="strict-two-flags", protocol_sha256=launch.REG_DIGEST)
+        else:
+            contract_id = bundle_contract.verify(checkpoint_contract, protocol)
+            assess = beacon.assess_bundle
+            stage("checkpoint_contract", contract_id=contract_id, protocol_sha256=launch.REG_DIGEST,
+                  contract_sha256=checkpoint_contract)
+        checked = launch.check(binary)
         digest = record["helios_binary_sha256"]
         if checked["binary_sha256"] != digest:
             raise Stop("binary_changed")
@@ -116,7 +126,7 @@ def run(binary, *, clock_trusted, emit, diagnostic, wall=time.time, monotonic=ti
         now = wall()
         if abs(now-utc-(monotonic()-tick)) > 5:
             raise Stop("clock_untrusted")
-        candidate = beacon.assess(*values, record["checkpoint"], int(now))
+        candidate = assess(*values, record["checkpoint"], int(now))
         diagnostic(dict(candidate, utc=int(now)))
         if candidate["stage"] != "checkpoint_agreement":
             return 2
@@ -176,11 +186,14 @@ def main():
                         help="operator attests to a separate, unused BCP diagnostic permit")
     parser.add_argument("--clock-synchronized", required=True, action="store_true")
     parser.add_argument("--helios-binary", type=Path, required=True)
+    parser.add_argument("--checkpoint-contract-sha256",
+                        help="only for a permit explicitly naming the proposed bundle contract")
     args = parser.parse_args()
     if sys.platform != "linux" or not sys.flags.isolated:
         print(encode(dict(stage="series_stopped", reason="service_environment")), file=sys.stderr)
         return 2
     return run(args.helios_binary, clock_trusted=args.clock_synchronized,
+               checkpoint_contract=args.checkpoint_contract_sha256,
                emit=lambda row: print(encode(row), flush=True),
                diagnostic=lambda row: print(encode(row), file=sys.stderr, flush=True))
 

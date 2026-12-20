@@ -1,0 +1,261 @@
+{
+  "scope": "Offline synthetic A/R/B, local signed pipes and in-memory BCP frames. No live NET-001-L.",
+  "timing": "Only the probe schedule and deployment elapsed times are archived (ms). The first elapsed time includes bootstrap. Replay assigns those totals to the outer probe, with zero synthetic processing cost elsewhere. Additional costs and all boundary offsets are simulated. Fourth duration unknown.",
+  "trace_sha256": "dc3ac01124fb5ffc12721edac3904ba153d018de19ac5411c16d887d04d63b94",
+  "source_sha256": {
+    "publication_budget.py": "810a7df77108f7f4ec8c5098ddcd11bc295de010e862c2418d5d1a068009ac63",
+    "reader.py": "2973c0574d93ea4c05ff535f3b7846e572e03a96579f59f7304f33decb11914e",
+    "snapshots.py": "2b8a564be55bc477a43197a1352c2605dded7c67a4dd0b4577d7afcb5f937b68",
+    "state_pipe.py": "284ef4a3b309ba04033efd2e7caebe7daed739dac98c6d0f4cc45ceec1a81401",
+    "cadence.py": "d2215d16ee5498bb9fcf594346155e303b32c357692147f4f50cc78fe0133da8",
+    "freshness.py": "8ad7f871f070f3a71fe33b9f97c74234730617481b233fb7bcc92c50c877419a",
+    "preflight/result.json": "b48e631cad26c3ec555eaf9bdf90b39e67c0b246c9391bea02059d4c579c259f",
+    "window_delivery.py": "e6c038c610e70f3b03ea0edcd7678e9a65aeb21af02ad75712b564b919634918",
+    "../../lightclient/bcp02/light.py": "b9660aade73c8483d54902a9f922d3d36f34f3e55830395d01a8e1a1bdd8a7ad",
+    "../../lightclient/bcp02/tests/test_light.py": "287ceca57915bf21411c2f8ba4af2a42512178f2a1b4a2f207606b2358953882",
+    "../../adapters/bcp02/reader.py": "fe53a873df1ac6b98439b65954c3c061cc51febf674bbabfaf1a7a126b7942ae",
+    "../../adapters/bcp02/tests/fixtures.py": "ac41dd250df4f9f9ffe8433fc7550366d84caab6f9835eed31f2612c0122072c",
+    "../../adapters/bcp02/tests/contract-reads.json": "49de434abc07888863c62b61327e554b6477fe768f226a9b6316c023309b635d",
+    "../../integration/bcp02/runtime.py": "c1b12d7b75e1ce19175a03ac5c5c0bba2c3ae17d1bf048eddc678df62cfb08a6",
+    "../../integration/bcp02/tests/cycle_fixture.py": "ef157442e546ee6a10004ccaa0a98e904089ca5be81da80bc0fd423f2523b1b9",
+    "../../integration/bcp02/tests/contract-reads.json": "060bc9ec3d6b35950dcb12872509ba6fc0e57427b8eb36777335a31636a13080",
+    "../../bcp/core.py": "a530db78856f784e8e975a5b2b1c9f69d7f4cb1b9e7925af09d0e63a9e4b7317"
+  },
+  "replay": {
+    "probes": 234,
+    "before_first_ready": 2,
+    "publications": 231,
+    "accepted_by_each": 231,
+    "windows": [
+      {
+        "window": 1,
+        "first_ready_ms": 10000,
+        "observed_elapsed_ms": 532,
+        "age_s": 798,
+        "next_probe_ms": 15000,
+        "until_next_probe_ms": 4468,
+        "until_lease_limit_ms": 5468,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "window": 2,
+        "first_ready_ms": 395013,
+        "observed_elapsed_ms": 546,
+        "age_s": 799,
+        "next_probe_ms": 400013,
+        "until_next_probe_ms": 4454,
+        "until_lease_limit_ms": 5454,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "window": 3,
+        "first_ready_ms": 780025,
+        "observed_elapsed_ms": 183,
+        "age_s": 800,
+        "next_probe_ms": 785025,
+        "until_next_probe_ms": 4817,
+        "until_lease_limit_ms": 5817,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      }
+    ],
+    "fourth": {
+      "first_ready_ms": 1165036,
+      "elapsed_ms": null,
+      "publisher": "STATE_UNAVAILABLE",
+      "cores": {
+        "A": "STATE_UNAVAILABLE",
+        "R": "STATE_UNAVAILABLE",
+        "B": "STATE_UNAVAILABLE"
+      },
+      "prepare_data": "STATE_UNAVAILABLE"
+    }
+  },
+  "boundary_offsets_ns": [
+    -1,
+    0,
+    1
+  ],
+  "boundaries": [
+    {
+      "window": 1,
+      "delayed_next_poll": {
+        "extra_to_next_probe": [
+          "ACCEPT",
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "extra_to_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ],
+        "use_at_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ]
+      },
+      "on_schedule": {
+        "before_A": "ACCEPT",
+        "during": {
+          "A": "STATE_UNAVAILABLE",
+          "R": "STATE_UNAVAILABLE",
+          "B": "STATE_UNAVAILABLE"
+        },
+        "after_new_marker": {
+          "A": "ACCEPT",
+          "R": "ACCEPT",
+          "B": "ACCEPT"
+        }
+      }
+    },
+    {
+      "window": 2,
+      "delayed_next_poll": {
+        "extra_to_next_probe": [
+          "ACCEPT",
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "extra_to_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ],
+        "use_at_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ]
+      },
+      "on_schedule": {
+        "before_A": "ACCEPT",
+        "during": {
+          "A": "STATE_UNAVAILABLE",
+          "R": "STATE_UNAVAILABLE",
+          "B": "STATE_UNAVAILABLE"
+        },
+        "after_new_marker": {
+          "A": "ACCEPT",
+          "R": "ACCEPT",
+          "B": "ACCEPT"
+        }
+      }
+    },
+    {
+      "window": 3,
+      "delayed_next_poll": {
+        "extra_to_next_probe": [
+          "ACCEPT",
+          "ACCEPT",
+          "ACCEPT"
+        ],
+        "extra_to_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ],
+        "use_at_lease": [
+          "ACCEPT",
+          "ACCEPT",
+          "STATE_UNAVAILABLE"
+        ]
+      },
+      "on_schedule": {
+        "before_A": "ACCEPT",
+        "during": {
+          "A": "STATE_UNAVAILABLE",
+          "R": "STATE_UNAVAILABLE",
+          "B": "STATE_UNAVAILABLE"
+        },
+        "after_new_marker": {
+          "A": "ACCEPT",
+          "R": "ACCEPT",
+          "B": "ACCEPT"
+        }
+      }
+    }
+  ],
+  "idle_relay": [
+    {
+      "probe_ms": 10000,
+      "states": {
+        "A": "ACCEPT",
+        "R": "ACCEPT",
+        "B": "ACCEPT"
+      },
+      "relay_sequence": 1
+    },
+    {
+      "probe_ms": 15000,
+      "states": {
+        "A": "ACCEPT",
+        "R": null,
+        "B": "ACCEPT"
+      },
+      "relay_sequence": 1
+    },
+    {
+      "probe_ms": 20001,
+      "states": {
+        "A": "ACCEPT",
+        "R": null,
+        "B": "ACCEPT"
+      },
+      "relay_sequence": 1
+    },
+    {
+      "probe_ms": 25001,
+      "states": {
+        "A": "ACCEPT",
+        "R": "TIME_UNTRUSTED",
+        "B": "ACCEPT"
+      },
+      "relay_sequence": 1
+    },
+    {
+      "probe_ms": 30001,
+      "states": {
+        "A": "ACCEPT",
+        "R": "TIME_UNTRUSTED",
+        "B": "ACCEPT"
+      },
+      "relay_sequence": 1
+    }
+  ],
+  "continuous_ready_unchanged_head": [
+    {
+      "at_s": 0,
+      "requests": 32,
+      "batches": 13,
+      "age_s": 800
+    },
+    {
+      "at_s": 300,
+      "requests": 31,
+      "batches": 12,
+      "age_s": 1100
+    }
+  ]
+}
