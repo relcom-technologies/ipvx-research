@@ -5254,5 +5254,11 @@
   "868ce50cdf6262d0": "data/reader-exercise/publication-input.txt.gz",
   "0b0255d51f65b95b": "data/reader-exercise/publication-result.json",
   "78a533402946e07e": "data/reader-exercise/publication-expected.txt",
-  "95b9dda98c86aae0": "Ambas implementaciones proceden del mismo proyecto. Quedan pendientes las pruebas de terceros y el ensayo con el registro activo."
+  "95b9dda98c86aae0": "Ambas implementaciones proceden del mismo proyecto. Quedan pendientes las pruebas de terceros y el ensayo con el registro activo.",
+  "04103d3b49c65c80": "344 eventos hasta HX-0344 con autores, motivos, comprobaciones y límites.",
+  "ce9477524ddbc148": "605,6 KiB · 12 archivos",
+  "2b9506da9672420d": "HX-0344 · Primera lectura y recuperación tras N08",
+  "99caf092a55836e4": "Tras tres cambios simulados del registro probamos los dos resultados de la lectura obligatoria. Ante un fallo, tres lectores devolvieron STATE_UNAVAILABLE a los 1800 s de edad de la instantánea y STATE_STALE a los 1801 s. Si la lectura tenía éxito, se guardaba ese primer resultado y se detenía la prueba.",
+  "8ed85b36faf017da": "En el caso archivado con caché, la ausencia de descartes adicionales ocultaba el resultado de la lectura. Ahora se guarda el primer resultado antes de comprobar los descartes y se registra la primera observación de recuperación incluso tras la parada. Se conserva la causa original.",
+  "2f836260f4ea8ca8": "En la prueba combinada se simularon el tiempo, los contadores de red y la recuperación. El archivo corresponde a un ensayo local anterior en Linux. Queda pendiente la prueba con el registro activo."
 }

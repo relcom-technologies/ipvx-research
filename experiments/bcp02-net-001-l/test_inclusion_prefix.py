@@ -210,6 +210,58 @@ class PrefixPublication(unittest.TestCase):
             self.slot.reserve(self.lab.wall(), stage="N07a", transaction=b"x"*32, gas=50,
                               fee_per_gas=int(self.data["fee"]))
 
+    def start_outage(self):
+        exercise(self, complete=True)
+        lab = self.lab
+        self.assertEqual(self.proved, [21, 22, 23, 24])
+        self.assertEqual([lab.read(port) for port in lab.ports.values()], ["ACCEPT"]*3)
+        self.baseline_rules = sha256(b"local test policy").digest()
+        self.delivery.timeline.barrier(self.milliseconds(), last_checkpoint=lab.head,
+                                       utc=lab.wall(), rules_before=self.baseline_rules,
+                                       reader_ready=True)
+        return lab, self.delivery.timeline
+
+    def test_one_required_read_after_three_changes_can_still_succeed(self):
+        lab, timeline = self.start_outage()
+        before = self.path.read_bytes()
+        with patch.object(lab.sender, "poll", wraps=lab.sender.poll) as poll:
+            self.assertEqual(poll(clock_trusted=True, barrier=True), lab.head)
+            self.assertEqual([lab.read(p) for p in lab.ports.values()], ["ACCEPT"]*3)
+            with self.assertRaisesRegex(TimelineError, "first outage read returned data"):
+                timeline.outage_result(self.milliseconds(), utc=lab.wall(), reason="AVAILABLE",
+                                       forced_reads=poll.call_count, blocked_packets=0,
+                                       emitted_frames=0, replacement_ids=0)
+        timeline.restored(self.milliseconds(), rules_after=self.baseline_rules,
+                          execution_reachable=True, consensus_reachable=True)
+        self.assertTrue(timeline.recovery.verified)
+        self.assertEqual(timeline.first_outage_read.blocked_packets, 0)
+        self.assertNotEqual(timeline.phase, "finished")
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_one_failed_required_read_then_expiry_on_all_three_ports(self):
+        lab, timeline = self.start_outage()
+        before = self.path.read_bytes()
+        with patch.object(lab.registry, "exchange", side_effect=Reject("STATE_UNAVAILABLE")) as source:
+            with self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
+                lab.sender.poll(clock_trusted=True, barrier=True)
+            self.assertEqual(source.call_count, 1)
+            for age, expected in ((None, "STATE_UNAVAILABLE"), (1800, "STATE_UNAVAILABLE"),
+                                  (1801, "STATE_STALE")):
+                if age is not None:
+                    lab.tick = (lab.head.timestamp + age - lab.epoch) * SECOND
+                self.assertEqual([lab.read(p) for p in lab.ports.values()], [expected]*3)
+                if age != 1800:
+                    # Explicit synthetic observation. The fixture has no network or firewall.
+                    timeline.outage_result(self.milliseconds(), utc=lab.wall(), reason=expected,
+                                           forced_reads=1, blocked_packets=1,
+                                           emitted_frames=0, replacement_ids=0)
+            self.assertEqual(source.call_count, 1)
+        timeline.restored(self.milliseconds(), rules_after=self.baseline_rules,
+                          execution_reachable=True, consensus_reachable=True)
+        self.assertTrue(timeline.recovery.verified)
+        self.assertEqual(timeline.phase, "finished")
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_refusal_one_ms_late_never_opens_next_transaction(self):
         with self.assertRaisesRegex(TimelineError, "first rejection deadline"):
             exercise(self, complete=True, delays_ms=(20_001, 750, 1250))

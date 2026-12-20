@@ -1,4 +1,5 @@
 from dataclasses import replace
+from hashlib import sha256
 import json
 from pathlib import Path
 import unittest
@@ -100,6 +101,52 @@ class TimeTests(unittest.TestCase):
                 self.restore(**bad)
             with self.assertRaises(TimelineError):
                 self.restore()
+
+    def test_cached_first_read_and_recovery_from_archived_rehearsal(self):
+        # The response, per-peer counters and cleanup come from the local Linux
+        # fixture. The UTC, checkpoint and monotonic origin below are test inputs.
+        case = next(row for row in json.loads(
+            (Path(__file__).parent / "n08/result.json").read_bytes()
+        )["cases"] if row["case"] == "cached")
+        baseline = sha256(b"[]").digest()
+        self.outage(rules_before=baseline)
+        drops = sum(case["packets_dropped_after_read"]) - sum(case["packets_dropped_before_read"])
+        with self.assertRaisesRegex(TimelineError, "first outage read"):
+            self.result(0, case["first"], forced_reads=case["forced_code_batches"], blocked_packets=drops)
+        self.assertEqual(self.run.first_outage_read.reason, "AVAILABLE")
+        self.assertEqual(self.run.first_outage_read.blocked_packets, 0)
+        failure = self.run.failure
+        recovery = self.run.restored(
+            3_090_000 + case["barrier_and_cleanup_ms"],
+            rules_after=sha256(json.dumps(case["rules_after"]).encode()).digest(),
+            execution_reachable=case["peers_after"][0], consensus_reachable=case["peers_after"][1])
+        self.assertTrue(recovery.verified)
+        with self.assertRaises(TimelineError):
+            self.result(1, "STATE_UNAVAILABLE")
+        self.assertEqual(self.run.first_outage_read.reason, "AVAILABLE")
+        self.assertEqual(self.run.failure, failure)
+        self.assertNotEqual(self.run.phase, "finished")
+
+    def test_recovery_failure_preserves_both_observations(self):
+        self.outage()
+        with self.assertRaises(TimelineError):
+            self.result(1, "AVAILABLE")
+        failure = self.run.failure
+        with self.assertRaisesRegex(TimelineError, "upstream"):
+            self.restore(consensus_reachable=False)
+        self.assertFalse(self.run.recovery.verified)
+        self.assertEqual(self.run.failure, failure)
+        with self.assertRaisesRegex(TimelineError, "already recorded"):
+            self.restore()
+        self.assertFalse(self.run.recovery.consensus_reachable)
+
+    def test_early_recovery_cannot_complete_outage(self):
+        self.outage()
+        with self.assertRaises(TimelineError):
+            self.restore()
+        self.assertTrue(self.run.recovery.verified)
+        self.assertIsNone(self.run.first_outage_read)
+        self.assertNotEqual(self.run.phase, "finished")
 
     def test_timeouts_are_latched_without_an_event(self):
         self.run.submitted(5000, "N07b", b"v"*32)

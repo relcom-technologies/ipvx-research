@@ -31,6 +31,28 @@ class Measurement:
         return self.rejected - self.submitted
 
 
+@dataclass(frozen=True)
+class OutageRead:
+    at_ms: int
+    utc: int
+    reason: str
+    blocked_packets: int
+
+
+@dataclass(frozen=True)
+class Recovery:
+    at_ms: int
+    rules_before: bytes
+    rules_after: bytes | None
+    execution_reachable: bool | None
+    consensus_reachable: bool | None
+
+    @property
+    def verified(self):
+        return (self.rules_after == self.rules_before and self.execution_reachable is True
+                and self.consensus_reachable is True)
+
+
 # The reverse receipt must be tested before losing the R-B adjacency.
 CHANGES = {
     "N07b": (6, "POLICY_DENIED"),
@@ -53,12 +75,16 @@ class Timeline:
         self.phase = "baseline"
         self.measurements = []
         self.failure = None
+        self.first_outage_read = None
+        self.recovery = None
+        self._rules_before = None
         self._times = {}
         self._case_start = self._wait_start = None
 
     def _ensure(self, valid, reason):
         if not valid:
-            self.failure = reason
+            if self.failure is None:
+                self.failure = reason
             raise TimelineError(reason)
 
     def advance(self, now):
@@ -186,7 +212,14 @@ class Timeline:
         self._ensure(all(type(v) is int and v == 0 for v in (emitted_frames, replacement_ids)),
                      "outage traffic")
         self._ensure(type(forced_reads) is int and forced_reads == 1, "required read count")
-        self._ensure(type(blocked_packets) is int and blocked_packets > 0, "no attributed drops")
+        self._ensure(type(blocked_packets) is int and blocked_packets >= 0, "invalid drop count")
+        if self.phase == "unavailable":
+            self._ensure(type(reason) is str, "invalid first outage read")
+            self.first_outage_read = OutageRead(now, utc, reason, blocked_packets)
+            # A cache hit can make no upstream request. Preserve that first
+            # result before interpreting the drop counters or ending the case.
+            self._ensure(reason != "AVAILABLE", "first outage read returned data")
+        self._ensure(blocked_packets > 0, "no attributed drops")
         age = utc - self._header_time
         if self.phase == "unavailable":
             self._ensure(reason == "STATE_UNAVAILABLE" and -5 <= age <= 1800, "first outage read")
@@ -199,10 +232,23 @@ class Timeline:
             self.phase = "restore"
 
     def restored(self, now, *, rules_after, execution_reachable, consensus_reachable):
-        """Record independent cleanup evidence. This never initiates a read or a retry."""
-        self._expect(now, "restore")
-        self._ensure(type(rules_after) is bytes and rules_after == self._rules_before,
-                     "firewall differs from baseline")
-        self._ensure(execution_reachable is True and consensus_reachable is True,
-                     "incomplete upstream recovery")
-        self.phase = "finished"
+        """Record the first cleanup observation even if the run has stopped.
+
+        A verified recovery after a failed read does not complete the run.
+        Invalid or missing observations are represented by None.
+        """
+        if self.recovery is not None:
+            raise TimelineError("recovery already recorded")
+        self._ensure(self._rules_before is not None, "missing outage baseline")
+        self._ensure(type(now) is int and now >= self.last, "non-monotonic recovery clock")
+        recovery = Recovery(now, self._rules_before,
+                            rules_after if type(rules_after) is bytes and len(rules_after) == 32 else None,
+                            execution_reachable if type(execution_reachable) is bool else None,
+                            consensus_reachable if type(consensus_reachable) is bool else None)
+        self.recovery = recovery
+        self._ensure(recovery.rules_after == self._rules_before, "firewall differs from baseline")
+        self._ensure(recovery.verified, "incomplete upstream recovery")
+        if self.failure is None:
+            self._expect(now, "restore")
+            self.phase = "finished"
+        return recovery

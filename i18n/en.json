@@ -5254,5 +5254,11 @@
   "868ce50cdf6262d0": "data/reader-exercise/publication-input.txt.gz",
   "0b0255d51f65b95b": "data/reader-exercise/publication-result.json",
   "78a533402946e07e": "data/reader-exercise/publication-expected.txt",
-  "95b9dda98c86aae0": "Both implementations were prepared within one project. Third-party testing and the live registry trial remain open."
+  "95b9dda98c86aae0": "Both implementations were prepared within one project. Third-party testing and the live registry trial remain open.",
+  "04103d3b49c65c80": "344 events through HX-0344 with authors, rationale, checks and limits.",
+  "ce9477524ddbc148": "605.6 KiB · 12 files",
+  "2b9506da9672420d": "HX-0344 · First read and recovery after N08",
+  "99caf092a55836e4": "After three simulated registry changes we tested both outcomes of the required read. On failure, three readers returned STATE_UNAVAILABLE at a snapshot age of 1800 s and STATE_STALE at 1801 s. On success, the first read was recorded and the run stopped.",
+  "8ed85b36faf017da": "In the archived cached case, zero additional drops masked the read result. The first outcome is now retained before checking drops, and the first recovery observation is recorded even after a stop. The original stop reason is preserved.",
+  "2f836260f4ea8ca8": "Time, network counters and recovery in the combined test were simulated. The archive is from an earlier local Linux rehearsal. The live registry trial remains open."
 }
