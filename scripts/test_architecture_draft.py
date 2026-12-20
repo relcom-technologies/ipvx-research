@@ -41,6 +41,31 @@ class ArchitectureDraft(unittest.TestCase):
         self.assertTrue(all("["+anchor+"]" in text for anchor in refs))
         self.assertFalse((ROOT / "rfc" / (NAME+".md")).exists())
 
+    def test_public_program_links_and_reading_copies(self):
+        names = {f"draft-shkittin-ipvx-{topic}-00{ext}"
+                 for topic in ("architecture", "bootstrap")
+                 for ext in (".html", "-ru.html", "-ru.pdf")}
+        for suffix in ("", ".en", ".de", ".es"):
+            page = Links(ROOT / f"rfcs{suffix}.html")
+            self.assertTrue({"internet-draft", "early-draft"} <= page.ids)
+            self.assertEqual({f"rfc/{name}" for name in names},
+                             {link for link in page.links if link.startswith("rfc/draft-shkittin-")})
+        for name in names:
+            path = ROOT / "rfc" / name
+            if name.endswith(".pdf"):
+                self.assertTrue(path.read_bytes().startswith(b"%PDF-"))
+                continue
+            doc = Links(path)
+            self.assertIn("../rfcs.html#internet-draft", doc.links)
+            self.assertIn("../assets/process.css", doc.links)
+            text = path.read_text().lower()
+            self.assertNotIn("<style", text)
+            self.assertNotIn("mailto:", text)
+            self.assertIn("<svg", text)
+            for link in doc.links:
+                if link.startswith("draft-shkittin-"):
+                    self.assertIn(link.split("#")[0], names)
+
     def test_public_paths_in_all_editions(self):
         for suffix in ("", ".en", ".de", ".es"):
             with self.subTest(edition=suffix):
