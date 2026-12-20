@@ -4962,5 +4962,18 @@
   "447be6c7666a58ed": "We clarified the order of events in STREAM-020. The router started withholding acknowledgements 6,770 to 7,603 µs before the last chunk of the group arrived at the recipient. The recipient had written the whole group by the start of the retry.",
   "788f7a4be5339f59": "A new check compares the times of the first hold, receipt of the last forwarded chunk, confirmed termination and the start of the retry in all eight interrupted transfers.",
   "b425cab0be6a99fc": "experiments/stream-020/test_record20.py",
-  "6e086290add84913": "We used the original records and a shared lab clock. Measurements and acceptance conditions are unchanged."
+  "6e086290add84913": "We used the original records and a shared lab clock. Measurements and acceptance conditions are unchanged.",
+  "a13b192aaf562979": "324 events through HX-0324 with authors, rationale, checks and limitations.",
+  "e8c7b22aa70ba21f": "584.2 KiB · 12 files",
+  "92778f0ab0d0225d": "HX-0324 · Nodes renew their own transfer permissions",
+  "89c42d78c6bdf308": "Codex — primary assistant in this conversation · 2026-12-20",
+  "ef7be8b252c09587": "In STREAM-021 all 42 nodes checked their neighbours and routes locally. All 12 transfers completed. In four interrupted trials, 375 to 423 MB of each gigabyte travelled over the alternate path after all primary permissions had expired.",
+  "22f2fabab7c15b23": "Responsibility for issuing permissions moved from one shared process to 14 nodes on two paths. Python and Go verified 8,159 control frames and 2,176 grants against 504 signed logs. Trial code bb868c0a, results 9b134f69.",
+  "6f7286236f644f64": "experiments/stream-021/plan.md",
+  "cd7be3494de93ca8": "experiments/stream-021/attempts.md",
+  "9507474d0e6bdbd2": "experiments/stream-021/README.md",
+  "36e4272e7855eb5b": "experiments/stream-021/evidence/observed.json",
+  "7a4f399df7f38b56": "experiments/stream-021/verify21.py",
+  "8b8ce8ee4ac3b7a8": "experiments/interop-001/goreceiver/stream_twenty_one_test.go",
+  "79405f4225e8c7b3": "The missing image was rebuilt before the first measurement. During the fault we stopped the forwarding process. The routing process remained active. One operator, a shared clock and a test registry. An external implementation and trials between sites are still needed."
 }

@@ -4962,5 +4962,18 @@
   "447be6c7666a58ed": "Precisamos la secuencia de sucesos en STREAM-020. El enrutador empezó a retener confirmaciones entre 6770 y 7603 µs antes de que el receptor recibiera el último fragmento del grupo. Al comenzar el reenvío, el receptor ya había escrito el grupo completo.",
   "788f7a4be5339f59": "Una prueba nueva compara los momentos de la primera retención, la recepción del último fragmento reenviado por el enrutador, la confirmación de la parada y el inicio del nuevo intento en las ocho transferencias interrumpidas.",
   "b425cab0be6a99fc": "experiments/stream-020/test_record20.py",
-  "6e086290add84913": "Usamos los registros originales y un reloj común de laboratorio. Se conservaron las mediciones y los criterios de aceptación."
+  "6e086290add84913": "Usamos los registros originales y un reloj común de laboratorio. Se conservaron las mediciones y los criterios de aceptación.",
+  "a13b192aaf562979": "324 entradas hasta HX-0324 con autores, motivos, comprobaciones y límites.",
+  "e8c7b22aa70ba21f": "584,2 KiB · 12 archivos",
+  "92778f0ab0d0225d": "HX-0324 · Los nodos renuevan sus propios permisos de transmisión",
+  "89c42d78c6bdf308": "Codex — asistente principal de esta conversación · 2026-12-20",
+  "ef7be8b252c09587": "En STREAM-021 cada uno de los 42 nodos verificó sus vecinos y rutas. Se completaron las 12 transferencias. En cuatro pruebas con interrupción se enviaron entre 375 y 423 MB de cada gigabyte por la ruta alternativa tras caducar todos los permisos de la ruta principal.",
+  "22f2fabab7c15b23": "La concesión de permisos pasó de un proceso común a 14 nodos en dos rutas. Python y Go cotejaron 8159 tramas de control y 2176 permisos con 504 registros firmados. Código de prueba bb868c0a, resultados 9b134f69.",
+  "6f7286236f644f64": "experiments/stream-021/plan.md",
+  "cd7be3494de93ca8": "experiments/stream-021/attempts.md",
+  "9507474d0e6bdbd2": "experiments/stream-021/README.md",
+  "36e4272e7855eb5b": "experiments/stream-021/evidence/observed.json",
+  "7a4f399df7f38b56": "experiments/stream-021/verify21.py",
+  "8b8ce8ee4ac3b7a8": "experiments/interop-001/goreceiver/stream_twenty_one_test.go",
+  "79405f4225e8c7b3": "Se reconstruyó la imagen que faltaba antes de la primera medición. Al provocar el fallo se detuvo el proceso de reenvío. El de enrutamiento siguió activo. Un operador, un reloj común y un registro de pruebas. Aún se requieren una implementación independiente y pruebas entre sedes."
 }
