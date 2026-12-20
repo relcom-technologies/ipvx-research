@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "a13b192aaf562979",
-      "source": "324 событий по HX-0324; авторы, основания, проверки и ограничения.",
+      "id": "a7347521161ae11b",
+      "source": "325 событий по HX-0325; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e8c7b22aa70ba21f",
-      "source": "584.2 КиБ · 12 файлов",
+      "id": "401089eb21febfb1",
+      "source": "585.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "92778f0ab0d0225d",
-      "source": "HX-0324 · Узлы сами продлевают разрешения на передачу",
+      "id": "85c491d11353d6a0",
+      "source": "HX-0325 · Передача пережила остановку обоих процессов маршрутизатора",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "ef7be8b252c09587",
-      "source": "В STREAM-021 каждый из 42 узлов сам проверял соседей и маршруты. Все 12 передач завершились. В четырёх опытах с обрывом от 375 до 423 МБ каждого гигабайта отправили по запасному пути уже после истечения всех разрешений основного пути.",
+      "id": "7eadd0ed2352dddf",
+      "source": "В STREAM-022 завершились все 12 передач. В восьми опытах остановили процессы маршрутизации и пересылки узла 7. В четырёх прерванных передачах по 1 ГБ первое подтверждение по запасному пути пришло через 0,993–1,003 с после сигнала.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,89 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "22f2fabab7c15b23",
-      "source": "Вместо общего процесса выдачу разрешений взяли на себя 14 узлов на двух путях. Python и Go сверили 8 159 служебных кадров и 2 176 выдач по 504 подписанным журналам. Код опыта bb868c0a, результаты 9b134f69.",
+      "id": "6686353d581557d7",
+      "source": "Запись на линии и журнал получателя проверяли отдельно. Python и Go сверили 8 180 служебных кадров и 2 184 разрешения. У 96 кадров нет записи о приёме. Код опыта aefe78bf, результаты 52ae0ef7.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ab01b3c8bfc74bb0",
+      "source": "experiments/stream-022/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "454b2a314dc64f75",
+      "source": "experiments/stream-022/attempts.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2a03a59073cf6dd8",
+      "source": "experiments/stream-022/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "206423f2c332728c",
+      "source": "experiments/stream-022/evidence/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0b386276a2713fd8",
+      "source": "experiments/stream-022/run22.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c6a51a774ef16bf2",
+      "source": "experiments/stream-022/verify22.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b5f9a8d16b0f7add",
+      "source": "experiments/interop-001/goreceiver/stream_twenty_two_test.go",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ea4322a1bf3016cd",
+      "source": ".github/workflows/name-001.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2d3ead12e6468fdd",
+      "source": "Восьмой архив проверили после восстановления доступа к интерпретатору. Работали на одном компьютере с тестовым реестром и заранее открытым запасным путём. Отключение питания и замену узла при передаче ещё предстоит проверить.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "92778f0ab0d0225d",
+      "source": "HX-0324 · Узлы сами продлевают разрешения на передачу",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "ef7be8b252c09587",
+      "source": "В STREAM-021 каждый из 42 узлов сам проверял соседей и маршруты. Все 12 передач завершились. В четырёх опытах с обрывом от 375 до 423 МБ каждого гигабайта отправили по запасному пути уже после истечения всех разрешений основного пути.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "22f2fabab7c15b23",
+      "source": "Вместо общего процесса выдачу разрешений взяли на себя 14 узлов на двух путях. Python и Go сверили 8 159 служебных кадров и 2 176 выдач по 504 подписанным журналам. Код опыта bb868c0a, результаты 9b134f69.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "6f7286236f644f64",
@@ -5022,29 +5097,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "ea4322a1bf3016cd",
-      "source": ".github/workflows/name-001.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "79405f4225e8c7b3",
       "source": "Недостающий образ восстановили до первого измерения. При сбое остановили процесс пересылки. Процесс маршрутизации остался включён. Один оператор, общие часы и тестовый реестр. Независимая реализация и испытания между площадками ещё нужны.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "bfffc48c5aa2fe1e",
