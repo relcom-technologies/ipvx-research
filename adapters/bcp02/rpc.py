@@ -28,6 +28,8 @@ def strict_json(raw):
 
 
 class PinnedHTTPS:
+    rpc_methods = RPC_METHODS
+
     def __init__(self, endpoint, *, ssl_context=None):
         self.endpoint=endpoint
         self.context=ssl_context or ssl.create_default_context()
@@ -79,7 +81,7 @@ class PinnedHTTPS:
         return result
 
     def batch(self, calls, timeout):
-        require(0<len(calls)<=256 and all(method in RPC_METHODS for method,_ in calls),'STATE_UNAVAILABLE')
+        require(0<len(calls)<=256 and all(method in self.rpc_methods for method,_ in calls),'STATE_UNAVAILABLE')
         items=[]
         for method,params in calls:
             self._id+=1

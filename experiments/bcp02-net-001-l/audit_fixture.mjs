@@ -13,10 +13,11 @@ import { captureReads, packetKeys } from './capture_reads.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { createAddressFromString: address, bytesToHex } = require('@ethereumjs/util');
-const { encodeRlp, keccak256, toBeHex, id, toQuantity, Wallet, ZeroHash } = require('ethers');
+const { Transaction, decodeRlp, encodeRlp, keccak256, toBeHex, id, toQuantity, Wallet, ZeroHash } = require('ethers');
 const bloom = '0x'+'00'.repeat(256);
 const fee = 25000000000004n;
-const signedFixture = process.argv[2] === '--writer';
+const witnessFixture = process.argv[2] === '--witness';
+const signedFixture = witnessFixture || process.argv[2] === '--writer';
 const snapshots = signedFixture || process.argv[2] === '--snapshots';
 assert.equal(process.argv.length, snapshots ? 3 : 2);
 const signers = signedFixture ? { W1: Wallet.createRandom(), W2: Wallet.createRandom() } : {};
@@ -65,6 +66,7 @@ while (!step.done) {
   const header = encodeRlp([parent, ZeroHash, at, root, keccak256(txLeaf), keccak256(receiptLeaf),
     bloom, '0x', toBeHex(100+n), toBeHex(30000000), '0x14', toBeHex(stamp), '0x', ZeroHash,
     '0x0000000000000000', toBeHex(fee-2n), ZeroHash, '0x', '0x', ZeroHash, ZeroHash]);
+  const parentHash = parent;
   parent = keccak256(header);
   for (const earlier of proofs) if (stage === 'setup') earlier.descendants.push(header);
   proofs.push({ header, descendants: [], index: 0, transaction: [txLeaf], current: [receiptLeaf], previous: null });
@@ -79,6 +81,20 @@ while (!step.done) {
       effectiveGasPrice: toQuantity(fee), logsBloom: bloom,
       logs: logs.map(([address, topics, data], i) => ({ ...location, address, topics, data,
         logIndex: toQuantity(i), removed: false })) } });
+  }
+  if (witnessFixture) {
+    const tx = Transaction.from(raw);
+    const { r, s, yParity } = tx.signature;
+    calls.at(-1).rpcBlock = { hash: parent, parentHash, sha3Uncles: ZeroHash,
+      miner: at, stateRoot: root, transactionsRoot: keccak256(txLeaf), receiptsRoot: keccak256(receiptLeaf),
+      logsBloom: bloom, difficulty: '0x0', number: toQuantity(100+n), gasLimit: toQuantity(30000000),
+      gasUsed: '0x14', timestamp: toQuantity(stamp), extraData: '0x', mixHash: ZeroHash,
+      nonce: '0x0000000000000000', baseFeePerGas: toQuantity(fee-2n), withdrawalsRoot: ZeroHash,
+      blobGasUsed: '0x0', excessBlobGas: '0x0', parentBeaconBlockRoot: ZeroHash, requestsHash: ZeroHash,
+      transactions: [{ blockNumber: toQuantity(100+n), blockHash: parent, transactionIndex: '0x0',
+        hash, type: '0x2', chainId: toQuantity(11155111), nonce: toQuantity(nonce), gas: '0x32',
+        maxPriorityFeePerGas: '0x3', maxFeePerGas: toQuantity(fee), to: at, value: '0x0',
+        input, accessList: [], r, s, yParity: toQuantity(yParity) }] };
   }
   const [returned] = c.iface.decodeFunctionResult(method, result.returnValue);
   if (!snapshots) {
@@ -136,6 +152,14 @@ if (snapshots) {
   // are not descendants of this checkpoint and must never be appended.
   const evidence = structuredClone(proofs[21]);
   const anchor = extendWithdrawal(evidence);
+  if (witnessFixture) {
+    output.laterHeaders = evidence.descendants.map(raw => {
+      const h = decodeRlp(raw);
+      return { ...calls[21].rpcBlock, hash: keccak256(raw), parentHash: h[0],
+        number: toQuantity(h[8]), timestamp: toQuantity(h[11]), transactions: [],
+        transactionsRoot: h[4], receiptsRoot: h[5], gasUsed: '0x0' };
+    });
+  }
   output.later = { anchor, evidence, parent: keccak256(evidence.descendants.at(-2)),
     broken: breakAt126(evidence) };
   Object.assign(output, { selection, addresses, codes, hashes: pins.runtime_keccak256,

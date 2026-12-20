@@ -23,6 +23,7 @@ from decision import Decision, check_copy
 from delivery_evidence import DeliveryEvidence
 from publication_budget import bench, SECOND
 from registry_scope import RegistryRun
+from witness import collect_stage
 from review import encode
 from selected_packets import exercise
 from test_audit import NODE, repack
@@ -178,9 +179,29 @@ class PrefixPublication(unittest.TestCase):
         cp = self.chain.points[index]
         self.lab.tick = (cp.timestamp-self.chain.points[1].timestamp)*SECOND
         self.chain.head, self.lab.head = index, cp
+        if "rpcBlock" in self.data["calls"][0]:
+            calls = self.data["calls"]
+            first = 0 if index == 1 else count-1
+            targets = [(101+i, hexdata(calls[i]["block"]), 0, self.submissions[i])
+                       for i in range(first, count)]
+            self.collected = collect_stage(self.chain.binding, cp, targets, timeout=90,
+                                           previous=getattr(self, "collected", b"[]"), transport=self)
+            self.assertEqual(json.loads(self.collected), self.data["proofs"][:count])
+            proofs = self.collected
+        else:
+            proofs = encode(self.data["proofs"][:count])
         return dict(raw=raw, tip=self.slot.tip, checked=self.checked,
-                    submissions=list(self.submissions), observations=list(self.observations),
-                    proofs=encode(self.data["proofs"][:count]))
+                    submissions=list(self.submissions), observations=list(self.observations), proofs=proofs)
+
+    def batch(self, requests, timeout):
+        self.assertGreater(timeout, 0)
+        (method, params), = requests
+        call = self.data["calls"][int(params[0], 16)-101]
+        if method == "eth_getBlockReceipts":
+            self.assertEqual(len(params), 1)
+            return [[call["rpc"]]]
+        self.assertEqual((method, params[1]), ("eth_getBlockByNumber", True))
+        return [call["rpcBlock"]]
 
     lead_seconds = 300
 
@@ -253,7 +274,7 @@ class PrefixPublication(unittest.TestCase):
             self.slot.next_call()
 
     def test_packets_across_four_audited_publications(self):
-        self.configure(capture("--writer"), signed=True)
+        self.configure(capture("--witness"), signed=True)
         exercise(self, complete=True, before_ready=self.measured_change)
         self.assertEqual(self.slot.setup_selection, self.data["selection"])
         complete = prepare(self.path.read_bytes(), tip=self.slot.tip, checked=self.checked,
@@ -262,7 +283,7 @@ class PrefixPublication(unittest.TestCase):
         raw = self.path.read_bytes()
         rows = check_copy(raw, self.slot.tip)
         self.assertEqual(len(rows), 53)
-        closed = audit(raw, encode(self.data["proofs"]), tip=self.slot.tip, checked=self.checked,
+        closed = audit(raw, self.collected, tip=self.slot.tip, checked=self.checked,
                        observations=self.observations, submissions=self.submissions, **self.external)
         self.assertEqual((closed["calls"], closed["stages"]), (24, 4))
         evidence = []
