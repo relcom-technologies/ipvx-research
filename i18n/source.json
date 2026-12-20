@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "a7347521161ae11b",
-      "source": "325 событий по HX-0325; авторы, основания, проверки и ограничения.",
+      "id": "0c37bee42ca5897c",
+      "source": "326 событий по HX-0326; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "401089eb21febfb1",
-      "source": "585.2 КиБ · 12 файлов",
+      "id": "833a67d4d8eb6f6b",
+      "source": "586.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "85c491d11353d6a0",
-      "source": "HX-0325 · Передача пережила остановку обоих процессов маршрутизатора",
+      "id": "a910544cba770d77",
+      "source": "HX-0326 · Три получателя проверили срок действия снимка NET-001-L",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "7eadd0ed2352dddf",
-      "source": "В STREAM-022 завершились все 12 передач. В восьми опытах остановили процессы маршрутизации и пересылки узла 7. В четырёх прерванных передачах по 1 ГБ первое подтверждение по запасному пути пришло через 0,993–1,003 с после сигнала.",
+      "id": "1623ac2e9b955901",
+      "source": "В локальном опыте для проверки контрактов понадобилось 12 операций, для трёх узлов и их правил потребовалось 32. При задержке общей отметки до 6 с и 1 нс от начала опроса отправитель сообщал об успехе, а все три узла отказывали. После исправления отправитель тоже останавливается.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,14 +4982,119 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "6686353d581557d7",
-      "source": "Запись на линии и журнал получателя проверяли отдельно. Python и Go сверили 8 180 служебных кадров и 2 184 разрешения. У 96 кадров нет записи о приёме. Код опыта aefe78bf, результаты 52ae0ef7.",
+      "id": "a3843b45d6c875a0",
+      "source": "Получатели проверяют срок при использовании. Отправитель теперь проверяет его и после записи. Программа диагностики различает отставание контрольной точки и сбой чтения в четвёртом окне. План f7d4eca4, исходный опыт 72626a9b, исправление 5c1f9940. Прошли 164 теста Python и 6 тестов Node.js.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "79b8b463cfbb3046",
+      "source": "experiments/bcp02-net-001-l/preflight/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ca04589b999ddfbc",
+      "source": "experiments/bcp02-net-001-l/preflight/series.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6e64816fc9fd70a0",
+      "source": "experiments/bcp02-net-001-l/preflight/fetch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "20098ce7ba1a51d5",
+      "source": "experiments/bcp02-net-001-l/preflight/beacon.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aea7a2c70292d998",
+      "source": "experiments/bcp02-net-001-l/preflight/launch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6f5710162187af76",
+      "source": "experiments/bcp02-net-001-l/observe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4b30b3201e8c88dc",
+      "source": "experiments/bcp02-net-001-l/test_series.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ba0e33838ab7af5a",
+      "source": "experiments/bcp02-net-001-l/test_fetch.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1a8b7d397be092e8",
+      "source": "experiments/bcp02-net-001-l/test_beacon.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f30daa42bb2a2b2",
+      "source": "experiments/bcp02-net-001-l/state_pipe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ce56c1915a240b34",
+      "source": "experiments/bcp02-net-001-l/publication_budget.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4f6cc37d68493829",
+      "source": "experiments/bcp02-net-001-l/publication_budget.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5b86d8826627dd4a",
+      "source": "experiments/bcp02-net-001-l/test_publication_budget.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9c643e6b799bcfd9",
+      "source": "docs/ipvx-roadmap.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "a3b577d74489811c",
+      "source": "Использовали один компьютер, модельные ответы и заданные задержки. Причина остановки 19 декабря неизвестна. Новых запросов к Sepolia не было. Сроки не менялись. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "85c491d11353d6a0",
+      "source": "HX-0325 · Передача пережила остановку обоих процессов маршрутизатора",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "7eadd0ed2352dddf",
+      "source": "В STREAM-022 завершились все 12 передач. В восьми опытах остановили процессы маршрутизации и пересылки узла 7. В четырёх прерванных передачах по 1 ГБ первое подтверждение по запасному пути пришло через 0,993–1,003 с после сигнала.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "6686353d581557d7",
+      "source": "Запись на линии и журнал получателя проверяли отдельно. Python и Go сверили 8 180 служебных кадров и 2 184 разрешения. У 96 кадров нет записи о приёме. Код опыта aefe78bf, результаты 52ae0ef7.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "ab01b3c8bfc74bb0",
@@ -5027,29 +5132,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "9c643e6b799bcfd9",
-      "source": "docs/ipvx-roadmap.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "ea4322a1bf3016cd",
       "source": ".github/workflows/name-001.yml",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2d3ead12e6468fdd",
       "source": "Восьмой архив проверили после восстановления доступа к интерпретатору. Работали на одном компьютере с тестовым реестром и заранее открытым запасным путём. Отключение питания и замену узла при передаче ещё предстоит проверить.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "92778f0ab0d0225d",
@@ -7042,11 +7132,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "34fb5d37d5ccc2e1",
       "source": "Наблюдатель fba00b2178e90cd78619f7ec8af35d0b5f8cfe3d, результат и локальная проверка 4aa0931723daaea85a71928ce821b92e2afdbea7. NET-001-L не запущен. Допуск использован.",
       "context": "history.html:text:details/ul/li"
@@ -8512,11 +8597,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "aea7a2c70292d998",
-      "source": "experiments/bcp02-net-001-l/preflight/launch.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "3692851c65243861",
       "source": "experiments/bcp02-net-001-l/test_launch.py",
       "context": "history.html:text:ul/li/a"
@@ -8587,11 +8667,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "8f30daa42bb2a2b2",
-      "source": "experiments/bcp02-net-001-l/state_pipe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "b7e07db39102837a",
       "source": "experiments/bcp02-net-001-l/pipe_fixture.py",
       "context": "history.html:text:ul/li/a"
@@ -8645,11 +8720,6 @@
       "id": "4d494df9f8fbda2d",
       "source": "Без ответа на опрос неизвестно, было ли окно открыто. Записанная точка и наблюдаемое закрытие окна нужны для разных выводов. Локально прошли все 94 теста Python. Сводка записанной серии 18 декабря воспроизвелась без изменений. После ошибки сборки портала для HX-0263 добавлены переводы и обновлены выгружаемые материалы.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "6f5710162187af76",
-      "source": "experiments/bcp02-net-001-l/observe.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "d925dcb88b9b6f84",
