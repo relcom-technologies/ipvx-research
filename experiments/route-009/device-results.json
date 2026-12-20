@@ -1,0 +1,44 @@
+{
+  "schema": "ROUTE-009/device/1",
+  "date": "2026-12-19",
+  "exercise": "a17a998bd0aad1c32e334b894ed96fcd072644968d0f278591847f343f15da2a",
+  "exercise_zip_sha256": "5a966bfc8b16bd49c0577906e0212b0911439ffff39387cfca6bfdef8977a382",
+  "review_zip_sha256": "8de07b6c479d578baaa62c20fd45df604fa383cd2a61295f02e1f67e9c31f6ee",
+  "host_answer_sha256": "13fc98c0c0e7e0655b96d977359f5248d1d531310161cb57e6acd4b9193ffa19",
+  "rows": 2662,
+  "refusals": 11,
+  "slot_bytes": 33,
+  "compiler": "Homebrew clang 22.1.8",
+  "linker": "ziglang 0.14.1 (LLD 19.1.7)",
+  "emulator": "unicorn 2.1.4",
+  "reader": "pyelftools 0.32",
+  "targets": [
+    {
+      "target": "armv7m-none-eabi",
+      "object_text": 706,
+      "object_data": 0,
+      "object_bss": 0,
+      "undefined_symbols": [],
+      "linked_text_sha256": "05cc07a8ca2bd423fedd3cd635a6bc237eeb2dfdf5412cb5bee4b943b3495a4a",
+      "answer_sha256": "13fc98c0c0e7e0655b96d977359f5248d1d531310161cb57e6acd4b9193ffa19"
+    },
+    {
+      "target": "riscv32-none-elf",
+      "object_text": 440,
+      "object_data": 0,
+      "object_bss": 0,
+      "undefined_symbols": [],
+      "linked_text_sha256": "bc19e910b7a32df46f3832b08797fce2bd0e7d42ab7b308d593bdad64216185e",
+      "answer_sha256": "13fc98c0c0e7e0655b96d977359f5248d1d531310161cb57e6acd4b9193ffa19"
+    },
+    {
+      "target": "aarch64-none-elf",
+      "object_text": 520,
+      "object_data": 0,
+      "object_bss": 0,
+      "undefined_symbols": [],
+      "linked_text_sha256": "9f0b5fc1038e688ea2cc0a2a3407838e30912b2fd050da27ad6f3e978161111f",
+      "answer_sha256": "13fc98c0c0e7e0655b96d977359f5248d1d531310161cb57e6acd4b9193ffa19"
+    }
+  ]
+}

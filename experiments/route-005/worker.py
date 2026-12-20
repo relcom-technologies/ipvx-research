@@ -50,6 +50,8 @@ def clock():
 
 
 class Speaker:
+    core_type = Core
+
     def __init__(self, n, keys, ports, config, journal):
         self.n, self.ports = n, ports
         self.sign, decrypt = keys
@@ -59,8 +61,8 @@ class Speaker:
         self.origin = config["origin"]
         state = view(config["roster"])
         check(config["roster"][n-1] == public_keys(*keys), "unbound private key")
-        self.core = Core(PROFILE, n, mac(n), state, journal,
-                         decryption_key=decrypt if n <= 2 else None)
+        self.core = self.core_type(PROFILE, n, mac(n), state, journal,
+                                   decryption_key=decrypt if n <= 2 else None)
         self.snapshot = state.packet
         self.me = self.snapshot.nodes[n]
         self.point = self.snapshot.checkpoint
@@ -170,6 +172,9 @@ class Speaker:
     def omit_ingress(self, at, peer, raw):
         return False
 
+    def receive_from(self, peer, raw, **clock):
+        return self.core.receive(raw, **clock)
+
     def rx(self, peer):
         raw, addr = self.ports[peer].recvfrom(1515)
         at = self.us()
@@ -180,7 +185,7 @@ class Speaker:
         if self.omit_ingress(at, peer, raw):
             self.event(self.us(), "loss", peer, h)
             return
-        result = self.core.receive(raw, **elapsed(at))
+        result = self.receive_from(peer, raw, **elapsed(at))
         frame = result.frame
         f = frame.fields
         if result.action == "PENDING_CHALLENGE":

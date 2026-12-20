@@ -1,0 +1,84 @@
+name: ROUTE-009 grant updates
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/route-009-grants.yml'
+      - 'contracts/bcp02/**'
+      - 'bcp/**'
+      - 'runners/bcp02/**'
+      - 'docs/proposals/bcp-0.2/**'
+      - 'experiments/interop-001/goreceiver/**'
+      - 'experiments/name-001/**'
+      - 'experiments/wire-001/**'
+      - 'experiments/route-00[1-9]/**'
+permissions:
+  contents: read
+jobs:
+  route-009-grants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+          (cd contracts/bcp02 && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Verify the sender decision in mixed processes and under effective contract rules
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -B -m unittest discover -s "$lab" -p test_grants.py -v
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+          bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+          python3 -IB "$lab/rejoin_kit.py" "$out/router"
+          python3 -ISB -m zipfile -e "$out/router/exercise.zip" "$out/task"
+          python3 -IB "$lab/grant_kit.py" "$out/reader.zip"
+          python3 -ISB -m zipfile -e "$out/reader.zip" "$out/reader"
+          python3 -IB "$lab/grant_evm.py" "$out/evm"
+          cmp "$out/evm/observed.json" "$lab/grant-evm-first.json"
+          python3 -IB "$out/reader/$lab/grant_evm_review.py" "$out/evm"
+          python3 -IB "$lab/grant_trial.py" "$out/task" "$out/guest/router.wasm" "$out/records" > "$out/grants.log" 2>&1 || { tail -16 "$out/grants.log"; exit 1; }
+          python3 -IB "$out/reader/$lab/grant_series.py" repeat "$out/records"
+          # Compare per-node publication with the C99 prediction and public replay.
+          effective="$out/evm/effective.json"
+          out="$out/propagation"
+          mkdir "$out"
+          python3 -B -m unittest discover -s "$lab" -p test_propagation.py -v
+          python3 -IB "$lab/propagation_kit.py" "$out/material"
+          for part in exercise review reader; do
+            python3 -ISB -m zipfile -e "$out/material/$part.zip" "$out/$part"
+            (cd "$out/$part" && sha256sum --quiet -c SHA256SUMS.txt)
+          done
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/propagation.c" -o "$out/device"
+          "$out/device" < "$out/exercise/cases.txt" > "$out/device.txt"
+          cmp "$out/device.txt" "$out/review/expected.txt"
+          python3 -IB "$lab/propagation_run.py" "$effective" "$out/records" > "$out/propagation.log" 2>&1 || { tail -16 "$out/propagation.log"; exit 1; }
+          cmp "$out/device.txt" "$out/records/answer.txt"
+          python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
+          python3 -IB "$lab/propagation_controls.py" "$out/records"
+          sh "$lab/settlement_check.sh" "$effective" "$out/settlement"
+          python3 -B -m unittest discover -s "$lab" -p test_recovery.py -v
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/recovery.c" -o "$out/model"
+          "$out/model" > "$out/model.txt"
+          cmp "$lab/recovery-first.txt" "$out/model.txt"
+          python3 -IB "$lab/recovery_run.py" "$effective" "$out/restored.txt" > "$out/recovery.log" 2>&1 || {
+            tail -20 "$out/recovery.log"
+            exit 1
+          }
+          cmp "$out/model.txt" "$out/restored.txt"
+          sh "$lab/updates_check.sh" "$out/records" "$out/updates"

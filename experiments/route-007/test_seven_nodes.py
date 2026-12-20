@@ -20,7 +20,7 @@ def identities():
     return keys, [worker.public_keys(*pair) for pair in keys]
 
 
-def simulate(mode, *, skew=None, router=Router):
+def simulate(mode, *, skew=None, router=Router, on_halt=None):
     """Return public state, unsigned reports and frames from a synthetic timer queue."""
     failed = router.failures[mode]
     if skew is None:
@@ -112,6 +112,8 @@ def simulate(mode, *, skew=None, router=Router):
                 check(actor.ready(), "incomplete generation")
                 events[n].extend(actor.log["events"])
                 if action == "halt":
+                    if on_halt is not None:
+                        on_halt(n, now)
                     events[n].extend([[now, "halt", 0], [now+500, "down", 9]])
                     schedule(now+500+GAP+skew.get(n, 0), n, "boot", 1)
                 else:

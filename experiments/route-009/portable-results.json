@@ -1,0 +1,104 @@
+{
+  "method_revision": "fa95d9dcb938a6e5ba24e51844c353308d36d7c7",
+  "source_revision": "d84c35cb2c107666821ea03318d9c9c42af3072e",
+  "compiler": "Zig 0.14.1",
+  "target": "wasm32-freestanding",
+  "mode": "ReleaseSafe",
+  "imports": [],
+  "exports": [
+    "memory",
+    "area",
+    "measure",
+    "provision",
+    "reset",
+    "process_record"
+  ],
+  "stack_reserved": 131072,
+  "controls": {
+    "node": 7,
+    "events": 5,
+    "accepted": 13,
+    "refused": 13,
+    "deadlines": [
+      "CHALLENGE",
+      "CONFIRM"
+    ]
+  },
+  "engine": "Node 22.20.0 V8 12.4.254.21-node.33",
+  "task_id": "be68dc5ec6cb9613d1a3553e73ddbc054a57f93d11e3f6294d7a02b712d0467b",
+  "task_sha256": "dd8281529fda535d79e6e9e20b7315395d9b86ac21cc2803a1b0628e5b7ef8f9",
+  "module_sha256": "2382e23ac84d0e99fd24c777d76be98d14c045ed86bf284f19c40187506763ec",
+  "module_bytes": 198760,
+  "memory_bytes": 262144,
+  "observer_bytes": 10632,
+  "policy_bytes": 4761,
+  "registry_bytes": 1488,
+  "passes": [
+    {
+      "file": "answer.bin",
+      "rosters": 41,
+      "histories": 82,
+      "records": 3989,
+      "boots": 136,
+      "frames": 3853,
+      "frames_by_kind": {
+        "1": 447,
+        "2": 380,
+        "3": 341,
+        "4": 1373,
+        "5": 656,
+        "6": 656
+      },
+      "decisions": {
+        "1": 3767,
+        "2": 36,
+        "3": 26,
+        "5": 53,
+        "6": 13,
+        "7": 94
+      },
+      "refusals": {
+        "signature": 0,
+        "port": 0,
+        "source": 0
+      },
+      "verified": 10113,
+      "verify_calls": 10113,
+      "frame_sha256_calls": 3345,
+      "answer_sha256": "4da7cfd0612b137af8d8b1974523ece92e7c297e8dd8332af0958c37fcb54c11"
+    },
+    {
+      "file": "retry.bin",
+      "rosters": 41,
+      "histories": 82,
+      "records": 3989,
+      "boots": 136,
+      "frames": 3853,
+      "frames_by_kind": {
+        "1": 447,
+        "2": 380,
+        "3": 341,
+        "4": 1373,
+        "5": 656,
+        "6": 656
+      },
+      "decisions": {
+        "1": 3767,
+        "2": 36,
+        "3": 26,
+        "5": 53,
+        "6": 13,
+        "7": 94
+      },
+      "refusals": {
+        "signature": 3853,
+        "port": 3623,
+        "source": 230
+      },
+      "verified": 10113,
+      "verify_calls": 13966,
+      "frame_sha256_calls": 4066,
+      "answer_sha256": "4da7cfd0612b137af8d8b1974523ece92e7c297e8dd8332af0958c37fcb54c11"
+    }
+  ]
+}

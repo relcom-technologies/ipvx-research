@@ -60,7 +60,10 @@ func (a *actor) control(peer int, kind byte, label string, body []byte) meta {
 	return a.queue(peer, append(append(h, body...), sig...))
 }
 func (a *actor) hello(peer int) meta {
-	l := a.links[peer]
+	return a.helloOn(peer, a.links[peer])
+}
+
+func (a *actor) helloOn(peer int, l *sessionLink) meta {
 	demand(l != nil && l.hello == nil && l.id == (id{}), auth)
 	b := addID(add64(addNode(nil, a.n), 1), randomID())
 	b = append(b, a.view.test.C.bytes()...)
@@ -71,10 +74,16 @@ func (a *actor) hello(peer int) meta {
 }
 
 func (a *actor) hand(peer int, f *frame) any {
-	l, b := a.links[peer], f.b
+	return a.handOn(peer, f, a.links[peer], a.now()+200)
+}
+
+// STACK uses relative expiry. The ROUTE queue fixes one absolute deadline.
+func (a *actor) handOn(peer int, f *frame, l *sessionLink, expiry uint64) any {
+	b := f.b
 	demand(l.id == (id{}), auth)
 	if f.kind == 1 {
 		demand(l.hello == nil && id(b) == nft(uint64(peer)), auth)
+		demand(expiry > a.now() && expiry-a.now() <= 300, "EXPIRED")
 		l.hello, l.since = b, a.ms
 		t := addNode(addNode(nil, peer), a.n)
 		t = add64(add64(t, 1), 1)
@@ -84,7 +93,7 @@ func (a *actor) hand(peer int, f *frame) any {
 		t = append(t, mac(a.n)...)
 		t = append(t, f.checkpoint...)
 		t = append(t, role(peer), role(a.n), 0, 0)
-		t = add64(t, a.now()+200)
+		t = add64(t, expiry)
 		sid := sha256.Sum256(input("session", a.trust.Profile[:], t))
 		l.challenge = addID(t, sid)
 		return a.control(peer, 2, "challenge", l.challenge)

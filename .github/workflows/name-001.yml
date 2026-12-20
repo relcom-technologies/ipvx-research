@@ -39,6 +39,7 @@ on:
       - 'experiments/route-006/**'
       - 'experiments/route-007/**'
       - 'experiments/route-008/**'
+      - 'experiments/route-009/**'
       - 'experiments/stream-002/**'
       - 'experiments/stream-003/**'
       - 'experiments/stream-004/**'
@@ -463,7 +464,7 @@ jobs:
           IPVX_STREAM21="$work/cases" go test -tags stacklab -count=1 -run '^TestStreamTwentyOne' -v .
   interop-001-go:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: experiments/interop-001/goreceiver
@@ -601,6 +602,18 @@ jobs:
           for worker in python go; do
             cmp "$out/results/$worker.json" "$lab/evidence/results.json"
           done
+      - name: Compare Go slot responses to the ROUTE-009 device exercise
+        run: |
+          set -eC
+          export GOTOOLCHAIN=local GOPROXY=off
+          out=$(mktemp -d)
+          test -z "$(gofmt -l routeattempt)"
+          python3 -I -B ../../route-009/device_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          go test -count=1 ./routeattempt/...
+          go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/answer.bin"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          python3 -I -S -B "$out/review/check.py" "$out/answer.bin"
       - name: Compare all 91 cases, replay and exchange fresh packets
         run: |
           set -eC
@@ -633,7 +646,7 @@ jobs:
           go vet -tags exchange ./...
           go vet -tags stacklab ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go vet -tags stacklab ./...
-          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture' ./...
+          IPVX_READY_TRACE="$out/ready.jsonl" go test -tags stacklab -count=1 -v -run 'TestEthernet|TestPublicEthernetTranscript|TestSilentMeshCapture|^TestRouteNineMixed(Session|Mesh)$' ./...
           python3 -I -B ../../compact-003/replay_ready.py "$out/ready.jsonl"
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -tags stacklab -o "$out/stacklab" .
           go build -trimpath -o "$out/read" .
@@ -642,3 +655,348 @@ jobs:
           python3 -B -m unittest -v test_exchange
           IPVX_OUTPUT="$out/trace.json" go test -tags exchange -count=1 -v ./...
           python3 -I -B exchange.py replay "$out/trace.json"
+  route-009-late:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Deliver outstanding replies after the next attempt on both transit placements
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          export GOPROXY=off GOTOOLCHAIN=local
+          (cd experiments/interop-001/goreceiver && go test -tags stacklab -count=1 -v -run '^TestRouteNineLateReply$' .)
+          (cd experiments/interop-001/goreceiver && go vet -tags stacklab,clock9 ./... && go test -tags stacklab,clock9 -count=1 -v -run '^TestRouteNineReplyClock' .)
+          python3 -I -B experiments/route-009/late_trials.py "$out/late"
+          python3 -I -B experiments/route-009/late_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          python3 -I -B "$out/review/experiments/route-009/late_review.py" --placement "$out/late/javascript-7" > "$out/review.json"
+      - name: Replay isolated Ethernet receipts and compare C99 and Go slot decisions
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B "$lab/ethernet_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/attempt.c" "$lab/answer.c" -o "$out/answer"
+          "$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+          (cd experiments/interop-001/goreceiver && go run ./routeattempt/cmd/answer < "$out/task/task.bin" > "$out/go.bin")
+          cmp "$out/c.bin" "$out/go.bin"
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+      - name: Review mixed Go and Python Ethernet evidence offline with both readers
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B "$lab/mixed_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          digest=$(python3 -I -S -c 'import json,sys; print(json.load(open(sys.argv[1]))["executable_sha256"])' "$lab/mixed-ethernet-results.json")
+          python3 -I -B "$out/review/$lab/mixed_review.py" "$lab/mixed-ethernet" "$digest" > "$out/replay.json"
+          cmp "$out/replay.json" "$lab/mixed-ethernet-results.json"
+          export IPVX_NINE_RECORDINGS="$out/inner"
+          python3 -I -B "$out/review/$lab/mixed_export.py" "$lab/mixed-ethernet" "$out/replay.json" "$IPVX_NINE_RECORDINGS"
+          (cd experiments/interop-001/goreceiver && go test -tags stacklab,replay9 -count=1 -v -run '^TestRouteNineEthernetReplay$' .)
+  route-009-paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+      - name: Swap router implementations on both disjoint paths
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -B -m unittest discover -s "$lab" -p test_placement.py -v
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/signed"
+          bash "$lab/placement_build.sh" "$out/signed" "$out/guest"
+          python3 -IB "$lab/path_kit.py" "$out/kit"
+          python3 -ISB -m zipfile -e "$out/kit/exercise.zip" "$out/task"
+          python3 -ISB -m zipfile -e "$out/kit/review.zip" "$out/reader"
+          python3 -IB "$lab/check_inventory.py" "$PWD" "$out/task" "$lab/placements.json"
+          for r in 0 1 2; do
+            python3 -IB "$lab/path_trial.py" "$out/task" "$out/guest/router.wasm" "$out/trials-$r" "$r" > "$out/log-$r" 2>&1 || { tail -32 "$out/log-$r"; exit 1; }
+            tail -1 "$out/log-$r"
+            python3 -IB "$out/reader/$lab/path_verify.py" "$r" "$out/trials-$r"
+          done
+          python3 -B -m unittest discover -s "$lab" -p test_fresh_return.py -v
+          python3 -IB "$lab/return_trial.py" "$out/task" "$out/guest/router.wasm" "$out/after"
+          python3 -IB "$out/reader/$lab/return_verify.py" repeat "$out/after"
+          python3 -B -m unittest discover -s "$lab" -p test_rejoin.py -v
+          python3 -IB "$lab/rejoin_kit.py" "$out/rejoin-kit"
+          python3 -ISB -m zipfile -e "$out/rejoin-kit/exercise.zip" "$out/rejoin-task"
+          python3 -ISB -m zipfile -e "$out/rejoin-kit/review.zip" "$out/rejoin-reader"
+          for variant in mixed singles; do
+            set --
+            if [ "$variant" = singles ]; then set -- singles; fi
+            python3 -IB "$lab/rejoin_trial.py" "$out/rejoin-task" "$out/guest/router.wasm" "$out/$variant" "$@" > "$out/rejoin-$variant.log" 2>&1 || { tail -16 "$out/rejoin-$variant.log"; exit 1; }
+            grep '^verified' "$out/rejoin-$variant.log"
+          done
+          python3 -IB "$out/rejoin-reader/$lab/rejoin_series.py" compare "$out/mixed" "$out/singles" > "$out/rejoin.json"
+          python3 -ISB "$lab/rejoin_match.py" repeat "$out/mixed" "$out/singles" "$out/rejoin.json"
+          python3 -ISB "$lab/rejoin_order.py" "$out/rejoin-task" "$out/mixed" "$out/singles"
+          python3 -B -m unittest discover -s "$lab" -p test_gap.py -v
+          python3 -IB "$lab/gap_kit.py" "$out/gap-reader.zip"
+          python3 -ISB -m zipfile -e "$out/gap-reader.zip" "$out/gap-reader"
+          python3 -IB "$lab/gap_trial.py" "$out/rejoin-task" "$out/guest/router.wasm" "$out/gap" > "$out/gap.log" 2>&1 || { tail -16 "$out/gap.log"; exit 1; }
+          python3 -IB "$out/gap-reader/$lab/gap_series.py" repeat "$out/gap"
+  route-009-active:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: |
+          python3 -m pip install -r bcp/requirements.lock
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+      - name: Check the active router clock and port replacements with fresh test keys
+        run: |
+          set -eu
+          umask 077
+          ulimit -c 0
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          python3 -IB "$lab/checked_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          bash "$lab/active_build.sh" "$out/task" "$out/active"
+          wasm="$out/active/router.wasm"
+          node "$lab/router-js/active_clock.mjs" "$out/task" "$wasm" > "$out/clock.json"
+          python3 -IB "$lab/window_kit.py" "$out/window"
+          python3 -ISB -m zipfile -e "$out/window/exercise.zip" "$out/component-task"
+          python3 -ISB -m zipfile -e "$out/window/review.zip" "$out/comparison"
+          node "$lab/router-js/active_window.mjs" "$out/component-task" "$wasm" "$out/answers"
+          python3 -ISB "$out/comparison/window_review.py" "$out/answers"
+          mkdir "$out/reader"
+          cp "$lab/window_supplier.py" "$out/reader/reader.py"
+          python3 -IB "$out/reader/reader.py"
+          python3 -ISB "$out/comparison/window_review.py" "$out/reader/answers"
+          for name in discovery pending renew crossed; do
+            cmp "$out/answers/$name.json" "$out/reader/answers/$name.json"
+          done
+          python3 -IB "$lab/active_trial.py" "$wasm" "$out/normal"
+          python3 -IB "$lab/active_delays.py" "$wasm" "$out/delays"
+          python3 -ISB "$lab/active_check.py" "$wasm" "$out/clock.json" "$out/normal" "$out/delays"
+          python3 -IB "$lab/transit_kit.py" "$out/transit-kit"
+          python3 -ISB -m zipfile -e "$out/transit-kit/exercise.zip" "$out/transit-task"
+          python3 -ISB -m zipfile -e "$out/transit-kit/review.zip" "$out/transit-review"
+          python3 -IB "$lab/transit_trial.py" "$out/transit-task" "$wasm" "$out/repeat"
+          python3 -IB "$out/transit-review/$lab/transit_verify.py" repeat "$out/repeat"
+  route-009-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - run: |
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r experiments/route-009/portable-toolchain.lock
+      - name: Compare both ports after every recorded local event
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -B -m unittest discover -s "$lab" -p test_links.py -v
+          python3 -I -B "$lab/link_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/link.c" "$lab/link_answer.c" "$lab/attempt.c" experiments/wire-001/ipvx.c -o "$out/answer"
+          "$out/answer" < "$out/task/task.bin" > "$out/c.bin"
+          export IPVX_LINKS_TASK="$out/task/task.bin" IPVX_LINKS_ANSWER="$out/go.bin"
+          (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9 ./... && go test -tags stacklab,links9 -run '^TestRouteNineDeviceLinks$' -count=1 -v .)
+          cmp "$out/c.bin" "$out/go.bin"
+          rustc --edition 2021 -D warnings "$lab/link_answer.rs" -o "$out/rust"
+          "$out/rust" < "$out/task/task.bin" > "$out/rust.bin"
+          cmp "$out/c.bin" "$out/rust.bin"
+          python3 -I -B "$lab/link_examples.py" "$out/examples.zip"
+          python3 -I -S -B - "$lab/link-results.json" "$out/material" <<'PY'
+          from hashlib import sha256
+          import json, pathlib, sys
+          results = json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          for package in ("exercise", "review"):
+              blob = (pathlib.Path(sys.argv[2]) / (package + ".zip")).read_bytes()
+              if sha256(blob).hexdigest() != results[package + "_zip_sha256"]:
+                  sys.exit("Changed two-port archive " + package)
+          PY
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+      - name: Verify the public evidence for each local frame before session selection
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -B -m unittest discover -s "$lab" -p test_checked.py -v
+          python3 -I -B "$lab/checked_kit.py" "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          export IPVX_CHECKED_TASK="$out/task/task.bin" IPVX_CHECKED_ANSWER="$out/go.bin"
+          IPVX_CHECKED_ID=$(python3 -I -S -c 'import json,sys; print(json.load(open(sys.argv[1]))["exercise"])' "$lab/checked-results.json")
+          export IPVX_CHECKED_ID
+          (cd experiments/interop-001/goreceiver && go vet -tags stacklab,links9,checked9 ./... && go test -tags stacklab,links9,checked9 -count=1 -v -run '^TestRouteNineCheckedLinks$' .)
+          python3 -I -S -B "$out/review/check.py" "$out/go.bin"
+          mkdir "$out/js"
+          cp "$lab/checked_supplier.mjs" "$out/js/supplier.mjs"
+          (cd "$out/js" && node supplier.mjs > first.json)
+          cmp "$out/go.bin" "$out/js/answer.bin"
+          cmp "$lab/checked-supplier.json" "$out/js/first.json"
+          python3 -I -S -B "$out/review/check.py" "$out/js/answer.bin"
+          python3 -I -B "$lab/checked_delivery.py" "$out/material" "$out/delivery"
+          bash "$lab/evidence_run.sh" "$out"
+          cmp "$out/c.bin" "$out/go.bin"
+          python3 -ISB "$out/review/check.py" "$out/retry.bin"
+          python3 -IB "$lab/evidence_cross.py" "$out/task" > "$out/python.json"
+          python3 -ISB "$lab/evidence_check.py" "$out"
+          python3 -IB "$lab/evidence_kit.py" "$out/task" "$out/supplement"
+          python3 -IB "$lab/portable_kit.py" "$out/example.zip"
+          python3 -ISB -m zipfile -e "$out/example.zip" "$out/example"
+          (cd "$out/example" && sha256sum -c SHA256SUMS.txt)
+          if [ -z "${ZIG:-}" ]; then
+            ZIG=$(python3 -IB -c 'from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name("zig"))')
+          fi
+          export ZIG
+          example="$out/example/$lab"
+          for build in first second; do
+            ZIG_GLOBAL_CACHE_DIR="$out/$build-global" ZIG_LOCAL_CACHE_DIR="$out/$build-local" \
+              bash "$example/portable_build.sh" "$out/task" "$out/$build"
+          done
+          cmp "$out/first/observer.wasm" "$out/second/observer.wasm"
+          node "$example/portable_controls.mjs" "$out/first/observer.wasm" "$out/task/task.bin" > "$out/controls.json"
+          node "$example/portable_run.mjs" "$out/first/observer.wasm" "$out/task/task.bin" "$out/module" > "$out/module.json"
+          for file in answer retry; do
+            cmp "$out/module/$file.bin" "$out/c.bin"
+            python3 -ISB "$out/review/check.py" "$out/module/$file.bin"
+          done
+          python3 -ISB - "$lab/portable-results.json" "$out" <<'PY'
+          import json, pathlib, sys
+          expected = json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          root = pathlib.Path(sys.argv[2])
+          measured = json.loads((root / "module.json").read_bytes())
+          controls = json.loads((root / "controls.json").read_bytes())
+          if controls != expected["controls"]:
+              sys.exit("Changed provision or deadline controls")
+          for key in ("task_id", "task_sha256", "memory_bytes", "observer_bytes",
+                      "policy_bytes", "registry_bytes", "passes"):
+              if measured[key] != expected[key]:
+                  sys.exit("Changed portable measurement " + key)
+          print("ROUTE-009 wasm32", json.dumps(measured, sort_keys=True))
+          PY
+  route-009-js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Check JavaScript transit and two placements next to Go
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          export GOPROXY=off GOTOOLCHAIN=local
+          python3 -I -B experiments/route-009/author_trial.py javascript "$out/js"
+          python3 -I -B experiments/route-009/author_trial.py mixed "$out/mixed"
+  route-009-port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r bcp/requirements.lock
+      - name: Compare endpoint decisions and exact release bytes from C99 and Python
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=experiments/route-009
+          python3 -IB "$lab/slot_kit.py" "$out/material"
+          python3 -ISB -m zipfile -e "$out/material/exercise.zip" "$out/task"
+          python3 -ISB -m zipfile -e "$out/material/review.zip" "$out/review"
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/slot.c" -o "$out/slot"
+          "$out/slot" < "$out/task/cases.txt" > "$out/answer.txt"
+          cmp "$out/review/expected.txt" "$out/answer.txt"
+          echo "verified 1718 endpoint trials and 12060 decisions"
+      - name: Run the public router port and review each trial after the participant exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          python3 -I -B experiments/route-009/port_kit.py "$out/material"
+          python3 -I -S -B -m zipfile -e "$out/material/review.zip" "$out/review"
+          cd experiments/interop-001/goreceiver
+          export GOPROXY=off GOTOOLCHAIN=local
+          export IPVX_PORT_REVIEW="$out/review/experiments/route-009"
+          go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNinePublicPort$' . > "$out/port.log" || { cat "$out/port.log"; exit 1; }
+          cat "$out/port.log"
+          test "$(grep -c 'public trial ' "$out/port.log")" = 15
+          test "$(grep -c 'confirmed SIGKILL' "$out/port.log")" = 12
+          test "$(grep -c 'clean exit' "$out/port.log")" = 20
+          grep -q 'offline review matched 15 trials and 1260 distinct public keys' "$out/port.log"
+  route-009-process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: experiments/interop-001/goreceiver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.x', cache: false}
+      - run: python3 -m pip install -r ../../../bcp/requirements.lock
+      - name: Restore Go routers after confirmed process exits
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          lab=../../route-009
+          export GOTOOLCHAIN=local GOPROXY=off
+          go test -tags stacklab -count=1 -v -failfast -run '^TestRouteNine(Record|Processes)$' . > "$out/process.log" || { cat "$out/process.log"; exit 1; }
+          cat "$out/process.log"
+          python3 -I -S -B "$lab/process_results.py" "$out/process.log" > "$out/process.json"
+          cmp "$out/process.json" "$lab/process-results.json"

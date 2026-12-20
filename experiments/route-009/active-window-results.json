@@ -1,0 +1,55 @@
+{
+  "module_sha256": "0807f8141cb648c75f820dded1a4491e176e4dbd9bf7d5968423e733d25a1034",
+  "placements": [
+    "wasm/wasm",
+    "wasm/js",
+    "js/wasm",
+    "js/js"
+  ],
+  "public_keys": 1344,
+  "results": [
+    {
+      "name": "discovery",
+      "attempts": 63,
+      "holds": 2,
+      "superseded": 2,
+      "installed": 1,
+      "events": 134,
+      "digest": "5afc44fccde2d0a226071de049d4285a608a6d497460d05058d290d376121a70",
+      "result": "complete"
+    },
+    {
+      "name": "pending",
+      "attempts": 200,
+      "holds": 3,
+      "superseded": 2,
+      "installed": 2,
+      "returns": 1,
+      "events": 809,
+      "digest": "b9b707addc233c10ebbb8d357d086da64276d1c1c9feff2404e36d1f7785afb6",
+      "result": "complete"
+    },
+    {
+      "name": "renew",
+      "attempts": 200,
+      "holds": 200,
+      "superseded": 0,
+      "installed": 200,
+      "returns": 199,
+      "events": 1400,
+      "digest": "f75f6821d9cb44bc64083ff508ac270fd265ed5f7381c10195c3c9d93235ebc4",
+      "result": "complete"
+    },
+    {
+      "name": "crossed",
+      "attempts": 200,
+      "holds": 0,
+      "sent": 126,
+      "preferred": 200,
+      "denied": 1,
+      "events": 732,
+      "digest": "5823d33ae58f6ba75dca7940293b9f285b0d1df458bad2bada0223cb9b7cebd0",
+      "result": "complete"
+    }
+  ]
+}

@@ -49,4 +49,8 @@ struct ipvx_view {
  */
 enum ipvx_status ipvx_parse(const uint8_t *frame, size_t length,
                             const uint8_t profile[32], struct ipvx_view *out);
+
+/* Borrowed 32-byte initiator nonce from a successfully parsed handshake.
+ * Returns NULL for other kinds. Its lifetime is that of the frame. */
+const uint8_t *ipvx_initiator_nonce(const struct ipvx_view *view);
 #endif

@@ -734,6 +734,31 @@ common clock, public test keys and a synthetic registry under one
 administrator. A restart during transfer, a live policy change and
 operation across independent networks remain open.
 
+[ROUTE-009](../experiments/route-009/README.md) specifies one outstanding
+handshake per configured link. A signed reply must match the current local
+attempt to install a session. Python and Go check the same symbolic decisions.
+The candidate also checks agreement at both ends of each of the 52 links
+in all five retained ROUTE-008 recordings. Python and Go processes took turns
+as endpoint and router on one link. All four combinations of device role and
+handshake initiator established a common session for a signed announcement
+over local pipes. In the [42-node model](../experiments/route-009/README.md#transit-through-go-routers-in-the-42-node-model),
+two Go transit routers and 40 Python devices completed 30 request and receipt
+exchanges across five schedules. Normalized frame and event histories matched
+fresh Python runs, including the temporary switch to the backup route. Two
+[additional placements](../experiments/route-009/README.md#active-session-replacement-on-go)
+put Go on opposite sides of the restarting link. They completed another
+60 exchanges and 15 replacements of installed sessions within a Go router's
+lifetime. Six modeled Go restarts reconstructed volatile state in the same
+process.
+
+The [separate Go process experiment](../experiments/route-009/README.md#go-router-process-replacement)
+then confirmed 12 forced exits and 12 fresh starts over 15 trials. Each
+replacement restored its local keys and checkpoint, built new sessions
+and forwarded two DATA and two RECEIPT frames. All 90 exchanges completed.
+One trial stopped both ends of link 7–13 before either restarted. The clock
+and ports remained simulated under one operator. Physical device recovery,
+arbitrary reordering and independent implementation remain open.
+
 ## Architecture to test
 
 - **Authority.** The registry binds a node to an owner, keys and explicitly
@@ -769,7 +794,7 @@ operation across independent networks remain open.
 | --- | --- | --- |
 | 0.3 | [NET-001-L](../experiments/bcp02-net-001-l/README.md) over Ethernet with live finalized state | Recheck REG-001 run 6 contract code through the pinned light client. Resolve the read-window constraint. Run all F variants with real authorization changes, verify captures and publish L1 timings for revocation and key rotation. |
 | 0.4 | [NAME-001](../experiments/name-001/README.md), IRS names resolving to IPvX identities | Specify canonical names, ownership, updates, expiry, negative answers and proof validation. Two readers resolve the same identity from the same state. Test reassignment, stale proofs and conflicting answers without DNS fallback. |
-| 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-008](../experiments/route-008/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
+| 0.5 | [ROUTE-001](../experiments/route-001/README.md) through [ROUTE-009](../experiments/route-009/README.md), distributed routing | Two authorized paths, signed announcements, loop rejection, link loss and recovery. Measure convergence, invalid routes, loss and policy enforcement. Test the limits of path length, aggregation and state per router across domains. |
 | 0.6 | [COMPACT-001](../experiments/compact-001/README.md), compact data path | Compare setup cost and useful bytes against 0.2 at each hop count. Test session identifiers bound to the peer, path, key epoch and policy, expiry, revocation, replay and restart. Publish throughput, CPU and latency under equal loads. |
 | 0.7 | [STREAM-001](../experiments/stream-001/README.md), [STREAM-002](../experiments/stream-002/README.md), [STREAM-003](../experiments/stream-003/README.md), [STREAM-004](../experiments/stream-004/README.md), [STREAM-005](../experiments/stream-005/README.md), [STREAM-006](../experiments/stream-006/README.md), [STREAM-007](../experiments/stream-007/README.md), [STREAM-008](../experiments/stream-008/README.md), [STREAM-009](../experiments/stream-009/README.md), [STREAM-010](../experiments/stream-010/README.md), [STREAM-011](../experiments/stream-011/README.md), [STREAM-012](../experiments/stream-012/README.md), [STREAM-013](../experiments/stream-013/README.md), [STREAM-014](../experiments/stream-014/README.md), [STREAM-015](../experiments/stream-015/README.md), [STREAM-016](../experiments/stream-016/README.md), [STREAM-017](../experiments/stream-017/README.md), [STREAM-018](../experiments/stream-018/README.md), [STREAM-019](../experiments/stream-019/README.md), [STREAM-020](../experiments/stream-020/README.md), [STREAM-021](../experiments/stream-021/README.md), [CONTENT-004](../experiments/content-004/README.md), streams and datagrams | Specify application API, sequencing, flow and congestion control, loss recovery, MTU handling and limits. Exercise reordering, duplication, congestion, interruption and resumption. Verify end-to-end contents. |
 | 0.8 | BCP-N, starting with [BOOTSTRAP-001](../experiments/bootstrap-001/README.md) | Cold boot from documented public trust material, obtain and advance verified state over native links, discover peers, resolve names and deliver data. Audit all links and fail closed on stale or conflicting state. No hidden IP gateway, DNS, NTP or online vendor service. |
@@ -789,6 +814,105 @@ without changing the status of an earlier experiment.
 2. Offline test vectors with public test keys, expected outputs, invalid cases,
    interoperability fixtures, a [C99 capture decoder](../experiments/wire-001/README.md)
    and a reproducible procedure.
+   The [ROUTE-009 device exercise](../experiments/route-009/README.md#device-exercise-and-c99-interface)
+   includes a portable binary task and a separate reviewer archive. The C99
+   pending-attempt rule matched all 2,662 operations on the host and three
+   emulated CPUs. The [Go slot](../experiments/interop-001/goreceiver/routeattempt/attempt.go)
+   used in the routing model produced the same device answer byte for byte.
+   The [public router port](../experiments/route-009/README.md#public-router-port-v1)
+   accepts one or two independently supplied transit routers. It separates
+   the specification and sample registry from the local queue and data-only
+   review. Project Go routers completed all 15 trials. A separate replay
+   matched 560 readiness and discovery observations across 90 exchanges.
+   A [JavaScript router](../experiments/route-009/README.md#specification-only-javascript-router)
+   built from the task alone passed the same 15 trials. In ten more trials
+   Go and JavaScript exchanged signed frames as neighbours in both placements,
+   completing 60 exchanges. The author and reviewer shared one operator.
+   The separate [delayed reply experiment](../experiments/route-009/README.md#delayed-challenge-and-confirm)
+   delivered a previous CHALLENGE or CONFIRM during a retry, after recovery
+   or between transfers. All 36 trials kept the second attempt's session
+   for transit after recovery. The first Go runs exposed a difference
+   in refusal reporting. One operator and simulated timing limit this result.
+   The [two-port exercise](../experiments/route-009/README.md#two-port-session-exercise)
+   also covers recovery, route readiness, counters and full Ethernet inputs
+   after caller verification. Native C, Go, Rust and C on three emulated CPUs
+   matched 3,989 projected events and 51 control rows. All implementations
+   share an operator. The [signed local task](../experiments/route-009/README.md#public-verification-of-both-ports)
+   adds the public registrations and event times. Go matched all 3,989
+   recorded rows after checking the frames against this evidence.
+   The [signed C observer and paired edits](../experiments/route-009/README.md#signed-c-observer-and-paired-edits)
+   add host and emulated C comparisons with host cryptography. Each of C
+   and Python refused 7,706 edited copies across all six observed kinds.
+   The separate supplier supplement contains only data and instructions.
+   The optional [C and Zig example](../experiments/route-009/README.md#verification-inside-the-device-image)
+   checks signatures and constructs registry checkpoints inside the target.
+   WebAssembly and three emulated CPU targets each reproduced all 3,989
+   original rows from the same public task under one operator.
+   The [active WebAssembly router](../experiments/route-009/README.md#active-two-port-webassembly-router)
+   then generated and signed its own output on the public port. Two
+   WebAssembly routers and both placements with Go completed 414 exchanges
+   in 69 simulated schedules on the corrected build. The clock observations
+   retain the earlier terminal responses separately.
+   The [component lifetime exercise](../experiments/route-009/README.md#two-port-capacity-and-supplier-exercise)
+   retains the stop on the 17th HELLO and a bounded correction.
+   WebAssembly and JavaScript agreed on 3,075 event positions across
+   four placements. A separate internal reader reproduced the four
+   answers in Python using only the component task. The exercise and
+   the data-only answer comparison are distributed separately.
+   In [the in-flight exercise](../experiments/route-009/README.md#in-flight-delivery-during-session-renewal)
+   nine ordered pairs of WebAssembly, JavaScript and Go forwarded
+   requests and receipts across two outer session changes while
+   preserving the central session. The original and repeated series
+   completed 3,456 exchanges in 36 trials on a single simulated path.
+   In [the two-path experiment](../experiments/route-009/README.md#four-routers-on-two-disjoint-paths),
+   the same guest build ran at all 24 eligible two-port positions.
+   Across 324 trials with 36 disjoint path pairs, 216 process stops
+   led to 216 confirmed retries. All 1,664-byte objects matched.
+   The [next block](../experiments/route-009/README.md#return-after-the-timer)
+   experienced a second loss in six timer-only trials. A candidate
+   policy continued over the backup in six matched trials. A further
+   six returned to the original path after a transient omission and
+   new signed announcements. The policy remains experimental.
+   In [the restart exercise](../experiments/route-009/README.md#restarting-a-router-on-the-primary-path),
+   288 process replacements restored two adjacent sessions and kept
+   the other twelve unchanged. Three mixed rotations and three
+   single-implementation series completed 4,032 exchanges. When full
+   announcements arrived late, both endpoints reported no authorized
+   route during the gap. After renewal both directions delivered on the
+   restored path. The exercise includes separate supplier and review
+   packages. All runs used local processes and synthetic clocks.
+   Physical and independently authored implementations remain open.
+   The [unsent block experiment](../experiments/route-009/README.md#a-block-offered-while-both-routes-are-unavailable)
+   added an application request during the gap. In 72 trials, 12 blocks
+   started just before their deadlines and reached the receiver once.
+   The other 60 stayed unsent after expiry, cancellation, a changed
+   snapshot or a clock failure. A fresh repeat matched. This conservative
+   local rule still needs a decision about unrelated registry updates.
+   In the [offline endpoint assignment](../experiments/route-009/README.md#offline-endpoint-assignment-for-a-device-implementer),
+   C99 and Python agreed on 12,060 decisions and all 282 released
+   blocks. The implementer received only the assignment and cases.
+   The exercise supplies trusted inputs and uses one project team.
+   A [paired permission experiment](../experiments/route-009/README.md#which-registry-updates-may-a-pending-request-survive)
+   retained 24 more final requests in 96 cases per policy when only
+   the height or unrelated registrations changed. A separate local
+   contract comparison confirmed 8 of 16 requests against 2 of 16,
+   including a withdrawn edge outside both grants. Repeats matched.
+   These are offline sender experiments under assumed trusted updates.
+   Delayed publication across participants and independent implementation
+   of this candidate remain open.
+   In [512 staggered updates](../experiments/route-009/propagation-method.md)
+   the 14 active participants installed the new state at distinct times.
+   Among 176 unconfirmed starts, 120 had a write at the recipient and
+   56 had none. The [device exercise](../experiments/route-009/README.md#per-node-registry-updates)
+   matched the signed trials on all 512 rows in C99. The first attempt
+   used only the description and timing table. This is still one operator.
+   Live state distribution delays and external implementation remain open.
+   The [two-request client](../experiments/route-009/README.md#late-receipts-and-a-new-request)
+   reported acceptance and completion separately. Across 160 scheduled
+   trials, 36 old replies arrived while another ID with identical data
+   was waiting. All left the new request active. The first C99 answer
+   matched 2,312 local reports. The experiment used two in-memory records
+   per flow. It leaves recovery after an interrupted write open.
    The [input exporter](../experiments/interop-001/README.md#pack-the-exercises-for-another-team)
    separates five public exercises and supplementary port, relay, receiver and sender
    checks from implementation code and completed answers.

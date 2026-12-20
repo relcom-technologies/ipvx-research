@@ -10,6 +10,7 @@ on:
       - 'experiments/route-006/**'
       - 'experiments/route-007/**'
       - 'experiments/route-008/**'
+      - 'experiments/route-009/**'
       - 'experiments/compact-001/**'
       - 'experiments/compact-002/**'
       - 'experiments/compact-003/**'
@@ -85,6 +86,7 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/route-006 -v
       - run: python3 -B -m unittest discover -s experiments/route-007 -v
       - run: python3 -B -m unittest discover -s experiments/route-008 -v
+      - run: python3 -B -m unittest discover -s experiments/route-009 -v
       - run: python3 -B -m unittest discover -s experiments/compact-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-001 -v
       - run: python3 -B -m unittest discover -s experiments/stream-002 -v
@@ -155,12 +157,14 @@ jobs:
       - run: node --test experiments/content-002/test_endpoint.mjs
       - run: node --test experiments/content-004/test_*.mjs
       - run: python3 -B -m unittest discover -s experiments/wire-001 -v
-      - name: Compile the freestanding frame decoder for embedded targets
+      - name: Compile the freestanding decoder and session rule for embedded targets
         run: |
           for target in armv7m-none-eabi riscv32-none-elf aarch64-none-elf; do
             clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
               -ffreestanding -fno-builtin -c experiments/wire-001/ipvx.c -o "$RUNNER_TEMP/$target.o"
-            file "$RUNNER_TEMP/$target.o"
+            clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+              -ffreestanding -fno-builtin -c experiments/route-009/attempt.c -o "$RUNNER_TEMP/$target-attempt.o"
+            file "$RUNNER_TEMP/$target.o" "$RUNNER_TEMP/$target-attempt.o"
           done
       - name: Compile the local path decision for embedded targets
         working-directory: experiments/stream-013

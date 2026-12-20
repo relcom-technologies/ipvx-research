@@ -1,0 +1,40 @@
+{
+  "module_sha256": "0807f8141cb648c75f820dded1a4491e176e4dbd9bf7d5968423e733d25a1034",
+  "results": [
+    {
+      "name": "discovery",
+      "attempts": 63,
+      "holds": 2,
+      "superseded": 2,
+      "installed": 1,
+      "result": "complete"
+    },
+    {
+      "name": "pending",
+      "attempts": 200,
+      "holds": 3,
+      "superseded": 2,
+      "installed": 2,
+      "returns": 1,
+      "result": "complete"
+    },
+    {
+      "name": "renew",
+      "attempts": 200,
+      "holds": 200,
+      "superseded": 0,
+      "installed": 200,
+      "returns": 199,
+      "result": "complete"
+    },
+    {
+      "name": "crossed",
+      "attempts": 200,
+      "holds": 0,
+      "sent": 126,
+      "preferred": 200,
+      "denied": 1,
+      "result": "complete"
+    }
+  ]
+}
