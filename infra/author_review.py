@@ -26,10 +26,61 @@ PERMISSION = {
     'pending': 'Жду подтверждения от компании',
     'question': 'Нужно уточнить объём разрешения',
 }
-PATENTS = {
-    'unknown': 'Мне не известны права, требующие раскрытия',
-    'check': 'Нужно уточнить',
-    'known': 'Такие права известны, проверяем раскрытие',
+# Form editions protect writes; the document and stored response keys stay stable.
+FORM_EDITION = '2'
+QUESTIONS = {
+    'concept': (
+        'Кто разработал исходную концепцию IPvX?',
+        {
+            'joint': 'А. {first} и {second} разработали концепцию совместно.',
+            'first': 'Б. Первоначальную идею предложил {first}, затем работа шла совместно.',
+            'second': 'В. Первоначальную идею предложил {second}, затем работа шла совместно.',
+            'others': 'Г. В создании исходной концепции участвовали и другие люди.',
+        },
+        'Выберите А, если это соответствует вашему опыту. Ранние работы подписаны обоими авторами. В создании концепции могли участвовать и другие люди.',
+    ),
+    'rights': (
+        'Кому принадлежат права?',
+        {
+            'text': 'А. Авторы — {first} и {second}. Имущественные права на текст первого документа принадлежат {company}.',
+            'all': 'Б. Компании {company} принадлежат права на текст и на все разработки IPvX.',
+            'distributed': 'В. Права распределены между несколькими правообладателями.',
+            'contracts': 'Г. Нужно проверить договоры.',
+        },
+        'Уточнению о правах компании на текст соответствует А. Права на код и другие результаты разработки нужно проверять отдельно.',
+    ),
+    'patents': (
+        'Какие патенты, полезные модели или заявки, относящиеся к архитектуре, вам лично известны?',
+        {
+            'unknown': 'А. Мне не известны права, требующие раскрытия.',
+            'granted': 'Б. Мне известны выданные патенты или зарегистрированные полезные модели.',
+            'applications': 'В. Мне известны заявки, в том числе неопубликованные.',
+            'check': 'Г. Нужно уточнить.',
+            'known': 'Д. Такие права известны, проверяем раскрытие. В этом ответе вид права не указан.',
+            'both': 'Е. Мне известны и выданные патенты или полезные модели, и заявки.',
+        },
+        'Выберите А только по своей личной осведомлённости, при сомнениях — Г. Учтите должностные обязанности, права работодателя и спонсора, а также случаи, когда вы сами указаны изобретателем. Реквизиты заявок здесь не требуются.',
+    ),
+    'strategy': (
+        'Как поступить с патентованием ещё не опубликованных решений?',
+        {
+            'none': 'А. Отказаться от патентования.',
+            'royalties': 'Б. Патентовать решения и взимать роялти за их использование.',
+            'royaltyfree': 'В. Патентовать отдельные решения и предложить всем производителям использование без роялти.',
+            'consult': 'Г. Сначала проконсультироваться с патентным поверенным.',
+        },
+        'Начните с Г. После консультации рассмотрите В с учётом цели открытого стандарта. Условия утверждает правообладатель. Ответ выражает ваше мнение и сам по себе не создаёт обязательств.',
+    ),
+    'thirdparty': (
+        'Могут ли третьи лица иметь права на материалы первого документа?',
+        {
+            'company': 'А. У компании {company} есть все необходимые права.',
+            'cleared': 'Б. Разрешения на сторонние материалы получены.',
+            'needed': 'В. Нужно получить разрешения на сторонние материалы.',
+            'audit': 'Г. Нужна окончательная проверка источников.',
+        },
+        'Если проверка ещё идёт, выберите Г. Сверьте § 4.3 и условия ранних публикаций, затем укажите фактический ответ.',
+    ),
 }
 NO_STORE = [('Cache-Control', 'private, no-store, max-age=0'), ('Vary', 'Cookie'),
             ('Pragma', 'no-cache'), ('X-Robots-Tag', 'noindex, nofollow, noarchive')]
@@ -78,14 +129,28 @@ def _timestamp(row):
 def _options(group, variants, current):
     return ''.join(
         '<label class="choice"><input type="radio" name="' + group + '" value="' +
-        key + ('" checked>' if current == key else '">') + '<span>' + caption + '</span></label>'
+        key + ('" checked>' if current == key else '">') + '<span>' + escape(caption) + '</span></label>'
         for key, caption in variants.items())
 
 
 def render(cfg, index, mine, other, csrf):
     author, peer = [escape(cfg['authors'][i]['name']) for i in (index, 1-index)]
+    names = dict(first=cfg['authors'][0]['name'], second=cfg['authors'][1]['name'], company=cfg['company'])
+    choices = {k: {value: label.format(**names) for value, label in variants.items()}
+               for k, (_, variants, _) in QUESTIONS.items()}
+    blocks = []
+    for number, (key, (title, _, recommendation)) in enumerate(QUESTIONS.items(), 1):
+        extra = ''
+        if key == 'patents':
+            extra = ('<details><summary>Что проверить в архитектуре</summary>'
+                     '<p>§ 3.1 — идентификаторы и согласия. §§ 3.3–3.5 — выбор пути, отзыв разрешений и запуск без IP. '
+                     '§ 4.3 — обработка пакетов и квитанций.</p>'
+                     '<a href="https://www.rfc-editor.org/rfc/rfc8179.html#section-5" target="_blank" rel="noopener noreferrer">BCP 79 ↗</a></details>')
+        blocks.append(f'<fieldset><legend>{number}. {escape(title)}</legend>'
+                      + _options(key, choices[key], mine.get(key))
+                      + f'<p><strong>Рекомендация.</strong> {escape(recommendation)}</p>{extra}</fieldset>')
     was_saved = mine['revision'] > 0
-    completed = sum(mine.get(k)=='yes' for k in FIELDS) + sum(bool(mine.get(k)) for k in ('permission','patents'))
+    completed = sum(mine.get(k)=='yes' for k in FIELDS) + sum(bool(mine.get(k)) for k in ('permission', *QUESTIONS))
     status = ('Обновлено ' + _timestamp(mine)) if was_saved else 'Ответов пока нет'
     if mine.get('share') == 'yes':
         status += ' · Видно соавтору'
@@ -100,8 +165,10 @@ def render(cfg, index, mine, other, csrf):
         shared = '<p>' + _timestamp(other) + '</p><dl>'
         for k, (title, _) in FIELDS.items():
             shared += '<dt>' + title + '</dt><dd>' + ('Отмечено' if other.get(k)=='yes' else 'Без отметки') + '</dd>'
-        for k,title,opts in [('permission','Разрешение компании',PERMISSION),('patents','Патентные права',PATENTS)]:
-            shared += '<dt>' + title + '</dt><dd>' + opts.get(other.get(k),'Нет ответа') + '</dd>'
+        shared += '<dt>Полномочия от компании</dt><dd>' + escape(PERMISSION.get(other.get('permission'), 'Нет ответа')) + '</dd>'
+        for key, (title, _, _) in QUESTIONS.items():
+            answer = choices[key].get(other.get(key), 'Нет ответа')
+            shared += '<dt>' + escape(title) + '</dt><dd>' + escape(answer) + '</dd>'
         shared += '</dl>'
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
@@ -116,24 +183,21 @@ def render(cfg, index, mine, other, csrf):
 <details><summary>Проверяемая редакция</summary><code>{escape(cfg['version'])}</code>
 <small>SHA-256 файла XML</small><code>{cfg['digest']}</code></details></header>
 <div class="account"><div><div class="sup">Мои ответы</div><h2>{author}</h2><p>{status}</p></div>
-<span class="count"><small>Сохранено</small>{completed} / 6</span></div>
+<span class="count"><small>Сохранено</small>{completed} / {len(FIELDS) + 1 + len(QUESTIONS)}</span></div>
 <form method="post" action="{BASE}" autocomplete="off">
+<input type="hidden" name="edition" value="{FORM_EDITION}">
 <input type="hidden" name="revision" value="{mine['revision']}">
 <input type="hidden" name="token" value="{csrf}">
-<fieldset><legend>01 &nbsp; Текст и авторство</legend>
+<fieldset><legend>Текст и авторство</legend>
 <p>Отметьте то, что вы уже проверили. Неотмеченные пункты останутся без ответа.</p>{checks}
 <details><summary>Какие материалы сверить</summary><p>Проверьте формулировки в § 4.3 о сообщениях HELLO и ROUTE из прежнего текста IPvX Research. Сверьте права на использованные фрагменты ранних работ IPvX Ecosystem и Rapid distributed IPvX resolver.</p></details>
 <p class="links"><a target="_blank" rel="noopener noreferrer" href="https://www.ietf.org/about/note-well/">Note Well ↗</a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc5378.html#section-5.3">BCP 78 ↗</a></p></fieldset>
-<fieldset><legend>02 &nbsp; Полномочия от компании</legend>
+<fieldset><legend>Полномочия от компании</legend>
 <p>Права на текст принадлежат компании. Может ли автор предоставить IETF Trust бессрочную безотзывную неисключительную лицензию на этот текст, включая право на перевод и переработку?</p>
 {_options('permission',PERMISSION,mine.get('permission'))}</fieldset>
-<fieldset><legend>03 &nbsp; Патенты и заявки</legend>
-<p>Известны ли вам относящиеся к архитектуре патенты, полезные модели или заявки, которые могут требовать раскрытия по BCP 79? Учитывайте права работодателя и спонсора, а также случаи, когда вы указаны изобретателем.</p>
-<details><summary>Что проверить в архитектуре</summary><p>§ 3.1 — идентификаторы и согласия. §§ 3.3–3.5 — выбор пути, отзыв разрешений и запуск без IP. § 4.3 — обработка пакетов и квитанций.</p>
-<p>Учитывайте личные знания и должностные обязанности. Общий патентный поиск IETF не требует. Раскрытие оформляют отдельно. Закрытые сведения сюда не вносятся.</p></details>
-{_options('patents',PATENTS,mine.get('patents'))}
-<p class="links"><a href="https://www.rfc-editor.org/rfc/rfc8179.html#section-5" target="_blank" rel="noopener noreferrer">BCP 79 ↗</a></p></fieldset>
+<h2>Пять вопросов авторам</h2><p>Выберите ответы за себя. Рекомендации приведены для справки. Любой вопрос можно оставить без ответа и вернуться к нему позже.</p>
+{''.join(blocks)}
 <div class="submit"><label class="choice"><input name="share" type="checkbox" value="yes"{' checked' if mine.get('share')=='yes' else ''}>
 <span><b>Показать ответы соавтору</b>{peer} сможет прочитать сохранённую версию. Снимите отметку и сохраните снова, чтобы закрыть доступ.</span></label>
 <button type="submit">Сохранить ответы</button>
@@ -144,19 +208,21 @@ def render(cfg, index, mine, other, csrf):
 
 def parse(body):
     fields = {}
-    for key, value in parse_qsl(body.decode('ascii'), keep_blank_values=True, max_num_fields=9,
+    for key, value in parse_qsl(body.decode('ascii'), keep_blank_values=True, max_num_fields=len(FIELDS) + len(QUESTIONS) + 5,
                                 strict_parsing=True, errors='strict'):
         if key in fields:
             raise ValueError()
         fields[key] = value
     allowed = {k:{'yes'} for k in (*FIELDS,'share')}
-    allowed.update(permission=PERMISSION, patents=PATENTS)
+    allowed['permission'] = PERMISSION
+    allowed.update({name: variants for name, (_, variants, _) in QUESTIONS.items()})
+    edition = fields.pop('edition', None)
     revision = fields.pop('revision')
     csrf = fields.pop('token')
     if (not re.fullmatch(r'0|[1-9][0-9]{0,9}',revision) or not re.fullmatch('[a-f0-9]{64}',csrf)
             or any(k not in allowed or v not in allowed[k] for k,v in fields.items())):
         raise ValueError()
-    return int(revision), csrf, fields
+    return edition, int(revision), csrf, fields
 
 
 def _review_db(path):
@@ -243,13 +309,15 @@ def _process(service, method, path, headers, body):
                     raise InvalidToken()
                 return payload
             mine = read(index)
-            mac = hmac.new(key.encode(), f'ipvx-review-v1:{document}:{actor}:{index}:{mine["revision"]}'.encode(), sha256).hexdigest()
+            mac = hmac.new(key.encode(), f'ipvx-review-v{FORM_EDITION}:{document}:{actor}:{index}:{mine["revision"]}'.encode(), sha256).hexdigest()
             if method == 'GET':
                 return _response(200,render(cfg,index,mine,read(1-index),mac),'text/html')
             try:
-                version, csrf, values = parse(body)
+                edition, version, csrf, values = parse(body)
             except (KeyError,UnicodeError,ValueError):
                 return _response(400,'Некорректные поля. Откройте анкету заново.')
+            if edition != FORM_EDITION:
+                return _response(409,'Форма обновлена. Откройте её заново. Сохранённые ответы не изменены.')
             if version != mine['revision']:
                 return _response(409,'Есть более новая запись. Откройте страницу заново. Сохранённые ответы не изменены.')
             if not hmac.compare_digest(mac,csrf):

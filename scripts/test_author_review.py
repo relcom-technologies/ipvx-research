@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 import test_community_adapter as adapter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'infra'))
-from author_review import BASE
+from author_review import BASE, QUESTIONS, FIELDS
 
 FORM = {'Content-Type':'application/x-www-form-urlencoded', 'Origin':'https://ipvx.org',
         'Sec-Fetch-Site':'same-origin'}
@@ -74,17 +74,17 @@ class Review(unittest.TestCase):
     def test_independent_persistence_and_consent(self):
         form,fields=self.form(self.one)
         self.assertNotIn(' checked',form)
-        self.assertIn('0 / 6',form)
+        self.assertIn('0 / 10',form)
         self.assertEqual(self.save(self.one,dict(fields,author='yes',patents='known')),303)
         self.assertEqual(self.save(self.one,fields),409)
         self.assertNotIn('<dd>',self.form(self.two)[0])
         updated,current=self.form(self.one)
-        self.assertIn('2 / 6',updated)
+        self.assertIn('2 / 10',updated)
         self.assertIn('value="known" checked',updated)
         self.assertEqual(self.save(self.one,dict(current,author='yes',patents='known',share='yes')),303)
         peer,other=self.form(self.two)
-        self.assertIn('0 / 6',peer)
-        self.assertIn('<dd>Такие права известны',peer)
+        self.assertIn('0 / 10',peer)
+        self.assertIn('<dd>Д. Такие права известны',peer)
         self.assertNotIn(' checked',peer)
         self.assertEqual(self.save(self.two,dict(other,permission='pending')),303)
         self.assertNotIn('value="pending" checked',self.form(self.one)[0])
@@ -102,11 +102,52 @@ class Review(unittest.TestCase):
         self.assertIn('value="pending" checked',self.form(other_session)[0])
         self.data['digest']='8'*64
         self.config.write_text(json.dumps(self.data))
-        self.assertIn('0 / 6',self.form(self.one)[0])
+        self.assertIn('0 / 10',self.form(self.one)[0])
         self.assertNotIn(' checked',self.form(self.two)[0])
         db=(self.stack.root/'auth'/'author-review.sqlite3').read_bytes()
         for word in (b'pending',b'known',b'first@example.invalid',b'second@example.invalid'):
             self.assertNotIn(word,db)
+
+    def test_five_choices_are_optional_private_and_independent(self):
+        page, hidden = self.form(self.one)
+        self.assertNotIn(' checked', page)
+        self.assertEqual(page.count('<strong>Рекомендация.</strong>'), 5)
+        for key, (_, choices, _) in QUESTIONS.items():
+            displayed = re.findall(f'type="radio" name="{key}" value="([^"]+)"', page)
+            self.assertEqual(displayed, list(choices))
+        self.assertIn('Первоначальную идею предложил Test B', page)
+        self.assertIn('текст первого документа принадлежат Example Co.', page)
+        answers = dict(concept='second', rights='contracts', patents='applications',
+                       strategy='consult', thirdparty='audit', permission='pending')
+        answers.update(dict.fromkeys(FIELDS, 'yes'))
+        self.assertEqual(self.save(self.one, dict(hidden, **answers, share='yes')), 303)
+        mine, current = self.form(self.one)
+        self.assertIn('10 / 10', mine)
+        for key, val in answers.items():
+            self.assertIn(f'name="{key}" value="{val}" checked', mine)
+        peer, peer_form = self.form(self.two)
+        self.assertIn('<dd>В. Первоначальную идею предложил Test B', peer)
+        self.assertIn('<dd>В. Мне известны заявки', peer)
+        self.assertNotIn(' checked', peer)
+        self.assertEqual(self.save(self.two, dict(peer_form, strategy='none')), 303)
+        self.assertEqual(self.save(self.one, dict(current, **answers)), 303)
+        peer, _ = self.form(self.two)
+        self.assertNotIn('<dd>', peer)
+        self.assertIn('name="strategy" value="none" checked', peer)
+
+    def test_older_form_cannot_replace_answers(self):
+        _, hidden = self.form(self.one)
+        self.assertEqual(self.save(self.one, dict(hidden, concept='joint', patents='known')), 303)
+        _, current = self.form(self.one)
+        old = {k: v for k, v in current.items() if k != 'edition'}
+        self.assertEqual(self.save(self.one, dict(old, permission='confirmed')), 409)
+        self.assertEqual(self.save(self.one, dict(old, edition='1')), 409)
+        self.assertEqual(self.save(self.one, hidden), 409)
+        still, after = self.form(self.one)
+        self.assertEqual(after, current)
+        self.assertIn('name="concept" value="joint" checked', still)
+        self.assertIn('name="patents" value="known" checked', still)
+        self.assertNotIn('name="permission" value="confirmed" checked', still)
 
     def test_identity_state_and_form_validation(self):
         fields=self.form(self.one)[1]
