@@ -27,6 +27,9 @@ class Review(unittest.TestCase):
               'authors':[{'name':'Test A','email':'first@example.invalid'},
                          {'name':'Test B','email':'second@example.invalid'}],
               'en':'Private English', 'ru':'Закрытая версия'}
+        self.opinions = [{'title': f'Private topic {i}', 'text': f'Private proposal {i}'} for i in range(8)]
+        self.opinion_file = self.stack.root/'ipvx-author-review-opinions'
+        self.opinion_file.write_text(json.dumps(self.opinions))
         self.config.write_text(json.dumps(self.data))
         p=patch.dict(os.environ, {'CREDENTIALS_DIRECTORY':str(self.stack.root)})
         p.start()
@@ -58,6 +61,7 @@ class Review(unittest.TestCase):
             code,h,body=self.request('GET',BASE+suffix)
             self.assertIn(code,(303,401))
             self.assertNotIn(b'Example Co.',body)
+            self.assertNotIn(b'Private proposal',body)
             for who in (self.stack.owner,self.stack.alice):
                 self.assertEqual(self.request('GET',BASE+suffix,who)[0],403)
             self.assertEqual(self.request('GET',BASE+suffix,self.one)[0],200)
@@ -74,16 +78,16 @@ class Review(unittest.TestCase):
     def test_independent_persistence_and_consent(self):
         form,fields=self.form(self.one)
         self.assertNotIn(' checked',form)
-        self.assertIn('0 / 10',form)
+        self.assertIn('0 / 18',form)
         self.assertEqual(self.save(self.one,dict(fields,author='yes',patents='known')),303)
         self.assertEqual(self.save(self.one,fields),409)
         self.assertNotIn('<dd>',self.form(self.two)[0])
         updated,current=self.form(self.one)
-        self.assertIn('2 / 10',updated)
+        self.assertIn('2 / 18',updated)
         self.assertIn('value="known" checked',updated)
         self.assertEqual(self.save(self.one,dict(current,author='yes',patents='known',share='yes')),303)
         peer,other=self.form(self.two)
-        self.assertIn('0 / 10',peer)
+        self.assertIn('0 / 18',peer)
         self.assertIn('<dd>Д. Такие права известны',peer)
         self.assertNotIn(' checked',peer)
         self.assertEqual(self.save(self.two,dict(other,permission='pending')),303)
@@ -102,7 +106,7 @@ class Review(unittest.TestCase):
         self.assertIn('value="pending" checked',self.form(other_session)[0])
         self.data['digest']='8'*64
         self.config.write_text(json.dumps(self.data))
-        self.assertIn('0 / 10',self.form(self.one)[0])
+        self.assertIn('0 / 18',self.form(self.one)[0])
         self.assertNotIn(' checked',self.form(self.two)[0])
         db=(self.stack.root/'auth'/'author-review.sqlite3').read_bytes()
         for word in (b'pending',b'known',b'first@example.invalid',b'second@example.invalid'):
@@ -122,7 +126,7 @@ class Review(unittest.TestCase):
         answers.update(dict.fromkeys(FIELDS, 'yes'))
         self.assertEqual(self.save(self.one, dict(hidden, **answers, share='yes')), 303)
         mine, current = self.form(self.one)
-        self.assertIn('10 / 10', mine)
+        self.assertIn('10 / 18', mine)
         for key, val in answers.items():
             self.assertIn(f'name="{key}" value="{val}" checked', mine)
         peer, peer_form = self.form(self.two)
@@ -134,6 +138,60 @@ class Review(unittest.TestCase):
         peer, _ = self.form(self.two)
         self.assertNotIn('<dd>', peer)
         self.assertIn('name="strategy" value="none" checked', peer)
+
+    def test_separate_opinions_and_sharing(self):
+        page, hidden = self.form(self.one)
+        pattern = r'name="(opinion_[a-f0-9]{64})" value="([^"]+)"'
+        choices = re.findall(pattern, page)
+        keys = list(dict.fromkeys(k for k, _ in choices))
+        self.assertEqual(len(keys), 8)
+        self.assertNotIn(' checked', page)
+        for key in keys:
+            self.assertEqual([v for k, v in choices if k == key], ['support', 'discuss', 'oppose'])
+        personal = {keys[0]: 'discuss', keys[-1]: 'support', 'strategy': 'consult'}
+        self.assertEqual(self.save(self.one, dict(hidden, **personal)), 303)
+        mine, latest = self.form(self.one)
+        self.assertIn('3 / 18', mine)
+        self.assertNotIn('<dd>', self.form(self.two)[0])
+        self.assertEqual(self.save(self.one, dict(latest, **personal, share='yes')), 303)
+        peer, peer_hidden = self.form(self.two)
+        self.assertIn('0 / 18', peer)
+        self.assertNotIn(' checked', peer)
+        self.assertIn('<dt>Private topic 0</dt><dd>Нужно обсудить</dd>', peer)
+        self.assertIn('<dt>Private topic 1</dt><dd>Нет ответа</dd>', peer)
+        self.assertEqual(self.save(self.two, dict(peer_hidden, **{keys[0]:'oppose'})), 303)
+        new_session = self.login('user2', 'second@example.invalid')
+        self.assertIn(f'name="{keys[0]}" value="oppose" checked', self.form(new_session)[0])
+        mine, latest = self.form(self.one)
+        self.assertIn(f'name="{keys[0]}" value="discuss" checked', mine)
+        self.assertNotIn('<dd>', mine)
+        full = dict.fromkeys(keys, 'support')
+        full.update(dict.fromkeys(FIELDS, 'yes'))
+        full.update(concept='joint', rights='text', patents='check', strategy='consult',
+                    thirdparty='audit', permission='pending', share='yes')
+        self.assertEqual(self.save(self.one, dict(latest, **full)), 303)
+        page, latest = self.form(self.one)
+        self.assertIn('18 / 18', page)
+        self.assertEqual(self.save(self.one, dict(latest, **personal)), 303)
+        self.assertNotIn('<dd>', self.form(new_session)[0])
+
+    def test_changed_proposition_cannot_inherit_an_opinion(self):
+        page, hidden = self.form(self.one)
+        first = re.search(r'name="(opinion_[a-f0-9]{64})"', page)[1]
+        self.assertEqual(self.save(self.one, dict(hidden, **{first:'oppose'})), 303)
+        _, old = self.form(self.one)
+        self.opinions[0]['text'] += ' revised'
+        self.opinion_file.write_text(json.dumps(self.opinions))
+        self.assertNotEqual(self.save(self.one, old), 303)
+        page, new = self.form(self.one)
+        self.assertNotIn(first, page)
+        self.assertNotIn(' checked', page)
+        self.assertEqual(self.save(self.one, dict(new, rights='text')), 303)
+        self.opinions[0]['text'] = 'Private proposal 0'
+        self.opinion_file.write_text(json.dumps(list(reversed(self.opinions))))
+        self.assertIn(f'name="{first}" value="oppose" checked', self.form(self.one)[0])
+        self.opinion_file.unlink()
+        self.assertEqual(self.request('GET', BASE, self.one)[0], 404)
 
     def test_older_form_cannot_replace_answers(self):
         _, hidden = self.form(self.one)

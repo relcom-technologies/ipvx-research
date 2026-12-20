@@ -27,7 +27,13 @@ PERMISSION = {
     'question': 'Нужно уточнить объём разрешения',
 }
 # Form editions protect writes; the document and stored response keys stay stable.
-FORM_EDITION = '2'
+FORM_EDITION = '3'
+OPINION_COUNT = 8
+OPINION_CHOICES = {
+    'support': 'Поддерживаю',
+    'discuss': 'Нужно обсудить',
+    'oppose': 'Не поддерживаю',
+}
 QUESTIONS = {
     'concept': (
         'Кто разработал исходную концепцию IPvX?',
@@ -119,6 +125,26 @@ def settings():
         return None
     if not all(isinstance(cfg[k],str) and 0 < len(cfg[k].encode()) <= 125000 for k in ('en','ru')):
         return None
+    path = Path(root) / 'ipvx-author-review-opinions'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 32768:
+        return None
+    rows = json.loads(path.read_bytes())
+    if not isinstance(rows, list) or len(rows) != OPINION_COUNT:
+        return None
+    opinions = {}
+    titles = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {'title', 'text'}:
+            return None
+        title, text = row['title'], row['text']
+        if (not isinstance(title, str) or not title.strip() or len(title) > 160
+                or not isinstance(text, str) or not text.strip() or len(text) > 1000 or title in titles):
+            return None
+        titles.add(title)
+        # Bind a choice to its exact proposition, independently of display order.
+        content = json.dumps([title, text], ensure_ascii=False, separators=(',', ':')).encode()
+        opinions['opinion_' + sha256(content).hexdigest()] = (title, text)
+    cfg['opinions'] = opinions
     return cfg
 
 
@@ -149,8 +175,14 @@ def render(cfg, index, mine, other, csrf):
         blocks.append(f'<fieldset><legend>{number}. {escape(title)}</legend>'
                       + _options(key, choices[key], mine.get(key))
                       + f'<p><strong>Рекомендация.</strong> {escape(recommendation)}</p>{extra}</fieldset>')
+    opinions = cfg['opinions']
+    opinion_blocks = [
+        f'<fieldset><legend>{escape(title)}</legend><p>{escape(text)}</p>'
+        + _options(key, OPINION_CHOICES, mine.get(key)) + '</fieldset>'
+        for key, (title, text) in opinions.items()
+    ]
     was_saved = mine['revision'] > 0
-    completed = sum(mine.get(k)=='yes' for k in FIELDS) + sum(bool(mine.get(k)) for k in ('permission', *QUESTIONS))
+    completed = sum(mine.get(k)=='yes' for k in FIELDS) + sum(bool(mine.get(k)) for k in ('permission', *QUESTIONS, *opinions))
     status = ('Обновлено ' + _timestamp(mine)) if was_saved else 'Ответов пока нет'
     if mine.get('share') == 'yes':
         status += ' · Видно соавтору'
@@ -169,6 +201,9 @@ def render(cfg, index, mine, other, csrf):
         for key, (title, _, _) in QUESTIONS.items():
             answer = choices[key].get(other.get(key), 'Нет ответа')
             shared += '<dt>' + escape(title) + '</dt><dd>' + escape(answer) + '</dd>'
+        shared += '</dl><h3>Стратегия IPvX · Личное мнение соавтора</h3><dl>'
+        for key, (title, _) in opinions.items():
+            shared += '<dt>' + escape(title) + '</dt><dd>' + OPINION_CHOICES.get(other.get(key), 'Нет ответа') + '</dd>'
         shared += '</dl>'
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
@@ -183,7 +218,7 @@ def render(cfg, index, mine, other, csrf):
 <details><summary>Проверяемая редакция</summary><code>{escape(cfg['version'])}</code>
 <small>SHA-256 файла XML</small><code>{cfg['digest']}</code></details></header>
 <div class="account"><div><div class="sup">Мои ответы</div><h2>{author}</h2><p>{status}</p></div>
-<span class="count"><small>Сохранено</small>{completed} / {len(FIELDS) + 1 + len(QUESTIONS)}</span></div>
+<span class="count"><small>Сохранено</small>{completed} / {len(FIELDS) + 1 + len(QUESTIONS) + len(opinions)}</span></div>
 <form method="post" action="{BASE}" autocomplete="off">
 <input type="hidden" name="edition" value="{FORM_EDITION}">
 <input type="hidden" name="revision" value="{mine['revision']}">
@@ -198,6 +233,9 @@ def render(cfg, index, mine, other, csrf):
 {_options('permission',PERMISSION,mine.get('permission'))}</fieldset>
 <h2>Пять вопросов авторам</h2><p>Выберите ответы за себя. Рекомендации приведены для справки. Любой вопрос можно оставить без ответа и вернуться к нему позже.</p>
 {''.join(blocks)}
+<h2>Стратегия IPvX</h2>
+<p>Здесь вы выражаете личное мнение. Ваши ответы не предоставляют лицензий, не передают права и не разрешают подачу в IETF.</p>
+{''.join(opinion_blocks)}
 <div class="submit"><label class="choice"><input name="share" type="checkbox" value="yes"{' checked' if mine.get('share')=='yes' else ''}>
 <span><b>Показать ответы соавтору</b>{peer} сможет прочитать сохранённую версию. Снимите отметку и сохраните снова, чтобы закрыть доступ.</span></label>
 <button type="submit">Сохранить ответы</button>
@@ -206,9 +244,9 @@ def render(cfg, index, mine, other, csrf):
 <footer>При изменении редакции потребуется новая проверка.</footer></main></body></html>"""
 
 
-def parse(body):
+def parse(body, opinions):
     fields = {}
-    for key, value in parse_qsl(body.decode('ascii'), keep_blank_values=True, max_num_fields=len(FIELDS) + len(QUESTIONS) + 5,
+    for key, value in parse_qsl(body.decode('ascii'), keep_blank_values=True, max_num_fields=len(FIELDS) + len(QUESTIONS) + len(opinions) + 5,
                                 strict_parsing=True, errors='strict'):
         if key in fields:
             raise ValueError()
@@ -216,6 +254,7 @@ def parse(body):
     allowed = {k:{'yes'} for k in (*FIELDS,'share')}
     allowed['permission'] = PERMISSION
     allowed.update({name: variants for name, (_, variants, _) in QUESTIONS.items()})
+    allowed.update(dict.fromkeys(opinions, OPINION_CHOICES))
     edition = fields.pop('edition', None)
     revision = fields.pop('revision')
     csrf = fields.pop('token')
@@ -309,11 +348,13 @@ def _process(service, method, path, headers, body):
                     raise InvalidToken()
                 return payload
             mine = read(index)
-            mac = hmac.new(key.encode(), f'ipvx-review-v{FORM_EDITION}:{document}:{actor}:{index}:{mine["revision"]}'.encode(), sha256).hexdigest()
+            opinions = cfg['opinions']
+            form_key = ':'.join(['ipvx-review', FORM_EDITION, document, actor, str(index), str(mine['revision']), *opinions])
+            mac = hmac.new(key.encode(), form_key.encode(), sha256).hexdigest()
             if method == 'GET':
                 return _response(200,render(cfg,index,mine,read(1-index),mac),'text/html')
             try:
-                edition, version, csrf, values = parse(body)
+                edition, version, csrf, values = parse(body, opinions)
             except (KeyError,UnicodeError,ValueError):
                 return _response(400,'Некорректные поля. Откройте анкету заново.')
             if edition != FORM_EDITION:
@@ -322,6 +363,8 @@ def _process(service, method, path, headers, body):
                 return _response(409,'Есть более новая запись. Откройте страницу заново. Сохранённые ответы не изменены.')
             if not hmac.compare_digest(mac,csrf):
                 return _response(403,'Сеанс или редакция изменились. Откройте анкету заново.')
+            # Keep historical answers to withdrawn propositions out of the current form.
+            values.update({k: v for k, v in mine.items() if k.startswith('opinion_') and k not in opinions})
             record=dict(values,revision=version+1,when=int(service.clock()),doc=document,position=index)
             blob=cipher.encrypt(json.dumps(record).encode())
             db.execute('INSERT OR REPLACE INTO responses VALUES (?,?,?)',(document,index,blob))
