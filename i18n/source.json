@@ -1012,13 +1012,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "0c37bee42ca5897c",
-      "source": "326 событий по HX-0326; авторы, основания, проверки и ограничения.",
+      "id": "6dfceebf1852c2d1",
+      "source": "328 событий по HX-0328; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "833a67d4d8eb6f6b",
-      "source": "586.9 КиБ · 12 файлов",
+      "id": "9bf71fc14e31acf7",
+      "source": "589.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -4962,8 +4962,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "a910544cba770d77",
-      "source": "HX-0326 · Три получателя проверили срок действия снимка NET-001-L",
+      "id": "75ac16e9689619b6",
+      "source": "HX-0328 · Простаивающий маршрутизатор обработал 231 обновление",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -4972,8 +4972,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "1623ac2e9b955901",
-      "source": "В локальном опыте для проверки контрактов понадобилось 12 операций, для трёх узлов и их правил потребовалось 32. При задержке общей отметки до 6 с и 1 нс от начала опроса отправитель сообщал об успехе, а все три узла отказывали. После исправления отправитель тоже останавливается.",
+      "id": "46ef13b1ec2dd0cf",
+      "source": "На расписании из 234 опросов три локальных узла обменялись данными и квитанциями в первых трёх окнах. После воспроизведения четвёртого отказа все три прекратили выдачу. В отдельном опыте без трафика таймер помог каждому ядру принять 231 обновление до первого пакета.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4982,8 +4982,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a3843b45d6c875a0",
-      "source": "Получатели проверяют срок при использовании. Отправитель теперь проверяет его и после записи. Программа диагностики различает отставание контрольной точки и сбой чтения в четвёртом окне. План f7d4eca4, исходный опыт 72626a9b, исправление 5c1f9940. Прошли 164 теста Python и 6 тестов Node.js.",
+      "id": "5d0ad66d7e147ee9",
+      "source": "После двух пропущенных обновлений маршрутизатор отклонял просроченную запись. Таймер обслуживает канал раз в секунду и сохраняет проверку порядка. Учтена длительность подготовки при разборе отказа. Опыты a974d350 и 44b760fd. Прошли 196 тестов Python и 6 тестов Node.js.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -4992,8 +4992,103 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "79b8b463cfbb3046",
-      "source": "experiments/bcp02-net-001-l/preflight/plan.md",
+      "id": "2bb1a054fcf45b37",
+      "source": "experiments/bcp02-net-001-l/preflight/compatibility-plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "78cfdfacdac64c12",
+      "source": "experiments/bcp02-net-001-l/preflight/compatibility.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "42aab49de2fdb53f",
+      "source": "experiments/bcp02-net-001-l/preflight/windows.jsonl",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d925dcb88b9b6f84",
+      "source": "experiments/bcp02-net-001-l/cadence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f27dc7a951616ac8",
+      "source": "experiments/bcp02-net-001-l/test_cadence_limit.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9aaec1372a38575d",
+      "source": "experiments/bcp02-net-001-l/window_delivery.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c215930b361c2b45",
+      "source": "experiments/bcp02-net-001-l/window_delivery.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "283e3b17dc9284b2",
+      "source": "experiments/bcp02-net-001-l/test_window_delivery.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ef9ee592f3a51697",
+      "source": "experiments/bcp02-net-001-l/receiver_timer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "571c8833db9f4bcf",
+      "source": "experiments/bcp02-net-001-l/test_receiver_timer.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6274536a7a77c5aa",
+      "source": "Локальные данные, задержки и время работы таймера моделировались. Фактическое время полной выборки в Sepolia неизвестно. Новой серии на ВМ не было. NET-001-L не запускался.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "79867117dd836926",
+      "source": "HX-0327 · Два формата ответа о контрольной точке",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "c89eba90f1d8c201",
+      "source": "Предложение",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "dbe2fd175bddadab",
+      "source": "В коде Checkpointz v0.32.0 второй источник может передавать три точки без внешних признаков финальности и исполнения. Предложен отдельный формат для проверки совпадения эпохи и корня. Выбор заранее закрепляется хешем без смены адресов и повторов.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "9cd5c34db834ac3d",
+      "source": "Режим по умолчанию отклоняет такой ответ даже при совпадении корней. В тесте оба формата прошли четыре окна с проверкой хешей кода REG-001 №6. Изменение байта кода или адреса остановило четвёртое чтение. План b8df404e, проверка a974d350.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "054d6bd877ef8337",
+      "source": "experiments/bcp02-net-001-l/preflight/two-source-bundle.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3cbf96b6de9764f7",
+      "source": "experiments/bcp02-net-001-l/preflight/bundle_contract.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "20098ce7ba1a51d5",
+      "source": "experiments/bcp02-net-001-l/preflight/beacon.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5002,13 +5097,43 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "6e64816fc9fd70a0",
-      "source": "experiments/bcp02-net-001-l/preflight/fetch.py",
+      "id": "c30d9c65575286a3",
+      "source": "experiments/bcp02-net-001-l/test_bundle_contract.py",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "20098ce7ba1a51d5",
-      "source": "experiments/bcp02-net-001-l/preflight/beacon.py",
+      "id": "414478a4264aac27",
+      "source": "experiments/bcp02-net-001-l/test_series_adapter.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1df2876453fad7b1",
+      "source": "Версия на сервере и причина остановки 19 декабря неизвестны. В предложенном формате второй источник не подтверждает два внешних признака. Новый допуск не получен.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "a910544cba770d77",
+      "source": "HX-0326 · Три получателя проверили срок действия снимка NET-001-L",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "1623ac2e9b955901",
+      "source": "В локальном опыте для проверки контрактов понадобилось 12 операций, для трёх узлов и их правил потребовалось 32. При задержке общей отметки до 6 с и 1 нс от начала опроса отправитель сообщал об успехе, а все три узла отказывали. После исправления отправитель тоже останавливается.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a3843b45d6c875a0",
+      "source": "Получатели проверяют срок при использовании. Отправитель теперь проверяет его и после записи. Программа диагностики различает отставание контрольной точки и сбой чтения в четвёртом окне. План f7d4eca4, исходный опыт 72626a9b, исправление 5c1f9940. Прошли 164 теста Python и 6 тестов Node.js.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "79b8b463cfbb3046",
+      "source": "experiments/bcp02-net-001-l/preflight/plan.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6e64816fc9fd70a0",
+      "source": "experiments/bcp02-net-001-l/preflight/fetch.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5067,19 +5192,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "a3b577d74489811c",
       "source": "Использовали один компьютер, модельные ответы и заданные задержки. Причина остановки 19 декабря неизвестна. Новых запросов к Sepolia не было. Сроки не менялись. NET-001-L не запускался.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "85c491d11353d6a0",
@@ -8722,11 +8837,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "d925dcb88b9b6f84",
-      "source": "experiments/bcp02-net-001-l/cadence.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "c3118e15ff6bd946",
       "source": "experiments/bcp02-net-001-l/test_observe.py",
       "context": "history.html:text:ul/li/a"
@@ -12252,11 +12362,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "42aab49de2fdb53f",
-      "source": "experiments/bcp02-net-001-l/preflight/windows.jsonl",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "6ae308f31d8a31d0",
       "source": "experiments/bcp02-net-001-l/diagnostics.py",
       "context": "history.html:text:ul/li/a"
@@ -13040,11 +13145,6 @@
       "id": "f75aaa74dc84a017",
       "source": "HX-0197 · Предложен режим чтения LC: лёгкий клиент Helios вместо собственного узла Sepolia",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "c89eba90f1d8c201",
-      "source": "Предложение",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "984ba62d5fff8eca",
