@@ -1,5 +1,50 @@
 # NET-001-L · Reading a local signed publication in two languages
 
+## Hand out the exercise
+
+Give the external team the [implementer ZIP](../../data/reader-exercise/implementer-v1.zip).
+It contains the English specification and a gzip file with the input transcript.
+The team chooses its language, decompresses the input, and feeds the bytes
+to its reader on standard input. Save the first raw standard output, the
+program revision, authorship, build command and operating system. Record
+ambiguous instructions or deviations alongside that first result.
+
+The reviewer receives the [reviewer ZIP](../../data/reader-exercise/reviewer-v1.zip)
+and a copy of the team's saved output. After unpacking the two ZIPs in a
+working directory, verify the uncompressed input SHA-256 against
+`public_sha256` in `publication-result.json`. Compare the saved submission
+byte for byte, including the final LF:
+
+```sh
+d=data/reader-exercise
+gzip -dc "$d/publication-input.txt.gz" | shasum -a 256
+cmp "$d/publication-expected.txt" first-output.txt
+```
+
+A matching result covers the 562 local state queries in this revision.
+Document authorship and operating responsibility separately. The
+[project rights statement](../../README.md#content-and-dependency-rights)
+remains applicable.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Implementer ZIP | 42,844 | `9a0f6c7bcda9d30f5bddc8cf1297852cebe814c023c9133d4e575fe49b3d2020` |
+| Reviewer ZIP | 15,388 | `586dea3c146dfa103a829ba612c9ff47a139e56d9f437d76a8647cfc875b705c` |
+
+Both archives contain files from commit
+`aaad5da33e54040c5f93b29473159d1e3e129ab9`. We downloaded the four files and
+the reference reader anonymously at that revision, built the reader outside
+the checkout with Go 1.26.4 and module downloads disabled, and matched every
+output byte. To reproduce the archives in a working directory containing
+that Git object, run these commands with new output filenames:
+
+```sh
+rev=aaad5da33e54040c5f93b29473159d1e3e129ab9
+d=data/reader-exercise
+git archive --format=zip -0 "$rev" -- "$d/publication-exercise.md" "$d/publication-input.txt.gz" > implementer-v1.zip
+git archive --format=zip -0 "$rev" -- "$d/publication-expected.txt" "$d/publication-result.json" > reviewer-v1.zip
+```
+
 ## Reproduce the comparison offline
 
 For an implementation from the description alone, start with the

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,12 +42,23 @@ class RegistryStages(unittest.TestCase):
         index = json.loads((ROOT / paths[3]).read_bytes())
         self.assertEqual(index["rows"], 562)
         self.assertTrue(all((ROOT / path).is_file() for path in paths))
+        bundles = ["data/reader-exercise/implementer-v1.zip", "data/reader-exercise/reviewer-v1.zip"]
+        report = (ROOT / "experiments/bcp02-net-001-l/publication-results.md").read_text()
+        for bundle, members in zip(bundles, (paths[:2], paths[2:]), strict=True):
+            self.assertIn(sha256((ROOT / bundle).read_bytes()).hexdigest(), report)
+            with ZipFile(ROOT / bundle) as archive:
+                self.assertEqual(archive.comment, b"aaad5da33e54040c5f93b29473159d1e3e129ab9")
+                files = [entry for entry in archive.infolist() if not entry.is_dir()]
+                self.assertCountEqual([entry.filename for entry in files], members)
+                for entry in files:
+                    self.assertEqual(archive.read(entry), (ROOT / entry.filename).read_bytes())
+        links = [bundles[0], *paths[:2], bundles[1], *paths[2:]]
         for lang in ("", ".en", ".de", ".es"):
             with self.subTest(lang=lang):
                 page = (ROOT / f"experiments{lang}.html").read_text()
                 self.assertEqual(page.count('id="reader-exercise"'), 1)
                 section = page.split('id="reader-exercise"', 1)[1].split('</section>', 1)[0]
-                self.assertEqual(re.findall(r'href="([^"]+)"', section), paths)
+                self.assertEqual(re.findall(r'href="([^"]+)"', section), links)
                 self.assertIn(str(index["rows"]), section)
 
     def test_inclusion_diagram_in_all_languages(self):

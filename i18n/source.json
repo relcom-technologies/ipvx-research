@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "04103d3b49c65c80",
-      "source": "344 события по HX-0344; авторы, основания, проверки и ограничения.",
+      "id": "d583efe7be530f9f",
+      "source": "345 событий по HX-0345; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ce9477524ddbc148",
-      "source": "605.6 КиБ · 12 файлов",
+      "id": "882ab28767afc010",
+      "source": "606.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1402,6 +1402,11 @@
       "context": "experiments.html:text:main/section/p"
     },
     {
+      "id": "4009070c6bdec250",
+      "source": "Комплект разработчика (ZIP, 42 КиБ)",
+      "context": "experiments.html:text:ul/li/a"
+    },
+    {
       "id": "a8de1d03485cbe60",
       "source": "Описание формата (английский)",
       "context": "experiments.html:text:ul/li/a"
@@ -1415,6 +1420,11 @@
       "id": "47f8207cc7d01293",
       "source": "Распакуйте файл и передайте его байты читателю через стандартный ввод. Сохраните первый вывод и версию своего кода. Затем сравните все 562 строки, включая последний перевод строки.",
       "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "db5748f8dddc50d6",
+      "source": "Комплект проверяющего (ZIP, 15 КиБ)",
+      "context": "experiments.html:text:ul/li/a"
     },
     {
       "id": "dd133447e47055d6",
@@ -5377,6 +5387,71 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "02c652a48cdbe32a",
+      "source": "HX-0345 · Передача задания внешней команде",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "89c42d78c6bdf308",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "165d77e8de18d8ba",
+      "source": "Материалы прочитаны по открытым ссылкам на конкретную ревизию. Эталонный читатель собран в отдельном каталоге. Все 562 строки совпали. Формат и входы упакованы для разработчика, ответы и указатель сценариев — для проверяющего.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ed34de3821fed97b",
+      "source": "Каждый ZIP собран дважды из одной ревизии Git. Файлы внутри побайтно сверены с анонимно скачанными оригиналами. Так команда может сохранить свой первый вывод до сравнения с эталоном.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1a9576c5bc28a7aa",
+      "source": "experiments/bcp02-net-001-l/publication-results.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1aece09aef93ebd4",
+      "source": "data/reader-exercise/implementer-v1.zip",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2f94b67cbbef81d6",
+      "source": "data/reader-exercise/reviewer-v1.zip",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5e4404a543d948a9",
+      "source": "scripts/test_registry_stages.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2d03b2e1d15ee514",
+      "source": "Проверена переносимость материалов проекта на одном Mac. Внешняя реализация, независимое авторство и испытание с действующим реестром остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "2b9506da9672420d",
       "source": "HX-0344 · Первое чтение и восстановление после N08",
       "context": "history.html:text:section/details/summary"
@@ -5387,29 +5462,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "89c42d78c6bdf308",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "99caf092a55836e4",
       "source": "После трёх модельных изменений реестра проверили оба исхода обязательного чтения. При ошибке три читателя вернули STATE_UNAVAILABLE в возрасте снимка 1800 с и STATE_STALE в 1801 с. При успехе первое чтение сохранено, опыт остановлен.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "8ed85b36faf017da",
       "source": "При повторе архивного случая с кэшем нулевой прирост счётчиков скрыл результат чтения. Теперь исход сохраняется до проверки потерь, а первая проверка восстановления записывается даже после остановки. Она не меняет причину остановки.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "4f5983f7a10e31c4",
@@ -5437,19 +5497,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2f836260f4ea8ca8",
       "source": "Время, сетевые счётчики и восстановление в сквозной проверке заданы моделью. Архив относится к прежней локальной Linux-репетиции. Испытание с действующим реестром остаётся открытым.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "c36d9a87db69a22b",
@@ -5465,11 +5515,6 @@
       "id": "22b77b7fe984dc1a",
       "source": "Материалы сохранённого эксперимента перенесены в рабочую ветку. Читатель получает одинаковые входные байты независимо от языка и может сверить свой первый результат по строкам.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "1a9576c5bc28a7aa",
-      "source": "experiments/bcp02-net-001-l/publication-results.md",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "d18f5aa433408631",
