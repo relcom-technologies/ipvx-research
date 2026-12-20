@@ -57,6 +57,7 @@ on:
       - 'experiments/stream-019/**'
       - 'experiments/stream-020/**'
       - 'experiments/stream-021/**'
+      - 'experiments/stream-022/**'
       - 'experiments/bcp02-net-001-l/reader.py'
       - 'adapters/bcp02/requirements.lock'
       - 'experiments/bcp02-net-001-l/freshness.py'
@@ -461,6 +462,19 @@ jobs:
           export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
           test -z "$(gofmt -l stream_twenty_one_test.go)"
           IPVX_STREAM21="$work/cases" go test -tags stacklab -count=1 -run '^TestStreamTwentyOne' -v .
+      - name: Check both router exits and replay frames without signed receipts offline
+        working-directory: experiments/stream-022
+        run: |
+          set -eu
+          bash -n capture22.sh
+          python3 -I -B -Werror::ResourceWarning -m unittest discover -s . -p 'test_*.py'
+          python3 -I -B verify22.py evidence > "$RUNNER_TEMP/stream-022.json"
+          work=$(mktemp -d)
+          python3 -I -B verify22.py --unpack evidence "$work/cases"
+          cd ../interop-001/goreceiver
+          export GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+          test -z "$(gofmt -l stream_twenty_one_test.go stream_twenty_two_test.go)"
+          IPVX_STREAM22="$work/cases" go test -tags stacklab -count=1 -run '^TestStreamTwentyTwo' -v .
   interop-001-go:
     runs-on: ubuntu-latest
     timeout-minutes: 5

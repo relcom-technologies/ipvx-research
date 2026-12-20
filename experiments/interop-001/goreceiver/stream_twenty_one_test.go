@@ -1,8 +1,8 @@
 //go:build stacklab
 
-// Verify signed STREAM-021 control observations independently of the Python
-// replay. The lab identities are public fixtures. This checks permissions
-// claimed in each log, not child pipe delivery, IXO3 plaintext or IXB2 data.
+// Verify signed STREAM-021 and STREAM-022 control observations independently
+// of the Python replay. The lab identities are public fixtures. Child pipe
+// delivery, IXO3 plaintext and IXB2 data are outside this check.
 package main
 
 import (
@@ -33,12 +33,22 @@ type grant21 struct {
 }
 type stream21 struct {
 	fiveReplay
+	wholeRouter                 bool // STREAM-022 also stops the local BCP process
+	workerPID                   [43]uint64
+	unreceived                  []fiveHop // TX and tap only, rx remains an empty value
 	src, total, last            int
 	done                        uint64
 	launch, stop, ready, closed [43]fiveEvent
 	contexts                    [2]id
 	grants                      map[slot21]grant21
 	waves                       map[[4]int]fiveHop // round, lane, origin, distance from origin
+}
+
+func (r *stream21) experiment() string {
+	if r.wholeRouter {
+		return "STREAM-022"
+	}
+	return "STREAM-021"
 }
 
 func start21(k int) uint64 { return first21 + uint64(k)*step21 }
@@ -77,10 +87,11 @@ func (r *stream21) report(dir string, n int, files map[string]string, failed boo
 		Events    [][]json.RawMessage
 	}
 	raw := fiveRead(t, dir, fmt.Sprintf("bcp-%d.json", n), &doc, files)
-	signed := map[string]any{"checkpoint": hx(r.test.C.bytes()), "schema": "STREAM-021/node/1", "node": n, "events": doc.Events, "source": r.src, "total": r.total}
+	name := r.experiment()
+	signed := map[string]any{"checkpoint": hx(r.test.C.bytes()), "schema": name + "/node/1", "node": n, "events": doc.Events, "source": r.src, "total": r.total}
 	sig, err := hex.DecodeString(doc.Signature)
 	key := unhex(r.nodes[nft(uint64(n))].original.Signing)
-	if err != nil || hx(sig) != doc.Signature || !ed25519.Verify(key, append([]byte("IPvX/STREAM-021/report\x00"), fiveJSON(signed)...), sig) {
+	if err != nil || hx(sig) != doc.Signature || !ed25519.Verify(key, append([]byte("IPvX/"+name+"/report\x00"), fiveJSON(signed)...), sig) {
 		t.Fatal("participant signature", n)
 	}
 	signed["signature"] = doc.Signature
@@ -146,10 +157,14 @@ func (r *stream21) report(dir string, n int, files map[string]string, failed boo
 				initial = append(initial, int(i))
 			}
 		case "launch":
-			if len(row) != 3 || number21(t, row[2]) == 0 || e.us < 5_100_000 || e.us >= first21 {
+			if len(row) != 3 || e.us < 5_100_000 || e.us >= first21 {
 				t.Fatal("launch", n)
 			}
 			r.launch[n] = e
+			r.workerPID[n] = number21(t, row[2])
+			if r.workerPID[n] == 0 {
+				t.Fatal("missing process ID", n)
+			}
 			phases = append(phases, op)
 		default:
 			if len(row) != 2 {
@@ -161,6 +176,11 @@ func (r *stream21) report(dir string, n int, files map[string]string, failed boo
 				r.ready[n] = e
 			case "stop":
 				r.stop[n] = e
+			case "held":
+				if !r.wholeRouter || n != 7 || !failed || idx != len(doc.Events)-1 {
+					t.Fatal("unexpected or nonterminal hold", n)
+				}
+				r.closed[n] = e
 			case "sent", "received", "killed", "stopped":
 				r.closed[n] = e
 			default:
@@ -179,6 +199,9 @@ func (r *stream21) report(dir string, n int, files map[string]string, failed boo
 				terminal = "received"
 			}
 			want = []string{"launch", "ready", terminal, "stop"}
+			if n == 7 && r.wholeRouter {
+				want = []string{"launch", "ready", "held"}
+			}
 		}
 	}
 	if !slices.Equal(phases, want) || !slices.Equal(lanes, initial) {
@@ -191,10 +214,12 @@ func (r *stream21) report(dir string, n int, files map[string]string, failed boo
 func (r *stream21) capture(dir, hash string) []observation {
 	t := r.t
 	d, err := hex.DecodeString(hash)
-	if err != nil || len(d) != 32 || hx(d) != hash || len(r.rx) < 320 || len(r.rx) > 4096 || len(r.rx) != len(r.tx) {
+	missing := len(r.tx) - len(r.rx)
+	if err != nil || len(d) != 32 || hx(d) != hash || len(r.rx) < 320 || len(r.tx) > 4096 ||
+		missing < 0 || missing > 0 && (!r.wholeRouter || r.stop[7].node != 0) {
 		t.Fatal("capture scope")
 	}
-	tapped := readObservations(t, filepath.Join(dir, "control.pcap"), hash, len(r.rx))
+	tapped := readObservations(t, filepath.Join(dir, "control.pcap"), hash, len(r.tx))
 	frames := map[string][]byte{}
 	last := map[fivePair]fiveEvent{}
 	for _, o := range tapped {
@@ -217,6 +242,9 @@ func (r *stream21) capture(dir, hash string) []observation {
 		data[i] = observation{frames[rx.hash], epoch*1_000_000 + rx.us}
 		delete(frames, rx.hash)
 	}
+	if missing > 0 {
+		r.split22(tapped, frames)
+	}
 	return data
 }
 
@@ -231,13 +259,13 @@ func (r *stream21) announcement(h fiveHop) {
 	k := int((h.tx.us - first21) / step21)
 	origin := int(h.path[len(h.path)-1][31])
 	hop := len(h.path) - 1
-	if k > r.last || h.rx.us >= start21(k)+1_000_000 || origin < 1 || origin > 2 || hop >= 7 ||
+	if k > r.last || max(h.rx.us, h.tx.us) >= start21(k)+1_000_000 || origin < 1 || origin > 2 || hop >= 7 ||
 		h.issued != epoch+start21(k)/1_000_000 || h.expires != h.issued+30 {
 		r.t.Fatal("renewal clock or origin")
 	}
 	for lane, base := range []int{3, 23} {
 		p := meshPath(origin, base, 0)
-		if h.tx.node != p[hop] || h.rx.node != p[hop+1] {
+		if h.tx.node != p[hop] || h.tx.peer != p[hop+1] || h.rx.node != 0 && h.rx.node != h.tx.peer {
 			continue
 		}
 		for i, v := range h.path {
@@ -330,7 +358,7 @@ func token21(context id, k, lane, origin int) id {
 
 // Walk each advertised direction independently. A relay needs both
 // extensions. An endpoint needs its own origin and the opposite arrival.
-func (r *stream21) proofs(k, lane, base int, killed fiveEvent) [43][2]fiveEvent {
+func (r *stream21) proofs(k, lane, base int, cutoff fiveEvent) [43][2]fiveEvent {
 	var proof [43][2]fiveEvent
 	for _, origin := range []int{1, 2} {
 		p := meshPath(origin, base, 0)
@@ -339,7 +367,7 @@ func (r *stream21) proofs(k, lane, base int, killed fiveEvent) [43][2]fiveEvent 
 		live := true
 		for i, n := range p[:7] {
 			h := r.waves[[4]int{k, lane, origin, i}]
-			if n == 7 && killed.node != 0 && !prior.rx.before(killed) {
+			if n == 7 && cutoff.node != 0 && (prior.rx.node == 0 || !prior.rx.before(cutoff)) {
 				live = false
 			}
 			if (h.frame != nil) != live {
@@ -368,9 +396,9 @@ func (r *stream21) proofs(k, lane, base int, killed fiveEvent) [43][2]fiveEvent 
 	return proof
 }
 
-func permit21(slot slot21, grant grant21, proof [2]fiveEvent, previous uint64, ready, closed, killed fiveEvent) bool {
+func permit21(slot slot21, grant grant21, proof [2]fiveEvent, previous uint64, ready, closed, cutoff fiveEvent) bool {
 	e, start := grant.at, start21(slot.round)
-	if slot.lane == 0 && killed.node != 0 && start > killed.us {
+	if slot.lane == 0 && cutoff.node != 0 && start > cutoff.us {
 		return false
 	}
 	for _, p := range proof {
@@ -383,11 +411,11 @@ func permit21(slot slot21, grant grant21, proof [2]fiveEvent, previous uint64, r
 		(previous == 0 || e.us < previous && previous < grant.until)
 }
 
-func (r *stream21) checkGrants(killed fiveEvent) {
+func (r *stream21) checkGrants(cutoff fiveEvent) {
 	t := r.t
 	var deadlines [43][2]uint64
 	for k := 0; k <= r.last; k++ {
-		wave := [2][43][2]fiveEvent{r.proofs(k, 0, 3, killed), r.proofs(k, 1, 23, killed)}
+		wave := [2][43][2]fiveEvent{r.proofs(k, 0, 3, cutoff), r.proofs(k, 1, 23, cutoff)}
 		for lane, base := range []int{3, 23} {
 			for _, n := range meshPath(r.src, base, 0) {
 				slot := slot21{n, lane, k}
@@ -401,14 +429,14 @@ func (r *stream21) checkGrants(killed fiveEvent) {
 				if !ok {
 					continue
 				}
-				if !permit21(slot, g, p, deadlines[n][lane], r.ready[n], r.closed[n], killed) {
+				if !permit21(slot, g, p, deadlines[n][lane], r.ready[n], r.closed[n], cutoff) {
 					t.Fatal("grant scope, evidence or expiry", slot)
 				}
 				if lane == 0 && n <= 2 && deadlines[n][lane] == 0 {
 					// The first two grants are a pair. Both paths must already
 					// be live before the endpoint sends the first one.
 					other := wave[1][n]
-					if !permit21(slot21{n, 1, k}, g, other, 0, r.ready[n], r.closed[n], killed) ||
+					if !permit21(slot21{n, 1, k}, g, other, 0, r.ready[n], r.closed[n], cutoff) ||
 						r.grants[slot21{n, 1, k}].at.index != g.at.index+1 {
 						t.Fatal("initial endpoint grants not paired", n)
 					}
@@ -440,7 +468,7 @@ func (r *stream21) check(dir, mode string) {
 	fiveRead(t, dir, "report.json", &supervisor, nil)
 	files := supervisor.Files
 	fiveRead(t, dir, "run.json", &run, files)
-	if len(files) != 59 || supervisor.Schema != "STREAM-021/supervisor/1" || run.Schema != "STREAM-021/run/1" ||
+	if len(files) != 59 || supervisor.Schema != r.experiment()+"/supervisor/1" || run.Schema != r.experiment()+"/run/1" ||
 		run.Mode != mode || run.Source != r.src || run.Total != r.total || !run.Complete || run.Done >= 178_000_000 {
 		t.Fatal("trial scope")
 	}
@@ -449,6 +477,9 @@ func (r *stream21) check(dir, mode string) {
 		r.report(dir, n, files, mode != "control")
 	}
 	for n := 1; n <= 42; n++ {
+		if r.wholeRouter && n == 7 && mode != "control" {
+			continue // the last signed event is held, with no later shutdown
+		}
 		at := r.stop[n].us
 		if at < start21(3) || (at-first21)%step21 < 1_000_000 {
 			t.Fatal("stop window")
@@ -459,15 +490,21 @@ func (r *stream21) check(dir, mode string) {
 		}
 		r.last = k
 	}
-	var killed fiveEvent
+	// In STREAM-022 the signed cutoff is the hold. The supervisor's
+	// last observed exit is a separate, later boundary in run.Death.
+	var cutoff fiveEvent
 	if mode != "control" {
-		killed = r.closed[7]
-		if run.Killed != 7 || run.Signal != "SIGKILL" || run.Death != killed.us || killed.us < start21(3) ||
-			killed.us >= start21(r.last) {
+		cutoff = r.closed[7]
+		if run.Killed != 7 || run.Signal != "SIGKILL" || cutoff.us < start21(3) ||
+			(!r.wholeRouter && run.Death != cutoff.us) || run.Death >= start21(r.last) {
 			t.Fatal("missing post-stop round")
 		}
 	} else if run.Killed != 0 || run.Death != 0 || run.Signal != "" {
 		t.Fatal("unexpected control stop")
+	}
+	var late uint64
+	if r.wholeRouter {
+		late = r.control22(dir, files, run.Death, mode != "control")
 	}
 	data := r.capture(dir, files["control.pcap"])
 	r.replay(data, func(h fiveHop) {
@@ -481,24 +518,34 @@ func (r *stream21) check(dir, mode string) {
 		}
 		r.admit(link, h)
 	}, r.announcement)
+	if r.wholeRouter {
+		r.verifySuffix22(run.Death)
+	}
 	r.checkRoutes()
 	r.openings()
 	count := len(r.grants)
-	r.checkGrants(killed)
-	t.Logf("%d control frames, %d rounds, %d local grants", len(data), r.last+1, count)
+	r.checkGrants(cutoff)
+	t.Logf("%d control frames, %d rounds, %d local grants", len(data)+len(r.unreceived), r.last+1, count)
+	if r.wholeRouter {
+		t.Logf("%d without a logged receive, %d sender bytes after primary expiry", len(r.unreceived), late)
+	}
 }
 
 func TestStreamTwentyOne(t *testing.T) {
-	root := os.Getenv("IPVX_STREAM21")
+	streamTrials(t, "IPVX_STREAM21", false)
+}
+
+func streamTrials(t *testing.T, env string, whole bool) {
+	root := os.Getenv(env)
 	if root == "" {
-		t.Skip("set IPVX_STREAM21 to the twelve unpacked trial directories")
+		t.Skipf("set %s to the twelve unpacked trial directories", env)
 	}
 	for _, total := range []int{706561, 1_000_000_000} {
 		for _, mode := range []string{"control", "prefix7", "ackgroup"} {
 			for _, source := range []int{1, 2} {
 				name := fmt.Sprintf("%d-%d-%s", source, total, mode)
 				t.Run(name, func(t *testing.T) {
-					r := stream21{fiveReplay: fiveReplay{t: t}, src: source, total: total}
+					r := stream21{fiveReplay: fiveReplay{t: t}, src: source, total: total, wholeRouter: whole}
 					r.check(filepath.Join(root, name), mode)
 				})
 			}
