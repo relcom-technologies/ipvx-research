@@ -161,15 +161,33 @@ class Publisher:
         raw = uint(self._sequence, 8) + uint(tick, 8) + uint(utc, 8) + uint(status, 1) + data
         record = raw + key.sign(self.context + raw)
         require(len(record) == SIZE, "STATE_UNAVAILABLE")
+
+        def check_time():
+            # Reuse the original readiness tick and the header's clock fence.
+            # Signing, pipe writes and the marker can consume the whole lease.
+            now, _ = reader._time(clock_trusted)
+            reader._fence.until_ns(view)
+            require(now - tick <= LIFETIME_NS, "STATE_UNAVAILABLE")
+
         # A stopped receiver or a full pipe ends the run even if an earlier
         # receiver already got this record. The sole writer must release all
         # outputs on exit. Never retry part of a fan-out with this key.
         try:
             for fd in self.outputs:
                 require(os.write(fd, record) == SIZE, "STATE_UNAVAILABLE")
+            if not status:
+                check_time()
             if self.publication is not None:
                 marker = self.public + uint(self._sequence, 8)
-                require(os.pwrite(self.publication, marker, 0) == PUBLICATION_SIZE, "STATE_UNAVAILABLE")
+                try:
+                    require(os.pwrite(self.publication, marker, 0) == PUBLICATION_SIZE, "STATE_UNAVAILABLE")
+                    if not status:
+                        check_time()
+                except (Reject, OSError):
+                    # Suppress a late or incomplete marker. Never reissue this
+                    # sequence. Each receiver still checks time at use.
+                    os.ftruncate(self.publication, 0)
+                    raise
         except OSError as err:
             raise Reject("STATE_UNAVAILABLE") from err
         if status:

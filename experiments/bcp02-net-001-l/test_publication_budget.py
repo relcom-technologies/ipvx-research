@@ -1,8 +1,11 @@
 """Verify the NET-001-L offline publication schedule and the two independent clocks."""
 import json
+import os
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
+from bcp.wire import Reject
 from publication_budget import SECOND, bench, report, trial, workload
 
 
@@ -55,8 +58,47 @@ class PublicationBudget(unittest.TestCase):
         for phase in ("marker_ns", "use_ns"):
             with self.subTest(phase=phase):
                 self.check_trial("ACCEPT", "ACCEPT", rpc_ns=5*SECOND, **{phase: SECOND})
-                self.check_trial("ACCEPT", "STATE_UNAVAILABLE", rpc_ns=5*SECOND,
-                                 **{phase: SECOND+1})
+                expected = "STATE_UNAVAILABLE" if phase == "marker_ns" else "ACCEPT"
+                self.check_trial(expected, "STATE_UNAVAILABLE", rpc_ns=5*SECOND, **{phase: SECOND+1})
+
+    def test_expiry_in_last_write_terminates_the_publisher(self):
+        for phase in ("pipe", "marker", "after_marker", "header", "clock"):
+            with self.subTest(phase=phase), bench(age=1795 if phase == "header" else 800,
+                                                 delay=5*SECOND) as lab:
+                write, commit = os.write, os.pwrite
+
+                def send(fd, data):
+                    if phase == "pipe" and fd == lab.sender.outputs[-1]:
+                        lab.tick = 6*SECOND+1
+                    return write(fd, data)
+
+                def release(fd, marker, offset):
+                    if phase == "marker":
+                        lab.tick = 6*SECOND+1
+                    elif phase == "header":
+                        lab.tick = 6*SECOND
+                    elif phase == "clock":
+                        lab.epoch += 10
+                    result = commit(fd, marker, offset)
+                    if phase == "after_marker":
+                        lab.tick = 6*SECOND+1
+                    return result
+
+                with patch.object(os, "write", send), patch.object(os, "pwrite", side_effect=release) as save:
+                    with self.assertRaises(Reject) as err:
+                        lab.sender.poll(clock_trusted=True)
+                expected = {"header": "STATE_STALE", "clock": "TIME_UNTRUSTED"}.get(phase, "STATE_UNAVAILABLE")
+                self.assertEqual(err.exception.code, expected)
+                self.assertEqual(save.call_count, int(phase != "pipe"))
+                self.assertEqual(os.fstat(lab.sender.publication).st_size, 0)
+                self.assertEqual(len(lab.batches), 14)
+                for port in lab.ports.values():
+                    self.assertEqual(lab.read(port), "STATE_UNAVAILABLE")
+                with self.assertRaises(Reject) as retry:
+                    lab.sender.poll(clock_trusted=True)
+                self.assertEqual(retry.exception.code, "STATE_UNAVAILABLE")
+                self.assertEqual(lab.sender._sequence, 1)
+                self.assertEqual(len(lab.batches), 14)
 
     def test_first_use_is_local_to_each_receiver(self):
         with bench(delay=5*SECOND) as lab:
