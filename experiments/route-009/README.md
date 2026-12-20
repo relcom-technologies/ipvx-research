@@ -2083,6 +2083,28 @@ python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
 python3 -IB "$lab/propagation_controls.py" "$out/records"
 ```
 
+## Local router decisions during a registry update
+
+The [two-port observer exercise](updates-exercise.md) provides only
+local signed inputs and public registry snapshots. It complements
+the schedule-based task above. In [two comparisons](updates-method.md)
+the project Go observer matched all 5,792 decisions per series, including
+32 local refusals. The observer did not sign or send.
+
+Use Go 1.26 and the verified records from the per-node comparison.
+Run from the checkout root with the same `lab` and `out` variables.
+
+```sh
+sh "$lab/updates_check.sh" "$out/records" "$out/updates"
+```
+
+The [script](updates_check.sh) writes an exercise and separate answer key
+under `$out/updates/material`. Give the implementer only `exercise.zip`
+and the task ID from `$out/updates/review/id.txt`. After they preserve
+their first response, compare the response as plain data against
+`$out/updates/review/expected.txt` using `cmp`. Each new recording
+has its own task ID.
+
 ## Late receipts and a new request
 
 The proposed [client report](settlement-exercise.md) distinguishes
