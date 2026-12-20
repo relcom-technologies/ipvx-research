@@ -25,13 +25,13 @@ PLAN = {
 }
 
 
-def records(case, source, total, mode):
-    files = {name: bounded(case/name, cap) for name, cap in LIMITS.items()}
+def records(case, source, total, mode, *, limits=LIMITS, experiment="STREAM-020"):
+    files = {name: bounded(case/name, cap) for name, cap in limits.items()}
     report = document(files.pop("report.json"))
     fields(report, "schema source total all_carrier no_ip links_removed files links "
                    "elapsed_us user_us system_us peak_child_kib exit_code sockets loopback")
     numbers(report, "source total elapsed_us user_us system_us peak_child_kib exit_code")
-    check(report["schema"] == "STREAM-020/supervisor/1" and report["source"] == source and
+    check(report["schema"] == experiment+"/supervisor/1" and report["source"] == source and
           report["total"] == total and report["exit_code"] == 0 and
           0 < report["elapsed_us"] < 220_000_000 and
           all(report[k] is True for k in ("all_carrier", "no_ip", "links_removed")), "supervision")
@@ -40,7 +40,7 @@ def records(case, source, total, mode):
     run = document(files["run.json"])
     numbers(run, "done_us" + ("" if mode == "control" else " killed_us"))
     fault = {} if mode == "control" else dict(killed=7, signal="SIGKILL", killed_us=run["killed_us"])
-    equal(run, dict(schema="STREAM-020/run/1", mode=mode, source=source, total=total,
+    equal(run, dict(schema=experiment+"/run/1", mode=mode, source=source, total=total,
                     python=2, go=1, complete=True, size=total, reopened=DIGEST[total].hex(),
                     done_us=run["done_us"], **fault), "trial result")
     check(0 < run["done_us"] < min(report["elapsed_us"], 178_000_000), "driver deadline")

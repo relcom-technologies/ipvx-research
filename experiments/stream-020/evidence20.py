@@ -38,14 +38,14 @@ def _decode(archive):
     return memoryview(tar)
 
 
-def _members(tar):
+def _members(tar, limits=LIMITS):
     # Inspect each physical header. Higher-level tar iterators can hide
     # extension records or stop at a zero block before appended members.
     if len(tar) % BLOCK:
         raise ValueError("partial tar block")
     files = {}
     at = 0
-    while len(files) < len(LIMITS):
+    while len(files) < len(limits):
         header = bytes(tar[at:at+BLOCK])
         try:
             item = tarfile.TarInfo.frombuf(header, "ascii", "strict")
@@ -56,7 +56,7 @@ def _members(tar):
                 or item.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
                 or header[:100] != name.encode("ascii").ljust(100, b"\0")
                 or any(header[157:257]) or any(header[345:])
-                or name in files or not 0 < item.size <= LIMITS.get(name, 0)):
+                or name in files or not 0 < item.size <= limits.get(name, 0)):
             raise ValueError("unexpected tar member")
         start = at + BLOCK
         end = start + item.size
@@ -69,7 +69,7 @@ def _members(tar):
     return files
 
 
-def unpack(archive: Path, root: Path) -> None:
+def unpack(archive: Path, root: Path, *, limits=LIMITS) -> None:
     """Validate all records before writing. Never apply archive permissions."""
     if not stat.S_ISDIR(root.lstat().st_mode):
         raise ValueError("expected an empty directory")
@@ -77,7 +77,11 @@ def unpack(archive: Path, root: Path) -> None:
     try:
         if os.listdir(folder):
             raise ValueError("expected an empty directory")
-        files = _members(_decode(archive))
+        # A caller can extend the fixed roster of flat lab files. Never
+        # accept archive-supplied names, paths or extraction options.
+        if not limits or any(not name or "/" in name or name in (".", "..") for name in limits):
+            raise ValueError("invalid lab roster")
+        files = _members(_decode(archive), limits)
         for name, data in files.items():
             fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                          0o600, dir_fd=folder)
