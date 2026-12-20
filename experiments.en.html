@@ -49,6 +49,19 @@
 <a href="history.en.html#HX-0336">How we checked the registry states <span aria-hidden="true">→</span></a>
 <p><a href="history.en.html#HX-0337">How we tested packet transfers <span aria-hidden="true">→</span></a></p>
 <p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Four test vectors for developers</a></p>
+</section><section class="prose" id="reader-exercise" aria-labelledby="reader-title">
+<h2 id="reader-title">Test your own state reader</h2>
+<p>In this exercise a router reads a local registry snapshot and decides whether A → R → B and the reverse path are permitted. Implement the reader in any language using the specification and input file.</p>
+<ul>
+<li><a href="data/reader-exercise/publication-exercise.md">Format specification (English)</a></li>
+<li><a href="data/reader-exercise/publication-input.txt.gz" download>Download input (gzip)</a></li>
+</ul>
+<p>Decompress the input and feed its bytes to the reader on standard input. Save the first output and your code revision. Then compare all 562 lines, including the final newline.</p>
+<ul>
+<li><a href="data/reader-exercise/publication-expected.txt">Expected output</a></li>
+<li><a href="data/reader-exercise/publication-result.json">Scenario index and checksums</a></li>
+</ul>
+<p>The project’s Go and Python implementations produced identical answers on these inputs. Testing a third-party implementation remains open.</p>
 </section><section class="prose" id="inclusion-path" aria-labelledby="ip-title">
 <div class="gate-head"><h2 id="ip-title">How to verify a transaction in an earlier block</h2><span class="badge">Offline model</span></div>
 <p>The node must obtain its checkpoint separately from the proof. In this example the model supplies checkpoint 130. We follow parent hashes back to the transaction in block 122.</p>

@@ -34,6 +34,21 @@ class RegistryStages(unittest.TestCase):
                     f"history{lang}.html#HX-0341", f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
                     f"https://github.com/relcom-technologies/ipvx-research/blob/main/{VECTORS}"])
 
+    def test_reader_exercise_has_the_same_inputs_in_every_language(self):
+        names = ("publication-exercise.md", "publication-input.txt.gz",
+                 "publication-expected.txt", "publication-result.json")
+        paths = ["data/reader-exercise/" + name for name in names]
+        index = json.loads((ROOT / paths[3]).read_bytes())
+        self.assertEqual(index["rows"], 562)
+        self.assertTrue(all((ROOT / path).is_file() for path in paths))
+        for lang in ("", ".en", ".de", ".es"):
+            with self.subTest(lang=lang):
+                page = (ROOT / f"experiments{lang}.html").read_text()
+                self.assertEqual(page.count('id="reader-exercise"'), 1)
+                section = page.split('id="reader-exercise"', 1)[1].split('</section>', 1)[0]
+                self.assertEqual(re.findall(r'href="([^"]+)"', section), paths)
+                self.assertIn(str(index["rows"]), section)
+
     def test_inclusion_diagram_in_all_languages(self):
         css = sha256((ROOT / "assets/inclusion-path.css").read_bytes()).hexdigest()[:16]
         for lang in ("", ".en", ".de", ".es"):

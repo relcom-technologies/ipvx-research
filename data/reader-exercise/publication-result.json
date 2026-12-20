@@ -1,0 +1,168 @@
+{
+  "decisions_sha256": "6e34c7daefdbcd660db12daa81f70997531fa87cbec7909ab58ca8fbba2002d2",
+  "public_sha256": "75304e87dafb27f97bf0728d2c7aaa124600babedae3341c7d23c73ee5c8ec47",
+  "rows": 562,
+  "series": {
+    "clock": {
+      "rows": 3,
+      "start": 560,
+      "states": {
+        "ACCEPT": 1,
+        "TIME_UNTRUSTED": 2
+      }
+    },
+    "clock_peak": {
+      "rows": 4,
+      "start": 545,
+      "states": {
+        "ACCEPT": 3,
+        "STATE_STALE": 1
+      }
+    },
+    "contracts": {
+      "paths": [
+        [
+          "OK/2",
+          "OK/2"
+        ],
+        [
+          "OK/2",
+          "OK/2"
+        ],
+        [
+          "OK/2",
+          "POLICY_DENIED"
+        ],
+        [
+          "OK/2",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "KEY_REVOKED",
+          "KEY_REVOKED"
+        ]
+      ],
+      "rows": 20,
+      "start": 481,
+      "states": {
+        "ACCEPT": 8,
+        "STATE_UNAVAILABLE": 12
+      }
+    },
+    "foreign_key": {
+      "rows": 2,
+      "start": 549,
+      "states": {
+        "STATE_UNAVAILABLE": 2
+      }
+    },
+    "foreign_selection": {
+      "rows": 2,
+      "start": 551,
+      "states": {
+        "STATE_UNAVAILABLE": 2
+      }
+    },
+    "lease": {
+      "rows": 4,
+      "start": 541,
+      "states": {
+        "ACCEPT": 3,
+        "STATE_UNAVAILABLE": 1
+      }
+    },
+    "missing": {
+      "rows": 2,
+      "start": 555,
+      "states": {
+        "STATE_UNAVAILABLE": 2
+      }
+    },
+    "permuted": {
+      "paths": [
+        [
+          "OK/2",
+          "OK/2"
+        ],
+        [
+          "OK/2",
+          "OK/2"
+        ],
+        [
+          "OK/2",
+          "POLICY_DENIED"
+        ],
+        [
+          "OK/2",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "POLICY_DENIED",
+          "POLICY_DENIED"
+        ],
+        [
+          "KEY_REVOKED",
+          "KEY_REVOKED"
+        ]
+      ],
+      "rows": 20,
+      "start": 501,
+      "states": {
+        "ACCEPT": 8,
+        "STATE_UNAVAILABLE": 12
+      }
+    },
+    "repeat": {
+      "rows": 3,
+      "start": 557,
+      "states": {
+        "ACCEPT": 1,
+        "STATE_CONFLICT": 2
+      }
+    },
+    "retention": {
+      "rows": 20,
+      "start": 521,
+      "states": {
+        "ACCEPT": 18,
+        "FINALITY_REQUIRED": 2
+      }
+    },
+    "signature": {
+      "rows": 2,
+      "start": 553,
+      "states": {
+        "STATE_UNAVAILABLE": 2
+      }
+    },
+    "windows": {
+      "rows": 480,
+      "start": 1,
+      "states": {
+        "ACCEPT": 435,
+        "STATE_STALE": 37,
+        "STATE_UNAVAILABLE": 8
+      }
+    }
+  }
+}
