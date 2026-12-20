@@ -72,3 +72,12 @@ jobs:
           python3 -IB "$out/reader/$lab/propagation_review.py" "$out/records"
           python3 -IB "$lab/propagation_controls.py" "$out/records"
           sh "$lab/settlement_check.sh" "$effective" "$out/settlement"
+          python3 -B -m unittest discover -s "$lab" -p test_recovery.py -v
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic "$lab/recovery.c" -o "$out/model"
+          "$out/model" > "$out/model.txt"
+          cmp "$lab/recovery-first.txt" "$out/model.txt"
+          python3 -IB "$lab/recovery_run.py" "$effective" "$out/restored.txt" > "$out/recovery.log" 2>&1 || {
+            tail -20 "$out/recovery.log"
+            exit 1
+          }
+          cmp "$out/model.txt" "$out/restored.txt"
