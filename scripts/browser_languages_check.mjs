@@ -52,6 +52,13 @@ try{
   if(await page.locator('.language-switch a').count()!==4)throw Error('No-JS language links unavailable');
   await page.close();
  }
+ const transcript=await nojs.newPage();
+ await transcript.goto(base+'assets/process/stack-ru.txt');
+ const chapterText=await transcript.locator('body').innerText();
+ if(!chapterText.includes('От имени до страницы') || !chapterText.includes('Что даёт эта схема')
+     || (chapterText.match(/^\d\d:\d\d /gm)||[]).length!==27)
+  throw Error('The Russian transcript must render all 27 chapters as UTF-8');
+ await transcript.close();
  await nojs.close();
  await fs.writeFile('browser-evidence/languages-checks.json',JSON.stringify({checks,no_javascript_languages:3},null,2));
  console.log(`${checks.length} localized page states;3 no-JavaScript RFC editions`);
