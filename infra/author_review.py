@@ -1,0 +1,267 @@
+"""A private two-person review. No participant, draft or answers in public files."""
+from contextlib import closing
+from datetime import datetime, timezone
+from hashlib import sha256
+from html import escape
+from pathlib import Path
+from urllib.parse import parse_qsl
+import hmac
+import json
+import os
+import re
+import sqlite3
+
+from cryptography.fernet import Fernet, InvalidToken
+
+BASE = '/community/v1/author-review'
+ROUTES = {BASE, BASE + '/style', BASE + '/en', BASE + '/ru'}
+FIELDS = {
+    'author': ('Авторство и текст', 'Я прочитал английскую редакцию, включая подготовленные с помощью ИИ части. Проверил имя, организацию, открытый адрес и указание вклада других участников.'),
+    'source': ('Происхождение материалов', 'Я проверил разрешения на используемые материалы, включая ранние публикации и заимствованные фрагменты.'),
+    'public': ('Допустимость публикации', 'Я проверил отсутствие ограничений на распространение, конфиденциальных сведений, заведомо ложных и незаконных материалов. Учёл охраняемые названия.'),
+    'terms': ('Условия передачи текста', 'Я ознакомился с Note Well и BCP 78. Мне понятны условия публикации, перевода и переработки текста.'),
+}
+PERMISSION = {
+    'confirmed': 'Полномочия на передачу текста по BCP 78 подтверждены',
+    'pending': 'Жду подтверждения от компании',
+    'question': 'Нужно уточнить объём разрешения',
+}
+PATENTS = {
+    'unknown': 'Мне не известны права, требующие раскрытия',
+    'check': 'Нужно уточнить',
+    'known': 'Такие права известны, проверяем раскрытие',
+}
+NO_STORE = [('Cache-Control', 'private, no-store, max-age=0'), ('Vary', 'Cookie'),
+            ('Pragma', 'no-cache'), ('X-Robots-Tag', 'noindex, nofollow, noarchive')]
+
+
+def _response(status, body='', kind='text/plain', location=None):
+    headers = NO_STORE + [('Content-Type', kind + '; charset=utf-8')]
+    if location:
+        headers.append(('Location', location))
+    return status, headers, body.encode()
+
+
+def settings():
+    # An optional systemd credential is provisioned out of band by the operator.
+    root = os.environ.get('CREDENTIALS_DIRECTORY')
+    if not root:
+        return None
+    path = Path(root) / 'ipvx-author-review'
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 450000:
+        return None
+    cfg = json.loads(path.read_bytes())
+    if not isinstance(cfg, dict) or set(cfg) != {'digest','version','company','authors','ru','en'}:
+        return None
+    authors = cfg['authors']
+    if (not isinstance(authors, list) or len(authors) != 2 or
+            not re.fullmatch(r'[0-9a-f]{64}', cfg['digest']) or
+            not re.fullmatch(r'draft-[a-z0-9-]{1,80}-[0-9]{2}', cfg['version'])):
+        return None
+    for person in authors:
+        if (set(person) != {'email','name'} or not 1 <= len(person['name']) <= 90
+                or not re.fullmatch(r'[!-~]{1,100}@[a-z0-9.-]{3,150}', person['email'])):
+            return None
+    if authors[0]['email'].lower() == authors[1]['email'].lower():
+        return None
+    if not isinstance(cfg['company'], str) or not 1 <= len(cfg['company']) <= 128:
+        return None
+    if not all(isinstance(cfg[k],str) and 0 < len(cfg[k].encode()) <= 125000 for k in ('en','ru')):
+        return None
+    return cfg
+
+
+def _timestamp(row):
+    return datetime.fromtimestamp(row['when'], timezone.utc).strftime('%d.%m.%Y · %H:%M UTC')
+
+
+def _options(group, variants, current):
+    return ''.join(
+        '<label class="choice"><input type="radio" name="' + group + '" value="' +
+        key + ('" checked>' if current == key else '">') + '<span>' + caption + '</span></label>'
+        for key, caption in variants.items())
+
+
+def render(cfg, index, mine, other, csrf):
+    author, peer = [escape(cfg['authors'][i]['name']) for i in (index, 1-index)]
+    was_saved = mine['revision'] > 0
+    completed = sum(mine.get(k)=='yes' for k in FIELDS) + sum(bool(mine.get(k)) for k in ('permission','patents'))
+    status = ('Обновлено ' + _timestamp(mine)) if was_saved else 'Ответов пока нет'
+    if mine.get('share') == 'yes':
+        status += ' · Видно соавтору'
+    elif was_saved:
+        status += ' · Личный черновик'
+    checks = ''.join(
+        '<label class="choice"><input type="checkbox" name="' + k + '" value="yes"' +
+        (' checked' if mine.get(k) == 'yes' else '') +
+        '><span><b>' + title + '</b>' + expl + '</span></label>' for k, (title, expl) in FIELDS.items())
+    shared = '<p>Соавтор пока не открыл вам ответы.</p>'
+    if other and other.get('share') == 'yes':
+        shared = '<p>' + _timestamp(other) + '</p><dl>'
+        for k, (title, _) in FIELDS.items():
+            shared += '<dt>' + title + '</dt><dd>' + ('Отмечено' if other.get(k)=='yes' else 'Без отметки') + '</dd>'
+        for k,title,opts in [('permission','Разрешение компании',PERMISSION),('patents','Патентные права',PATENTS)]:
+            shared += '<dt>' + title + '</dt><dd>' + opts.get(other.get(k),'Нет ответа') + '</dd>'
+        shared += '</dl>'
+    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>IPvX · Проверка прав авторами</title><link rel="stylesheet" href="{BASE}/style"></head>
+<body><main><nav><strong>IPvX <span>/</span> IETF</strong><a href="/account.html">Мой аккаунт</a></nav>
+<header><div class="sup">Закрытая страница авторов</div>
+<h1>Права на текст и патенты</h1><p class="lead">IPvX Network Architecture</p>
+<p class="who"><b>Авторы</b> {escape(cfg['authors'][0]['name'])} и {escape(cfg['authors'][1]['name'])}<br>
+<b>Правообладатель текста</b> {escape(cfg['company'])}</p>
+<p class="links"><a target="_blank" rel="noopener noreferrer" href="{BASE}/en">Английский текст ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="{BASE}/ru">Русский перевод ↗</a></p>
+<details><summary>Проверяемая редакция</summary><code>{escape(cfg['version'])}</code>
+<small>SHA-256 файла XML</small><code>{cfg['digest']}</code></details></header>
+<div class="account"><div><div class="sup">Мои ответы</div><h2>{author}</h2><p>{status}</p></div>
+<span class="count"><small>Сохранено</small>{completed} / 6</span></div>
+<form method="post" action="{BASE}" autocomplete="off">
+<input type="hidden" name="revision" value="{mine['revision']}">
+<input type="hidden" name="token" value="{csrf}">
+<fieldset><legend>01 &nbsp; Текст и авторство</legend>
+<p>Отметьте то, что вы уже проверили. Неотмеченные пункты останутся без ответа.</p>{checks}
+<details><summary>Какие материалы сверить</summary><p>Проверьте формулировки в § 4.3 о сообщениях HELLO и ROUTE из прежнего текста IPvX Research. Сверьте права на использованные фрагменты ранних работ IPvX Ecosystem и Rapid distributed IPvX resolver.</p></details>
+<p class="links"><a target="_blank" rel="noopener noreferrer" href="https://www.ietf.org/about/note-well/">Note Well ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc5378.html#section-5.3">BCP 78 ↗</a></p></fieldset>
+<fieldset><legend>02 &nbsp; Полномочия от компании</legend>
+<p>Права на текст принадлежат компании. Может ли автор предоставить IETF Trust бессрочную безотзывную неисключительную лицензию на этот текст, включая право на перевод и переработку?</p>
+{_options('permission',PERMISSION,mine.get('permission'))}</fieldset>
+<fieldset><legend>03 &nbsp; Патенты и заявки</legend>
+<p>Известны ли вам относящиеся к архитектуре патенты, полезные модели или заявки, которые могут требовать раскрытия по BCP 79? Учитывайте права работодателя и спонсора, а также случаи, когда вы указаны изобретателем.</p>
+<details><summary>Что проверить в архитектуре</summary><p>§ 3.1 — идентификаторы и согласия. §§ 3.3–3.5 — выбор пути, отзыв разрешений и запуск без IP. § 4.3 — обработка пакетов и квитанций.</p>
+<p>Учитывайте личные знания и должностные обязанности. Общий патентный поиск IETF не требует. Раскрытие оформляют отдельно. Закрытые сведения сюда не вносятся.</p></details>
+{_options('patents',PATENTS,mine.get('patents'))}
+<p class="links"><a href="https://www.rfc-editor.org/rfc/rfc8179.html#section-5" target="_blank" rel="noopener noreferrer">BCP 79 ↗</a></p></fieldset>
+<div class="submit"><label class="choice"><input name="share" type="checkbox" value="yes"{' checked' if mine.get('share')=='yes' else ''}>
+<span><b>Показать ответы соавтору</b>{peer} сможет прочитать сохранённую версию. Снимите отметку и сохраните снова, чтобы закрыть доступ.</span></label>
+<button type="submit">Сохранить ответы</button>
+<p>Можно сохранить часть ответов и вернуться позже. Сохранение не является подписью, согласием на подачу или раскрытием сведений в IETF.</p></div></form>
+<section><div class="sup">Ответы соавтора · Только чтение</div><h2>{peer}</h2>{shared}</section>
+<footer>При изменении редакции потребуется новая проверка.</footer></main></body></html>"""
+
+
+def parse(body):
+    fields = {}
+    for key, value in parse_qsl(body.decode('ascii'), keep_blank_values=True, max_num_fields=9,
+                                strict_parsing=True, errors='strict'):
+        if key in fields:
+            raise ValueError()
+        fields[key] = value
+    allowed = {k:{'yes'} for k in (*FIELDS,'share')}
+    allowed.update(permission=PERMISSION, patents=PATENTS)
+    revision = fields.pop('revision')
+    csrf = fields.pop('token')
+    if (not re.fullmatch(r'0|[1-9][0-9]{0,9}',revision) or not re.fullmatch('[a-f0-9]{64}',csrf)
+            or any(k not in allowed or v not in allowed[k] for k,v in fields.items())):
+        raise ValueError()
+    return int(revision), csrf, fields
+
+
+def _review_db(path):
+    if path.is_symlink():
+        raise ValueError()
+    fd=os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    os.close(fd)
+    return sqlite3.connect(path, timeout=4)
+
+
+def _pin(data, slot, actor):
+    data.execute('CREATE TABLE IF NOT EXISTS reviewers (slot TEXT PRIMARY KEY, actor TEXT UNIQUE NOT NULL)')
+    data.execute('INSERT OR IGNORE INTO reviewers VALUES (?,?)', (slot,actor))
+    return data.execute('SELECT actor FROM reviewers WHERE slot=?',(slot,)).fetchone() == (actor,)
+
+
+def _process(service, method, path, headers, body):
+    if path not in ROUTES:
+        return _response(404)
+    if headers.get('Host','').lower() != 'ipvx.org':
+        return _response(400)
+    if method not in ('GET','POST') or (method == 'POST' and path != BASE):
+        return _response(405)
+    if (method=='GET' and body) or len(body)>2048:
+        return _response(400)
+    if method == 'POST' and (headers.get('Origin') != 'https://ipvx.org'
+                             or headers.get('Sec-Fetch-Site','same-origin')!='same-origin'
+                             or headers.get('Content-Type','').split(';',1)[0].lower()!='application/x-www-form-urlencoded'):
+        return _response(403)
+    cfg = settings()
+    if not cfg or service.community is None:
+        return _response(404)
+    key, session = service._session(headers)
+    if not key or not session:
+        if method=='GET' and path != BASE + '/style':
+            return _response(303,location='/auth/login?returnTo=%2Fcommunity%2Fv1%2Fauthor-review')
+        return _response(401,'Сеанс завершён. Откройте страницу и войдите снова. Ответы не сохранены.')
+    user = session['user']
+    email = user.get('email','')
+    if user.get('emailVerified') is not True or not email.isascii():
+        return _response(403)
+    allowed = [x['email'].lower() for x in cfg['authors']]
+    if email.lower() not in allowed:
+        return _response(403,'Страница доступна только авторам. Проверьте, с каким адресом вы вошли в Relcom ID.')
+    index = allowed.index(email.lower())
+    community = service.community
+    actor = community._principal(user)
+    if not actor:
+        return _response(403)
+    # Pin a verified identity to the configured author. Never take a name or seat from the form.
+    seat = sha256((service.binding + ':' + email.lower()).encode()).hexdigest()
+    document = sha256(json.dumps([service.binding, cfg['digest'], cfg['version'], cfg['company'],
+                                  cfg['authors']], sort_keys=True).encode()).hexdigest()
+    directory = service.database.parent
+    with community._db() as members:
+        members.execute('BEGIN IMMEDIATE')
+        if community._blocked(members,actor):
+            return _response(403)
+        with closing(_review_db(directory / 'author-review.sqlite3')) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            if not _pin(db, seat, actor):
+                return _response(403)
+            if path==BASE+'/style':
+                return _response(200,Path(__file__).with_name('author_review.css').read_text(),'text/css')
+            if path in (BASE+'/ru',BASE+'/en'):
+                return _response(200,cfg[path[-2:]])
+            db.execute('CREATE TABLE IF NOT EXISTS responses (doc TEXT, position INTEGER, payload BLOB NOT NULL, PRIMARY KEY(doc,position))')
+            # Dedicated answer key, kept with the auth service's private state across releases.
+            token_path = directory / 'author-review.key'
+            if token_path.is_symlink():
+                raise ValueError()
+            if not token_path.exists():
+                if db.execute('SELECT 1 FROM responses LIMIT 1').fetchone():
+                    raise InvalidToken()
+                with os.fdopen(os.open(token_path, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600),'wb') as f:
+                    f.write(Fernet.generate_key())
+            cipher=Fernet(token_path.read_bytes())
+            def read(i):
+                found = db.execute('SELECT payload FROM responses WHERE doc=? AND position=?',(document,i)).fetchone()
+                if not found:
+                    return {'revision':0}
+                payload=json.loads(cipher.decrypt(found[0]))
+                if payload['doc'] != document or payload['position']!=i:
+                    raise InvalidToken()
+                return payload
+            mine = read(index)
+            mac = hmac.new(key.encode(), f'ipvx-review-v1:{document}:{actor}:{index}:{mine["revision"]}'.encode(), sha256).hexdigest()
+            if method == 'GET':
+                return _response(200,render(cfg,index,mine,read(1-index),mac),'text/html')
+            try:
+                version, csrf, values = parse(body)
+            except (KeyError,UnicodeError,ValueError):
+                return _response(400,'Некорректные поля. Откройте анкету заново.')
+            if version != mine['revision']:
+                return _response(409,'Есть более новая запись. Откройте страницу заново. Сохранённые ответы не изменены.')
+            if not hmac.compare_digest(mac,csrf):
+                return _response(403,'Сеанс или редакция изменились. Откройте анкету заново.')
+            record=dict(values,revision=version+1,when=int(service.clock()),doc=document,position=index)
+            blob=cipher.encrypt(json.dumps(record).encode())
+            db.execute('INSERT OR REPLACE INTO responses VALUES (?,?,?)',(document,index,blob))
+    return _response(303,location=BASE)
+
+
+def handle(service, method, path, headers, body):
+    try:
+        return _process(service,method,path,headers,body)
+    except (OSError,ValueError,TypeError,KeyError,InvalidToken,sqlite3.Error):
+        return _response(503,'Анкета временно недоступна. Сохранение не подтверждено.')
