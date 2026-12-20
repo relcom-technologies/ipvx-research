@@ -22,7 +22,7 @@ class Links(HTMLParser):
             self.ids.add(values["id"])
         for attr in ("href", "src", "poster"):
             if attr in values:
-                self.links.add(values[attr])
+                self.links.add(values[attr].partition('?')[0])
 
 
 class ArchitectureDraft(unittest.TestCase):
