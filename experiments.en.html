@@ -46,6 +46,10 @@
 </div>
 <p class="rs-note">In both N07b cases the clock starts when R first reads the updated snapshot. The delays are model inputs. Time from transaction submission is tracked separately.</p>
 <p>In the local experiment, two test keys signed all 24 transactions. Each signature and receipt was checked. The three nodes read the new state after each of four registry updates.</p>
+<h3>What is timed between dispatch and refusal</h3>
+<p>Dispatch → hash acknowledgement → receipt → checked head → publication → R reads → refusal</p>
+<p>In the local experiment the receiver acknowledged the hash of the bytes it received. For N07b, dispatch to refusal took 422.180 s on the model clock, including 20 s after R’s first read.</p>
+<p><a href="history.en.html#HX-0347">How the seven timestamps were recorded</a></p>
 <p><a href="history.en.html#HX-0346">From a signed transaction to R’s decision</a></p>
 <p><a href="history.en.html#HX-0341">How we tested the refusal deadline <span aria-hidden="true">→</span></a></p>
 <a href="history.en.html#HX-0336">How we checked the registry states <span aria-hidden="true">→</span></a>

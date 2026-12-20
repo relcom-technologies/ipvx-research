@@ -83,6 +83,21 @@ class LightReaderTests(unittest.TestCase):
         self.assertNotEqual(self.binding.profile,self.chain.binding.profile)
         self.assertEqual(self.store.get().execution,self.chain.points[1])
 
+    def test_head_observer_runs_after_trust_checks_before_state_reads(self):
+        seen = []
+
+        def observe(point):
+            seen.append(point)
+            self.assertFalse(any(name in ("eth_call", "eth_getCode") for name, _ in self.chain.log))
+
+        self.adapter = LightAdapter(self.binding, self.store, on_finalized_head=observe)
+        self.chain.syncing = {"currentBlock": "0x1"}
+        self.reject()
+        self.assertEqual(seen, [])
+        self.chain.syncing = False
+        view = self.read().view
+        self.assertEqual(seen, [view.latest.checkpoint])
+
     def test_profile_differs_from_validated_node_only_in_trust_mode(self):
         b=self.binding
         self.assertEqual(profile_context(b.addresses,b.runtime_hashes,VALIDATED_NODE),

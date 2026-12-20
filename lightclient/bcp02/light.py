@@ -147,9 +147,10 @@ class LightBinding:
 
 
 class LightAdapter(Adapter):
-    def __init__(self, binding, store, *, limits=Limits()):
+    def __init__(self, binding, store, *, limits=Limits(), on_finalized_head=None):
         require(type(binding) is LightBinding and store.fingerprint==binding.fingerprint,'STATE_UNAVAILABLE')
         self.binding,self.store,self.limits=binding,store,limits
+        self.on_finalized_head = on_finalized_head
         self.el=LoopbackHTTP(binding.endpoint);self.cl=None
         self._busy=False
 
@@ -197,6 +198,10 @@ class LightAdapter(Adapter):
             if confirmed_core_checkpoint is not None:
                 require(type(confirmed_core_checkpoint) is Checkpoint,'STATE_UNAVAILABLE')
                 confirmed_core_checkpoint.encode();self._el_ancestor(head.execution,confirmed_core_checkpoint,True)
+            # Timestamp the locally verified head before the contract reads.
+            # The consumer still has to prove transaction inclusion at this head.
+            if self.on_finalized_head is not None:
+                self.on_finalized_head(head.execution)
             latest=self._snapshot(head.execution,selection)
             packet=latest if cp==head.execution else self._snapshot(cp,selection)
             self._budget(0);ended=now+int(time.monotonic()-self._started)

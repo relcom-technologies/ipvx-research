@@ -2,7 +2,7 @@
 
 One caller controls the clock and the three ports in this offline harness.
 The log covers calls through this driver, not independent Ethernet captures.
-No RPC, transaction submission, retry or authority to run an experiment.
+The operator supplies any transaction transport. No built-in RPC or retry.
 """
 from functools import wraps
 from hashlib import sha256
@@ -63,11 +63,88 @@ class DeliveryEvidence:
         self.now_ms, self.utc = now_ms, utc
         self.reports = []
         self.pending = self.previous = None
+        self._reservation = self._ack = self._mined = self._accepted_sequence = None
+        self._prior_head = 0
         self.failed = False
 
     @property
     def observations(self):
         return [(point, sha256(record).digest()) for point, record in self.reports]
+
+    @terminal
+    def reserve(self, signed, *, nonce):
+        """Take a separate timestamp after the mutation reservation has reached disk."""
+        need(self.previous is not None and self.pending is None and self._reservation is None
+             and 1 <= len(self.reports) < len(STAGES), "unexpected mutation")
+        handoff = self.slot.reserve(signed, nonce=nonce)
+        at = self.now_ms()
+        self.timeline.advance(at)
+        self._reservation = handoff.tip, at
+        return handoff
+
+    @terminal
+    def submit(self, handoff, send_raw):
+        """Measure entry to the operator's transport and its matching acknowledgement."""
+        need(self._reservation is not None and self._reservation[0] == handoff.tip
+             and self._ack is None, "unexpected dispatch")
+        stage = STAGES[len(self.reports)]
+
+        def send(signed):
+            self.timeline.submitted(self.now_ms(), stage, handoff.transaction)
+            return send_raw(signed)
+
+        tx = self.slot.dispatch(handoff, send)
+        at = self.now_ms()
+        self.timeline.advance(at)
+        self._ack = tx, handoff.tip, at
+        return tx
+
+    @terminal
+    def included(self, receipt):
+        """Timestamp receipt arrival; retain it only after normal call and event checks."""
+        at = self.now_ms()
+        need(self._ack is not None and self._mined is None, "unexpected receipt")
+        tx, reserved_tip, _ = self._ack
+        need(self.slot.tip == reserved_tip, "changed reservation")
+        tip = self.slot.included(receipt)
+        height, block, _ = self.slot.last_inclusion
+        need(height > self._prior_head, "finalized head already seen before receipt")
+        self.timeline.included(at, tx, height)
+        self.publisher.port.registry_run.expect(STAGES[len(self.reports)], height, block)
+        self._mined = height, block, tip
+        return tip
+
+    @terminal
+    def finalized_head(self, point):
+        """LightAdapter callback, after head checks and before reading contract state."""
+        if self._mined is None:
+            self._prior_head = max(self._prior_head, point.number)
+        if self._mined is None or self.timeline.phase != "finalized":
+            return
+        height, block, tip = self._mined
+        if point.number < height:
+            return
+        need(self.slot.tip == tip and (point.number > height or point.block_hash == block),
+             "different inclusion block")
+        # A later head additionally requires the existing prefix and ancestry proof
+        # before publication. A failed proof cannot produce a delivery report.
+        self.timeline.finalized(self.now_ms(), point)
+
+    @terminal
+    def poll(self, *, clock_trusted):
+        """Timestamp the first successful publication carrying the pending mutation."""
+        need(self._mined is not None and self._accepted_sequence is None, "no pending publication")
+        stage = STAGES[len(self.reports)]
+        scope = self.publisher.port.registry_run
+        need(scope.stage != stage, "missed first publication")
+        self.timeline.advance(self.now_ms())
+        point = self.publisher.poll(clock_trusted=clock_trusted)
+        if scope.stage == stage:
+            self.timeline.accepted(self.now_ms(), point)
+            self._accepted_sequence = self.publisher.publication_number
+        else:
+            self.timeline.advance(self.now_ms())
+        return point
 
     @terminal
     def transition(self, raw, *, block, point, epoch):
@@ -76,7 +153,8 @@ class DeliveryEvidence:
         Only the fixture equates reservation and submission and models a fixed
         UTC origin for monotonic time. Neither assumption is valid for live L1.
         """
-        need(self.pending is None and self.previous is not None, "unfinished change")
+        need(self.pending is None and self.previous is not None and self._reservation is None,
+             "unfinished change")
         reserved, included = check_copy(raw, self.slot.tip)[-2:]
         need(reserved["event"] == "reserve" and included["event"] == "included",
              "missing inclusion")
@@ -106,7 +184,9 @@ class DeliveryEvidence:
         # A fresh signature and sequence can still describe a point R already read.
         need(all(p.publication_number < sequence and not p.has_seen(point)
                  for p in ports.values()), "already observed")
-        if stage != "setup":
+        if self._ack is not None:
+            need(self._accepted_sequence == sequence, "missed first publication")
+        elif stage != "setup":
             self.timeline.accepted(self.now_ms(), point)
         views, numbers = [], []
         for name in ("R", "A", "B"):
@@ -123,6 +203,14 @@ class DeliveryEvidence:
                     checkpoint=point.encode().hex(), publication=sequence,
                     publisher=self.publisher.public.hex(),
                     snapshot_sha256=sha256(body(views[0], selection)).hexdigest())
+        if self._ack is not None:
+            acknowledged, reserved_tip, at = self._ack
+            need(self._mined is not None and self._mined[2] == tip and acknowledged.hex() == tx
+                 and reserved_tip.hex() == included["previous"], "different measured transaction")
+            data.update(reserved_ms=self._reservation[1], acknowledged_ms=at, timing_source="transport-and-reader",
+                        inclusion_height=self._mined[0], inclusion_hash=self._mined[1].hex())
+        elif stage != "setup":
+            data["timing_source"] = "fixture-journal-utc"
         self.pending = data, views[0], selection, ports["R"]
         if stage == "setup":
             self._commit()
@@ -170,3 +258,4 @@ class DeliveryEvidence:
                            evidence=sha256(record).digest())
         self.reports.append((state.checkpoint, record))
         self.previous, self.pending = state, None
+        self._reservation = self._ack = self._mined = self._accepted_sequence = None

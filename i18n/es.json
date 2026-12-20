@@ -5282,5 +5282,15 @@
   "3df8ff881efe2369": "experiments/bcp02-net-001-l/writer.py",
   "2b85b104de999811": "experiments/bcp02-net-001-l/writer.mjs",
   "5816834837e143ac": "experiments/bcp02-net-001-l/test_writer.py",
-  "d963f5bc3858dbd5": "La prueba en memoria utilizó bloques y relojes simulados y un límite de gas de 50. La finalidad en Sepolia, los dispositivos físicos y los operadores independientes requieren ensayos separados."
+  "d963f5bc3858dbd5": "La prueba en memoria utilizó bloques y relojes simulados y un límite de gas de 50. La finalidad en Sepolia, los dispositivos físicos y los operadores independientes requieren ensayos separados.",
+  "b159a5d4c0256bf2": "347 eventos hasta HX-0347 con autores, motivos, comprobaciones y límites.",
+  "fd05fb4285235409": "608,5 KiB · 12 archivos",
+  "2e1972a05971c9d6": "Qué se mide entre el envío y el rechazo",
+  "88e864d998459877": "Envío → confirmación del hash → recibo → cabecera verificada → publicación → lectura de R → rechazo",
+  "4f65fa26f1586518": "En el ensayo local, el receptor confirmó el hash de los bytes recibidos. En N07b transcurrieron 422,180 s en el reloj del modelo desde el envío hasta el rechazo, incluidos 20 s tras la primera lectura de R.",
+  "1acb5de07c7f9f24": "Cómo se registraron las siete marcas de tiempo",
+  "1dacc3264fa66560": "HX-0347 · Cuándo observó el enrutador el cambio en el registro",
+  "0712cda8ac2b6863": "Tres cambios pasaron por un transporte local que confirmó el hash de la transacción. Se registraron la entrega de los bytes firmados, la confirmación, la llegada del recibo, la cabecera verificada, la publicación del estado, la lectura de R y el rechazo. La preparación posterior a la reserva se contabiliza por separado.",
+  "a368bb1c9896506f": "El emisor, el lector y el enrutador usan un único reloj monótono. El hash de la transacción y la prueba de inclusión vinculan el recibo con su bloque. Si se pierde la confirmación, el registro se cierra tras un solo intento.",
+  "6c6edc1e46da52ea": "Los bytes atravesaron un par de sockets locales. La prueba controla los intervalos y los bloques. La red física, las latencias reales y la finalidad en Sepolia requieren un ensayo separado."
 }

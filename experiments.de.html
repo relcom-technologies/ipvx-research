@@ -46,6 +46,10 @@
 </div>
 <p class="rs-note">In beiden Varianten von N07b beginnt die Zeitmessung, sobald R den aktualisierten Stand erstmals liest. Die Verzögerungen sind im Modell vorgegeben. Die Zeit ab dem Absenden der Transaktion wird separat erfasst.</p>
 <p>Im lokalen Versuch signierten zwei Testschlüssel alle 24 Transaktionen. Jede Signatur und jeder Beleg wurden geprüft. Nach jeder der vier Registeraktualisierungen lasen die drei Knoten den neuen Zustand.</p>
+<h3>Was zwischen Versand und Ablehnung gemessen wird</h3>
+<p>Versand → Hash-Bestätigung → Beleg → geprüfter Blockkopf → Veröffentlichung → R liest → Ablehnung</p>
+<p>Im lokalen Versuch bestätigte der Empfänger den Hash der übergebenen Bytes. Bei N07b lagen auf der Modelluhr 422,180 s zwischen Versand und Ablehnung, davon 20 s nach dem ersten Lesen durch R.</p>
+<p><a href="history.de.html#HX-0347">Wie die sieben Zeitstempel erfasst wurden</a></p>
 <p><a href="history.de.html#HX-0346">Von der signierten Transaktion zur Entscheidung von R</a></p>
 <p><a href="history.de.html#HX-0341">So prüften wir die Frist für die Ablehnung <span aria-hidden="true">→</span></a></p>
 <a href="history.de.html#HX-0336">So prüften wir die Zustände der Registry <span aria-hidden="true">→</span></a>

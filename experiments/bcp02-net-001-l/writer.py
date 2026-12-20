@@ -6,7 +6,7 @@ import json
 import subprocess
 
 from audit import ROOT, registry_plan
-from decision import Decision, journal_operation
+from decision import Decision, fresh, journal_operation
 from review import encode, need, reserve_cost, unique
 
 
@@ -25,6 +25,7 @@ class RegistryWriter(Decision):
         need(sha256(encode(self._plan)).hexdigest() == reviewed["registry_plan_sha256"], "registry plan")
         self._clock = clock
         self._candidate = None
+        self._dispatch_state = None
         self._results = []
         self._selection = None
         self._nonces = {}
@@ -83,12 +84,34 @@ class RegistryWriter(Decision):
         handoff = ReservedCall(signed, transaction, tip)
         self._nonces[payer] = nonce
         self._candidate = (handoff, nonce, gas*fee)
+        self._dispatch_state = None
         return handoff
+
+    @journal_operation
+    def dispatch(self, handoff, send_raw):
+        """Pass the reserved bytes once to the operator's bounded, synchronous transport."""
+        need(self._candidate is not None and self._candidate[0] is handoff
+             and self._dispatch_state is None and self.tip == handoff.tip, "invalid dispatch")
+        now = self._clock()
+        need(type(now) is int and self._now <= now < self._terms["not_after"], "dispatch time")
+        if self._pending[0] == "setup":
+            need(now < self._terms["setup_deadline"], "setup deadline")
+        if self._calls == 1:
+            fresh(self._last_point, now)
+        self._dispatch_state = "sending"
+        acknowledged = send_raw(handoff.signed)
+        need(self._candidate is not None and self._candidate[0] is handoff and
+             type(acknowledged) is bytes and acknowledged == handoff.transaction,
+             "unconfirmed dispatch")
+        self._dispatch_state = "acknowledged"
+        self._now = now
+        return acknowledged
 
     @journal_operation
     def included(self, receipt):
         """Check a provisional JSON-RPC result. Unknown outcomes consume the slot."""
         need(self._candidate is not None, "no reservation")
+        need(self._dispatch_state != "sending", "dispatch still pending")
         need(type(receipt) is bytes and 0 < len(receipt) <= 131072, "receipt size")
         doc = json.loads(receipt, object_pairs_hook=unique)
         handoff, nonce, worst = self._candidate

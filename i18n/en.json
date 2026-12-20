@@ -5282,5 +5282,15 @@
   "3df8ff881efe2369": "experiments/bcp02-net-001-l/writer.py",
   "2b85b104de999811": "experiments/bcp02-net-001-l/writer.mjs",
   "5816834837e143ac": "experiments/bcp02-net-001-l/test_writer.py",
-  "d963f5bc3858dbd5": "The in-memory test used synthetic blocks, clocks and a gas limit of 50. Sepolia finality, physical devices and independent operators require separate trials."
+  "d963f5bc3858dbd5": "The in-memory test used synthetic blocks, clocks and a gas limit of 50. Sepolia finality, physical devices and independent operators require separate trials.",
+  "b159a5d4c0256bf2": "347 events through HX-0347 with authors, rationale, checks and limits.",
+  "fd05fb4285235409": "608.5 KiB · 12 files",
+  "2e1972a05971c9d6": "What is timed between dispatch and refusal",
+  "88e864d998459877": "Dispatch → hash acknowledgement → receipt → checked head → publication → R reads → refusal",
+  "4f65fa26f1586518": "In the local experiment the receiver acknowledged the hash of the bytes it received. For N07b, dispatch to refusal took 422.180 s on the model clock, including 20 s after R’s first read.",
+  "1acb5de07c7f9f24": "How the seven timestamps were recorded",
+  "1dacc3264fa66560": "HX-0347 · When the router saw the registry change",
+  "0712cda8ac2b6863": "Three changes crossed a local transport that acknowledged the transaction hash. Each record covers dispatch of the signed bytes, acknowledgement, receipt arrival, checked head, snapshot publication, R’s read and refusal. Preparation after reservation is accounted for separately.",
+  "a368bb1c9896506f": "The sender, reader and router use one monotonic clock. The transaction hash and inclusion proof bind the receipt to its block. A missing acknowledgement closes the slot after one attempt.",
+  "6c6edc1e46da52ea": "The bytes crossed a local socket pair. The test controls intervals and blocks. Physical networking, real latency and Sepolia finality require a separate run."
 }

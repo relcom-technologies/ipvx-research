@@ -1,5 +1,6 @@
 """Offline writer, two test signers and real EVM events under synthetic headers."""
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -132,6 +133,54 @@ class SignedWriter(unittest.TestCase):
         self.assertEqual(len(self.rows()), 1)
         with self.assertRaises(FileExistsError):
             self.start()
+
+    def test_dispatch_requires_original_handoff(self):
+        slot = self.start()
+        first = self.reserve(self.data["calls"][0])
+        with self.assertRaisesRegex(ValueError, "invalid dispatch"):
+            slot.dispatch(replace(first, signed=b"another call"), lambda _: self.fail("dispatched"))
+        self.assertEqual(self.rows()[-1]["event"], "reserve")
+
+    def test_lost_acknowledgement_consumes_slot(self):
+        slot = self.start()
+        first = self.reserve(self.data["calls"][0])
+        seen = []
+
+        def lost(signed):
+            seen.append(signed)
+            raise TimeoutError("acknowledgement missing")
+
+        with self.assertRaises(TimeoutError):
+            slot.dispatch(first, lost)
+        with self.assertRaisesRegex(ValueError, "closed journal"):
+            slot.dispatch(first, lost)
+        self.assertEqual(seen, [first.signed])
+        self.assertEqual(self.rows()[-1]["event"], "reserve")
+        with self.assertRaises(FileExistsError):
+            self.start()
+
+    def test_wrong_acknowledgement_is_terminal(self):
+        slot = self.start()
+        first = self.reserve(self.data["calls"][0])
+        with self.assertRaisesRegex(ValueError, "unconfirmed dispatch"):
+            slot.dispatch(first, lambda _: b"z"*32)
+        with self.assertRaisesRegex(ValueError, "closed journal"):
+            self.include(self.data["calls"][0])
+
+    def test_successful_dispatch_cannot_be_repeated(self):
+        slot = self.start()
+        first = self.reserve(self.data["calls"][0])
+        self.assertEqual(slot.dispatch(first, lambda _: first.transaction), first.transaction)
+        with self.assertRaisesRegex(ValueError, "invalid dispatch"):
+            slot.dispatch(first, lambda _: self.fail("second transmission"))
+
+    def test_delayed_dispatch_rechecks_setup_and_freshness(self):
+        slot = self.start()
+        first = self.reserve(self.data["calls"][0])
+        self.now = self.checked.timestamp + 1801
+        with self.assertRaisesRegex(ValueError, "checkpoint age"):
+            slot.dispatch(first, lambda _: self.fail("stale dispatch"))
+        self.assertEqual(self.rows()[-1]["event"], "reserve")
 
     def test_storage_error_cannot_return_handoff(self):
         self.start()
