@@ -5,6 +5,7 @@ import test from 'node:test';
 import { MemoryEVM, A, B } from '../../contracts/bcp02/test/evm.mjs';
 import { MemoryBackend, key } from '../../contracts/bcp02/reg001/runner.mjs';
 import { registration } from './registry.mjs';
+import './selection_vectors.test.mjs';
 
 const require = createRequire(new URL('../../contracts/bcp02/package.json', import.meta.url));
 const { createAddressFromString: address } = require('@ethereumjs/util');
@@ -83,4 +84,32 @@ test('reject ambiguous keys and receipts before another call is produced', () =>
   missing.next();
   assert.throws(() => missing.next());
   assert.equal(missing.next().done, true);
+});
+
+test('handoff once at call 21, without rounding IDs or mutating later calls', () => {
+  const offset = 1n << 200n;
+  let completed = 0, handoffs = 0;
+  const driver = registration('wide', keys, input => {
+    assert.equal(completed, 21);
+    assert.deepEqual(input.nodes, {A: String(offset + 1n), R: String(offset + 2n), B: String(offset + 3n)});
+    assert.deepEqual(Object.keys(input.rules), ['AR', 'RA', 'RB', 'BR', 'AB', 'BA']);
+    input.nodes.B = '1';
+    input.rules.BA = 'detached';
+    handoffs++;
+  });
+  let step = driver.next();
+  while (!step.done) {
+    const { method, stage, args } = step.value;
+    if (stage === 'N07b') {
+      assert.equal(handoffs, 1);
+      assert.equal(args[2], offset + 3n);
+      assert.notEqual(args[0], 'detached');
+    }
+    completed++;
+    const result = method === 'register' ? offset + BigInt(completed)
+      : method === 'propose' ? key(completed) : undefined;
+    step = driver.next(result);
+  }
+  assert.equal(completed, 24);
+  assert.equal(handoffs, 1);
 });

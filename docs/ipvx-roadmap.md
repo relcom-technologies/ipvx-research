@@ -81,6 +81,17 @@ relay. Full-read costs were simulated, using deployment-only spans.
 Live selection costs and revocation latency remain unknown. The proposal
 is still open and NET-001-L has no live delivery result.
 
+The [registration replay](../experiments/bcp02-net-001-l/test_registry_scope.py)
+uses node numbers 4, 5 and 6 allocated by the local contracts. Three cores
+checked the initial snapshot and a reverse withdrawal. Data and a receipt
+arrived before the withdrawal. The relay then refused a fresh receipt.
+A [second packet run](../experiments/bcp02-net-001-l/selected_packets.py)
+continued through both remaining changes. Forward data still arrived until
+the R-B withdrawal. After key rotation, the relay rejected an old-key HELLO
+and accepted the new one for a challenge. This does not reauthorize a route.
+A second reader in JavaScript checks [four internal snapshot bodies](../experiments/bcp02-net-001-l/selection-vectors.json).
+Both readers belong to this project. Inclusion and finality were simulated.
+
 In a [separate local test](../experiments/bcp02-net-001-l/test_l1_cycle.py),
 the relay's actual refusal after each cumulative change was passed to the
 L1 timeline. A correct policy refusal at 20,000 ms qualified. At 20,001 ms

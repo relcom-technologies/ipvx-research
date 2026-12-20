@@ -136,6 +136,25 @@ exp+='''<section class="prose" id="refresh-windows" aria-labelledby="rw-title">
 <p>Отдельно мы повторили расписание на трёх модельных узлах. С действующими разрешениями прошли семь передач с квитанциями. При двух отзывах разрешений и смене ключа маршрутизатор трижды остановил передачу.</p>
 <a href="history.html#HX-0335">Как проверяли отказы <span aria-hidden="true">→</span></a>
 </section>'''
+exp+='''<section class="prose" id="registry-stages" aria-labelledby="rs-title">
+<div class="gate-head"><h2 id="rs-title">Как отзыв разрешения меняет доставку</h2><span class="badge">Локальная проверка · EVM</span></div>
+<p>Три узла получили номера при регистрации. Мы сверили четыре состояния реестра. На каждом шаге прежние ограничения сохранялись.</p>
+<ol class="rs-path" role="list">
+<li><code>A · 4</code><span>Отправитель</span></li>
+<li><code>R · 5</code><span>Маршрутизатор</span></li>
+<li><code>B · 6</code><span>Получатель</span></li>
+</ol>
+<ol class="rs-steps" role="list">
+<li><code>setup</code><strong>Доставка подтверждена</strong><span>B расшифровал подписанный пакет от A. Обратная квитанция дошла до A через R.</span></li>
+<li><code>N07b</code><strong>Квитанция отклонена</strong><span>После отзыва разрешения на передачу от B к A маршрутизатор R отклонил свежую квитанцию.</span></li>
+<li><code>N07a</code><strong>Переход закрыт</strong><span>Данные от A ещё доходили до B. После отзыва разрешения на участке R → B маршрутизатор остановил следующий пакет.</span></li>
+<li><code>N06</code><strong>Ключи заменены</strong><span>R отклонил приветствие со старым ключом A. С новым ключом R разрешил начать проверку соседа.</span></li>
+</ol>
+<p class="rs-note">Все четыре шага проверены в памяти. Новое приветствие не восстанавливает прежний маршрут.</p>
+<a href="history.html#HX-0336">Как проверяли состояния реестра <span aria-hidden="true">→</span></a>
+<p><a href="history.html#HX-0337">Как проверяли передачу пакетов <span aria-hidden="true">→</span></a></p>
+<p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Четыре образца для разработчиков</a></p>
+</section>'''
 exp+=render_bcp(ROOT,compact=True)
 exp+=article('Живой стенд: lab.ipvx.org','<p>Отдельный живой стенд использует пять ВМ на трёх физических хостах, синтетических агентов без LLM и административный IP. Это другая конфигурация, чем записанный strict-LLM-опыт с тремя гостями без INET/IPv6. Ни тот, ни другой не реализуют блокчейн-реестр BCP; конфигурация подложки между гипервизорами отдельно не подтверждена. На <a href="https://lab.ipvx.org/?lang=ru#mesh">lab.ipvx.org</a> видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода. Страница только для просмотра: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p>')
 exp+=article('Завершённый опыт: модели в гостевых ОС без TCP/IP','<p>A, B и R работали внутри трёх гостевых ОС на разных физических хостах. Две локальные модели выполнили четыре совместные задачи через IPvX и через IP-контроль. Внешнее управление сохраняло IP.</p><p><a class="button" href="packet-replay.html#observatory">Исследовать задачи и узлы</a> · <a href="data/strict-agent-manifest.json">Манифест записи</a> · <a href="data/strict-readiness-2026-10-27.json">Предшествующая проверка готовности</a></p>')
@@ -160,7 +179,7 @@ for ref in ('llm','native','documents','scale'):
  exp=exp[:end]+discuss('experiments.'+ref,'Обсудить опыт на форуме')+exp[end:]
 exp+=render_research_links(ROOT)
 experiments=layout('experiments.html','Эксперименты',exp)
-(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"></head>'))
+(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"><link rel="stylesheet" href="assets/registry-stages.css"></head>'))
 draft=f'''<section class="prose" id="internet-draft">
 <h2 lang="en">{DRAFT_TITLE}</h2><p><code>draft-ipvx-architecture-00</code></p><p>{DRAFT_STATUS}</p>
 <p class="gate-foot"><a class="button" hreflang="en" href="rfc/draft-ipvx-architecture-00.txt">Читать Internet-Draft (TXT)</a>

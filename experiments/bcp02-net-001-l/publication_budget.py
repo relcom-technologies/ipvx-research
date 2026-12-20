@@ -82,12 +82,15 @@ class Fixture:
 
 
 @contextmanager
-def bench(*, full=True, age=800, delay=0, registry=None):
+def bench(*, full=True, age=800, delay=0, registry=None, registry_run=None):
     """Run the pinned adapter with its normal request budgets and an in-memory store."""
     lab = Fixture(age, delay, registry)
     binding = replace(lab.chain.light, addresses=lab.registry.binding.addresses,
                       runtime_hashes=lab.registry.binding.runtime_hashes)
     lab.scope = lab.registry.selection if full else Selection()
+    if registry_run is not None:
+        binding = registry_run.binding
+        lab.scope = registry_run.selection
     clocks = dict(wall=lab.wall, monotonic=lab.monotonic)
     with ExitStack() as stack:
         stack.enter_context(patch.object(socket.socket, "connect", side_effect=AssertionError("network")))
@@ -98,7 +101,7 @@ def bench(*, full=True, age=800, delay=0, registry=None):
             stack.enter_context(patch(module+".time", SimpleNamespace(monotonic=lab.monotonic)))
         lab.store = stack.enter_context(closing(Store(":memory:", binding.fingerprint)))
         lab.adapter = LightAdapter(binding, lab.store)
-        lab.source = SnapshotPort(lab.adapter, lab.scope, **clocks)
+        lab.source = SnapshotPort(lab.adapter, lab.scope, registry_run=registry_run, **clocks)
         if full:
             writer, markers = stack.enter_context(publication_fds())
             pipes = {}
@@ -106,7 +109,8 @@ def bench(*, full=True, age=800, delay=0, registry=None):
                 pipes[name] = os.pipe()
                 for fd in pipes[name]:
                     stack.callback(os.close, fd)
-            lab.sender = Publisher(lab.source, [w for _, w in pipes.values()], publication=writer)
+            lab.sender = Publisher(lab.source, [w for _, w in pipes.values()],
+                                   publication=writer)
             lab.ports = {name: PipePort(pipes[name][0], lab.sender.public, binding, lab.scope,
                                         publication=marker, **clocks)
                          for name, marker in zip(pipes, markers, strict=True)}

@@ -5,15 +5,26 @@ network I/O or choose a new scope. This is the in-process boundary, not the
 namespace transport or authorization to deploy it.
 """
 from dataclasses import replace
+from hashlib import sha256
+import json
 import sqlite3
 import time
 
+from adapters.bcp02.codec import hexdata
 from adapters.bcp02.reader import Bundle
 from freshness import SECOND
 from bcp.state import StateView
 from bcp.wire import Checkpoint, Reject, require
 from lightclient.bcp02.light import LightAdapter, NO_CL_ROOT
-from reader import PROBE_SECONDS, WindowReader
+from reader import PROBE_SECONDS, REG, REG_DIGEST, WindowReader
+
+
+def uses_run6(binding):
+    """The historical contracts must not silently take the test-only path."""
+    raw = (REG / "protocol.json").read_bytes()
+    require(sha256(raw).hexdigest() == REG_DIGEST, "STATE_UNAVAILABLE")
+    addresses = json.loads(raw)["contracts"]["addresses"]
+    return bool(set(binding.addresses).intersection(map(hexdata, addresses)))
 
 
 class SnapshotPort:
@@ -25,9 +36,18 @@ class SnapshotPort:
     journal ancestry via a required LC read before admitting new packets.
     """
 
-    def __init__(self, adapter, selection, *, wall=time.time, monotonic=time.monotonic):
+    def __init__(self, adapter, selection, *, wall=time.time, monotonic=time.monotonic,
+                 registry_run=None):
         require(type(adapter) is LightAdapter, "STATE_UNAVAILABLE")
         self.binding, self.limits = adapter.binding, adapter.limits
+        self.registry_run = registry_run
+        self._published_ns = None
+        if uses_run6(self.binding) or registry_run is not None:
+            # N08 uses an isolated, unpinned test registry without a review envelope.
+            from registry_scope import RegistryRun
+            require(type(registry_run) is RegistryRun, "STATE_UNAVAILABLE")
+            require(registry_run.binding == self.binding and registry_run.selection == selection,
+                    "STATE_CONFLICT")
         self._reader = WindowReader(adapter, selection, wall=wall, monotonic=monotonic)
         self._tip = self._resumed = self._failure = self._polled_ns = None
         self._history = {}
@@ -57,6 +77,10 @@ class SnapshotPort:
             if resume is not None:
                 require(view.attestation.latest_extends_saved is True, "STATE_CONFLICT")
                 self._resumed = resume
+            # A correct light-client answer may still describe a different run.
+            # Reject it before installing a tip or making it available locally.
+            if self.registry_run is not None and self.registry_run.check(view.latest) is None:
+                return None
             self._tip = cp = view.latest.checkpoint
             self._anchor()
             if cp in self._history:
@@ -70,8 +94,21 @@ class SnapshotPort:
             raise
 
     def read(self, selection, *, now, clock_trusted, packet_checkpoint=None, confirmed_core_checkpoint=None):
-        """AdapterCore interface. Never fetch, wait or fall back on this path."""
+        """AdapterCore interface. Only expose a successfully committed publication."""
+        bundle = self._read(selection, now=now, clock_trusted=clock_trusted,
+                            packet_checkpoint=packet_checkpoint,
+                            confirmed_core_checkpoint=confirmed_core_checkpoint)
+        if self.registry_run is not None:
+            require(self._published_ns is not None and self._published_ns == self._polled_ns,
+                    "STATE_UNAVAILABLE")
+        return bundle
+
+    def _read(self, selection, *, now, clock_trusted, packet_checkpoint=None,
+              confirmed_core_checkpoint=None):
+        """Publisher may inspect a candidate before committing its common marker."""
         require(selection == self._reader.selection, "STATE_UNAVAILABLE")
+        if self.registry_run is not None and self._tip is None and not self._failure:
+            raise Reject("STATE_UNAVAILABLE")
         self._anchor()
         if self._failure and self._failure != "STATE_UNAVAILABLE":
             raise Reject(self._failure)

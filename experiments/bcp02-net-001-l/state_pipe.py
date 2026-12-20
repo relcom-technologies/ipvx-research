@@ -116,6 +116,10 @@ class Publisher:
         self.port = port
         self.scope = port._reader.selection
         self.context = context(port.binding, self.scope)
+        self._run = port.registry_run
+        if self._run is not None:
+            require(publication is not None, "STATE_UNAVAILABLE")
+            self._run.attach(port.binding, self.scope)
         self.outputs = tuple(outputs)
         self.publication = publication
         if publication is None:
@@ -135,6 +139,7 @@ class Publisher:
     def poll(self, *, clock_trusted, barrier=False):
         require(self._key is not None, "STATE_UNAVAILABLE")
         key, self._key = self._key, None
+        self.port._published_ns = None
         if self.publication is not None:
             try:
                 # Invalidate the previous lease before any new read or write.
@@ -148,8 +153,11 @@ class Publisher:
                 self._key = key
                 return None
             _, utc = reader._time(clock_trusted)
-            view = self.port.read(self.scope, now=utc, clock_trusted=clock_trusted).view
+            view = self.port._read(self.scope, now=utc, clock_trusted=clock_trusted).view
             require(view.packet == view.latest and view.attestation == ATTESTED, "STATE_CONFLICT")
+            if self._run is not None:
+                index = self._run.check(view.latest)
+                require(index is not None, "STATE_UNAVAILABLE")
             data = body(view.latest, self.scope)
             # Never renew a lease by calling poll() before the next probe is due.
             tick = self.port._polled_ns
@@ -192,6 +200,9 @@ class Publisher:
             raise Reject("STATE_UNAVAILABLE") from err
         if status:
             raise Reject(ERRORS[status])
+        if self._run is not None:
+            self._run._published(index, view.latest.checkpoint)
+            self.port._published_ns = tick
         self._key = key
         return view.latest.checkpoint
 
