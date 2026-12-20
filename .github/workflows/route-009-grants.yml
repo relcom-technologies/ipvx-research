@@ -81,3 +81,4 @@ jobs:
             exit 1
           }
           cmp "$out/model.txt" "$out/restored.txt"
+          sh "$lab/updates_check.sh" "$out/records" "$out/updates"
