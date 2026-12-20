@@ -35,8 +35,12 @@ def operation(request):
 
 
 class Fixture:
-    def __init__(self, age, delay):
-        self.chain, self.registry = LightChain(), Chain()
+    def __init__(self, age, delay, registry=None):
+        if registry is None:
+            self.chain, self.registry = LightChain(), Chain()
+        else:
+            # One local EVM capture can supply all four cumulative states.
+            self.chain = self.registry = registry
         self.head = self.chain.points[self.chain.head]
         self.epoch = self.head.timestamp + age
         self.tick, self.remaining = 0, delay
@@ -78,9 +82,9 @@ class Fixture:
 
 
 @contextmanager
-def bench(*, full=True, age=800, delay=0):
+def bench(*, full=True, age=800, delay=0, registry=None):
     """Run the pinned adapter with its normal request budgets and an in-memory store."""
-    lab = Fixture(age, delay)
+    lab = Fixture(age, delay, registry)
     binding = replace(lab.chain.light, addresses=lab.registry.binding.addresses,
                       runtime_hashes=lab.registry.binding.runtime_hashes)
     lab.scope = lab.registry.selection if full else Selection()

@@ -1,0 +1,149 @@
+{
+  "scope": "Offline A/R/B control with unchanged permissions. No live delivery or authorization.",
+  "net_001_l": "NOT_RUN",
+  "refresh_decision": "open",
+  "input_sha256": {
+    "windows-20261220.jsonl": "acde749ea46aa8b4364beea99f29da1bd9fbd383e2233a1442176393a79d686b",
+    "stages-20261220.jsonl": "daf55064ce0150bd6cbc62e8abde6a5af17f919ba60aa353ee8b798f637780c1"
+  },
+  "costs": "Measured deployment-only spans injected into synthetic full reads. The first includes startup. Other processing and frame transfers take zero model time.",
+  "rules": {
+    "previous_unconditional_ms": 300000,
+    "proposed_probe_s": 5,
+    "proposed_continuous_ready_s": 300,
+    "proposed_read_on_opening": true
+  },
+  "replay": {
+    "probes": 244,
+    "waiting_for_initial_state": 8,
+    "publications_per_node": 236,
+    "reused": 232,
+    "peak_age_at_publication_s": 1203,
+    "openings": [
+      {
+        "first_ready_ms": 45001,
+        "verified_ms": 45542,
+        "block": 12374944,
+        "age_s": 809,
+        "first_busy_ms": 65001,
+        "sampled_duration_ms": 20000,
+        "window": 1,
+        "observed_elapsed_ms": 541,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "first_ready_ms": 420012,
+        "verified_ms": 420181,
+        "block": 12374971,
+        "age_s": 800,
+        "first_busy_ms": 450013,
+        "sampled_duration_ms": 30001,
+        "window": 2,
+        "observed_elapsed_ms": 169,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "first_ready_ms": 805023,
+        "verified_ms": 805430,
+        "block": 12374999,
+        "age_s": 813,
+        "first_busy_ms": 835024,
+        "sampled_duration_ms": 30001,
+        "window": 3,
+        "observed_elapsed_ms": 407,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "first_ready_ms": 1200039,
+        "verified_ms": 1200284,
+        "block": 12375029,
+        "age_s": 812,
+        "first_busy_ms": 1220040,
+        "sampled_duration_ms": 20001,
+        "window": 4,
+        "observed_elapsed_ms": 245,
+        "adapter_requests": 32,
+        "adapter_batches": 13,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      }
+    ],
+    "busy_transfers": [
+      {
+        "at_ms": 345001,
+        "since_probe_ms": 4991,
+        "age_s": 1109,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "at_ms": 720012,
+        "since_probe_ms": 4991,
+        "age_s": 1100,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      },
+      {
+        "at_ms": 1105023,
+        "since_probe_ms": 4988,
+        "age_s": 1113,
+        "transfer": {
+          "frames": 12,
+          "data": "NEW",
+          "receipt": "RECEIPT",
+          "plaintext_checked": true
+        }
+      }
+    ],
+    "observed_intervals": [
+      {
+        "between_verifications_ms": 374639,
+        "beyond_300_ms": 74639,
+        "between_ready_samples_ms": 360011
+      },
+      {
+        "between_verifications_ms": 385249,
+        "beyond_300_ms": 85249,
+        "between_ready_samples_ms": 360010
+      },
+      {
+        "between_verifications_ms": 394854,
+        "beyond_300_ms": 94854,
+        "between_ready_samples_ms": 370015
+      }
+    ]
+  }
+}

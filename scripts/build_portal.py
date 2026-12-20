@@ -109,6 +109,33 @@ exp=heading('Эксперименты и результаты','Показыва
 exp=exp.removesuffix('</div>')+research_jump()+'</div>'
 exp+=f'''<section class="prose" id="ipvx-1"><div class="gate-head"><h2>На пути к IPvX 1.0</h2><span class="badge warn"><code>NET-001-L · NOT_RUN</code></span></div>
 <p>{LAB_STATUS}</p><p>{ROUTE_RESULT}</p><a class="button" href="history.html#entries">Читать историю →</a></section>'''
+exp+='''<section class="prose" id="refresh-windows" aria-labelledby="rw-title">
+<div class="gate-head"><h2 id="rw-title">Когда Helios готов читать реестр</h2><span class="badge">Только чтение · 20.12.2026</span></div>
+<p>Мы опросили Helios 244 раза и получили 20 ответов «готов». Эти ответы образовали четыре окна. В каждом мы проверили код и связи трёх контрактов Sepolia. Транзакций и передачи пакетов IPvX в этой серии не было.</p>
+<figure>
+<figcaption>Время первого ответа «готов» в каждом окне указано в минутах и секундах от начала опыта. Промежутки измерены от последнего такого ответа до первого в следующем окне.</figcaption>
+<ol class="rw-line" role="list">
+<li class="rw-open"><span><strong>Окно 1</strong> <time datetime="PT45.001S">00:45</time></span></li>
+<li class="rw-gap"><span>360,011 с</span></li>
+<li class="rw-open"><span><strong>Окно 2</strong> <time datetime="PT420.012S">07:00</time></span></li>
+<li class="rw-gap"><span>360,010 с</span></li>
+<li class="rw-open"><span><strong>Окно 3</strong> <time datetime="PT805.023S">13:25</time></span></li>
+<li class="rw-gap"><span>370,015 с</span></li>
+<li class="rw-open"><span><strong>Окно 4</strong> <time datetime="PT1200.039S">20:00</time></span></li>
+</ol>
+<p class="rw-key">Штриховка показывает часть каждого промежутка сверх 300 секунд.</p>
+</figure>
+<div class="rw-rules">
+<div><h3>0.1 · Фиксированный интервал</h3>
+<p>Полное чтение должно проходить хотя бы раз в 300 секунд. Все три промежутка между готовыми ответами превысили этот предел.</p></div>
+<div><h3>0.2 · Предложение</h3>
+<p>Проверять готовность каждые 5 секунд. Читать реестр при каждом переходе в состояние готовности и затем каждые 300 секунд, пока Helios готов. Опрос не продлевает срок действия снимка.</p></div>
+</div>
+<a href="history.html#HX-0330">Запись опыта в журнале <span aria-hidden="true">→</span></a>
+<h3>Проверка в модели</h3>
+<p>Отдельно мы повторили расписание на трёх модельных узлах. С действующими разрешениями прошли семь передач с квитанциями. При двух отзывах разрешений и смене ключа маршрутизатор трижды остановил передачу.</p>
+<a href="history.html#HX-0335">Как проверяли отказы <span aria-hidden="true">→</span></a>
+</section>'''
 exp+=render_bcp(ROOT,compact=True)
 exp+=article('Живой стенд: lab.ipvx.org','<p>Отдельный живой стенд использует пять ВМ на трёх физических хостах, синтетических агентов без LLM и административный IP. Это другая конфигурация, чем записанный strict-LLM-опыт с тремя гостями без INET/IPv6. Ни тот, ни другой не реализуют блокчейн-реестр BCP; конфигурация подложки между гипервизорами отдельно не подтверждена. На <a href="https://lab.ipvx.org/?lang=ru#mesh">lab.ipvx.org</a> видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода. Страница только для просмотра: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p>')
 exp+=article('Завершённый опыт: модели в гостевых ОС без TCP/IP','<p>A, B и R работали внутри трёх гостевых ОС на разных физических хостах. Две локальные модели выполнили четыре совместные задачи через IPvX и через IP-контроль. Внешнее управление сохраняло IP.</p><p><a class="button" href="packet-replay.html#observatory">Исследовать задачи и узлы</a> · <a href="data/strict-agent-manifest.json">Манифест записи</a> · <a href="data/strict-readiness-2026-10-27.json">Предшествующая проверка готовности</a></p>')
@@ -132,7 +159,8 @@ for ref in ('llm','native','documents','scale'):
  start=exp.index(f'<section class="section" id="{ref}">');end=exp.index('</h2>',start)+5
  exp=exp[:end]+discuss('experiments.'+ref,'Обсудить опыт на форуме')+exp[end:]
 exp+=render_research_links(ROOT)
-(ROOT/'experiments.html').write_text(layout('experiments.html','Эксперименты',exp))
+experiments=layout('experiments.html','Эксперименты',exp)
+(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"></head>'))
 draft=f'''<section class="prose" id="internet-draft">
 <h2 lang="en">{DRAFT_TITLE}</h2><p><code>draft-ipvx-architecture-00</code></p><p>{DRAFT_STATUS}</p>
 <p class="gate-foot"><a class="button" hreflang="en" href="rfc/draft-ipvx-architecture-00.txt">Читать Internet-Draft (TXT)</a>

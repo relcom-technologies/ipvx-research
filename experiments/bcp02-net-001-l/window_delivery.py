@@ -66,7 +66,8 @@ def configure(lab, verified):
             number=hex(cp.number), hash=hx(cp.block_hash), stateRoot=hx(cp.state_root),
             timestamp=hex(cp.timestamp), parentHash=hx(h(f"synthetic parent {i}")))
     lab.chain.points = lab.registry.points = points
-    lab.registry.later_state = "active"
+    if lab.chain is not lab.registry:
+        lab.registry.later_state = "active"
     lab.registry.binding = lab.adapter.binding
     lab.head = points[1]
     lab.epoch = lab.head.timestamp + verified[0]["age"] - verified[0]["elapsed_ms"]//1000
