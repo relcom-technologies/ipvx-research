@@ -41,6 +41,19 @@ success after its six seconds had elapsed. It now rechecks time after the
 pipe writes and after the shared marker. Each node still checks at use.
 These boundaries do not predict live latency or establish a refresh schedule.
 
+The [source and delivery follow-up](../experiments/bcp02-net-001-l/preflight/compatibility.md)
+identified a second response shape in the Checkpointz v0.32.0 source. The
+deployed version is unknown. A separate proposal pins that format before
+lookup. There is no automatic switch or change to the default. Both formats
+passed four simulated windows with the run 6 runtime hashes. In a separate
+[replay](../experiments/bcp02-net-001-l/window_delivery.json) of the 234
+archived probes, three cores exchanged data and receipts in the first
+three windows and refused state on the injected fourth failure. An idle relay
+missed two updates and then rejected the queue. With a one-second local
+timer, each core consumed all 231 publications without packet arrivals and
+the first transfer succeeded. All processing costs were simulated.
+
+
 The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
 tested Linux filtering and recovery with a synthetic registry. A cached
 reply despite the block is an inconclusive outcome.
