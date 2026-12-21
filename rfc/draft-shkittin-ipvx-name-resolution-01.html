@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Name Resolution System</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-name-resolution-01"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-name-resolution-01-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-name-resolution-01-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-name-resolution-01.pdf">Download PDF</a><a href="draft-shkittin-ipvx-name-resolution-00.html">Archive · 00</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 01</div><h1>IPvX Name Resolution System</h1><code>draft-shkittin-ipvx-name-resolution-01</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-name-resolution-01">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-name-resolution-01</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>The IPvX Name Resolution System (IRS) maps an explicitly selected name to a registry-scoped node reference. A local reader checks a membership or absence proof against a previously authenticated root. The experiment defines the answer bytes and distinguishes absence from failure to verify.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. What a lookup returns</a></li><li><a href="#sec-2">2. Canonical names and proof encoding</a></li><li><a href="#sec-3">3. Local verification and updates</a></li><li><a href="#sec-4">4. Failure order and comparison tests</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy Considerations</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. What a lookup returns</h2>
+<p>An application explicitly selects IPvX and asks for node-1.lab. The local trust input binds the 32-octet profile, 20-octet naming registry and 32-octet root to the latest accepted finalized checkpoint. The proof provider can be a cache. It MUST NOT supply the trust input that authenticates its own reply <a href="#NAME">[NAME]</a>.</p>
+<p>For a fixed trial independently install the tuple (profile_id, naming registry address, execution block hash, naming root) and require an exact match to the selected checkpoint. The base profile_id does not commit to this separate namespace. Changing any component invalidates prior answers. Without an authenticated root for the new checkpoint, withhold results and report UNAVAILABLE. A locally provisioned root does not demonstrate autonomous root distribution.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>Resolution precedes connection authorization</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">node-1.lab</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Explicit namespace</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">IRS</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Check proof and time</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">NodeRef</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Check owner and epoch</text>
+            </svg></div><figcaption>Figure 1. Resolution precedes connection authorization</figcaption></figure>
+<p>A successful answer yields context, token, owner and key epoch. The caller reconstructs the complete NodeRef using the local profile and checks the connection policy separately <a href="#ARCH">[ARCH]</a>. No DNS suffix, IP address or public naming authority is assigned.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Canonical names and proof encoding</h2>
+<p>Accept 1 to 253 ASCII octets, with dot-separated labels of 1 to 63 octets each. Allow lowercase letters, digits and interior hyphens. Reject empty labels, a trailing dot, whitespace, uppercase and implicit Unicode conversion. A reader MUST NOT change input before checking it or silently retry failure through DNS.</p>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="88" viewBox="0 0 540 88">
+              <title>Response fields in octets, n is the population count</title>
+              <rect x="4.0" y="6" width="104.4" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="56.2" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Version</text>
+              <rect x="110.4" y="6" width="104.4" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="162.6" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Presence</text>
+              <rect x="216.8" y="6" width="104.4" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Bitmap</text>
+              <rect x="323.2" y="6" width="104.4" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="375.4" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Record</text>
+              <rect x="429.6" y="6" width="104.4" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="481.8" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Siblings</text>
+              <rect x="4.0" y="37" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="56.2" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">1</text>
+              <rect x="110.4" y="37" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="162.6" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">1</text>
+              <rect x="216.8" y="37" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">32</text>
+              <rect x="323.2" y="37" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="375.4" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">0 / 84</text>
+              <rect x="429.6" y="37" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="481.8" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">32n</text>
+            </svg></div><figcaption>Figure 2. Response fields in octets, n is the population count</figcaption></figure>
+<p>Use version 1 and presence 0 or 1. Require exactly 34 + 84 times presence + 32n octets with 0 &lt;= n &lt;= 256. Reject missing or trailing bytes. The maximum is 8310 octets. This offline proof object needs a separate delivery mechanism when it exceeds a link frame.</p>
+<p>In the optional fixed-topology delivery trial of <a href="#BOOT">[BOOT]</a>, request object type 3. Concatenate the 20-octet naming registry address, 32-octet installed naming root, one unsigned octet of canonical name length and the exact canonical name to form the selector. The object contains just the proof described here. At most nine 1024-octet chunks are needed. Limit L to 8310 before allocation. Reject a wrong scope, nonce, base, size or digest and reassemble before verification. A transport failure gives no evidence of absence.</p>
+<table class="triple" id="tab-1"><caption>Table 1. Occupied record, offsets from its first byte</caption><thead><tr><th scope="col">Offset</th><th scope="col">Size</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td data-label="Offset">0</td><td data-label="Size">8</td><td data-label="Meaning">Serial number</td></tr><tr><td data-label="Offset">8, 16</td><td data-label="Size">8 each</td><td data-label="Meaning">First valid second, first invalid second</td></tr><tr><td data-label="Offset">24</td><td data-label="Size">32</td><td data-label="Meaning">Target token</td></tr><tr><td data-label="Offset">56</td><td data-label="Size">20</td><td data-label="Meaning">Owner account</td></tr><tr><td data-label="Offset">76</td><td data-label="Size">8</td><td data-label="Meaning">Current key epoch</td></tr></tbody></table>
+<p>Use positive values, unsigned big-endian integers and UTC seconds since the Unix epoch. Require a nonempty interval. Its lower endpoint is included and its upper endpoint excluded.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. Local verification and updates</h2>
+<p>Follow <a href="#NAME">[NAME]</a>. H is SHA-256. Concatenate ASCII IPvX/NAME-001/key, one zero byte, profile, registry and exact name bytes. Hash the result to obtain K. For a present record hash byte 0x00, K and the record together. Otherwise start at E[0] = H(0x02). Define P(l,r) as H of byte 0x01, l and r in that order. E[i+1] = P(E[i],E[i]).</p>
+<p>For i from 0 through 255, count bits from the least significant bit of the last octet. For a set bitmap bit consume the next sibling and reject an explicit E[i]. For a clear bit use E[i]. If bit i of K is zero, place the current digest on the left of P. Otherwise place it on the right. After 256 steps require equality to the installed root.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>The three tests for a positive answer</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Root matches</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Leaf occupied</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Time valid</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Start &lt;= now &lt; end</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">Node active</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Owner and epoch match</text>
+            </svg></div><figcaption>Figure 3. The three tests for a positive answer</figcaption></figure>
+<p>Use node data from the same checkpoint. Rotation or transfer makes an old binding unusable until updated. On every checkpoint change discard cached answers. A failed reply MUST NOT replace a trusted root.</p>
+<p>The proposed issuer requires the current name owner&#x27;s approval before expiry and the target owner&#x27;s consent on assignment. Preserve a strictly increasing serial across deletion and expiry. Never wrap. A proof establishes content, without proving that the issuer collected those approvals.</p>
+<p>In the member example <a href="#NAME-VEC">[NAME-VEC]</a>, bitmap octet zero is 0xc0 and the other 31 octets are zero. The explicit siblings occur at levels 254 and 255 in that order. The proof occupies 34 + 84 + 64 = 182 octets. For an empty tree the absence proof occupies 34 octets.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. Failure order and comparison tests</h2>
+<p>Apply the following order to each candidate after validating the local checkpoint and its history. A transport timeout is inconclusive about existence. ABSENT requires a verified empty leaf. The numeric time bounds below belong to standalone NAME-001. They do not set a deadline for revoking transit.</p>
+<p>In the integrated mode 2 trial make the following additional state check before applying the standalone table. Require t &lt;= lo and hi - t &lt;= M &lt;= 1800. Report TIME_UNTRUSTED for an untrusted clock or a future t and STATE_STALE for excessive age. A suspended dependency gives UNAVAILABLE. Require the entire UTC interval to fall inside the record validity interval. Only FOUND permits a destination lookup to proceed to the identity and authorization checks <a href="#IDENTITY">[IDENTITY]</a>. Never send a packet error for a name lookup.</p>
+<table id="tab-2"><caption>Table 2. First matching condition wins</caption><thead><tr><th scope="col">Condition</th><th scope="col">Result</th></tr></thead><tbody><tr><td data-label="Condition">Clock untrusted or header over 5 s ahead</td><td data-label="Result">TIME_UNTRUSTED</td></tr><tr><td data-label="Condition">Header age above 1800 s</td><td data-label="Result">STATE_STALE</td></tr><tr><td data-label="Condition">Bad syntax, then bad proof encoding</td><td data-label="Result">BAD_NAME, BAD_PROOF</td></tr><tr><td data-label="Condition">Wrong root, then verified empty leaf</td><td data-label="Result">ROOT_MISMATCH, ABSENT</td></tr><tr><td data-label="Condition">Bad fields, then time outside interval</td><td data-label="Result">BAD_RECORD, EXPIRED</td></tr><tr><td data-label="Condition">Node data missing</td><td data-label="Result">UNAVAILABLE</td></tr><tr><td data-label="Condition">Inactive, owner or epoch differs</td><td data-label="Result">NODE_CHANGED</td></tr><tr><td data-label="Condition">All checks pass</td><td data-label="Result">FOUND</td></tr></tbody></table>
+<p>Give both readers the same 40 entries from <a href="#NAME-VEC">[NAME-VEC]</a>. Compare every result and all 84 record octets on success. The member case for node-1.lab yields FOUND. The same proof in another zone gives ROOT_MISMATCH. Key rotation gives NODE_CHANGED. Expiry at the upper boundary gives EXPIRED.</p>
+<p>Repeat with a newly authenticated checkpoint and verify that the reader does not reuse an old positive or negative answer. Capture the selected namespace and any fallback attempts. A DNS query fails this profile.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>Reject rollback of the trusted checkpoint and stop on conflicting verified history. Bound proof length and work before reconstruction. An empty leaf for one registry says nothing about another. A corrupt response cannot authorize registration or reassignment.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy Considerations</h2>
+<p>A provider can learn queried names. A predictable name hash can support correlation. Keep lookup logs short-lived and report only test names. This proof format provides no query confidentiality.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p><a href="#NAME">[NAME]</a> provides offline Python and Go readers from one project. The optional delivery trial is proposed and has not been demonstrated by those readers. Independent writers, authenticated distribution of new roots and operating-system integration remain open. No deployed naming registry is claimed.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="NAME"><strong>[NAME]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/name-001/README.md">NAME-001, Native IRS Proof Experiment</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="NAME-VEC"><strong>[NAME-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/name-001/vectors.json">NAME-001, Offline Name Resolution Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="IDENTITY"><strong>[IDENTITY]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-identity-registry-02">IPvX Identity and Registry</a> · <a href="draft-shkittin-ipvx-identity-registry-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-identity-registry-02, December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-02">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-02, December 2026, Work in Progress.</li>
+<li id="BOOT"><strong>[BOOT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02">IPvX Network Bootstrap and Trust Establishment</a> · <a href="draft-shkittin-ipvx-bootstrap-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-bootstrap-02, December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-transit-authorization-01.html">IPvX Transit Authorization</a> <a href="draft-shkittin-ipvx-transport-01.html">IPvX Transport Protocol</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>
