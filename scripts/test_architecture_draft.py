@@ -46,11 +46,13 @@ class ArchitectureDraft(unittest.TestCase):
         topics = ("architecture", "bootstrap", "identity-registry", "packet-format",
                   "neighbor-discovery", "routing", "transit-authorization", "name-resolution",
                   "transport", "ethernet", "security", "interoperability")
-        editions = {topic: ("01" if topic in topics[:3] else "00") for topic in topics}
+        revisions = ("02", "02", "02", "01", "01", "01", "01", "01", "01", "01", "00", "00")
         formats = (".html", ".pdf", "-ru.html", "-ru.pdf")
         names = {f"draft-shkittin-ipvx-{topic}-{rev}{ext}"
-                 for topic, rev in editions.items() for ext in formats}
-        archived = {f"draft-shkittin-ipvx-{topic}-00{ext}" for topic in topics[:3] for ext in formats}
+                 for topic, rev in zip(topics, revisions) for ext in formats}
+        archived = {f"draft-shkittin-ipvx-{topic}-{prev:02d}{ext}"
+                    for topic, rev in zip(topics, revisions)
+                    for prev in range(int(rev)) for ext in formats}
         vectors = "draft-shkittin-ipvx-bootstrap-00-vectors.json"
         for suffix in ("", ".en", ".de", ".es"):
             page = Links(ROOT / f"rfcs{suffix}.html")
@@ -63,13 +65,16 @@ class ArchitectureDraft(unittest.TestCase):
                 self.assertTrue(path.read_bytes().startswith(b"%PDF-"))
                 continue
             doc = Links(path)
-            self.assertIn("../rfcs.html#internet-draft", doc.links)
+            self.assertTrue({"../rfcs.html#internet-draft", "../rfcs.en.html#internet-draft"} & doc.links)
             topic = name.removeprefix("draft-shkittin-ipvx-").split("-0")[0]
             stylesheet = "draft-series.css"
-            if topic in ("architecture", "bootstrap"):
-                stylesheet = "process.css"
-            elif topic == "identity-registry":
-                stylesheet = "draft-identity.css"
+            if name in archived:
+                if topic in ("architecture", "bootstrap"):
+                    stylesheet = "process.css"
+                elif topic == "identity-registry":
+                    stylesheet = "draft-identity.css"
+            else:
+                self.assertIn("../assets/draft-reading.css", doc.links)
             self.assertIn("../assets/" + stylesheet, doc.links)
             self.assertIn(name.removesuffix(".html") + ".pdf", doc.links)
             text = path.read_text().lower()
@@ -87,18 +92,31 @@ class ArchitectureDraft(unittest.TestCase):
                     self.assertIn(link.split("#")[0], allowed)
 
     def test_datatracker_status(self):
-        prefix = "https://datatracker.ietf.org/doc/draft-shkittin-ipvx-"
-        topics = ("architecture", "bootstrap", "identity-registry")
+        base = "https://datatracker.ietf.org/doc/html/"
+        revisions = {
+            "architecture": "02", "bootstrap": "02", "identity-registry": "02",
+            "packet-format": "01", "neighbor-discovery": "01", "routing": "01",
+            "transit-authorization": "01", "name-resolution": "01", "transport": "01",
+            "ethernet": "01", "security": "00", "interoperability": "00",
+        }
+        slugs = {f"draft-shkittin-ipvx-{topic}-{rev}" for topic, rev in revisions.items()}
         for edition in ("", ".en", ".de", ".es"):
             page = Links(ROOT / f"rfcs{edition}.html")
-            self.assertEqual({link for link in page.links if link.startswith(prefix)},
-                             {prefix + topic + "/" for topic in topics})
-        for topic in topics:
+            self.assertEqual({link for link in page.links if link.startswith(base)},
+                             {base + slug for slug in slugs})
+        for topic, rev in revisions.items():
+            slug = f"draft-shkittin-ipvx-{topic}-{rev}"
             for suffix in (".html", "-ru.html"):
-                path = ROOT / "rfc" / f"draft-shkittin-ipvx-{topic}-01{suffix}"
-                self.assertIn(f"draft-shkittin-ipvx-{topic}-00{suffix}", Links(path).links)
-                self.assertIn(prefix + topic + "/", Links(path).links)
-                self.assertNotRegex(path.read_text(), r"not been submitted|ещё не подан")
+                path = ROOT / "rfc" / (slug + suffix)
+                doc = Links(path)
+                self.assertIn(base + slug, doc.links)
+                if rev != "00":
+                    old = f"draft-shkittin-ipvx-{topic}-{int(rev)-1:02d}{suffix}"
+                    self.assertIn(old, doc.links)
+                text = path.read_text()
+                self.assertEqual(text.count("<svg "), 7 if rev == "02" else 3)
+                self.assertIn(f'name="DC.identifier" content="{slug}"', text)
+                self.assertNotRegex(text, r"not been submitted|ещё не подан")
 
     def test_published_bootstrap_vectors(self):
         path = ROOT / "rfc" / "draft-shkittin-ipvx-bootstrap-00-vectors.json"
