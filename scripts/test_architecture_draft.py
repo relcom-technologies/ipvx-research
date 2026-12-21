@@ -72,6 +72,8 @@ class ArchitectureDraft(unittest.TestCase):
             text = path.read_text().lower()
             self.assertNotIn("<style", text)
             self.assertNotIn("mailto:", text)
+            self.assertNotRegex(text, r"(?i)\b(?:codex|openai|ai|ии)\b|artificial intelligence|искусственн\w* интеллект")
+            self.assertNotRegex(text, r"document preparation|подготовка документа|#preparation\b|#appendix-a\b")
             self.assertIn("<svg", text)
             allowed = names | {vectors}
             if name.startswith("draft-shkittin-ipvx-bootstrap-"):
