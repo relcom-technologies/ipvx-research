@@ -83,6 +83,19 @@ class ArchitectureDraft(unittest.TestCase):
                 if link.startswith("draft-shkittin-"):
                     self.assertIn(link.split("#")[0], allowed)
 
+    def test_datatracker_status(self):
+        prefix = "https://datatracker.ietf.org/doc/draft-shkittin-ipvx-"
+        topics = ("architecture", "bootstrap", "identity-registry")
+        for edition in ("", ".en", ".de", ".es"):
+            page = Links(ROOT / f"rfcs{edition}.html")
+            self.assertEqual({link for link in page.links if link.startswith(prefix)},
+                             {prefix + topic + "/" for topic in topics})
+        for topic in topics:
+            for suffix in (".html", "-ru.html"):
+                path = ROOT / "rfc" / f"draft-shkittin-ipvx-{topic}-00{suffix}"
+                self.assertIn(prefix + topic + "/", Links(path).links)
+                self.assertNotRegex(path.read_text(), r"not been submitted|ещё не подан")
+
     def test_published_bootstrap_vectors(self):
         path = ROOT / "rfc" / "draft-shkittin-ipvx-bootstrap-00-vectors.json"
         self.assertEqual(sha256(path.read_bytes()).hexdigest(),
