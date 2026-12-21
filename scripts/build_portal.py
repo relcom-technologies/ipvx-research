@@ -47,19 +47,21 @@ def render_program():
     available = []
     for title, description, slug in RFC_TOPICS:
         heading = f'<h4 lang="en">{html.escape(title)}</h4><p>{html.escape(description)}</p>'
-        name = f'rfc/draft-shkittin-ipvx-{slug}-00'
+        published = slug in ('architecture', 'bootstrap', 'identity-registry')
+        revision = '01' if published else '00'
+        name = f'rfc/draft-shkittin-ipvx-{slug}-{revision}'
         links = (f'<a href="{name}.html" hreflang="en">English · HTML</a>'
                  f'<a href="{name}.pdf" hreflang="en" type="application/pdf">English · PDF</a>'
                  f'<a href="{name}-ru.html" hreflang="ru">Русский · HTML</a>'
                  f'<a href="{name}-ru.pdf" hreflang="ru" type="application/pdf">Русский · PDF</a>')
-        if slug in ('architecture', 'bootstrap', 'identity-registry'):
+        if published:
             links += f'<a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-{slug}/">IETF Datatracker</a>'
         if slug == 'bootstrap':
-            links += f'<a href="{name}-vectors.json" type="application/json">Тестовые данные · JSON</a>'
+            links += f'<a href="rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Тестовые данные · JSON</a>'
         available.append(f'<li>{heading}<div class="draft-formats">{links}</div></li>')
     return f'''<section class="prose" id="internet-draft">
 <h2>Программа Internet-Draft</h2>
-<p>На сайте представлены редакции 00 всех 12 документов в порядке чтения. Первые три опубликованы как индивидуальные Internet-Draft. Ссылки на IETF Datatracker ведут к актуальным редакциям. Остальные девять — рабочие черновики проекта. Предлагаемая категория — Experimental. Документам не присвоены номера RFC. Публикация черновика не означает одобрения IETF или принятия стандарта.</p>
+<p>Первые три документа представлены в редакции 01 от 21 декабря 2026 года. Авторы опубликовали их как индивидуальные Internet-Draft. Ссылки на IETF Datatracker ведут к актуальным редакциям. Остальные девять — рабочие черновики проекта в редакции 00. Предлагаемая категория — Experimental. Документам не присвоены номера RFC. Публикация черновика не означает одобрения IETF или принятия стандарта.</p>
 <h3>Черновики для обсуждения</h3><ol class="draft-topics">{''.join(available)}</ol>
 </section>'''
 
