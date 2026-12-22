@@ -900,11 +900,11 @@ independent implementation and live NET-001-L acceptance criteria remain open.
   input and generates the signing and encryption pairs on the node. Record
   separately the owner's public registration, epoch change and fresh session
   under renewed authorization. Record only public evidence.
-  Two labels in the published Bootstrap revision need author clarification.
-  Section 6.3 calls the address in `m(k,2)` the operator while the table labels
-  it the owner. Figure 7's SVG description says owner where its visible label
-  says operator. Record the registry owner and the provisioning operator separately
-  when comparing implementations. See the [published revision](https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02).
+  [Bootstrap revision 03](https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-03)
+  clarifies the two roles. Section 6.3 reads the record owner's address at
+  `m(k,2)`. The operator independently verifies the history and installs
+  the recovery checkpoint, as described in Figure 7. Record these roles
+  separately when comparing implementations.
 - **8, 13, 15. Continuity, recovery and initial trust age (1–3, 11).** The
   [light-client adapter](../lightclient/bcp02/light.py) returns execution state
   together with the beacon slot and root. The [candidate screen](../experiments/bcp02-net-001-l/preflight/beacon.py)
