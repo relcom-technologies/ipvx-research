@@ -46,7 +46,7 @@ class ArchitectureDraft(unittest.TestCase):
         topics = ("architecture", "bootstrap", "identity-registry", "packet-format",
                   "neighbor-discovery", "routing", "transit-authorization", "name-resolution",
                   "transport", "ethernet", "security", "interoperability")
-        revisions = ("02", "02", "02", "01", "01", "01", "01", "01", "01", "01", "00", "00")
+        revisions = ("02", "03", "02", "01", "01", "01", "01", "01", "01", "01", "00", "00")
         formats = (".html", ".pdf", "-ru.html", "-ru.pdf")
         names = {f"draft-shkittin-ipvx-{topic}-{rev}{ext}"
                  for topic, rev in zip(topics, revisions) for ext in formats}
@@ -66,14 +66,15 @@ class ArchitectureDraft(unittest.TestCase):
                 continue
             doc = Links(path)
             self.assertTrue({"../rfcs.html#internet-draft", "../rfcs.en.html#internet-draft"} & doc.links)
-            topic = name.removeprefix("draft-shkittin-ipvx-").split("-0")[0]
+            slug = path.stem.removeprefix("draft-shkittin-ipvx-").removesuffix("-ru")
+            topic, _, edition = slug.rpartition("-")
+            revision = int(edition)
             stylesheet = "draft-series.css"
-            if name in archived:
-                if topic in ("architecture", "bootstrap"):
-                    stylesheet = "process.css"
-                elif topic == "identity-registry":
-                    stylesheet = "draft-identity.css"
-            else:
+            if revision < 2 and topic in ("architecture", "bootstrap"):
+                stylesheet = "process.css"
+            elif revision < 2 and topic == "identity-registry":
+                stylesheet = "draft-identity.css"
+            elif name in names or revision >= 2:
                 self.assertIn("../assets/draft-reading.css", doc.links)
             self.assertIn("../assets/" + stylesheet, doc.links)
             self.assertIn(name.removesuffix(".html") + ".pdf", doc.links)
@@ -94,7 +95,7 @@ class ArchitectureDraft(unittest.TestCase):
     def test_datatracker_status(self):
         base = "https://datatracker.ietf.org/doc/html/"
         revisions = {
-            "architecture": "02", "bootstrap": "02", "identity-registry": "02",
+            "architecture": "02", "bootstrap": "03", "identity-registry": "02",
             "packet-format": "01", "neighbor-discovery": "01", "routing": "01",
             "transit-authorization": "01", "name-resolution": "01", "transport": "01",
             "ethernet": "01", "security": "00", "interoperability": "00",
@@ -114,7 +115,7 @@ class ArchitectureDraft(unittest.TestCase):
                     old = f"draft-shkittin-ipvx-{topic}-{int(rev)-1:02d}{suffix}"
                     self.assertIn(old, doc.links)
                 text = path.read_text()
-                self.assertEqual(text.count("<svg "), 7 if rev == "02" else 3)
+                self.assertEqual(text.count("<svg "), 7 if topic in ("architecture", "bootstrap", "identity-registry") else 3)
                 self.assertIn(f'name="DC.identifier" content="{slug}"', text)
                 self.assertNotRegex(text, r"not been submitted|ещё не подан")
 

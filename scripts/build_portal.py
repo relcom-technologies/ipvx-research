@@ -30,7 +30,7 @@ def rfc_rows():
 
 RFC_TOPICS = (
     ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '02'),
-    ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '02'),
+    ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '03'),
     ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '02'),
     ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format', '01'),
     ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery', '01'),
