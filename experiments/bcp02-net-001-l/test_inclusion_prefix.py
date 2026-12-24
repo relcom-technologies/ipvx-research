@@ -26,6 +26,7 @@ from registry_scope import RegistryRun
 from witness import collect_stage
 from review import encode
 from selected_packets import exercise
+from state_pipe import PipePort
 from test_audit import NODE, repack
 from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
@@ -425,6 +426,39 @@ class PrefixPublication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "three receivers"):
             self.accepted(1)
         self.stopped(21)
+
+    def test_first_observation_is_recorded_for_every_node(self):
+        """R, A and B read one publication at different instants on the shared clock."""
+        read, port_read = DeliveryEvidence.read, PipePort.read
+        expected = []
+
+        def staggered(driver, raw, **kwargs):
+            names = {id(port): name for name, port in kwargs["ports"].items()}
+            seen = {}
+
+            def slow(port, *args, **options):
+                name = names[id(port)]
+                self.lab.tick += dict(R=0, A=40, B=70)[name]*(SECOND//1000)
+                bundle = port_read(port, *args, **options)
+                seen[name] = self.milliseconds()
+                return bundle
+
+            with patch.object(PipePort, "read", slow):
+                state = read(driver, raw, **kwargs)
+            expected.append(seen)
+            return state
+
+        # Leave room for the later reads inside the 20 s limit counted from R.
+        with patch.object(DeliveryEvidence, "read", staggered):
+            exercise(self, complete=True, delays_ms=(19_000, 750, 1250))
+        records = [json.loads(record) for _, record in self.delivery.reports]
+        self.assertEqual([r.get("observations_ms") for r in records], expected)
+        for record in records:
+            seen = record["observations_ms"]
+            self.assertEqual((seen["A"]-seen["R"], seen["B"]-seen["A"]), (40, 70))
+        # The deadline still starts at R, before the later reads at A and B.
+        self.assertEqual([r["observations_ms"]["R"] for r in records[1:]],
+                         [r["observed_ms"] for r in records[1:]])
 
     def test_second_read_cannot_restart_deadline(self):
         read = DeliveryEvidence.read

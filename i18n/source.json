@@ -87,6 +87,31 @@
       "context": "account.html:text:header/div/a"
     },
     {
+      "id": "5bd57038dbadd651",
+      "source": "Язык",
+      "context": "account.html:attribute:aria-label"
+    },
+    {
+      "id": "6da140fdd4be0189",
+      "source": "Русский",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "ba118bf7fc9c1aed",
+      "source": "English",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "801cfe0fa1182664",
+      "source": "Deutsch",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "94b382b61b9dde0f",
+      "source": "Español",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
       "id": "20f6203b19297010",
       "source": "Участник исследования",
       "context": "account.html:text:main/div/h1"
@@ -1117,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "d5b09196054e7c9f",
-      "source": "350 событий по HX-0350; авторы, основания, проверки и ограничения.",
+      "id": "d960235e3feaea4d",
+      "source": "351 событие по HX-0351; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "8c1ede2bfe9ef373",
-      "source": "611.4 КиБ · 12 файлов",
+      "id": "e853b4c7e952ceea",
+      "source": "612.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5447,6 +5472,76 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "262fca7da23d6d19",
+      "source": "HX-0351 · Время первого чтения у каждого из трёх узлов",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "d39d06df51885046",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-24",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4d1b3fe4477d7f7e",
+      "source": "Отчёт о доставке NET-001-L теперь хранит отдельную отметку первого чтения снимка узлами R, A и B. Раньше записывалась только отметка R. В тесте с задержками 40 и 70 мс все три отметки совпали с часами модели.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "ef3c442454646768",
+      "source": "По заданию владельца порядок наблюдений нужен для каждого узла. Срок отказа по-прежнему отсчитывается от чтения R. Новый тест не проходил до изменения и проходит после него. Локально прошли 311 тестов Python и 18 тестов Node.js. При той же проверке установлено, что падение интеграционного CI на dc838abd повторяется локально на b0fca9a1. Сценарий preserve.py ожидает прежнюю версию browser.yml.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "382a119b2401fc6c",
+      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8cc89fb4d0f616bd",
+      "source": "integration/bcp02/preserve.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "05122515ae9aedeb",
+      "source": "Часы, блоки и чтения заданы локальной моделью в одном процессе. Транзакций и кадров в сети не было. Проверка preserve.py не исправлена: её файл закреплён хешами NET-001-F, и для изменения нужно решение владельца.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "608aebd6c8b64d16",
       "source": "HX-0350 · Квитанции финализированного блока Sepolia",
       "context": "history.html:text:section/details/summary"
@@ -5457,19 +5552,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "a1d97ff73a047159",
       "source": "Два закреплённых источника согласовали контрольную точку. Сверен хеш заголовка и построены пути для первой и последней операций. Журнал и завершение службы сверены до удаления временных файлов.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "a31d91adb1b750f7",
@@ -5490,16 +5575,6 @@
       "id": "de0c3925bc195a19",
       "source": "experiments/bcp02-net-001-l/test_witness.py",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "067b0f814ce1f835",
@@ -5534,11 +5609,6 @@
     {
       "id": "e7e73c4fbdfe0404",
       "source": "experiments/bcp02-net-001-l/witness.test.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5600,11 +5670,6 @@
       "id": "a368bb1c9896506f",
       "source": "Одни монотонные часы обслуживают отправителя, читателя и маршрутизатор. Хеш операции и доказательство связывают квитанцию с блоком. Потеря подтверждения закрывает слот после одной попытки.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "382a119b2401fc6c",
-      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3df8ff881efe2369",
@@ -6130,11 +6195,6 @@
       "id": "9b7608916d35a62f",
       "source": "HX-0332 · Первый проект Internet-Draft и путь пакета на сайте",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "80082cd69523d9df",
@@ -13835,11 +13895,6 @@
       "id": "279b99e07bcd129f",
       "source": "Преимущество над IP не измерялось.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "65e479491fbb0b62",

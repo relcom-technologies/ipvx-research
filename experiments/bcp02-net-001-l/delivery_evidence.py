@@ -188,12 +188,17 @@ class DeliveryEvidence:
             need(self._accepted_sequence == sequence, "missed first publication")
         elif stage != "setup":
             self.timeline.accepted(self.now_ms(), point)
-        views, numbers = [], []
+        views, numbers, observations = [], [], {}
         for name in ("R", "A", "B"):
             port = ports[name]
             latest = port.read(selection, now=self.utc(), clock_trusted=True).view.latest
-            if name == "R" and stage != "setup":
-                self.timeline.observed(self.now_ms(), latest.checkpoint)
+            # The first local read of this point at each node, on the shared clock.
+            at = observations[name] = self.now_ms()
+            if stage != "setup":  # the experiment window opens after setup
+                if name == "R":
+                    self.timeline.observed(at, latest.checkpoint)
+                else:
+                    self.timeline.advance(at)
             views.append(latest)
             numbers.append(port.publication_number)
         need(views[0].checkpoint == point and views[0] == views[1] == views[2]
@@ -201,7 +206,7 @@ class DeliveryEvidence:
              "unequal publication")
         data = dict(format="ipvx-local-delivery-1", stage=stage, transaction=tx, tip=tip.hex(),
                     checkpoint=point.encode().hex(), publication=sequence,
-                    publisher=self.publisher.public.hex(),
+                    publisher=self.publisher.public.hex(), observations_ms=observations,
                     snapshot_sha256=sha256(body(views[0], selection)).hexdigest())
         if self._ack is not None:
             acknowledged, reserved_tip, at = self._ack
