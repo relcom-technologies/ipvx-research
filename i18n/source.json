@@ -1117,13 +1117,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "bb2ccd1e7c2c9757",
-      "source": "351 событий по HX-0351; авторы, основания, проверки и ограничения.",
+      "id": "91ff98951a02486d",
+      "source": "352 событий по HX-0352; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "76038f8ca3b9d182",
-      "source": "610.9 КиБ · 12 файлов",
+      "id": "c0eac3489c28835b",
+      "source": "612.6 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5497,14 +5497,99 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "7d053e0a9aa603be",
-      "source": "HX-0351 · Машинный перевод сообщений форума на языки сайта: реализован, не включён",
+      "id": "8290da22651baa7f",
+      "source": "HX-0352 · Переводчик форума: отдельная установка и пробный перевод без записи",
       "context": "history.html:text:section/details/summary"
     },
     {
       "id": "e078c61c3e49f21a",
       "source": "Реализовано",
       "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "e571434ba400389d",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-24T00:00:00+00:00",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0f70d26503f3dd1e",
+      "source": "Код машинного перевода из HX-0351 опубликован на ipvx.org, сам перевод не включён. Для установки переводчика добавлен infra/translator_admin.py. Команда install ставит программу в отдельную папку со своим окружением и не перезапускает службы портала. Команда set-key спрашивает ключ API без показа на экране. Команда trial печатает оригиналы и переводы нескольких сообщений и ничего не записывает в базу форума. Таймер ни одна команда не включает.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "0530a49c02c241e8",
+      "source": "Страницы и серверная часть портала теперь выкладываются раздельно, поэтому общий infra/install.sh для переводчика не подходит: он переключил бы и остальные службы. Переводчик пишет в базу службы входа, поэтому установка отказывает, если версии community.py различаются. Пробный режим нужен, чтобы владелец увидел качество перевода до того, как его увидят читатели.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "774eab1c01de4d0c",
+      "source": "infra/translator_admin.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6d089a48e5ceaf2d",
+      "source": "infra/forum_translator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b2050326ea90dbed",
+      "source": "infra/install.sh",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "69bfc2b1f68aea1d",
+      "source": "scripts/test_translator_admin.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a52f6a2c02a27bea",
+      "source": "scripts/test_forum_translator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "34091d07ef8c6ebd",
+      "source": "docs/forum.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "12b19206225adf11",
+      "source": "На сервере переводчик ещё не установлен и не включён. Ключ и включение остаются за владельцем.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "726633c3fb566f6c",
+      "source": "Качество переводов на реальных сообщениях не проверялось: пробный запуск требует ключа и платных вызовов.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "8d1b6518e95611c9",
+      "source": "Пробные вызовы платные и учитываются в дневном лимите.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "7d053e0a9aa603be",
+      "source": "HX-0351 · Машинный перевод сообщений форума на языки сайта: реализован, не включён",
+      "context": "history.html:text:section/details/summary"
     },
     {
       "id": "499aa5c125a44207",
@@ -5517,24 +5602,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2146dcc4739552c6",
       "source": "Перевод после публикации, а не при просмотре: анонимный читатель не может вызвать платный запрос, а веб-сервис не держит ключ. Один вызов на текст даёт все языки сразу. Модель средней цены выбрана владельцем: перевод технического текста ей по силам при половинной цене Opus. Привязка к хешу и удаление при скрытии не дают показать устаревший или скрытый текст на других языках.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
-      "id": "6d089a48e5ceaf2d",
-      "source": "infra/forum_translator.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "d070ea66ee2814ab",
@@ -5547,24 +5617,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "a52f6a2c02a27bea",
-      "source": "scripts/test_forum_translator.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "353fb9d18ab42886",
       "source": "scripts/browser_forum_check.mjs",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "34091d07ef8c6ebd",
-      "source": "docs/forum.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "17c3ca65c55d5f8b",
@@ -5585,11 +5640,6 @@
       "id": "49fb5869f2513085",
       "source": "Работа сделана 2026-11-12 в PR91 под черновым номером HX-0209. Номер занял другой участник, поэтому при слиянии с main запись получила номер HX-0351.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "f9f79760054e797b",
@@ -20840,11 +20890,6 @@
       "id": "557a5dcd5ffd6dc4",
       "source": "Роль браузера и параметры запроса не могут задавать автора или права. Модерация комментариев отделена от изменения GitHub-источника, допуска моделей и обязательного голосования. Публичная спецификация и экспериментальный исходный код отделены от закрытых операций.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "b2050326ea90dbed",
-      "source": "infra/install.sh",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "956d6885103aade1",

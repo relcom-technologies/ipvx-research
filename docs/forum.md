@@ -159,20 +159,38 @@ languages, a title much less; the daily default caps spending at roughly $6, and
 about $0.60. When the limit is reached, the remaining texts wait for the next day and readers see
 originals.
 
+### Installing it
+
+`infra/translator_admin.py` installs the translator beside the running portal, whose pages and
+backend are deployed separately. `infra/install.sh` no longer touches it. As root on the server,
+from the extracted source of the deployed commit:
+
+`python3 infra/translator_admin.py install <commit>`
+
+This creates `/srv/ipvx-research/translator/<commit>` with its own virtual environment
+(`infra/forum-moderator-requirements.lock`), points `translator/current` at it, and writes
+`ipvx-forum-translator.service` and `.timer`. It restarts no service and does not start the timer.
+It refuses to install when the sign-in service, which owns the community database, runs a
+different `community.py`: after a deployment that changes that file, install the translator of the
+same commit again.
+
 ### Switching it on
 
-As with the automatic moderator, this is the owner's step after a separate decision:
+Steps 1 and 3 are the owner's, each after a separate decision. As root on the server:
 
-1. Create `/etc/ipvx-research/forum-translator.env` as root, mode `0600`, with `ANTHROPIC_API_KEY=…`
-   and optionally `IPVX_FORUM_TRANSLATOR_MODEL` and `IPVX_FORUM_TRANSLATOR_DAILY_CALLS`. The key never
-   goes into Git, a report or a chat.
-2. Optionally see what would be stored first (this still makes paid calls):
-   `systemd-run --wait --pipe -p DynamicUser=yes -p User=ipvx-research-auth -p StateDirectory=ipvx-research-auth -p EnvironmentFile=/etc/ipvx-research/forum-translator.env -E IPVX_COMMUNITY_STATE_DIR=/var/lib/ipvx-research-auth/community /srv/ipvx-research/current/moderator-venv/bin/python /srv/ipvx-research/current/forum_translator.py --dry-run`.
-3. `systemctl enable --now ipvx-forum-translator.timer`, or deploy again.
+1. **Key.** `python3 /srv/ipvx-research/translator/current/translator_admin.py set-key` asks for the
+   Anthropic API key without showing it and stores it in `/etc/ipvx-research/forum-translator.env`,
+   mode `0600`. The key never goes into Git, a report, a chat or a command line. Use a separate key
+   with a spending limit set in Claude Console. The same file may also hold
+   `IPVX_FORUM_TRANSLATOR_MODEL` and `IPVX_FORUM_TRANSLATOR_DAILY_CALLS`.
+2. **Trial.** `python3 /srv/ipvx-research/translator/current/translator_admin.py trial 3` translates
+   the three newest untranslated texts and prints each original with its translations. Nothing is
+   stored in the community database and readers see no change. The calls are paid and count towards
+   the daily limit. It runs under the same restrictions as the service.
+3. **Timer.** `systemctl enable --now ipvx-forum-translator.timer` starts translating for readers.
 
-The worker shares the moderator's virtual environment (`forum-moderator-requirements.lock`). To
-switch it off: `systemctl disable --now ipvx-forum-translator.timer` and remove the environment
-file; stored translations stay until their posts are hidden.
+To switch it off: `systemctl disable --now ipvx-forum-translator.timer`, then remove the environment
+file. Stored translations stay until their posts are hidden.
 
 ## Running the automatic moderator
 

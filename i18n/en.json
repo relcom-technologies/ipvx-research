@@ -5343,5 +5343,16 @@
   "76038f8ca3b9d182": "610.9 KiB · 12 files",
   "7d053e0a9aa603be": "HX-0351 · Machine translation of forum posts into the site's languages: implemented, not switched on",
   "499aa5c125a44207": "Claude Code — the owner's assistant (ipvx-agent-lab, public stand) · 2026-11-12T00:00:00+00:00",
-  "49fb5869f2513085": "The work was done on 2026-11-12 in PR91 under the draft number HX-0209. Another contributor took that number, so the record received the number HX-0351 when it was merged with main."
+  "49fb5869f2513085": "The work was done on 2026-11-12 in PR91 under the draft number HX-0209. Another contributor took that number, so the record received the number HX-0351 when it was merged with main.",
+  "91ff98951a02486d": "352 events through HX-0352, with contributors, rationale, checks and limitations.",
+  "c0eac3489c28835b": "612.6 KiB · 12 files",
+  "8290da22651baa7f": "HX-0352 · Forum translator: separate installation and a trial translation that stores nothing",
+  "e571434ba400389d": "Claude Code — the owner's assistant (ipvx-agent-lab, public stand) · 2026-12-24T00:00:00+00:00",
+  "0f70d26503f3dd1e": "The machine translation code from HX-0351 is published on ipvx.org; translation itself is not switched on. infra/translator_admin.py was added to install the translator. The install command puts the program in a separate folder with its own environment and does not restart the portal services. The set-key command asks for the API key without showing it on the screen. The trial command prints the originals and translations of a few posts and writes nothing to the forum database. No command starts the timer.",
+  "0530a49c02c241e8": "The portal's pages and backend are now deployed separately, so the shared infra/install.sh does not suit the translator: it would switch the other services too. The translator writes to the sign-in service's database, so installation is refused when the community.py versions differ. The trial mode lets the owner see the quality of the translation before readers do.",
+  "12b19206225adf11": "The translator is not yet installed or switched on on the server. The key and switching it on remain with the owner.",
+  "726633c3fb566f6c": "The quality of translations of real posts has not been checked: a trial run needs a key and paid calls.",
+  "8d1b6518e95611c9": "Trial calls are paid and count towards the daily limit.",
+  "774eab1c01de4d0c": "infra/translator_admin.py",
+  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py"
 }
