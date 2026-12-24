@@ -4,6 +4,7 @@ The full writer path uses two ephemeral test signers and 50-gas envelopes.
 The separate modeled fixture retains artificial senders for negative cases.
 Both use synthetic blocks, local EVM calls and offline packet delivery.
 """
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
@@ -16,12 +17,14 @@ import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.codec import hexdata, hx, keccak256
+from adapters.bcp02.store import Store
 from audit import ROOT, STAGES, audit, audit_prefix, prepare, prepare_prefix
 from bcp import build
 from bcp.wire import Checkpoint, Reject
 from decision import Decision, check_copy
 from delivery_evidence import DeliveryEvidence
 from publication_budget import bench, SECOND
+from reader import recheck_deployment
 from registry_scope import RegistryRun
 from witness import collect_stage
 from review import encode
@@ -545,6 +548,12 @@ class PrefixPublication(unittest.TestCase):
             stateRoot=hx(cp.state_root), timestamp=hex(cp.timestamp),
             parentHash=sample["parent"])
         self.chain.states[hx(cp.block_hash)] = self.chain.states[hx(included.block_hash)]
+        # The coordinator reads this point first, through its own adapter and store.
+        self.lab.tick = (cp.timestamp-self.chain.points[1].timestamp)*SECOND
+        self.chain.head = 2
+        with closing(Store(":memory:", self.chain.binding.fingerprint)) as store:
+            self.assertEqual(recheck_deployment(self.chain.binding, store, clock_trusted=True,
+                                                now=self.lab.wall), cp)
         self.run_scope.expect("N07b", included.number, receipt_hash, anchor=cp)
         self.data["proofs"][21] = sample["broken" if broken else "evidence"]
         cut = self.cut(2)

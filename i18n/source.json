@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "d960235e3feaea4d",
-      "source": "351 событие по HX-0351; авторы, основания, проверки и ограничения.",
+      "id": "61a854607adf4cab",
+      "source": "352 события по HX-0352; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e853b4c7e952ceea",
-      "source": "612.8 КиБ · 12 файлов",
+      "id": "6a499ef7f3998f60",
+      "source": "613.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,8 +5472,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "262fca7da23d6d19",
-      "source": "HX-0351 · Время первого чтения у каждого из трёх узлов",
+      "id": "aaec31e73513a38c",
+      "source": "HX-0352 · Сбор доказательств между окнами Helios",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5487,8 +5487,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "4d1b3fe4477d7f7e",
-      "source": "Отчёт о доставке NET-001-L теперь хранит отдельную отметку первого чтения снимка узлами R, A и B. Раньше записывалась только отметка R. В тесте с задержками 40 и 70 мс все три отметки совпали с часами модели.",
+      "id": "2447c1704631ef55",
+      "source": "Сборщик доказательств NET-001-L сохраняет прочитанные блоки между окнами Helios. Раньше каждая попытка начиналась с нуля. По измерениям 20 декабря подготовке из 21 операции нужно не меньше 36 с, а окна длились 20–30 с.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5497,8 +5497,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "ef3c442454646768",
-      "source": "По заданию владельца порядок наблюдений нужен для каждого узла. Срок отказа по-прежнему отсчитывается от чтения R. Новый тест не проходил до изменения и проходит после него. Локально прошли 311 тестов Python и 18 тестов Node.js. При той же проверке установлено, что падение интеграционного CI на dc838abd повторяется локально на b0fca9a1. Сценарий preserve.py ожидает прежнюю версию browser.yml.",
+      "id": "013ed35b585ef703",
+      "source": "Издатель принимает точку выше блока операции только с доказательством из того же окна. Иначе прогон остановился бы после 21 отправленной операции. В модели прежний код три окна подряд начинал с нуля и не закончил сбор. С сохранением блоков его завершает второе окно. Цепочка от точки по-прежнему проверяется целиком.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5507,8 +5507,13 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "382a119b2401fc6c",
-      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "id": "2a7460cd2f3327bd",
+      "source": "experiments/bcp02-net-001-l/witness.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "de0c3925bc195a19",
+      "source": "experiments/bcp02-net-001-l/test_witness.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5522,8 +5527,13 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "8cc89fb4d0f616bd",
-      "source": "integration/bcp02/preserve.py",
+      "id": "a76cc6b0297fdbe0",
+      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a31d91adb1b750f7",
+      "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5532,14 +5542,44 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "05122515ae9aedeb",
-      "source": "Часы, блоки и чтения заданы локальной моделью в одном процессе. Транзакций и кадров в сети не было. Проверка preserve.py не исправлена: её файл закреплён хешами NET-001-F, и для изменения нужно решение владельца.",
+      "id": "99b3e629f630327d",
+      "source": "Время задано моделью по записям 20 декабря. Чтение блоков выше финализированной точки через Helios и длительность проверки журнала на ВМ не измерены. Живых запусков и транзакций не было.",
       "context": "history.html:text:details/ul/li"
     },
     {
       "id": "eef48afb7e7c7a81",
       "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
       "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "262fca7da23d6d19",
+      "source": "HX-0351 · Время первого чтения у каждого из трёх узлов",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4d1b3fe4477d7f7e",
+      "source": "Отчёт о доставке NET-001-L теперь хранит отдельную отметку первого чтения снимка узлами R, A и B. Раньше записывалась только отметка R. В тесте с задержками 40 и 70 мс все три отметки совпали с часами модели.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ef3c442454646768",
+      "source": "По заданию владельца порядок наблюдений нужен для каждого узла. Срок отказа по-прежнему отсчитывается от чтения R. Новый тест не проходил до изменения и проходит после него. Локально прошли 311 тестов Python и 18 тестов Node.js. При той же проверке установлено, что падение интеграционного CI на dc838abd повторяется локально на b0fca9a1. Сценарий preserve.py ожидает прежнюю версию browser.yml.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "382a119b2401fc6c",
+      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8cc89fb4d0f616bd",
+      "source": "integration/bcp02/preserve.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "05122515ae9aedeb",
+      "source": "Часы, блоки и чтения заданы локальной моделью в одном процессе. Транзакций и кадров в сети не было. Проверка preserve.py не исправлена: её файл закреплён хешами NET-001-F, и для изменения нужно решение владельца.",
+      "context": "history.html:text:details/ul/li"
     },
     {
       "id": "608aebd6c8b64d16",
@@ -5557,23 +5597,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "a31d91adb1b750f7",
-      "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "01307b4e4cd84b5c",
       "source": "experiments/bcp02-net-001-l/preflight/block_witness.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "2a7460cd2f3327bd",
-      "source": "experiments/bcp02-net-001-l/witness.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "de0c3925bc195a19",
-      "source": "experiments/bcp02-net-001-l/test_witness.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6119,11 +6144,6 @@
     {
       "id": "0f4c00f2bb8795fe",
       "source": "experiments/bcp02-net-001-l/test_refresh_replay.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "a76cc6b0297fdbe0",
-      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
       "context": "history.html:text:ul/li/a"
     },
     {

@@ -5331,5 +5331,11 @@
   "4d1b3fe4477d7f7e": "The NET-001-L delivery report now keeps a separate timestamp for the first read of a snapshot at R, A and B. Previously only the timestamp at R was recorded. In a test with delays of 40 and 70 ms, all three timestamps matched the model clock.",
   "ef3c442454646768": "The owner's brief requires the order of observations at every node. The rejection deadline is still counted from the read at R. The new test failed before the change and passes after it. All 311 Python tests and 18 Node.js tests passed locally. The same review established that the integration CI failure at dc838abd also reproduces locally at b0fca9a1. The preserve.py script expects an earlier version of browser.yml.",
   "8cc89fb4d0f616bd": "integration/bcp02/preserve.py",
-  "05122515ae9aedeb": "A local model in a single process supplies the clocks, blocks and reads. There were no transactions and no frames on a network. The preserve.py check has not been fixed: its file is pinned by NET-001-F hashes, and changing it requires the owner's decision."
+  "05122515ae9aedeb": "A local model in a single process supplies the clocks, blocks and reads. There were no transactions and no frames on a network. The preserve.py check has not been fixed: its file is pinned by NET-001-F hashes, and changing it requires the owner's decision.",
+  "aaec31e73513a38c": "HX-0352 · Collecting proofs across Helios windows",
+  "2447c1704631ef55": "The NET-001-L proof collector now keeps the blocks it has read between Helios windows. Previously every attempt started from scratch. According to the measurements of 20 December, the setup stage with its 21 operations needs at least 36 s, while the windows lasted 20–30 s.",
+  "013ed35b585ef703": "The publisher accepts a point above the operation’s block only with a proof from the same window. Otherwise the run would have stopped after 21 submitted operations. In the model, the previous code started from scratch in three consecutive windows and never finished collecting. With the blocks kept, the second window completes it. The chain from the point is still checked in full.",
+  "99b3e629f630327d": "The timing is modelled on the records of 20 December. Reading blocks above the finalized point through Helios and the duration of the journal check on the VM have not been measured. There were no live runs or transactions.",
+  "61a854607adf4cab": "352 events through HX-0352 with authors, rationale, checks and limits.",
+  "6a499ef7f3998f60": "613.9 KiB · 12 files"
 }
