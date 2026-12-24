@@ -5354,5 +5354,14 @@
   "726633c3fb566f6c": "No se ha comprobado la calidad de las traducciones de mensajes reales: una prueba requiere una clave y llamadas de pago.",
   "8d1b6518e95611c9": "Las llamadas de prueba son de pago y cuentan para el límite diario.",
   "774eab1c01de4d0c": "infra/translator_admin.py",
-  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py"
+  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py",
+  "c4091d2c547c71d1": "HX-0353 · La comprobación de las fuentes fijadas de BCP vuelve a pasar",
+  "420b365480eaa942": "El 7 de noviembre se añadió una comprobación del foro a browser.yml. Ese archivo está fijado por hash entre las fuentes de BCP, por lo que la comparación de integration/bcp02/preserve.py dejó de pasar. Su workflow no se inicia con cambios del sitio web, así que el fallo no se advirtió hasta diciembre. El archivo vuelve a la versión aceptada y browser_community_check.mjs inicia la comprobación del foro. Una prueba nueva compara los archivos fijados en cada PR.",
+  "7a12c4ab140beeeb": "El propietario eligió volver a emitir los hashes. Al prepararlo se vio que una nueva emisión cambia el conjunto fijado del runner y anula la confirmación del propietario de HX-0206. Toda la divergencia era una sola línea, por lo que se hizo un cambio menor. Los archivos fijados del runner y el hash confirmado siguen siendo los mismos.",
+  "4e0f709794417a4e": "scripts/test_accepted_sources.py",
+  "2672ed9d9b0ec3cb": "El propietario aún no ha revisado este cambio como sustituto de la nueva emisión.",
+  "0e9f5bf6848b7b97": "El workflow de integración no se inicia con este cambio, porque no afecta a ninguna de sus rutas. Sus pasos se ejecutaron localmente.",
+  "3fffd2b7cc353999": "353 eventos hasta HX-0353, con autores, motivos, comprobaciones y limitaciones.",
+  "84c444b6a1bac204": "614.2 KiB · 12 archivos",
+  "f542885e965f4667": "Claude Code — asistente del propietario (ipvx-agent-lab, banco público) · 2026-12-25"
 }

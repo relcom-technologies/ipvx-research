@@ -5354,5 +5354,14 @@
   "726633c3fb566f6c": "Die Qualität der Übersetzungen echter Beiträge wurde nicht geprüft: Ein Probelauf erfordert einen Schlüssel und kostenpflichtige Aufrufe.",
   "8d1b6518e95611c9": "Probeaufrufe sind kostenpflichtig und zählen zum Tageslimit.",
   "774eab1c01de4d0c": "infra/translator_admin.py",
-  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py"
+  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py",
+  "c4091d2c547c71d1": "HX-0353 · Die Prüfung der festgelegten BCP-Quellen läuft wieder durch",
+  "420b365480eaa942": "Am 7. November kam eine Forumprüfung in browser.yml hinzu. Diese Datei ist per Hash unter den BCP-Quellen festgelegt, deshalb lief der Abgleich in integration/bcp02/preserve.py nicht mehr durch. Sein Workflow startet bei Änderungen an der Website nicht, daher fiel der Fehler erst im Dezember auf. Die Datei entspricht wieder der angenommenen Fassung, die Forumprüfung startet browser_community_check.mjs. Ein neuer Test gleicht die festgelegten Dateien bei jedem PR ab.",
+  "7a12c4ab140beeeb": "Der Eigentümer hatte sich für neu ausgestellte Hashes entschieden. Bei der Vorbereitung zeigte sich, dass eine Neuausstellung den festgelegten Dateisatz des Runners ändert und die Bestätigung des Eigentümers aus HX-0206 aufhebt. Die gesamte Abweichung bestand aus einer Zeile, deshalb wurde eine kleinere Änderung vorgenommen. Die festgelegten Runner-Dateien und der bestätigte Hash bleiben gleich.",
+  "4e0f709794417a4e": "scripts/test_accepted_sources.py",
+  "2672ed9d9b0ec3cb": "Der Eigentümer hat diese Änderung als Ersatz für die Neuausstellung noch nicht geprüft.",
+  "0e9f5bf6848b7b97": "Der Integrations-Workflow startet bei dieser Änderung nicht, weil keiner seiner Pfade betroffen ist. Seine Schritte wurden lokal ausgeführt.",
+  "3fffd2b7cc353999": "353 Ereignisse bis HX-0353 mit Beteiligten, Begründungen, Prüfungen und Einschränkungen.",
+  "84c444b6a1bac204": "614.2 KiB · 12 Dateien",
+  "f542885e965f4667": "Claude Code — Assistent des Eigentümers (ipvx-agent-lab, öffentlicher Stand) · 2026-12-25"
 }

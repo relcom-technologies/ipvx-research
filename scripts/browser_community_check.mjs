@@ -98,3 +98,5 @@ revokeOnWrite=true;pending=page.locator('.community-moderation [data-entry-id="3
  await page.close();
 }
 await browser.close();await fs.writeFile(out+'/community-checks.json',JSON.stringify(checks,null,2));console.log('PASS:',checks.length,'community/viewport states plus idempotency, privacy and role gates');
+// browser.yml is a pinned BCP source (integration/bcp02/evidence/preservation.json), so the forum check starts here.
+await import('./browser_forum_check.mjs');
