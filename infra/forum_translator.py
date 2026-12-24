@@ -158,8 +158,11 @@ def read_answer(response, item, masked, kept):
     return source, texts, note
 
 
-def run(service, client, *, model, limit, budget, dry_run=False, log=print):
-    """Translate up to ``limit`` published texts. Returns 0, or 1 when the model was unavailable."""
+def run(service, client, *, model, limit, budget, dry_run=False, show=False, log=print):
+    """Translate up to ``limit`` published texts. Returns 0, or 1 when the model was unavailable.
+
+    ``dry_run`` stores nothing; ``show`` also prints each original with its translations.
+    """
     translator = '%s:%s' % (model, PROMPT_VERSION)
     for item in service.forum_translation_queue(limit):
         label = '%s %d' % (item['kind'], item['id'])
@@ -185,6 +188,9 @@ def run(service, client, *, model, limit, budget, dry_run=False, log=print):
             summary += ': ' + note
         if dry_run:
             log('would store ' + summary)
+            if show:
+                for lang, text in (('original', item['text']), *sorted(texts.items())):
+                    log('--- %s\n%s' % (lang, text))
         elif service.forum_translation_record(item['kind'], item['id'], item['digest'], by,
                                               source=source, texts=texts, note=note):
             log('stored ' + summary)
@@ -197,7 +203,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--limit', type=int, default=20, help='texts per run, 1..100')
     parser.add_argument('--dry-run', action='store_true', help='print what would be stored without storing it')
+    parser.add_argument('--trial', type=int, metavar='N',
+                        help='print the originals and translations of N texts without storing them')
     args = parser.parse_args(argv)
+    trial = args.trial is not None
     state = os.environ['IPVX_COMMUNITY_STATE_DIR']
     model = os.environ.get('IPVX_FORUM_TRANSLATOR_MODEL') or DEFAULT_MODEL
     daily = int(os.environ.get('IPVX_FORUM_TRANSLATOR_DAILY_CALLS') or DEFAULT_DAILY_CALLS)
@@ -206,7 +215,8 @@ def main(argv=None):
         import anthropic
         client = anthropic.Anthropic(timeout=120, max_retries=2)
     budget = DailyCalls(Path(state) / 'forum-translator.json', daily, datetime.date.today().isoformat())
-    return run(CommunityService(state), client, model=model, limit=args.limit, budget=budget, dry_run=args.dry_run)
+    return run(CommunityService(state), client, model=model, limit=args.trial if trial else args.limit,
+               budget=budget, dry_run=args.dry_run or trial, show=trial)
 
 
 if __name__ == '__main__':

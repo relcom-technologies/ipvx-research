@@ -5343,5 +5343,16 @@
   "76038f8ca3b9d182": "610.9 KiB · 12 archivos",
   "7d053e0a9aa603be": "HX-0351 · Traducción automática de los mensajes del foro a los idiomas del sitio: implementada, no activada",
   "499aa5c125a44207": "Claude Code — asistente del propietario (ipvx-agent-lab, banco público) · 2026-11-12T00:00:00+00:00",
-  "49fb5869f2513085": "El trabajo se hizo el 2026-11-12 en PR91 con el número provisional HX-0209. Otro participante ocupó ese número, por lo que el registro recibió el número HX-0351 al fusionarse con main."
+  "49fb5869f2513085": "El trabajo se hizo el 2026-11-12 en PR91 con el número provisional HX-0209. Otro participante ocupó ese número, por lo que el registro recibió el número HX-0351 al fusionarse con main.",
+  "91ff98951a02486d": "352 eventos hasta HX-0352, con autores, motivos, comprobaciones y limitaciones.",
+  "c0eac3489c28835b": "612.6 KiB · 12 archivos",
+  "8290da22651baa7f": "HX-0352 · Traductor del foro: instalación independiente y traducción de prueba sin guardar nada",
+  "e571434ba400389d": "Claude Code — asistente del propietario (ipvx-agent-lab, banco público) · 2026-12-24T00:00:00+00:00",
+  "0f70d26503f3dd1e": "El código de traducción automática de HX-0351 está publicado en ipvx.org; la traducción en sí no está activada. Para instalar el traductor se añadió infra/translator_admin.py. El comando install coloca el programa en una carpeta independiente con su propio entorno y no reinicia los servicios del portal. El comando set-key pide la clave de la API sin mostrarla en pantalla. El comando trial imprime los originales y las traducciones de algunos mensajes y no escribe nada en la base de datos del foro. Ningún comando activa el temporizador.",
+  "0530a49c02c241e8": "Las páginas y el backend del portal se despliegan ahora por separado, por lo que el infra/install.sh común no sirve para el traductor: también cambiaría los demás servicios. El traductor escribe en la base de datos del servicio de acceso, por eso la instalación se rechaza si las versiones de community.py difieren. El modo de prueba permite al propietario ver la calidad de la traducción antes que los lectores.",
+  "12b19206225adf11": "El traductor aún no está instalado ni activado en el servidor. La clave y la activación siguen a cargo del propietario.",
+  "726633c3fb566f6c": "No se ha comprobado la calidad de las traducciones de mensajes reales: una prueba requiere una clave y llamadas de pago.",
+  "8d1b6518e95611c9": "Las llamadas de prueba son de pago y cuentan para el límite diario.",
+  "774eab1c01de4d0c": "infra/translator_admin.py",
+  "69bfc2b1f68aea1d": "scripts/test_translator_admin.py"
 }

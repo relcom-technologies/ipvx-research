@@ -1,5 +1,6 @@
 """Machine translation of the forum against a scripted model client; no network, key or SDK."""
-from contextlib import closing
+from contextlib import closing, redirect_stdout
+import io
 import json
 from pathlib import Path
 import sqlite3
@@ -7,6 +8,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'infra'))
@@ -236,6 +238,27 @@ class Translator(unittest.TestCase):
         self.assertTrue(self.lines[-1].startswith('would store post'))
         self.assertEqual(self.run_once(None), 0)
         self.assertEqual(self.rows('forum_languages'), [])
+
+    def test_trial_prints_the_translations_and_leaves_the_database_alone(self):
+        self.open_thread(text='См. RFC 9000. Какое ядро?')
+        database = Path(self.tmp.name) / 'community.sqlite3'
+
+        def dump():
+            with closing(sqlite3.connect(database)) as db:
+                return list(db.iterdump())
+        before = dump()
+        post = answer('ru', en='See ⟦0⟧. Which kernel?', de='Siehe ⟦0⟧. Welcher Kernel?')
+        client = ScriptedClient(TITLE, post)
+        environment = {'IPVX_COMMUNITY_STATE_DIR': self.tmp.name, 'ANTHROPIC_API_KEY': 'test'}
+        sdk = SimpleNamespace(Anthropic=lambda **options: client)
+        with mock.patch.dict(t.os.environ, environment), mock.patch.dict(sys.modules, anthropic=sdk), \
+                redirect_stdout(io.StringIO()) as printed:
+            self.assertEqual(t.main(['--trial', '2']), 0)
+        self.assertEqual(dump(), before)
+        self.assertIn('--- original\nСм. RFC 9000. Какое ядро?\n', printed.getvalue())
+        self.assertIn('--- en\nSee RFC 9000. Which kernel?\n', printed.getvalue())
+        self.assertEqual(len(client.requests), 2)
+        self.assertEqual(json.loads((Path(self.tmp.name) / 'forum-translator.json').read_text())['calls'], 2)
 
     def test_language_parameter_is_checked(self):
         thread_id, _ = self.open_thread()
