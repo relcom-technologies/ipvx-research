@@ -1,0 +1,117 @@
+{
+  "source_revision": "20b557659a1162a009dee489d85030813f6f509e",
+  "date_utc": "2026-12-18",
+  "network_used": false,
+  "live_consensus": false,
+  "independent_operators": false,
+  "net_001_l": "NOT_RUN",
+  "results": [
+    {
+      "scope": "local pipes, disk endpoints, synthetic state and clock",
+      "compact": false,
+      "source_nft": 1,
+      "destination_nft": 2,
+      "resolved_name": "two.lab",
+      "bytes": 1000000,
+      "source_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "destination_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "initial_checkpoint": "f9467ac7d832557abfe507803ba6ac29010bf3d5472eb44f1dd5348a61f0a4f3",
+      "final_checkpoint": "8ff571d7310e2793c8c61de9fd6990dd2d27f23f3884ffaf10dc42f5280937c1",
+      "full_frames": 31275,
+      "compact_records": 0,
+      "body_bytes": {
+        "full": 34794384
+      },
+      "primary_stopped": true,
+      "dropped_receipt": {
+        "at_chunk": 3908,
+        "message": "407b7119079eb48acb846d91e187996e4ad481a86465d40fb413840206bb22fe",
+        "packet": "7b708e497da2acd2b2e29ee218bc51bfe636b5320b72f9c35fc5d7bce9243a16"
+      },
+      "alternate_retry": {
+        "message": "407b7119079eb48acb846d91e187996e4ad481a86465d40fb413840206bb22fe",
+        "packet": "41b831ec1d83ece9b15a64b5ffc2d82626728e42ae0d0c67d635182cdef1d12d"
+      },
+      "new_deliveries": 7813,
+      "duplicates": 1,
+      "completed_receipts": 7813,
+      "relay_after_withdrawal": "POLICY_DENIED",
+      "source_after_withdrawal": "NO_AUTHORIZED_ROUTE",
+      "local_transfer_ms": 50660,
+      "sender": {
+        "requests": 7814,
+        "deliveries": 0,
+        "receipts": 7813,
+        "completed": 7813,
+        "sqlite_bytes": 5107712,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 7813,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 1523712,
+        "page_size": 4096
+      },
+      "sqlite": "3.45.3",
+      "python": "3.13.1",
+      "system": "Darwin",
+      "machine": "arm64"
+    },
+    {
+      "scope": "local pipes, disk endpoints, synthetic state and clock",
+      "compact": true,
+      "source_nft": 2,
+      "destination_nft": 1,
+      "resolved_name": "one.lab",
+      "bytes": 1000000,
+      "source_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "destination_sha256": "2c030d49ec131bfbbb446ad21e7a2f12cdb4f2f4f3fda3ac709dd2e68a4646c7",
+      "initial_checkpoint": "c59bc0e63d4f689d581f8ed41f50238129e620136687ad676839389561f4cbd9",
+      "final_checkpoint": "e76e15900b671c19c159ade52a9c348c2b2c0a3dc3099c1a8bb6ca6e71904e20",
+      "full_frames": 28,
+      "compact_records": 31247,
+      "body_bytes": {
+        "full": 16728,
+        "compact": 16029456
+      },
+      "primary_stopped": true,
+      "dropped_receipt": {
+        "at_chunk": 3908,
+        "message": "2b710bb594946aad86864d9acb7147c1c145811351c6f49ad9b906fb84da1556",
+        "packet": "bdbe2bbfd1d691f631c29638351ee2c51dd13dfcf77414a1d5ea1d3d8c8336a1"
+      },
+      "alternate_retry": {
+        "message": "2b710bb594946aad86864d9acb7147c1c145811351c6f49ad9b906fb84da1556",
+        "packet": "2481fafee15333f3c6f884200137726db02882815ee4ca2cff28be273075c96e"
+      },
+      "new_deliveries": 7813,
+      "duplicates": 1,
+      "completed_receipts": 7813,
+      "relay_after_withdrawal": "POLICY_DENIED",
+      "source_after_withdrawal": "NO_AUTHORIZED_ROUTE",
+      "local_transfer_ms": 38096,
+      "sender": {
+        "requests": 7814,
+        "deliveries": 0,
+        "receipts": 7813,
+        "completed": 7813,
+        "sqlite_bytes": 5115904,
+        "page_size": 4096
+      },
+      "receiver": {
+        "requests": 0,
+        "deliveries": 7813,
+        "receipts": 0,
+        "completed": 0,
+        "sqlite_bytes": 1527808,
+        "page_size": 4096
+      },
+      "sqlite": "3.45.3",
+      "python": "3.13.1",
+      "system": "Darwin",
+      "machine": "arm64"
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "date_utc": "2026-12-20",
+  "scope": "One owner-authorized read-only Helios series on the designated BCP VM",
+  "observer_revision": "f90e9e13f722353a199e3905725fca26c8fb6a91",
+  "source_sha256": {
+    "adapters/__init__.py": "e2d6b70b85527ab6da7e6bb572c6a2666d8fb03443794938a1b467af5745ebfc",
+    "adapters/bcp02/__init__.py": "9ab295b8a42b34730854e7e74db348248c247483f595c04c5082b2f621d5dcd8",
+    "adapters/bcp02/binding.py": "48067e9a4944bf58d4fc718fa575e84259697dc3dde8c37c1f5cbf6c8ddae4bf",
+    "adapters/bcp02/codec.py": "8f010d6d48945b60bf4c59cff4dda47bcdeea27309512c7901749a0bd23c803d",
+    "adapters/bcp02/reader.py": "fe53a873df1ac6b98439b65954c3c061cc51febf674bbabfaf1a7a126b7942ae",
+    "adapters/bcp02/rpc.py": "f48597305bef4ce4cb682321bd6f16244c4800114610cbe4886650a9a6eafd8c",
+    "adapters/bcp02/store.py": "bc244aae4f680bd8bd11c87130de42d5cacf4024f3c734cd16ab17b02b2ef09b",
+    "bcp/__init__.py": "183223c3e23ebfafe93004b990e1613c99e9877b966b319fea59852507767476",
+    "bcp/state.py": "5f04f57c9439706649f6e9ec912251909f75913fa7779c0c336a9efd7a5a0caa",
+    "bcp/wire.py": "810d114423fd0a61e6a0079081b32f7a30b9e242f744e5cc4baa97484cf8019d",
+    "experiments/bcp02-net-001-l/cadence.py": "d2215d16ee5498bb9fcf594346155e303b32c357692147f4f50cc78fe0133da8",
+    "experiments/bcp02-net-001-l/diagnostics.py": "1e334457cff292330f9fe7a41346f4e77d11dee4bcd69d725bfa35fe053ef026",
+    "experiments/bcp02-net-001-l/freshness.py": "8ad7f871f070f3a71fe33b9f97c74234730617481b233fb7bcc92c50c877419a",
+    "experiments/bcp02-net-001-l/observe.py": "34b37f7dab2579c426586687d3412b6155386cf3cd7fe9917ee7d05de79d5fbd",
+    "experiments/bcp02-net-001-l/preflight/beacon.py": "69b4d6faa979fbe24aa595fd5a5fe49a331c24435f6da4a62c51127de183bfc4",
+    "experiments/bcp02-net-001-l/preflight/bundle_contract.py": "4ba158c330176adb1414683f11d3df169a02e4c9f29ed21ce8587f44055260f4",
+    "experiments/bcp02-net-001-l/preflight/checkpoint.py": "6e194a88db74476e71e7e9462d83a50bc66af5df2e59f0f76c2ee21d863824c8",
+    "experiments/bcp02-net-001-l/preflight/fetch.py": "74c680674b88daeb96b9a639f5c459532d75c6431d41329142b247e325f97adb",
+    "experiments/bcp02-net-001-l/preflight/launch.py": "e58eeb60eb41e25ee17fd9b6d80168d077f617e35434014e52b89ea056f0d52a",
+    "experiments/bcp02-net-001-l/preflight/series.py": "b4fea800970a1877af3f79b8a32f709b1a37aa42fb67cd61638814d62ab2b3ba",
+    "experiments/bcp02-net-001-l/preflight/two-source-bundle.json": "065d17a6634428f3cf7a1d76c8c753f624f00894b0f3b7f7dc1c35798496fc41",
+    "experiments/bcp02-net-001-l/protocol.json": "4f6c6bdbfc6c7065dd14c801cdac96c57c8b2cd2b41f1baa53a998a86adbb500",
+    "experiments/bcp02-net-001-l/reader.py": "2973c0574d93ea4c05ff535f3b7846e572e03a96579f59f7304f33decb11914e",
+    "experiments/bcp02-reg-001-lc/protocol.json": "25e2a2a7a6af4d9111aa37fd111433ab32c5b23bdc7cd11008dc02b3f1f2a5b1",
+    "experiments/bcp02-reg-001-lc/result.json": "dc92594c71e807c05edf9f2752c3adf770e2406d700065570de4652dd4effd2d",
+    "lightclient/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lightclient/bcp02/__init__.py": "b6d9ff25f11122e5600998f79ee15dea81df842875597a5bd01037b916e468ac",
+    "lightclient/bcp02/light.py": "b9660aade73c8483d54902a9f922d3d36f34f3e55830395d01a8e1a1bdd8a7ad"
+  },
+  "manifest_sha256": "169736486c2fc0c0ec566684c68538c3357408744de23b1e8b2121738f8509e9",
+  "transfer_sha256": "0f5c313a6bd6a6e12330fbffbfb562f25f3761819ad497bc0e060bcc59a85e69",
+  "helios_version": "0.12.0",
+  "release_asset": "helios_linux_amd64.tar.gz",
+  "release_tarball_sha256": "dd2746b11323f8f4a4e4613891b275148f34963bf4912cab79a34316a02a94b4",
+  "strict_checkpoint_age": true,
+  "checkpoint_contract": "NET-001-L/two-source-bundle/1",
+  "checkpoint_lookups": 2,
+  "automatic_retries": 0,
+  "chain_id": 11155111,
+  "deployment": "REG-001 run 6",
+  "selection": {
+    "nodes": 0,
+    "edges": 0,
+    "connections": 0
+  },
+  "sepolia_transactions": 0,
+  "wallets_used": false,
+  "network_rules_changed": false,
+  "state_refresh_rule": "open",
+  "net_001_l": "NOT_RUN",
+  "delivery_tested": false,
+  "service": {
+    "result": "success",
+    "exit_code": 0,
+    "runtime_us": 1221265887,
+    "memory_max_bytes": 536870912,
+    "cpu_quota_percent": 50,
+    "runtime_limit_seconds": 2300,
+    "memory_peak_bytes": 29769728,
+    "cpu_usage_ns": 16161707000,
+    "swap_peak_bytes": 0,
+    "restart": "no",
+    "restarts": 0,
+    "dynamic_user": true,
+    "private_tmp": true,
+    "no_new_privileges": true
+  },
+  "cleanup": {
+    "verified_utc": "2026-12-20T08:29:07Z",
+    "unit_inactive": true,
+    "runtime_removed": true,
+    "temporary_source_removed": true,
+    "helios_process_absent": true,
+    "port_free": true
+  },
+  "derived": {
+    "outcome": "COMPLETED",
+    "closed_windows": 4,
+    "verified_windows": 4,
+    "checkpoint": "0xaf3d31e31dbb6d261f48535ea0bc30e58e0bbef5a2dd6094276ea5ea085794c7",
+    "slot": 11834944,
+    "epoch": 369842,
+    "contract_sha256": "065d17a6634428f3cf7a1d76c8c753f624f00894b0f3b7f7dc1c35798496fc41",
+    "binary_sha256": "a7f777b430c04f030b1f337c157a13a368aea11c14315b7be79095026f619180",
+    "binding": "0x75348fbebc76ddcae5d84d093f7479c971a28d8e4e1ee90acfe6305b90d08bf7",
+    "bootstrap": {
+      "batches": 2,
+      "operations": 2,
+      "rpc_elapsed_ms": 152,
+      "over_budget_batches": 0,
+      "validation": null,
+      "last_operation": "eth_getBlockByNumber",
+      "last_outcome": "reply"
+    },
+    "openings": [
+      {
+        "window": 1,
+        "first_ready_ms": 45001,
+        "verified_ms": 45542,
+        "first_busy_ms": 65001,
+        "read": {
+          "batches": 8,
+          "operations": 12,
+          "rpc_elapsed_ms": 254,
+          "over_budget_batches": 0,
+          "validation": "accepted",
+          "last_operation": "eth_call",
+          "last_outcome": "reply"
+        },
+        "probe_to_verified_ms": 541,
+        "verified_to_next_probe_ms": 4459
+      },
+      {
+        "window": 2,
+        "first_ready_ms": 420012,
+        "verified_ms": 420181,
+        "first_busy_ms": 450013,
+        "read": {
+          "batches": 8,
+          "operations": 12,
+          "rpc_elapsed_ms": 162,
+          "over_budget_batches": 0,
+          "validation": "accepted",
+          "last_operation": "eth_call",
+          "last_outcome": "reply"
+        },
+        "probe_to_verified_ms": 169,
+        "verified_to_next_probe_ms": 4832
+      },
+      {
+        "window": 3,
+        "first_ready_ms": 805023,
+        "verified_ms": 805430,
+        "first_busy_ms": 835024,
+        "read": {
+          "batches": 8,
+          "operations": 12,
+          "rpc_elapsed_ms": 397,
+          "over_budget_batches": 0,
+          "validation": "accepted",
+          "last_operation": "eth_call",
+          "last_outcome": "reply"
+        },
+        "probe_to_verified_ms": 407,
+        "verified_to_next_probe_ms": 4594
+      },
+      {
+        "window": 4,
+        "first_ready_ms": 1200039,
+        "verified_ms": 1200284,
+        "first_busy_ms": 1220040,
+        "read": {
+          "batches": 8,
+          "operations": 12,
+          "rpc_elapsed_ms": 239,
+          "over_budget_batches": 0,
+          "validation": "accepted",
+          "last_operation": "eth_call",
+          "last_outcome": "reply"
+        },
+        "probe_to_verified_ms": 245,
+        "verified_to_next_probe_ms": 4755
+      }
+    ],
+    "cadence": {
+      "outcome": "COMPLETED",
+      "failed_opening": null,
+      "windows": [
+        {
+          "first_ready_ms": 45001,
+          "verified_ms": 45542,
+          "block": 12374944,
+          "age_s": 809,
+          "first_busy_ms": 65001,
+          "sampled_duration_ms": 20000
+        },
+        {
+          "first_ready_ms": 420012,
+          "verified_ms": 420181,
+          "block": 12374971,
+          "age_s": 800,
+          "first_busy_ms": 450013,
+          "sampled_duration_ms": 30001
+        },
+        {
+          "first_ready_ms": 805023,
+          "verified_ms": 805430,
+          "block": 12374999,
+          "age_s": 813,
+          "first_busy_ms": 835024,
+          "sampled_duration_ms": 30001
+        },
+        {
+          "first_ready_ms": 1200039,
+          "verified_ms": 1200284,
+          "block": 12375029,
+          "age_s": 812,
+          "first_busy_ms": 1220040,
+          "sampled_duration_ms": 20001
+        }
+      ],
+      "ready_intervals_ms": [
+        375011,
+        385011,
+        395016
+      ],
+      "header_intervals_s": [
+        384,
+        372,
+        396
+      ],
+      "previous_header_margin_s": [
+        616,
+        615,
+        592
+      ],
+      "startup_samples": 1,
+      "probes": 244,
+      "max_probe_interval_ms": 5002,
+      "max_read_ms": 541,
+      "last_sample_ms": 1220040
+    },
+    "trace_sha256": "acde749ea46aa8b4364beea99f29da1bd9fbd383e2233a1442176393a79d686b",
+    "stages_sha256": "daf55064ce0150bd6cbc62e8abde6a5af17f919ba60aa353ee8b798f637780c1",
+    "sampled_gaps": [
+      {
+        "last_ready_ms": 60001,
+        "first_busy_ms": 65001,
+        "next_ready_ms": 420012,
+        "between_ready_ms": 360011
+      },
+      {
+        "last_ready_ms": 445013,
+        "first_busy_ms": 450013,
+        "next_ready_ms": 805023,
+        "between_ready_ms": 360010
+      },
+      {
+        "last_ready_ms": 830024,
+        "first_busy_ms": 835024,
+        "next_ready_ms": 1200039,
+        "between_ready_ms": 370015
+      }
+    ]
+  }
+}

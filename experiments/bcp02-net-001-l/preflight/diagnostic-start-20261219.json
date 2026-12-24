@@ -1,0 +1,58 @@
+{
+  "scope": "One owner-approved read-only readiness series on the designated BCP VM",
+  "outcome": "SETUP_FAILED_BEFORE_HELIOS",
+  "date_utc": "2026-12-19",
+  "observer_revision": "9b0481a9a88d1f10d08e80bfb7c22eb898a486af",
+  "wrapper_sha256": "e16cdbfda54c02182fc802a8bf82e3bfdf4879512da3bf626a4bdbd1dce87f7b",
+  "helios_binary_sha256": "a7f777b430c04f030b1f337c157a13a368aea11c14315b7be79095026f619180",
+  "checkpoint_observations": [
+    {
+      "stage": "checkpoint_lookup",
+      "utc": 1797683554
+    },
+    {
+      "stage": "checkpoint_agreement",
+      "utc": 1797683555,
+      "root": "0x45142921cae7df9c41d782f4d915cbaf6385ef50ec7911f68dcf253fcd47b71f",
+      "slot": 11829088,
+      "epoch": 369659
+    }
+  ],
+  "setup_error": {
+    "stage": "setup_or_observer_error",
+    "utc": 1797683555,
+    "kind": "PermissionError"
+  },
+  "executable_location": {
+    "mount": "/run",
+    "mount_noexec": true,
+    "mode": "0755",
+    "platform": "Linux x86_64"
+  },
+  "helios_started": false,
+  "observer_started": false,
+  "verified_windows": 0,
+  "contract_reads": 0,
+  "state_refresh_rule": "open",
+  "net_001_l": "NOT_RUN",
+  "sepolia_transactions": 0,
+  "wallets_used": false,
+  "network_rules_changed": false,
+  "service": {
+    "exit_code": 2,
+    "runtime_us": 927583,
+    "memory_max_bytes": 536870912,
+    "cpu_quota_percent": 50,
+    "runtime_limit_seconds": 2300,
+    "memory_peak_bytes": 33275904,
+    "cpu_usage_ns": 156726000,
+    "swap_peak_bytes": 0
+  },
+  "cleanup": {
+    "unit_inactive": true,
+    "runtime_removed": true,
+    "temporary_source_removed": true,
+    "helios_process_absent": true,
+    "port_free": true
+  }
+}

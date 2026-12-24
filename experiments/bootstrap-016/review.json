@@ -1,0 +1,434 @@
+{
+  "independent_operators": false,
+  "measured_latency": false,
+  "physical_links": false,
+  "profiles": [
+    "6279adc16d1409de6c9416d68b8ca1f867d8be1f50b7bc5c3b6370e26c99b596",
+    "24d4c432edafabafdb1aa3378ffffa28f96a397eccca995cb79a6c2b27d98d3c"
+  ],
+  "public_replay_decrypts": false,
+  "public_replay_proves_process_exit": false,
+  "sha256": {
+    "1-control.json": "302361ad0003f402726abf32bf912a3025a758818a0c01b30e441c3578c6cfe5",
+    "1-late.json": "304f8b13670afb87dbcfda67c84d24537d79b2b4bf9b7b9f4df44d9a940b7b5b",
+    "1-refetch.json": "f29180770466a7294160307f4826ae8f21cc896a071fbd73d754251066ae3cb9",
+    "1-reserved.json": "624051d2592984419377dd8640ac4f4946fe37d6e122a9abdd96f0783e9fd078",
+    "1-spent.json": "c8d946e2f57b4d3baf95c89ae024cd9c648f2d9eab6f1d7d0991e06e85940daa",
+    "2-control.json": "1d94d84ed774c1b23dded86358766393a54d6833d1dc1b77f9247960f30ee2bd",
+    "2-late.json": "7d081bd402d041edf414789931f57ae7408216fad9c8fea3f245890f17f00ad8",
+    "2-refetch.json": "8fcca65ad3771c7a2690402ad5892583924949b30a95bf49df56e01b639f943e",
+    "2-reserved.json": "1ba30a05e0f6bdb218004554f1e132eba20c2a3125f2d8cbc78666f1315e2616",
+    "2-spent.json": "effe79fd2132930185b1b2e37fa55edbecaf8503f7d8f3ceadb2906c0c84705c",
+    "chain-1.json": "372f68edfdaf444c056cb95c3b1eabc8be733da375f019806eab6f133425c68f",
+    "chain-2.json": "4cfc8565e137901d1a6f02ad1d08bd91f83d77c2ab242689c52af7db86b44be8"
+  },
+  "totals": {
+    "closed_checks": 10,
+    "data_frames": 24,
+    "events": 156,
+    "handshakes": 24,
+    "history_only": 4,
+    "installs": 12,
+    "notices": 14,
+    "old_reports": 4,
+    "paths": 12,
+    "queries": 20,
+    "reservations": 22,
+    "restarts": 18,
+    "retired_rejections": 4,
+    "rotated_paths": 6,
+    "route_frames": 48,
+    "time_rounds": 36,
+    "withheld_answers": 8
+  },
+  "trials": [
+    {
+      "final_guard": "ACTIVE",
+      "installed": 3,
+      "mode": "control",
+      "relay": 3,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        }
+      ],
+      "source": 1,
+      "target": 3,
+      "totals": {
+        "closed_checks": 1,
+        "data_frames": 4,
+        "events": 10,
+        "handshakes": 4,
+        "history_only": 0,
+        "installs": 1,
+        "notices": 1,
+        "old_reports": 0,
+        "paths": 2,
+        "queries": 1,
+        "reservations": 1,
+        "restarts": 1,
+        "rotated_paths": 0,
+        "route_frames": 8,
+        "time_rounds": 2,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 3,
+      "mode": "reserved",
+      "relay": 3,
+      "requests": [
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        }
+      ],
+      "source": 1,
+      "target": 3,
+      "totals": {
+        "data_frames": 2,
+        "events": 15,
+        "handshakes": 2,
+        "history_only": 0,
+        "installs": 1,
+        "notices": 1,
+        "old_reports": 1,
+        "paths": 1,
+        "queries": 1,
+        "reservations": 2,
+        "restarts": 2,
+        "rotated_paths": 0,
+        "route_frames": 4,
+        "time_rounds": 4,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "UNAVAILABLE",
+      "installed": 2,
+      "mode": "spent",
+      "relay": 3,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 3,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        }
+      ],
+      "source": 1,
+      "target": 3,
+      "totals": {
+        "closed_checks": 1,
+        "events": 14,
+        "notices": 1,
+        "old_reports": 0,
+        "queries": 3,
+        "reservations": 3,
+        "restarts": 2,
+        "time_rounds": 3,
+        "withheld_answers": 3
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 4,
+      "mode": "late",
+      "relay": 3,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        },
+        {
+          "attempt": 1,
+          "height": 4,
+          "key_epoch": 2,
+          "result": "HELD"
+        }
+      ],
+      "source": 1,
+      "target": 4,
+      "totals": {
+        "closed_checks": 2,
+        "data_frames": 4,
+        "events": 22,
+        "handshakes": 4,
+        "history_only": 1,
+        "installs": 2,
+        "notices": 2,
+        "old_reports": 1,
+        "paths": 2,
+        "queries": 2,
+        "reservations": 2,
+        "restarts": 3,
+        "retired_rejections": 1,
+        "rotated_paths": 2,
+        "route_frames": 8,
+        "time_rounds": 6,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 4,
+      "mode": "refetch",
+      "relay": 3,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 2,
+          "result": "HELD"
+        },
+        {
+          "attempt": 1,
+          "height": 4,
+          "key_epoch": 2,
+          "result": "HELD"
+        }
+      ],
+      "source": 1,
+      "target": 4,
+      "totals": {
+        "closed_checks": 1,
+        "data_frames": 2,
+        "events": 17,
+        "handshakes": 2,
+        "history_only": 1,
+        "installs": 2,
+        "notices": 2,
+        "old_reports": 0,
+        "paths": 1,
+        "queries": 3,
+        "reservations": 3,
+        "restarts": 1,
+        "retired_rejections": 1,
+        "rotated_paths": 1,
+        "route_frames": 4,
+        "time_rounds": 3,
+        "withheld_answers": 1
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 3,
+      "mode": "control",
+      "relay": 4,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        }
+      ],
+      "source": 2,
+      "target": 3,
+      "totals": {
+        "closed_checks": 1,
+        "data_frames": 4,
+        "events": 10,
+        "handshakes": 4,
+        "history_only": 0,
+        "installs": 1,
+        "notices": 1,
+        "old_reports": 0,
+        "paths": 2,
+        "queries": 1,
+        "reservations": 1,
+        "restarts": 1,
+        "rotated_paths": 0,
+        "route_frames": 8,
+        "time_rounds": 2,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 3,
+      "mode": "reserved",
+      "relay": 4,
+      "requests": [
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        }
+      ],
+      "source": 2,
+      "target": 3,
+      "totals": {
+        "data_frames": 2,
+        "events": 15,
+        "handshakes": 2,
+        "history_only": 0,
+        "installs": 1,
+        "notices": 1,
+        "old_reports": 1,
+        "paths": 1,
+        "queries": 1,
+        "reservations": 2,
+        "restarts": 2,
+        "rotated_paths": 0,
+        "route_frames": 4,
+        "time_rounds": 4,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "UNAVAILABLE",
+      "installed": 2,
+      "mode": "spent",
+      "relay": 4,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 3,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        }
+      ],
+      "source": 2,
+      "target": 3,
+      "totals": {
+        "closed_checks": 1,
+        "events": 14,
+        "notices": 1,
+        "old_reports": 0,
+        "queries": 3,
+        "reservations": 3,
+        "restarts": 2,
+        "time_rounds": 3,
+        "withheld_answers": 3
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 4,
+      "mode": "late",
+      "relay": 4,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "HELD"
+        },
+        {
+          "attempt": 1,
+          "height": 4,
+          "key_epoch": 2,
+          "result": "HELD"
+        }
+      ],
+      "source": 2,
+      "target": 4,
+      "totals": {
+        "closed_checks": 2,
+        "data_frames": 4,
+        "events": 22,
+        "handshakes": 4,
+        "history_only": 1,
+        "installs": 2,
+        "notices": 2,
+        "old_reports": 1,
+        "paths": 2,
+        "queries": 2,
+        "reservations": 2,
+        "restarts": 3,
+        "retired_rejections": 1,
+        "rotated_paths": 2,
+        "route_frames": 8,
+        "time_rounds": 6,
+        "withheld_answers": 0
+      }
+    },
+    {
+      "final_guard": "ACTIVE",
+      "installed": 4,
+      "mode": "refetch",
+      "relay": 4,
+      "requests": [
+        {
+          "attempt": 1,
+          "height": 3,
+          "key_epoch": 1,
+          "result": "DROPPED"
+        },
+        {
+          "attempt": 2,
+          "height": 3,
+          "key_epoch": 2,
+          "result": "HELD"
+        },
+        {
+          "attempt": 1,
+          "height": 4,
+          "key_epoch": 2,
+          "result": "HELD"
+        }
+      ],
+      "source": 2,
+      "target": 4,
+      "totals": {
+        "closed_checks": 1,
+        "data_frames": 2,
+        "events": 17,
+        "handshakes": 2,
+        "history_only": 1,
+        "installs": 2,
+        "notices": 2,
+        "old_reports": 0,
+        "paths": 1,
+        "queries": 3,
+        "reservations": 3,
+        "restarts": 1,
+        "retired_rejections": 1,
+        "rotated_paths": 1,
+        "route_frames": 4,
+        "time_rounds": 3,
+        "withheld_answers": 1
+      }
+    }
+  ]
+}

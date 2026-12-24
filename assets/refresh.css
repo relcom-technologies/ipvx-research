@@ -1,0 +1,96 @@
+/* Milliseconds from the first to the last ready sample in each window,
+   alternating with the gaps between windows. The screen axis starts at 45.001 s. */
+#refresh-windows figure {
+  --rw-spans: 15000fr 360011fr 25001fr 360010fr 25001fr 370015fr 15000fr;
+  --rw-stripes: repeating-linear-gradient(135deg, var(--active) 0 2px, var(--signal) 2px 6px);
+  margin: 28px 0;
+  padding: 20px 0;
+  border-block: 1px solid var(--rule);
+}
+#refresh-windows figcaption { max-width: 74ch; }
+#refresh-windows .rw-line {
+  display: grid;
+  grid-template-columns: var(--rw-spans);
+  margin: 4.5rem 0 3rem;
+  padding: 0;
+  list-style: none;
+  height: 12px;
+}
+#refresh-windows .rw-line li { position: relative; min-width: 0; min-height: 0; }
+#refresh-windows .rw-line span {
+  position: absolute;
+  white-space: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 15px;
+}
+#refresh-windows .rw-open { background: var(--ink); }
+#refresh-windows .rw-open span { bottom: calc(100% + 10px); }
+#refresh-windows .rw-open:first-child span { left: 0; transform: none; text-align: left; }
+#refresh-windows .rw-open:last-child span { left: auto; right: 0; transform: none; text-align: right; }
+#refresh-windows time { display: block; font: 14px/1.5 PlexMono, monospace; color: var(--muted); }
+#refresh-windows .rw-gap {
+  --rw-limit: calc(100% * 300000 / 360011);
+  background: var(--rule);
+}
+#refresh-windows .rw-gap:nth-child(4) { --rw-limit: calc(100% * 300000 / 360010); }
+#refresh-windows .rw-gap:nth-child(6) { --rw-limit: calc(100% * 300000 / 370015); }
+#refresh-windows .rw-gap::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 var(--rw-limit);
+  background: var(--rw-stripes);
+  border-left: 2px solid var(--ink);
+}
+#refresh-windows .rw-gap span { top: calc(100% + 8px); font-family: PlexMono, monospace; }
+#refresh-windows .rw-key { margin: 0; font-size: 14px; color: var(--muted); }
+#refresh-windows .rw-key::before {
+  content: "";
+  display: inline-block;
+  margin-right: 8px;
+  width: 24px;
+  height: 10px;
+  background: var(--rw-stripes);
+  border-left: 2px solid var(--ink);
+}
+#refresh-windows .rw-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+}
+@media (max-width: 700px) {
+  #refresh-windows .rw-rules { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  #refresh-windows .rw-line {
+    grid-template-columns: 12px;
+    grid-template-rows: var(--rw-spans);
+    height: 20rem;
+    margin: 32px 0;
+  }
+  #refresh-windows .rw-gap::before {
+    inset: var(--rw-limit) 0 0;
+    border-left: none;
+    border-top: 2px solid var(--ink);
+  }
+  #refresh-windows .rw-line li span,
+  #refresh-windows .rw-open:first-child span,
+  #refresh-windows .rw-open:last-child span {
+    inset: 50% auto auto 28px;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  #refresh-windows time { display: inline; margin-left: 8px; }
+}
+@media (forced-colors: active) {
+  #refresh-windows .rw-open,
+  #refresh-windows .rw-gap::before,
+  #refresh-windows .rw-key::before { outline: 1px solid CanvasText; }
+  #refresh-windows .rw-gap::before { outline-style: dashed; }
+}
+#refresh-windows > h3 {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}

@@ -1,0 +1,90 @@
+{
+  "scope": "loopback fixture only",
+  "net_001_l": "NOT_RUN",
+  "chain": "synthetic",
+  "header_age_clock": "simulated",
+  "firewall_clock": "monotonic",
+  "kernel": "7.0.14-linuxkit",
+  "machine": "aarch64",
+  "python": "3.12.16",
+  "nft": "nftables v1.1.3 (Commodore Bullmoose #4)",
+  "source_sha256": "c684e2aa85b05794d043e31ddd9ae1f5fc7e563efd801cb53e57dd32b10e6d13",
+  "cases": [
+    {
+      "case": "required",
+      "first": "STATE_UNAVAILABLE",
+      "verdict": "EXPECTED_LOCAL_REFUSALS",
+      "age_1800_and_1801": [
+        "STATE_UNAVAILABLE",
+        "STATE_STALE"
+      ],
+      "forced_code_batches": 1,
+      "existing_streams_blocked": [
+        true,
+        true
+      ],
+      "new_connections_blocked": [
+        true,
+        true
+      ],
+      "packets_dropped_before_read": [
+        4,
+        4
+      ],
+      "packets_dropped_after_read": [
+        5,
+        5
+      ],
+      "barrier_and_cleanup_ms": 1264,
+      "peers_after": [
+        true,
+        true
+      ],
+      "rules_after": []
+    },
+    {
+      "case": "cached",
+      "first": "AVAILABLE",
+      "verdict": "INCONCLUSIVE",
+      "age_1800_and_1801": [],
+      "forced_code_batches": 1,
+      "existing_streams_blocked": [
+        true,
+        true
+      ],
+      "new_connections_blocked": [
+        true,
+        true
+      ],
+      "packets_dropped_before_read": [
+        4,
+        4
+      ],
+      "packets_dropped_after_read": [
+        4,
+        4
+      ],
+      "barrier_and_cleanup_ms": 857,
+      "peers_after": [
+        true,
+        true
+      ],
+      "rules_after": []
+    },
+    {
+      "case": "installer_killed",
+      "signal": "SIGKILL",
+      "set_timeout_ms": 3000,
+      "packets_dropped": [
+        1,
+        1
+      ],
+      "reachable_before_cleanup_ms": 3835,
+      "peers_after": [
+        true,
+        true
+      ],
+      "rules_after": []
+    }
+  ]
+}

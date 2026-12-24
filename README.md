@@ -2,6 +2,33 @@
 
 Public research and draft RFC portal for IPvX. Static HTML/CSS/JavaScript, local IBM Plex fonts, public sanitized evidence snapshots. The portal itself uses ordinary IP/DNS/HTTPS; experimental native Ethernet delivery is a separate lab.
 
+## IPvX 1.0
+
+The [implementation roadmap](docs/ipvx-roadmap.md) starts with
+[NET-001-L](experiments/bcp02-net-001-l/README.md). The release test is whether
+another manufacturer can implement IPvX from the published specification,
+interoperate with other implementations and operate without Relcom services.
+The milestones are proposed targets. The current wire version is BCP 0.2.
+
+Implementers can start with the [offline comparison kit](experiments/interop-001/README.md).
+It exports 91 packet and name cases without requiring a network or vendor
+account. The [C99 decoder](experiments/wire-001/README.md) reads BCP frames
+and capture files. [STACK-001](experiments/stack-001/README.md) joins the
+prototypes in a four-process transfer with a relay exit and revocation.
+[STACK-002](experiments/stack-002/README.md) runs the full framing over
+isolated Linux virtual Ethernet. Its small public capture can be verified
+offline with the included test keys and signed statements.
+[The architecture draft](docs/ipvx-architecture-draft.md) is a working
+copy for discussion before any IETF submission. The
+[visual walkthrough](https://ipvx.org/architecture.en.html#process)
+traces a browser request and a receipt. The
+[42-node map](assets/process/routes.html) replays three local routing outcomes.
+
+The [18 December read-only Sepolia series](experiments/bcp02-net-001-l/README.md#9-проверка-окон-18-декабря-2026-года)
+stopped at the fourth mandatory read. The [20 December series](experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json)
+verified the three contract runtimes and links in four closed windows.
+The live NET-001-L delivery experiment is still pending.
+
 ## Run
 
 Python 3: `python3 -m http.server 8091 --bind 127.0.0.1`, then open http://127.0.0.1:8091/ . The static preview needs no npm, server secrets or private database. Authentication requires the separate server-side service; it is not simulated as a successful sign-in by this preview. Rebuild owned page sources with `python3 scripts/build_portal.py`.

@@ -1,0 +1,69 @@
+#registry-stages .rs-path,
+#registry-stages .rs-steps {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+#registry-stages .rs-path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 46rem;
+}
+#registry-stages .rs-path li {
+  position: relative;
+  text-align: center;
+}
+#registry-stages .rs-path code {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  font: 16px/24px PlexMono, monospace;
+}
+#registry-stages .rs-path li + li::before {
+  content: "";
+  position: absolute;
+  right: calc(50% + 46px);
+  width: calc(100% - 92px);
+  top: 13px;
+  height: 6px;
+  border-block: 1px solid var(--active);
+}
+#registry-stages .rs-path span {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+#registry-stages .rs-steps li {
+  display: grid;
+  grid-template-columns: 4em minmax(12em, 1fr) 3fr;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+#registry-stages .rs-steps code { line-height: 1.8; }
+#registry-stages .rs-steps li:first-child strong { color: var(--positive); }
+#registry-stages .rs-steps li:nth-child(2) strong,
+#registry-stages .rs-steps li:nth-child(3) strong { color: var(--negative); }
+#registry-stages .rs-note { font-size: 14px; color: var(--muted); }
+@media (max-width: 850px) {
+  #registry-stages .rs-steps li { grid-template-columns: 3.5em minmax(0, 1fr); gap: 2px 8px; }
+  #registry-stages .rs-steps span { grid-column: 2; }
+}
+@media (max-width: 460px) {
+  #registry-stages .rs-path { grid-template-columns: 1fr; gap: 14px; }
+  #registry-stages .rs-path li { display: flex; align-items: center; gap: 14px; }
+  #registry-stages .rs-path span { margin-top: 0; }
+  #registry-stages .rs-path li + li::before {
+    inset: -14px auto auto 33px;
+    width: 6px;
+    height: 14px;
+    border-block: 0;
+    border-inline: 1px solid var(--active);
+  }
+  #registry-stages .rs-steps span { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  #registry-stages .rs-path code { outline: 1px solid CanvasText; }
+}

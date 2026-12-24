@@ -1,0 +1,219 @@
+{
+  "scope": "NET-001-L offline, synthetic times, no network",
+  "empty": {
+    "probe": [
+      "eth_syncing"
+    ],
+    "adapter_requests": 12,
+    "batches": [
+      [
+        "eth_chainId"
+      ],
+      [
+        "web3_clientVersion"
+      ],
+      [
+        "eth_syncing"
+      ],
+      [
+        "eth_getBlockByNumber"
+      ],
+      [
+        "eth_getBlockByHash"
+      ],
+      [
+        "eth_getBlockByNumber"
+      ],
+      [
+        "eth_getCode",
+        "eth_getCode",
+        "eth_getCode"
+      ],
+      [
+        "registry",
+        "registry",
+        "transit"
+      ]
+    ]
+  },
+  "full": {
+    "probe": [
+      "eth_syncing"
+    ],
+    "adapter_requests": 32,
+    "batches": [
+      [
+        "eth_chainId"
+      ],
+      [
+        "web3_clientVersion"
+      ],
+      [
+        "eth_syncing"
+      ],
+      [
+        "eth_getBlockByNumber"
+      ],
+      [
+        "eth_getBlockByHash"
+      ],
+      [
+        "eth_getBlockByNumber"
+      ],
+      [
+        "eth_getCode",
+        "eth_getCode",
+        "eth_getCode"
+      ],
+      [
+        "registry",
+        "registry",
+        "transit"
+      ],
+      [
+        "edge",
+        "edge",
+        "edge",
+        "edge"
+      ],
+      [
+        "connection",
+        "connection"
+      ],
+      [
+        "node",
+        "node",
+        "node"
+      ],
+      [
+        "ownerOf",
+        "ownerOf",
+        "ownerOf"
+      ],
+      [
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge",
+        "allowsEdge"
+      ]
+    ]
+  },
+  "cases": [
+    {
+      "rpc_ns": 0,
+      "marker_ns": 0,
+      "use_ns": 0,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "ACCEPT",
+      "pipes": {
+        "A": "ACCEPT",
+        "R": "ACCEPT",
+        "B": "ACCEPT"
+      }
+    },
+    {
+      "rpc_ns": 5000000000,
+      "marker_ns": 0,
+      "use_ns": 0,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "ACCEPT",
+      "pipes": {
+        "A": "ACCEPT",
+        "R": "ACCEPT",
+        "B": "ACCEPT"
+      }
+    },
+    {
+      "rpc_ns": 6000000000,
+      "marker_ns": 0,
+      "use_ns": 0,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "ACCEPT",
+      "pipes": {
+        "A": "ACCEPT",
+        "R": "ACCEPT",
+        "B": "ACCEPT"
+      }
+    },
+    {
+      "rpc_ns": 6000000001,
+      "marker_ns": 0,
+      "use_ns": 0,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "STATE_UNAVAILABLE",
+      "snapshot": "STATE_UNAVAILABLE",
+      "pipes": {
+        "A": "STATE_UNAVAILABLE",
+        "R": "STATE_UNAVAILABLE",
+        "B": "STATE_UNAVAILABLE"
+      }
+    },
+    {
+      "rpc_ns": 5000000000,
+      "marker_ns": 1000000001,
+      "use_ns": 0,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "STATE_UNAVAILABLE",
+      "snapshot": "STATE_UNAVAILABLE",
+      "pipes": {
+        "A": "STATE_UNAVAILABLE",
+        "R": "STATE_UNAVAILABLE",
+        "B": "STATE_UNAVAILABLE"
+      }
+    },
+    {
+      "rpc_ns": 5000000000,
+      "marker_ns": 0,
+      "use_ns": 1000000001,
+      "initial_age_s": 800,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "STATE_UNAVAILABLE",
+      "pipes": {
+        "A": "STATE_UNAVAILABLE",
+        "R": "STATE_UNAVAILABLE",
+        "B": "STATE_UNAVAILABLE"
+      }
+    },
+    {
+      "rpc_ns": 0,
+      "marker_ns": 0,
+      "use_ns": 5000000000,
+      "initial_age_s": 1795,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "ACCEPT",
+      "pipes": {
+        "A": "ACCEPT",
+        "R": "ACCEPT",
+        "B": "ACCEPT"
+      }
+    },
+    {
+      "rpc_ns": 0,
+      "marker_ns": 0,
+      "use_ns": 6000000000,
+      "initial_age_s": 1795,
+      "adapter_saved": true,
+      "publisher": "ACCEPT",
+      "snapshot": "STATE_STALE",
+      "pipes": {
+        "A": "STATE_STALE",
+        "R": "STATE_STALE",
+        "B": "STATE_STALE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+name: Offline protocol experiments
+on:
+  pull_request:
+    paths:
+      - 'experiments/route-001/**'
+      - 'experiments/route-002/**'
+      - 'experiments/route-003/**'
+      - 'experiments/route-004/**'
+      - 'experiments/route-005/**'
+      - 'experiments/route-006/**'
+      - 'experiments/route-007/**'
+      - 'experiments/route-008/**'
+      - 'experiments/compact-001/**'
+      - 'experiments/compact-002/**'
+      - 'experiments/compact-003/**'
+      - 'experiments/compact-004/**'
+      - 'experiments/interop-003/**'
+      - 'experiments/interop-004/**'
+      - 'experiments/interop-005/**'
+      - 'experiments/interop-006/**'
+      - 'experiments/interop-007/**'
+      - 'experiments/interop-008/**'
+      - 'experiments/interop-009/**'
+      - 'experiments/bootstrap-006/**'
+      - 'experiments/stream-001/**'
+      - 'experiments/stream-002/**'
+      - 'experiments/stream-003/**'
+      - 'experiments/stream-004/**'
+      - 'experiments/stream-005/**'
+      - 'experiments/stream-006/**'
+      - 'experiments/stream-007/**'
+      - 'experiments/stream-009/**'
+      - 'experiments/stream-010/**'
+      - 'experiments/stream-011/**'
+      - 'experiments/stream-012/**'
+      - 'experiments/stream-013/**'
+      - 'experiments/bootstrap-001/**'
+      - 'experiments/bootstrap-002/**'
+      - 'experiments/bootstrap-003/**'
+      - 'experiments/bootstrap-004/**'
+      - 'experiments/interop-001/**'
+      - 'experiments/interop-002/**'
+      - 'experiments/stack-001/**'
+      - 'experiments/stack-002/**'
+      - 'experiments/stack-003/**'
+      - 'experiments/stack-004/**'
+      - 'experiments/stack-005/**'
+      - 'experiments/stack-006/**'
+      - 'experiments/stack-007/**'
+      - 'experiments/stack-008/**'
+      - 'experiments/stack-009/**'
+      - 'experiments/stack-010/**'
+      - 'experiments/stack-011/**'
+      - 'experiments/stack-012/**'
+      - 'experiments/stack-013/**'
+      - 'experiments/content-001/**'
+      - 'experiments/content-002/**'
+      - 'experiments/content-003/**'
+      - 'experiments/content-004/**'
+      - 'experiments/wire-001/**'
+      - 'experiments/bcp02-net-001-f/raw/run/captures/*/capture.pcap'
+      - 'experiments/name-001/**'
+      - 'adapters/bcp02/**'
+      - 'integration/bcp02/**'
+      - 'bcp/**'
+      - 'tests/bcp/**'
+      - 'runners/bcp02/routes.py'
+      - 'docs/proposals/bcp-0.2/**'
+      - '.github/workflows/route-001.yml'
+permissions: {contents: read}
+jobs:
+  route-001-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python3 -m pip install -r adapters/bcp02/requirements.lock
+      - run: python3 -B -m unittest discover -s experiments/route-001 -v
+      - run: python3 -B -m unittest discover -s experiments/route-002 -v
+      - run: python3 -B -m unittest discover -s experiments/route-003 -v
+      - run: python3 -B -m unittest discover -s experiments/route-004 -v
+      - run: python3 -B -m unittest discover -s experiments/route-005 -v
+      - run: python3 -B -m unittest discover -s experiments/route-006 -v
+      - run: python3 -B -m unittest discover -s experiments/route-007 -v
+      - run: python3 -B -m unittest discover -s experiments/route-008 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-001 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-001 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-002 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-003 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-004 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-005 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-007 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-009 -v
+      - run: python3 -B -m unittest discover -s experiments/stream-010 -v
+      - run: python3 -B -m unittest discover -s experiments/bootstrap-001 -v
+      - run: python3 -B -m unittest discover -s experiments/bootstrap-002 -v
+      - run: python3 -B -m unittest discover -s experiments/bootstrap-003 -v
+      - run: python3 -B -m unittest discover -s experiments/bootstrap-004 -v
+      - run: python3 -B -m unittest discover -s experiments/interop-001 -v
+      - run: python3 -B -m unittest discover -s experiments/interop-002 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-002 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-003 -v
+      - run: python3 -B -m unittest discover -s experiments/compact-004 -v
+      - run: python3 -B -m unittest discover -s experiments/interop-003 -v
+      - run: python3 -B -m unittest discover -s experiments/interop-004 -v
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.x'}
+      - name: Reconstruct the four framed transfers from public evidence
+        working-directory: experiments/interop-008/ports
+        run: |
+          node replay.cjs evidence > "$RUNNER_TEMP/port-replay.json"
+          cmp first-result.json "$RUNNER_TEMP/port-replay.json"
+          node replay.cjs ethernet > "$RUNNER_TEMP/ethernet-replay.json"
+          python3 -I -B check_links.py ethernet
+      - name: Reproduce the sender built from the two public inputs
+        working-directory: experiments/interop-009
+        run: |
+          node sender.cjs cases.json > "$RUNNER_TEMP/sender-answer.json"
+          cmp expected.json "$RUNNER_TEMP/sender-answer.json"
+          python3 -I -S -B check_sender.py "$RUNNER_TEMP/sender-answer.json"
+      - name: Replay the fixed Node client in an offline container
+        run: |
+          trial=experiments/interop-008/trial/test_trial.py
+          docker pull "$(python3 -I -S -B "$trial" --image)"
+          IPVX_TRIAL_CONTAINER=1 python3 -I -S -B "$trial" -v
+      - run: python3 -B -m unittest discover -s experiments/interop-006 -v
+      - name: Replay C relay decisions and complete mixed transit captures
+        run: |
+          export IPVX_RELAY="$RUNNER_TEMP/relay.so"
+          export IPVX_RELAY_SHA=de3e88b68fe016b6a92a9d65979490323dbfc31418ce49a571d1414d3e7e9784
+          cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fPIC -shared \
+            experiments/interop-007/relay.c -lcrypto -o "$IPVX_RELAY"
+          python3 -B -m unittest discover -s experiments/interop-007 -v
+          python3 -I -S -B experiments/interop-007/answer.py "$IPVX_RELAY" \
+            experiments/interop-007/cases.json > "$RUNNER_TEMP/transit-answer.json"
+          python3 -I -S -B experiments/interop-007/check_transit.py "$RUNNER_TEMP/transit-answer.json"
+      - run: python3 -B -m unittest discover -s experiments/stack-001 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-002 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-003 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-004 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-005 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-006 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-007 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-008 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-009 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-010 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-011 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-012 -v
+      - run: python3 -B -m unittest discover -s experiments/stack-013 -v
+      - run: python3 -B -m unittest discover -s experiments/content-001 -v
+      - run: python3 -B -m unittest discover -s experiments/content-002 -v
+      - run: python3 -B -m unittest discover -s experiments/content-003 -v
+      - run: node --test experiments/content-002/test_endpoint.mjs
+      - run: node --test experiments/content-004/test_*.mjs
+      - run: python3 -B -m unittest discover -s experiments/wire-001 -v
+      - name: Compile the freestanding frame decoder for embedded targets
+        run: |
+          for target in armv7m-none-eabi riscv32-none-elf aarch64-none-elf; do
+            clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+              -ffreestanding -fno-builtin -c experiments/wire-001/ipvx.c -o "$RUNNER_TEMP/$target.o"
+            file "$RUNNER_TEMP/$target.o"
+          done
+      - name: Compile the local path decision for embedded targets
+        working-directory: experiments/stream-013
+        run: |
+          for target in armv6m-none-eabi armv7m-none-eabi riscv32-none-elf aarch64-none-elf; do
+            clang --target="$target" -std=c99 -O2 -Wall -Wextra -Werror -pedantic \
+              -ffreestanding -fno-builtin -include rank.h -c rank.c -o "$RUNNER_TEMP/rank-$target.o"
+            file "$RUNNER_TEMP/rank-$target.o"
+          done

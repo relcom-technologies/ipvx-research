@@ -1,0 +1,136 @@
+{
+  "after_withdrawal": {
+    "EXPIRED": 12,
+    "POLICY_DENIED": 40,
+    "UNAVAILABLE": 24
+  },
+  "data_probes": 264,
+  "independent_operators": false,
+  "measured_utc": false,
+  "outcomes": {
+    "EXPIRED": 24,
+    "POLICY_DENIED": 40,
+    "SENT": 96,
+    "UNAVAILABLE": 104
+  },
+  "paths": [
+    {
+      "after_withdrawal": {
+        "EXPIRED": 3,
+        "POLICY_DENIED": 13,
+        "UNAVAILABLE": 3
+      },
+      "observations": 106,
+      "outcomes": {
+        "EXPIRED": 6,
+        "POLICY_DENIED": 13,
+        "SENT": 27,
+        "UNAVAILABLE": 20
+      },
+      "probes": 66,
+      "refreshes": 10,
+      "relay": 3,
+      "restarts": 3,
+      "rounds": {
+        "ACCEPT": 13,
+        "HEAD_REGRESSION": 1,
+        "REJECT": 6
+      },
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "EXPIRED": 3,
+        "POLICY_DENIED": 7,
+        "UNAVAILABLE": 9
+      },
+      "observations": 100,
+      "outcomes": {
+        "EXPIRED": 6,
+        "POLICY_DENIED": 7,
+        "SENT": 21,
+        "UNAVAILABLE": 32
+      },
+      "probes": 66,
+      "refreshes": 10,
+      "relay": 4,
+      "restarts": 3,
+      "rounds": {
+        "ACCEPT": 13,
+        "HEAD_REGRESSION": 1,
+        "REJECT": 6
+      },
+      "source": 1
+    },
+    {
+      "after_withdrawal": {
+        "EXPIRED": 3,
+        "POLICY_DENIED": 13,
+        "UNAVAILABLE": 3
+      },
+      "observations": 106,
+      "outcomes": {
+        "EXPIRED": 6,
+        "POLICY_DENIED": 13,
+        "SENT": 27,
+        "UNAVAILABLE": 20
+      },
+      "probes": 66,
+      "refreshes": 10,
+      "relay": 3,
+      "restarts": 3,
+      "rounds": {
+        "ACCEPT": 13,
+        "HEAD_REGRESSION": 1,
+        "REJECT": 6
+      },
+      "source": 2
+    },
+    {
+      "after_withdrawal": {
+        "EXPIRED": 3,
+        "POLICY_DENIED": 7,
+        "UNAVAILABLE": 9
+      },
+      "observations": 100,
+      "outcomes": {
+        "EXPIRED": 6,
+        "POLICY_DENIED": 7,
+        "SENT": 21,
+        "UNAVAILABLE": 32
+      },
+      "probes": 66,
+      "refreshes": 10,
+      "relay": 4,
+      "restarts": 3,
+      "rounds": {
+        "ACCEPT": 13,
+        "HEAD_REGRESSION": 1,
+        "REJECT": 6
+      },
+      "source": 2
+    }
+  ],
+  "physical_links": false,
+  "profiles": [
+    "a3f07e4439bee016b40a88a7b9f34bd482f7f7f3744688602386ad586c89a39b",
+    "5743f6c61d7896f4132bc1cec92cf057bab59237e8574dd1e60e544270552821"
+  ],
+  "public_replay_decrypts": false,
+  "public_replay_proves_process_loss": false,
+  "release_after_withdrawal": 0,
+  "restarts": 12,
+  "rounds": {
+    "ACCEPT": 52,
+    "HEAD_REGRESSION": 4,
+    "REJECT": 24
+  },
+  "sha256": {
+    "1-3.json": "fbd1e659619d67911d68c523cb6aff2297c8df4b030e85d76fafdad9185f37e6",
+    "1-4.json": "4c3517cdcd909dbc035a5e876126f96248efc9bf50809e386831f56f1afd61f3",
+    "2-3.json": "d5c14e43fdfef69264e9d81358d02df56a767ab5d49befd68c352a88f0d621d3",
+    "2-4.json": "92ed9d0035898cd52e79811032706065f3642c8cc82a4923633d7b37cf167a41",
+    "chain-1.json": "d91dbe2d66db4396c37b5722e2763609d73731c0accc0830f5c45ff15f5b89aa",
+    "chain-2.json": "4010c822d30fc93c4a3d31936bcaee19b56015eac9e562e9399263e29bc92d90"
+  }
+}

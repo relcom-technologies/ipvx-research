@@ -1,0 +1,447 @@
+{
+  "distinct": {
+    "keys": 72,
+    "nonces": 72,
+    "packets": 24,
+    "profiles": 4,
+    "sessions": 48,
+    "streams": 24
+  },
+  "reference_sha256": "e727926af50fa2ac9b8f1a6e63ce60360c2c53f50b35f9f29d9fd16e7be00414",
+  "repeat": {
+    "independent_operators": false,
+    "measured_latency": false,
+    "physical_links": false,
+    "profiles": [
+      "fa65c5d6633e6a11083e91501b13119d563fed8515af704889d8f9318346168f",
+      "ebf648b6fb6f3d404cca5dc02def41c74ff24bba00dc0cc961b1f66f30d66ea2"
+    ],
+    "public_replay_decrypts": false,
+    "public_replay_proves_process_exit": false,
+    "sha256": {
+      "1-control.json": "e1069371feb4feaa18ed79bb170d04af25358cd325bef7e0f7b07856d59b9e29",
+      "1-late.json": "528b2cf121e99b3979fcbf9d9eed815f3c2616291ae3f9057e539361cb6326bf",
+      "1-refetch.json": "5b6656f98169403f5cf76bc7d3906509dc56d6ef72f0031ae277f5dacd10b212",
+      "1-reserved.json": "5152a0846de8aa3adc80638a647cfef7feead85fb3d0abe76820bf9865cbf5ad",
+      "1-spent.json": "db2ae81909be62da808548c05d37767ab494a3ff00040ed45953244cdbf9453e",
+      "2-control.json": "f6e35859ae9d14d0006ca0910983294582e9ba6abdf01fb346f46900627e4de2",
+      "2-late.json": "b8ee8e62810ca3ea5c483e78fc246a752c5478370e518950a4a19d8f24c236ac",
+      "2-refetch.json": "b673871a726a6ce154620cfe04f6d2a83c7322db3902fc23b025412e48272b8c",
+      "2-reserved.json": "9598eb3ae390a8cdd2c1cbe706fc3eb4a89f9c64b28b57d5654ceea3ff3e2e30",
+      "2-spent.json": "0bab4b6f37af5c9d34b591f3ccc6b9714d627a9c14818c4982afbcf6c33a306c",
+      "chain-1.json": "5891a667f68a2bb35416e8accf1397ca548c30647fc500500849039d6757cdad",
+      "chain-2.json": "696838200866a69038595ee0de6ff1fc9224191f08503856474895033297d01d"
+    },
+    "totals": {
+      "closed_checks": 10,
+      "data_frames": 24,
+      "events": 156,
+      "handshakes": 24,
+      "history_only": 4,
+      "installs": 12,
+      "notices": 14,
+      "old_reports": 4,
+      "paths": 12,
+      "queries": 20,
+      "reservations": 22,
+      "restarts": 18,
+      "retired_rejections": 4,
+      "rotated_paths": 6,
+      "route_frames": 48,
+      "time_rounds": 36,
+      "withheld_answers": 8
+    },
+    "trials": [
+      {
+        "final_guard": "ACTIVE",
+        "installed": 3,
+        "mode": "control",
+        "relay": 3,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          }
+        ],
+        "source": 1,
+        "target": 3,
+        "totals": {
+          "closed_checks": 1,
+          "data_frames": 4,
+          "events": 10,
+          "handshakes": 4,
+          "history_only": 0,
+          "installs": 1,
+          "notices": 1,
+          "old_reports": 0,
+          "paths": 2,
+          "queries": 1,
+          "reservations": 1,
+          "restarts": 1,
+          "rotated_paths": 0,
+          "route_frames": 8,
+          "time_rounds": 2,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 3,
+        "mode": "reserved",
+        "relay": 3,
+        "requests": [
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          }
+        ],
+        "source": 1,
+        "target": 3,
+        "totals": {
+          "data_frames": 2,
+          "events": 15,
+          "handshakes": 2,
+          "history_only": 0,
+          "installs": 1,
+          "notices": 1,
+          "old_reports": 1,
+          "paths": 1,
+          "queries": 1,
+          "reservations": 2,
+          "restarts": 2,
+          "rotated_paths": 0,
+          "route_frames": 4,
+          "time_rounds": 4,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "UNAVAILABLE",
+        "installed": 2,
+        "mode": "spent",
+        "relay": 3,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 3,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          }
+        ],
+        "source": 1,
+        "target": 3,
+        "totals": {
+          "closed_checks": 1,
+          "events": 14,
+          "notices": 1,
+          "old_reports": 0,
+          "queries": 3,
+          "reservations": 3,
+          "restarts": 2,
+          "time_rounds": 3,
+          "withheld_answers": 3
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 4,
+        "mode": "late",
+        "relay": 3,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          },
+          {
+            "attempt": 1,
+            "height": 4,
+            "key_epoch": 2,
+            "result": "HELD"
+          }
+        ],
+        "source": 1,
+        "target": 4,
+        "totals": {
+          "closed_checks": 2,
+          "data_frames": 4,
+          "events": 22,
+          "handshakes": 4,
+          "history_only": 1,
+          "installs": 2,
+          "notices": 2,
+          "old_reports": 1,
+          "paths": 2,
+          "queries": 2,
+          "reservations": 2,
+          "restarts": 3,
+          "retired_rejections": 1,
+          "rotated_paths": 2,
+          "route_frames": 8,
+          "time_rounds": 6,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 4,
+        "mode": "refetch",
+        "relay": 3,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 2,
+            "result": "HELD"
+          },
+          {
+            "attempt": 1,
+            "height": 4,
+            "key_epoch": 2,
+            "result": "HELD"
+          }
+        ],
+        "source": 1,
+        "target": 4,
+        "totals": {
+          "closed_checks": 1,
+          "data_frames": 2,
+          "events": 17,
+          "handshakes": 2,
+          "history_only": 1,
+          "installs": 2,
+          "notices": 2,
+          "old_reports": 0,
+          "paths": 1,
+          "queries": 3,
+          "reservations": 3,
+          "restarts": 1,
+          "retired_rejections": 1,
+          "rotated_paths": 1,
+          "route_frames": 4,
+          "time_rounds": 3,
+          "withheld_answers": 1
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 3,
+        "mode": "control",
+        "relay": 4,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          }
+        ],
+        "source": 2,
+        "target": 3,
+        "totals": {
+          "closed_checks": 1,
+          "data_frames": 4,
+          "events": 10,
+          "handshakes": 4,
+          "history_only": 0,
+          "installs": 1,
+          "notices": 1,
+          "old_reports": 0,
+          "paths": 2,
+          "queries": 1,
+          "reservations": 1,
+          "restarts": 1,
+          "rotated_paths": 0,
+          "route_frames": 8,
+          "time_rounds": 2,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 3,
+        "mode": "reserved",
+        "relay": 4,
+        "requests": [
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          }
+        ],
+        "source": 2,
+        "target": 3,
+        "totals": {
+          "data_frames": 2,
+          "events": 15,
+          "handshakes": 2,
+          "history_only": 0,
+          "installs": 1,
+          "notices": 1,
+          "old_reports": 1,
+          "paths": 1,
+          "queries": 1,
+          "reservations": 2,
+          "restarts": 2,
+          "rotated_paths": 0,
+          "route_frames": 4,
+          "time_rounds": 4,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "UNAVAILABLE",
+        "installed": 2,
+        "mode": "spent",
+        "relay": 4,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 3,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          }
+        ],
+        "source": 2,
+        "target": 3,
+        "totals": {
+          "closed_checks": 1,
+          "events": 14,
+          "notices": 1,
+          "old_reports": 0,
+          "queries": 3,
+          "reservations": 3,
+          "restarts": 2,
+          "time_rounds": 3,
+          "withheld_answers": 3
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 4,
+        "mode": "late",
+        "relay": 4,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "HELD"
+          },
+          {
+            "attempt": 1,
+            "height": 4,
+            "key_epoch": 2,
+            "result": "HELD"
+          }
+        ],
+        "source": 2,
+        "target": 4,
+        "totals": {
+          "closed_checks": 2,
+          "data_frames": 4,
+          "events": 22,
+          "handshakes": 4,
+          "history_only": 1,
+          "installs": 2,
+          "notices": 2,
+          "old_reports": 1,
+          "paths": 2,
+          "queries": 2,
+          "reservations": 2,
+          "restarts": 3,
+          "retired_rejections": 1,
+          "rotated_paths": 2,
+          "route_frames": 8,
+          "time_rounds": 6,
+          "withheld_answers": 0
+        }
+      },
+      {
+        "final_guard": "ACTIVE",
+        "installed": 4,
+        "mode": "refetch",
+        "relay": 4,
+        "requests": [
+          {
+            "attempt": 1,
+            "height": 3,
+            "key_epoch": 1,
+            "result": "DROPPED"
+          },
+          {
+            "attempt": 2,
+            "height": 3,
+            "key_epoch": 2,
+            "result": "HELD"
+          },
+          {
+            "attempt": 1,
+            "height": 4,
+            "key_epoch": 2,
+            "result": "HELD"
+          }
+        ],
+        "source": 2,
+        "target": 4,
+        "totals": {
+          "closed_checks": 1,
+          "data_frames": 2,
+          "events": 17,
+          "handshakes": 2,
+          "history_only": 1,
+          "installs": 2,
+          "notices": 2,
+          "old_reports": 0,
+          "paths": 1,
+          "queries": 3,
+          "reservations": 3,
+          "restarts": 1,
+          "retired_rejections": 1,
+          "rotated_paths": 1,
+          "route_frames": 4,
+          "time_rounds": 3,
+          "withheld_answers": 1
+        }
+      }
+    ]
+  },
+  "repeated_invariants": true,
+  "retained_repeat_frames": false
+}

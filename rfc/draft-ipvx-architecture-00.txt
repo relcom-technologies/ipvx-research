@@ -1,0 +1,560 @@
+
+
+
+
+                                                           IPvX Research
+                                                        20 December 2026
+
+
+           IPvX Architecture and Interoperability Experiment
+                       draft-ipvx-architecture-00
+
+Abstract
+
+   This document describes IPvX, an experimental architecture for
+   communication across links under explicit transit and endpoint
+   policies.  A registry binds node identifiers to keys and permissions.
+   Neighbors advertise paths.  Each router checks a selected path
+   against locally verified state.  An Ethernet example illustrates the
+   distinction between changing paths and changing authorization.  The
+   proposed experiment tests whether independently developed systems can
+   start, deliver data, recover from relay failure and enforce
+   withdrawal without online services from a particular vendor.
+
+Status of This Working Copy
+
+   This is a pre-submission copy for public discussion at ipvx.org.  It
+   has not been submitted to the IETF.  It has no RFC number or IETF
+   endorsement.  The intended category is Experimental.  The project
+   still needs to designate individual editors and review submission
+   rights and notices before filing.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Conventions and scope . . . . . . . . . . . . . . . . . . . .   2
+   3.  Identity and authorization  . . . . . . . . . . . . . . . . .   3
+   4.  Trust and dependencies  . . . . . . . . . . . . . . . . . . .   4
+   5.  State at packet processing time . . . . . . . . . . . . . . .   5
+   6.  Example exchange  . . . . . . . . . . . . . . . . . . . . . .   5
+   7.  Experiment and open questions . . . . . . . . . . . . . . . .   6
+   8.  Security Considerations . . . . . . . . . . . . . . . . . . .   7
+   9.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .   8
+   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
+   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     11.1.  Normative References . . . . . . . . . . . . . . . . . .   8
+     11.2.  Informative References . . . . . . . . . . . . . . . . .   8
+   Document Preparation  . . . . . . . . . . . . . . . . . . . . . .  10
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  10
+
+
+
+
+
+
+
+                              Experimental                      [Page 1]
+
+                            IPvX Architecture              December 2026
+
+
+1.  Introduction
+
+   IPvX is an experiment in separating the authority to use a path from
+   the discovery of a working path.  A registry records which keys may
+   act for a node and which nodes consent to carry traffic.  Neighbors
+   exchange signed reachability information.  A source selects a
+   permitted path and signs it.  Each router makes its own forwarding
+   decision using locally verified state.
+
+   When a link fails, two different time scales matter.  A source that
+   already knows another usable, authorized path can switch without
+   changing the registry.  Withdrawing permission has different timing.
+   Each participant must learn and apply the change under the registry's
+   finality and freshness rules.
+
+   This document defines architectural requirements and an experiment to
+   test them.  It uses the project's experimental Ethernet profile,
+   called BCP 0.2, as a running example [IPVX-PROFILE].  Here BCP is a
+   project label.  IPvX does not designate a version of the Internet
+   Protocol.  A separate protocol specification is needed for wire
+   interoperability and deployment beyond an isolated experiment.
+
+   The IPvX research notes numbered 0001 through 0007 are project
+   documents [IPVX-DRAFTS].  Notes 0001 and 0002 describe an earlier
+   mesh with identifiers derived from public keys and an admission list.
+   Notes 0005 and 0006 discuss routing roles and device bootstrap.
+   Project voting, application evaluation and document review in notes
+   0003, 0004 and 0007 confer no forwarding rights.  The registry-based
+   design below has its own identity model [IPVX-CONCEPT].
+
+2.  Conventions and scope
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   These requirements apply to implementations participating in the
+   architecture experiment.  A profile specifies encodings, algorithms,
+   timers, limits, and error handling.  Values quoted for BCP 0.2
+   describe that particular profile.  Conformance to this architecture
+   alone does not imply wire interoperability.
+
+
+
+
+
+
+
+
+                              Experimental                      [Page 2]
+
+                            IPvX Architecture              December 2026
+
+
+3.  Identity and authorization
+
+   In the BCP 0.2 example, a node reference (NodeRef) consists of a
+   chain identifier and genesis hash, a node registry contract address,
+   and a token number in that registry.  The token is a non-fungible
+   token (NFT).  Its number alone is ambiguous.  Implementations MUST
+   compare references in their full context.
+
+   The project notation IPX:NFT:SC denotes three logical components
+   [IPVX-CONCEPT].
+
+   *  IPX is the current owner's account.  In BCP 0.2 it occupies 20
+      octets.
+
+   *  NFT denotes the NodeRef.  The profile supplies the common chain
+      and registry context.  The token number occupies 32 octets.
+
+   *  SC identifies the connection policy contract and a rule in that
+      contract.  The profile supplies the contract address.  The rule
+      identifier occupies 32 octets.
+
+   This notation defines no text encoding for use in a URI.  Replacing a
+   network interface changes a link locator.  Rotating a working key
+   changes its epoch.  Both operations preserve the NodeRef.
+   Transferring ownership also preserves the NodeRef but changes IPX and
+   invalidates the previous owner's authority.  A key-derived identifier
+   from the earlier mesh has no implicit mapping to a NodeRef.
+
+   An application can supply a NodeRef directly.  If a naming service is
+   used, the caller MUST validate the binding in the intended registry
+   context and check its freshness.  A name resolves to an identity.
+   The caller still needs a rule permitting the intended communication.
+   The experimental name lookup in [IPVX-NAME] illustrates this
+   separation.
+
+   The registry exposes three distinct kinds of state.
+
+   *  A node record binds its owner, active status, roles, working
+      signing and encryption keys, and key epoch.
+
+   *  A directed transit rule binds two adjacent nodes, their epochs,
+      consent, a version, traffic and size constraints, and a cost.
+
+   *  A directed connection rule binds the endpoints and their epochs,
+      consent, a version, permitted transit rules, and traffic, hop and
+      size limits.
+
+
+
+
+
+                              Experimental                      [Page 3]
+
+                            IPvX Architecture              December 2026
+
+
+   An implementation MUST check the applicable roles, keys, epochs,
+   versions and consents, including authorization of every directed edge
+   by the connection rule.  Ownership alone grants no right to use a
+   link.  An operator can impose stricter local limits.
+
+4.  Trust and dependencies
+
+   Each participant MUST be provisioned with the selected profile,
+   initial trust material and a means of obtaining trustworthy time.
+   The profile MUST identify the registry, its validation rules, the
+   source of finality, the authenticated path by which state reaches the
+   node, and the behavior on loss of that state.  An advertisement
+   cannot establish its own trust anchor.
+
+   In the transitional design (BCP-T), discovery, routing and user data
+   travel in link frames.  Registry synchronization and transactions can
+   depend on IP.  The BCP 0.2 example uses the Ethereum Sepolia test
+   network.  Its profile identifier binds the chain, contract addresses,
+   deployed code hashes, trust mode and protocol parameters [IPVX-WIRE].
+   One mode trusts an authenticated state channel from an operator's
+   validating execution and consensus clients.  A separate light-client
+   proposal starts with a trusted checkpoint and relies on sync
+   committee signatures and state proofs [IPVX-LC].  These modes have
+   different profile identifiers.  Peers MUST reject a profile mismatch.
+   Agreement among unverified remote procedure call responses is
+   insufficient to establish finality.
+
+   The native design goal (BCP-N) extends the experiment to cold start,
+   state synchronization, proofs, transactions and necessary validator
+   traffic over native links.  A device needs an initial way to verify
+   and obtain state before it can rely on ordinary authorized routes.
+   This document leaves that bootstrap protocol open.  A test report
+   MUST distinguish dependencies of the participating systems, link
+   underlay, registry, naming and time services, and external
+   management.  A guest Ethernet capture alone cannot identify an
+   underlying IP tunnel.
+
+   An independently operated implementation MUST be able to make
+   admission, routing and forwarding decisions without a vendor login,
+   an online vendor service or a vendor-issued secret.  Operators still
+   need compatible trust anchors and willing peers.  Registry validators
+   establish state under the selected trust model.  They do not vote on
+   individual paths or packets.
+
+
+
+
+
+
+
+
+                              Experimental                      [Page 4]
+
+                            IPvX Architecture              December 2026
+
+
+5.  State at packet processing time
+
+   Let C be the checkpoint referenced by a packet and L the newest
+   verified checkpoint known to the node.  In BCP 0.2 each checkpoint
+   contains an execution block number, block hash, state root and
+   timestamp.  All records in a snapshot MUST refer to one block hash.
+   Implementations MUST verify that L equals or extends C and preserve a
+   confirmed checkpoint across restart to detect rollback.
+
+   Both snapshots MUST be available, finalized under the selected
+   profile and fresh at use.  In BCP 0.2 the maximum age is 1800 seconds
+   measured from the block timestamp.  The allowed future skew is 5
+   seconds.  Reading the same block again does not extend its lifetime.
+   A participant MUST refuse traffic if it lacks trusted time, cannot
+   establish the required ancestry or encounters a conflicting finalized
+   history.
+
+   Authorization at C is necessary.  A change at L to a relevant owner,
+   working key, epoch, role or policy can invalidate that authorization.
+   A node MUST NOT forward or deliver using an earlier permission
+   revoked at L.  Failure of a required refresh MUST stop use of the
+   affected state.  The profile needs a refresh schedule independent of
+   packet arrival.  Verified local state lets a router process traffic
+   without a registry transaction or remote query for each packet.
+
+6.  Example exchange
+
+   Consider endpoints A and B on separate Ethernet links joined by
+   router R.  The nodes have compatible profiles, verified state and
+   working keys.  The following exchange uses BCP 0.2 [IPVX-PROFILE]
+   [IPVX-WIRE].
+
+   1.  A broadcasts a signed HELLO on its link.  R keeps the
+       announcement local and replies with a signed CHALLENGE.  A
+       returns a signed CONFIRM.  The transcript binds the profile, both
+       node identifiers and epochs, roles, two fresh nonces, link
+       addresses, checkpoint and expiry.  Admission requires active
+       transit rules in both directions.  R and B establish a separate
+       session on their link.
+
+   2.  B originates a ROUTE for B.  R verifies it, prepends R and the
+       R-to-B transit rule, signs the resulting path suffix and
+       advertises it to A.  B's signature remains verifiable.  A checks
+       the signatures, session, freshness, absence of loops and
+       applicable rules, including the A-to-R edge.
+
+
+
+
+
+
+                              Experimental                      [Page 5]
+
+                            IPvX Architecture              December 2026
+
+
+   3.  A filters candidate paths for the intended traffic.  It ranks
+       eligible paths by increasing sum of registered edge costs, then
+       hop count, then lexicographic order of the encoded token
+       sequence.  These costs are configured weights.  They do not
+       measure delay.  The example path is A, R, B.  Each intermediate
+       node needs the router role.
+
+   4.  A encrypts a DATA payload for B and signs the immutable packet,
+       including the selected path.  A adds a signed hop envelope for
+       the A-to-R session.  R verifies framing, session, sequence,
+       authentication, time, state and authorization.  R replaces only
+       the hop envelope and link header for transmission to B.  R MUST
+       NOT alter the signed path.  B repeats the checks, decrypts,
+       verifies the request digest and records the delivery decision.
+
+   5.  To return a RECEIPT, B needs a separately authorized path to A.
+       B binds the response to the original source, message identifier
+       and request digest.  A checks this association against its stored
+       request.  ACCEPTED and COMPLETED describe different application
+       events.  If no return path exists, A may have an unknown outcome
+       even after successful delivery to B.
+
+   BCP 0.2 permits one to seven hops.  An advertisement has a signed
+   lifetime of at most 30 seconds and expires locally after 5 seconds
+   without a suitable refresh.  A packet has a lifetime of at most 60
+   seconds.  For a path of p nodes and P octets of plaintext, DATA
+   occupies 716 + 72*p + P octets of Ethernet payload.  A 1500-octet
+   payload therefore carries at most 568 plaintext octets on the example
+   path.  The profile provides no fragmentation or automatic IP
+   fallback.
+
+   If R becomes unavailable, A can select a different eligible path.  A
+   new attempt on a changed path requires a new packet identifier and
+   source signature.  It MUST preserve the message identifier and
+   request digest for the same request.  The destination MUST detect
+   duplicates and reject reuse of the same source and message identifier
+   for different request content.  A timeout alone cannot establish that
+   an application failed to act.
+
+7.  Experiment and open questions
+
+   The proposed interoperability test uses at least two independently
+   authored implementations and three independently administered sites
+   [IPVX-ROADMAP].  Exchange endpoint and router roles.  Publish the
+   exact profile, configuration, workload, failure schedule, timing
+   bounds and expected refusals before the test.  Exercise bootstrap and
+   name lookup with all Relcom services unavailable.  Use several dozen
+   nodes and register a new node.  Resolve a peer name and establish a
+
+
+
+                              Experimental                      [Page 6]
+
+                            IPvX Architecture              December 2026
+
+
+   permitted connection.  For a native claim, disable IPv4 and IPv6 on
+   the participating stack and audit the supporting links and services.
+
+   Transfer 1,000,000,000 octets across two available, disjoint transit
+   paths.  Stop the active relay during transfer.  Check that the
+   alternate path was authorized, no registry write was needed for
+   failover, and the receiver's digest matches the sender's.  Separately
+   revoke permission and record submission, finality, each node's first
+   observation and its first refusal.  Repeat from the opposite
+   implementation.  This workload requires a separately specified bulk
+   transport above the bounded packet service.
+
+   Local tests with synthetic policy state and separate reads of a live
+   test registry supply different evidence.  Neither establishes the
+   result of this combined experiment.  Open issues include native
+   bootstrap after a prolonged partition, registry migration, trusted
+   time after reboot, inter-domain route scaling, congestion control,
+   key recovery, and implementation and redistribution rights.  A
+   reproducible profile needs complete byte layouts, signed inputs,
+   state transitions, timers, error precedence, resource bounds, and
+   positive and negative test vectors.
+
+8.  Security Considerations
+
+   The experiment assumes that neighbors may send malformed traffic,
+   replay messages, announce unusable paths or discard packets.  A valid
+   signature establishes control of a key under the selected binding.
+   It cannot establish link availability, independent ownership or
+   honest forwarding.  Implementations MUST bound pending handshakes,
+   route state, queues and verification work.  They MUST reject
+   malformed and unauthenticated input without generating an error
+   response to it.
+
+   BCP 0.2 uses Ed25519 signatures [RFC8032] and Hybrid Public Key
+   Encryption (HPKE) in Base mode [RFC9180].  HPKE Base mode provides no
+   sender authentication.  The source signature and registry binding
+   provide that check.  Working signing, encryption and registry
+   management keys have separate functions.  The protocol does not
+   require disclosure of endpoint private keys to a router.
+
+   An implementation MUST enforce increasing sequence numbers within
+   each session and direction.  An unauthenticated frame MUST NOT
+   advance the replay limit.  Sessions end on restart.  A receipt
+   authenticates a claim by its issuer.  Exactly-once execution across
+   crashes requires additional coordination between the delivery journal
+   and the application.
+
+
+
+
+
+                              Experimental                      [Page 7]
+
+                            IPvX Architecture              December 2026
+
+
+   Stale state can prolong use of a withdrawn permission until the node
+   learns the change or the state expires.  Loss of the registry channel
+   can prevent otherwise reachable peers from communicating.  These
+   effects must be included when assessing availability and the time to
+   enforce revocation.
+
+9.  Privacy Considerations
+
+   Payload encryption leaves routing information visible.  Link
+   observers can associate stable registry identifiers, owners, paths,
+   policy references, sizes and timing across sessions.  A repeated
+   request digest can link attempts for the same request.  A registry
+   can expose relationships between participants even when they send no
+   traffic.  Key rotation alone does not unlink a persistent NodeRef.
+
+   Experiments SHOULD use dedicated test identities and synthetic
+   payloads.  Reports SHOULD minimize retained metadata, document
+   retention periods and exclude private keys, credentials and unrelated
+   traffic.  This architecture provides no anonymity or traffic analysis
+   protection.
+
+10.  IANA Considerations
+
+   This document requests no IANA actions.  The Ethernet experiments use
+   the local experimental EtherType 0x88B5 on controlled links.  This
+   value is shared experimental space.  It conveys no exclusive
+   assignment to IPvX.  Participants need to coordinate its use on each
+   link.
+
+11.  References
+
+11.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+11.2.  Informative References
+
+
+
+
+
+
+
+
+                              Experimental                      [Page 8]
+
+                            IPvX Architecture              December 2026
+
+
+   [IPVX-CONCEPT]
+              IPvX Research, "IPvX minimal protocol concept", 2026,
+              <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              docs/proposals/bcp-minimal-0.1.md>.
+
+   [IPVX-DRAFTS]
+              IPvX Research, "IPvX project proposals 0001 through 0007",
+              2026, <https://github.com/relcom-technologies/ipvx-
+              research/tree/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              rfc>.
+
+   [IPVX-LC]  IPvX Research, "IPvX BCP 0.2 light client proposal", 2026,
+              <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              docs/proposals/bcp-0.2-light-client/README.md>.
+
+   [IPVX-NAME]
+              IPvX Research, "NAME-001 experimental name resolution",
+              2026, <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              experiments/name-001/README.md>.
+
+   [IPVX-PROFILE]
+              IPvX Research, "IPvX experimental profile BCP 0.2", 2026,
+              <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              docs/proposals/bcp-0.2/README.md>.
+
+   [IPVX-ROADMAP]
+              IPvX Research, "Road to IPvX 1.0", 2026,
+              <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              docs/ipvx-roadmap.md>.
+
+   [IPVX-WIRE]
+              IPvX Research, "IPvX BCP 0.2 wire format", 2026,
+              <https://github.com/relcom-technologies/ipvx-
+              research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/
+              docs/proposals/bcp-0.2/wire-format.json>.
+
+   [RFC8032]  Josefsson, S. and I. Liusvaara, "Edwards-Curve Digital
+              Signature Algorithm (EdDSA)", RFC 8032,
+              DOI 10.17487/RFC8032, January 2017,
+              <https://www.rfc-editor.org/info/rfc8032>.
+
+
+
+
+
+
+                              Experimental                      [Page 9]
+
+                            IPvX Architecture              December 2026
+
+
+   [RFC9180]  Barnes, R., Bhargavan, K., Lipp, B., and C. Wood, "Hybrid
+              Public Key Encryption", RFC 9180, DOI 10.17487/RFC9180,
+              February 2022, <https://www.rfc-editor.org/info/rfc9180>.
+
+Document Preparation
+
+   The project used OpenAI Codex to prepare and cross-check this working
+   copy against published project materials.  Review by independent
+   implementers is requested, especially on the bootstrap assumptions,
+   the timing of revocation, and the separation of profile rules from
+   architecture requirements.
+
+Author's Address
+
+   IPvX Research
+   URI:   https://ipvx.org/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              Experimental                     [Page 10]

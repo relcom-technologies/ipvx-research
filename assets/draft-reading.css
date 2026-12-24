@@ -1,0 +1,23 @@
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85em; }
+dt { font-weight: 650; }
+dd { margin: .25em 0 1em 1.1em; }
+.refs li { padding: .3em 0; }
+.source { font-size: .88em; overflow-wrap: anywhere; }
+.parallel-en { display: none; }
+#parallel:checked ~ main .parallel-en { display: block; color: #435d60; margin-top: .35em; }
+#parallel + label { margin-left: .4em; }
+#parallel + label, #parallel { margin-bottom: 1em; }
+@media print {
+  html, body { color: #142d32; background: white; font: 10pt/1.4 Arial, sans-serif; }
+  body, main, article { padding: 0; margin: 0; width: auto; max-width: none; border: 0; box-shadow: none; }
+  nav, details, footer, #parallel, label[for="parallel"], .parallel-en { display: none !important; }
+  h1 { font-size: 23pt; } h2 { font-size: 16pt; margin-top: 15pt; padding-top: 8pt; }
+  h3 { font-size: 12pt; } h2, h3, h4, caption, dt { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; } p { margin: 5pt 0 8pt; }
+  article { overflow-wrap: anywhere; }
+  figure { margin: 10pt 0; break-inside: avoid; }
+  figure div { overflow: visible; } svg { height: auto; min-width: 0; max-width: 100%; }
+  table { break-inside: auto; font-size: 9pt; margin: 9pt 0; } tr, .refs li { break-inside: avoid; }
+  th, td { padding: 4pt 5pt; } th { background: #e2eeeb; color: #123936; }
+  .meta, figcaption, caption, .refs, .small { font-size: 9pt; } .note { padding: 7pt 10pt; }
+}

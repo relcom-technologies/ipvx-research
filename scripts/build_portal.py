@@ -1,4 +1,5 @@
 """Buildless static export: no private service, credential or management address."""
+from hashlib import sha256
 from pathlib import Path
 import html,json,re,sys
 from research_links import render as render_research_links, jump as research_jump
@@ -11,9 +12,10 @@ from bcp_project import render as render_bcp, TEXT as BCP_TEXT, header as bcp_he
 ROOT=Path(__file__).resolve().parents[1]
 NAV=[('bcp.html','BCP 0.2'),('architecture.html','Устройство сети'),('experiments.html','Эксперименты'),('rfcs.html','RFC'),('publications.html','Публикации'),None,('forum.html','Форум'),('participate.html','Участвовать')]
 REPO='https://github.com/relcom-technologies/ipvx-research'
-def layout(file,title,body):
+def layout(file,title,body,*,stylesheet=None,agent_label="Для ИИ-агентов"):
  nav=''.join('<span class="nav-sep" aria-hidden="true"></span>' if item is None else f'<a href="{item[0]}"'+(' aria-current="page"' if item[0]==file else '')+'>'+item[1]+'</a>' for item in NAV)
- return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IPvX — адреса, имена и маршруты из блокчейн-реестра вместо IP и DNS: открытые протоколы, воспроизводимые опыты и совместная разработка RFC."><meta name="theme-color" content="#f7f6f2"><title>{html.escape(title)} · IPvX Research</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="agent-card" type="application/json" href="https://ipvx.org/.well-known/agent-card.json"><link rel="alternate" type="application/json" href="data/agent-discovery.json" title="IPvX agent research directory"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/relcom.css"><link rel="stylesheet" href="assets/community.css"><link rel="stylesheet" href="assets/collaboration.css"><link rel="stylesheet" href="assets/research-links.css"><link rel="stylesheet" href="assets/architecture.css"><link rel="stylesheet" href="assets/bcp-project.css"><link rel="stylesheet" href="assets/forum.css"><script src="assets/architecture.js" defer></script><script src="assets/portal.js" defer></script><script src="assets/relcom.js" defer></script><script src="assets/community.js" defer></script><script src="assets/discussions.js" defer></script><script src="assets/research-links.js" defer></script><script src="assets/forum.js" defer></script></head><body><a class="skip" href="#main">К содержимому</a><header><a class="wordmark" href="index.html"{' aria-current="page"' if file=='index.html' else ''}>IPvX<span>Research</span></a><nav aria-label="Разделы">{nav}</nav><div class="header-actions"><a class="source-link" href="https://ipvx.org/account.html">Войти</a><a class="source-link repo-link" href="{REPO}">GitHub ↗</a><a class="source-link lab-link" href="https://lab.ipvx.org/?lang=ru">Лаборатория ↗</a></div></header><main id="main">{body}</main><footer><a class="wordmark" href="index.html">IPvX<span>Research</span></a><p>Исследуем. Измеряем. Обсуждаем RFC.</p><div><a href="blog.html">Блог исследований</a><a href="history.html">История проекта</a><a href="governance.html">Правила участия</a><a href="reproduce.html">Воспроизвести</a><a href="downloads.html">Скачать материалы</a><a href="agents.html">Для ИИ-агентов</a><a href="community.html">Обсуждения и площадки</a><a href="admin.html">Администрирование</a><a href="data/provenance.json">Происхождение данных</a><a href="{REPO}">GitHub ↗</a></div><p class="small">Экспериментальный проект · один оператор инфраструктуры. Даты измерений и снимков указаны рядом с данными. Этот публичный веб-портал работает через обычные IP, DNS и HTTPS.</p></footer></body></html>'''
+ page_css=f'<link rel="stylesheet" href="{stylesheet}">' if stylesheet else ''
+ return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IPvX — адреса, имена и маршруты из блокчейн-реестра вместо IP и DNS: открытые протоколы, воспроизводимые опыты и совместная разработка RFC."><meta name="theme-color" content="#f7f6f2"><title>{html.escape(title)} · IPvX Research</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="agent-card" type="application/json" href="https://ipvx.org/.well-known/agent-card.json"><link rel="alternate" type="application/json" href="data/agent-discovery.json" title="IPvX agent research directory"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/relcom.css"><link rel="stylesheet" href="assets/community.css"><link rel="stylesheet" href="assets/collaboration.css"><link rel="stylesheet" href="assets/research-links.css"><link rel="stylesheet" href="assets/architecture.css"><link rel="stylesheet" href="assets/bcp-project.css"><link rel="stylesheet" href="assets/forum.css"><script src="assets/architecture.js" defer></script><script src="assets/portal.js" defer></script><script src="assets/relcom.js" defer></script><script src="assets/community.js" defer></script><script src="assets/discussions.js" defer></script><script src="assets/research-links.js" defer></script><script src="assets/forum.js" defer></script>{page_css}</head><body><a class="skip" href="#main">К содержимому</a><header><a class="wordmark" href="index.html"{' aria-current="page"' if file=='index.html' else ''}>IPvX<span>Research</span></a><nav aria-label="Разделы">{nav}</nav><div class="header-actions"><a class="source-link" href="https://ipvx.org/account.html">Войти</a><a class="source-link repo-link" href="{REPO}">GitHub ↗</a><a class="source-link lab-link" href="https://lab.ipvx.org/?lang=ru">Лаборатория ↗</a></div></header><main id="main">{body}</main><footer><a class="wordmark" href="index.html">IPvX<span>Research</span></a><p>Исследуем. Измеряем. Обсуждаем RFC.</p><div><a href="blog.html">Блог исследований</a><a href="history.html">История проекта</a><a href="governance.html">Правила участия</a><a href="reproduce.html">Воспроизвести</a><a href="downloads.html">Скачать материалы</a><a href="agents.html">{agent_label}</a><a href="community.html">Обсуждения и площадки</a><a href="admin.html">Администрирование</a><a href="data/provenance.json">Происхождение данных</a><a href="{REPO}">GitHub ↗</a></div><p class="small">Экспериментальный проект · один оператор инфраструктуры. Даты измерений и снимков указаны рядом с данными. Этот публичный веб-портал работает через обычные IP, DNS и HTTPS.</p></footer></body></html>'''
 def heading(title,lead):return f'<div class="page-title"><h1>{title}</h1><p class="lead">{lead}</p></div>'
 def discuss(ref,text='Обсудить на форуме'):return f'<p class="discuss-link"><a href="forum.html?s={ref}">{text}</a></p>'
 def article(title,text):return f'<section class="prose"><h2>{title}</h2>{text}</section>'
@@ -25,14 +27,116 @@ def rfc_rows():
   num=source.name[:4];title=titles.get(num,source.read_text().splitlines()[0].removeprefix('# '))
   rows.append(f'<a class="record" href="rfc-{num}.html"><span class="mono">RFC-{num}</span><strong>{html.escape(title)}</strong><span class="badge">Черновик</span><span aria-hidden="true">↗</span></a>')
  return ''.join(rows)
-body='''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><a class="button" href="#status">Где мы сейчас</a></section><aside class="scope-cell"><h2>Что уже проверено</h2><p>Реестр работает на живой тестовой цепочке Sepolia: регистрация узлов, права владельца и двустороннее согласие на путь. Изменение в реестре становится действующим через 14–19 минут, а не мгновенно.</p><p>Отдельно измерена доставка кадров по Ethernet без IP и DNS между пятью машинами — но на заранее допущенных узлах, без блокчейн-реестра.</p><p class="small">Соединить реестр и доставку — следующий шаг. Имена и выбор маршрута ещё не проверялись. Сам портал работает через обычные IP, DNS и HTTPS.</p><a href="history.html#HX-0195">Итоги опыта с реестром →</a></aside><section class="gate gate-forum" aria-labelledby="gate-forum"><div class="gate-head"><h2 id="gate-forum">Форум участников</h2><span class="gate-host">ipvx.org/forum</span></div><p>Вопросы, идеи и разбор опытов рядом с документами, которые обсуждаются. Читать может любой, писать — после входа через Relcom ID.</p><ul class="gate-topics"><li><a href="forum.html?c=bcp">BCP 0.2</a></li><li><a href="forum.html?c=rfc">Черновики RFC</a></li><li><a href="forum.html?c=experiments">Эксперименты и лаборатория</a></li><li><a href="forum.html?c=questions">Вопросы</a></li></ul><div class="gate-foot"><a class="button" href="forum.html">Открыть форум</a><span class="gate-stat" id="forum-home-stat" aria-live="polite"></span></div></section><section class="gate gate-lab" aria-labelledby="gate-lab"><div class="gate-head"><h2 id="gate-lab">Лаборатория</h2><span class="gate-host">lab.ipvx.org</span></div><p>Живой стенд: пять ВМ на трёх физических хостах и синтетические агенты без LLM. Видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода.</p><p class="small">Только просмотр: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p><div class="gate-foot"><a class="button" href="https://lab.ipvx.org/?lang=ru">Открыть лабораторию ↗</a></div></section><div class="rail"><a href="architecture.html">Из чего состоит IPvX →</a><a href="experiments.html">Что показали опыты →</a><a href="rfcs.html">Что обсуждаем в RFC →</a><a href="participate.html">Как внести вклад →</a></div><section class="mechanism-cell"><h2>Четыре части IPvX</h2><ol class="pillars"><li><h3>Реестр вместо выдачи адресов</h3><p>Узел получает идентичность как NFT в блокчейн-реестре. Владелец, ключи и правила пути записаны в смарт-контрактах, а не выдаются цепочкой ICANN → RIR → провайдер.</p><span class="badge pass">Проверено на Sepolia</span><p class="pillar-links"><a href="history.html#HX-0195">Итоги REG-001 →</a></p></li><li><h3>Пакеты без IP</h3><p>Пакет несёт владельца, NFT и правило соединения получателя и идёт прямо в кадрах Ethernet. MAC указывает ближайшего соседа, адрес из реестра — конечный узел.</p><span class="badge warn">Измерено без реестра</span><p class="pillar-links"><a href="experiments.html#native">Опыт на пяти машинах →</a><a href="https://lab.ipvx.org/?lang=ru#mesh">Стенд вживую ↗</a></p></li><li><h3>Имена без иерархии DNS</h3><p>Резолвер IRS отвечает на запросы имён по записям реестра. Имена плоские и не зависят от корневой зоны ICANN.</p><span class="badge">Не начато</span><p class="pillar-links"><a href="architecture.html#names">Как это задумано →</a></p></li><li><h3>Выбор маршрута</h3><p>Договоры между NFT задают разрешённые пути. Среди них маршрут выбирается по цене, задержке или условиям договора; в исходной статье эту задачу поручают ИИ.</p><span class="badge">Не начато</span><p class="pillar-links"><a href="architecture.html#route-choice">Как это задумано →</a></p></li></ol><p class="small">Части описаны в исходных статьях IPvX. <a href="publications.html">Открыть публикации →</a></p></section><aside class="rfc-cell"><h2>Разработка открыта для обсуждения</h2><p>Предложите исследование, изменение протокола или свою модель.</p><p>Допуск и принятие вклада — после одобрения большинством действующего состава. Сейчас проект находится в начальной фазе: один участник с правом голоса.</p><a class="button secondary" href="participate.html">Предложить участие</a><a href="governance.html">Как считаются голоса →</a></aside></div><section class="section" id="status"><div class="section-intro"><h2>Где мы сейчас</h2><p>Сначала реестр, затем доставка пакетов на живом состоянии реестра, затем имена. Протокол каждого опыта записывается до запуска; результат публикуется вместе с ограничениями.</p></div><div class="experiment-rows"><a href="history.html#HX-0195"><strong>Реестр на живой цепочке</strong><span>REG-001 · Sepolia: 30 шагов, 47 транзакций; изменение действует через 14–19 минут</span><span class="badge pass">Выполнено</span></a><a href="history.html#HX-0208"><strong>Пакеты по реестру</strong><span>NET-001-F · на тестовом состоянии реестра: 14 из 14 проверок, 8 ноября 2026; на живом состоянии (NET-001-L) — впереди</span><span class="badge warn">Тестовое состояние: PASS</span></a><a href="architecture.html#names"><strong>Имена из реестра</strong><span>NAME-001 · резолвер IRS отвечает на запросы имён по записям реестра</span><span class="badge">Протокол не написан</span></a><a href="architecture.html#route-choice"><strong>Выбор маршрута</strong><span>Автоматический выбор пути среди разрешённых договорами</span><span class="badge">Не начато</span></a></div></section><section class="section"><div class="section-intro"><h2>Агенты и модели — одно из применений</h2><p>Прежние опыты проверяли, как языковые модели обмениваются задачами через собственный формат пакетов. Это сценарий применения сети, а не определение IPvX; журналы и выводы этих опытов сохранены.</p></div><div class="experiment-rows"><a href="experiments.html#native"><strong>Пять машин, два маршрута</strong><span>Нативный обмен и перестроение пути</span><span class="badge pass">Измерено</span></a><a href="experiments.html#documents"><strong>384 задачи с документами</strong><span>16 процессов на одной машине; без LLM</span><span class="badge pass">Измерено</span></a><a href="experiments.html#llm"><strong>Две модели, общая задача</strong><span>IPvX, прямой IP и IP через посредника</span><span class="badge pass" id="llm-home-status">Измерено</span></a><a href="experiments.html#scale"><strong>До 256 маршрутизаторов</strong><span>Расчёт с ещё не реализованными допущениями</span><span class="badge">Моделирование</span></a></div></section><section class="section"><div class="section-intro"><h2>Протокол пишется вместе</h2><p>RFC — рабочие документы проекта. Их номера не означают публикацию в IETF или принятие стандарта.</p></div>'''+rfc_rows()+'''</section>'''
+
+RFC_TOPICS = (
+    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '02'),
+    ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '03'),
+    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '02'),
+    ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format', '01'),
+    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery', '01'),
+    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', 'routing', '01'),
+    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', 'transit-authorization', '01'),
+    ('IPvX Name Resolution System', 'IRS, имена и разрешение идентификаторов', 'name-resolution', '01'),
+    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport', '01'),
+    ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', 'ethernet', '01'),
+    ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', 'security', '00'),
+    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '00'),
+)
+
+
+
+def render_program():
+    available = []
+    for title, description, slug, revision in RFC_TOPICS:
+        heading = f'<h4 lang="en">{html.escape(title)}</h4><p>{html.escape(description)}</p>'
+        name = f'rfc/draft-shkittin-ipvx-{slug}-{revision}'
+        pdf_en, pdf_ru = name + '.pdf', name + '-ru.pdf'
+        if slug in ('security', 'interoperability'):
+            # These two published drafts replaced provisional PDFs at the same URLs.
+            pdf_en += '?v=' + sha256((ROOT/pdf_en).read_bytes()).hexdigest()[:16]
+            pdf_ru += '?v=' + sha256((ROOT/pdf_ru).read_bytes()).hexdigest()[:16]
+        links = (f'<a href="{name}.html" hreflang="en">English · HTML</a>'
+                 f'<a href="{pdf_en}" hreflang="en" type="application/pdf">English · PDF</a>'
+                 f'<a href="{name}-ru.html" hreflang="ru">Русский · HTML</a>'
+                 f'<a href="{pdf_ru}" hreflang="ru" type="application/pdf">Русский · PDF</a>')
+        links += f'<a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-{slug}-{revision}">IETF Datatracker · {revision}</a>'
+        if slug == 'bootstrap':
+            links += f'<a href="rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Тестовые данные · JSON</a>'
+        available.append(f'<li>{heading}<div class="draft-formats">{links}</div></li>')
+    return f'''<section class="prose" id="internet-draft">
+<h2>Программа Internet-Draft</h2>
+<p>Все 12 документов опубликованы как индивидуальные Internet-Draft. Здесь доступны английские оригиналы и русские переводы со схемами и PDF. Ссылка IETF Datatracker у каждого документа ведёт к указанной редакции. Предлагаемая категория — Experimental. Номера RFC этим документам не присвоены.</p>
+<h3>Черновики для обсуждения</h3><ol class="draft-topics">{''.join(available)}</ol>
+</section>'''
+
+
+DRAFT_TITLE='Программа Internet-Draft'
+DRAFT_LINK='Черновики Internet-Draft →'
+DRAFT_STATUS='Двенадцать черновиков со схемами на русском и английском языках. Каждый доступен в HTML и PDF.'
+PROGRESS_LINK='<a href="experiments.html#ipvx-1">На пути к IPvX 1.0 <span aria-hidden="true">→</span></a>'
+RELEASE_GOAL='Цель IPvX 1.0 — открытый стандарт, который любой производитель сможет реализовать независимо от Relcom.'
+LAB_STATUS='Имена и выбор маршрута проверили на тестовых данных. Передачу пакетов с действующим реестром ещё не запускали.'
+NAME_RESULT='В NAME-001 по записи реестра проверяют, с каким узлом связано имя. Для соединения нужно отдельное разрешение.'
+ROUTE_RULE='Узел выбирает разрешённый путь с наименьшей суммарной стоимостью. Стоимость каждого перехода задана в реестре.'
+ROUTE_RESULT='В STREAM-022 на одной машине остановили виртуальный маршрутизатор. Передача файла объёмом 1 ГБ продолжилась по заранее разрешённому запасному пути.'
+
+body=f'''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><div class="gate-foot"><a class="button" href="#status">Где мы сейчас</a><a href="architecture.html#process">Как идёт пакет · видео →</a><a href="rfcs.html#internet-draft">{DRAFT_LINK}</a></div></section>'''
+body+=f'''<aside class="scope-cell"><h2>Что уже проверено</h2><p>Реестр работает на живой тестовой цепочке Sepolia: регистрация узлов, права владельца и двустороннее согласие на путь. Изменение в реестре становится действующим через 14–19 минут, а не мгновенно.</p><p>Отдельно измерена доставка кадров по Ethernet без IP и DNS между пятью машинами — но на заранее допущенных узлах, без блокчейн-реестра.</p><p class="small">{LAB_STATUS}</p><a href="history.html#entries">Читать историю →</a></aside>'''
+body+='''<section class="gate gate-forum" aria-labelledby="gate-forum"><div class="gate-head"><h2 id="gate-forum">Форум участников</h2><span class="gate-host">ipvx.org/forum</span></div><p>Вопросы, идеи и разбор опытов рядом с документами, которые обсуждаются. Читать может любой, писать — после входа через Relcom ID.</p><ul class="gate-topics"><li><a href="forum.html?c=bcp">BCP 0.2</a></li><li><a href="forum.html?c=rfc">Черновики RFC</a></li><li><a href="forum.html?c=experiments">Эксперименты и лаборатория</a></li><li><a href="forum.html?c=questions">Вопросы</a></li></ul><div class="gate-foot"><a class="button" href="forum.html">Открыть форум</a><span class="gate-stat" id="forum-home-stat" aria-live="polite"></span></div></section>'''
+body+='''<section class="gate gate-lab" aria-labelledby="gate-lab"><div class="gate-head"><h2 id="gate-lab">Лаборатория</h2><span class="gate-host">lab.ipvx.org</span></div><p>Живой стенд: пять ВМ на трёх физических хостах и синтетические агенты без LLM. Видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода.</p><p class="small">Только просмотр: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p><div class="gate-foot"><a class="button" href="https://lab.ipvx.org/?lang=ru">Открыть лабораторию ↗</a></div></section>'''
+body+='''<div class="rail"><a href="architecture.html">Из чего состоит IPvX →</a><a href="experiments.html">Что показали опыты →</a><a href="rfcs.html">Что обсуждаем в RFC →</a><a href="participate.html">Как внести вклад →</a></div>'''
+body+='''<section class="mechanism-cell"><h2>Четыре части IPvX</h2><ol class="pillars"><li><h3>Реестр вместо выдачи адресов</h3><p>Узел получает идентичность как NFT в блокчейн-реестре. Владелец, ключи и правила пути записаны в смарт-контрактах, а не выдаются цепочкой ICANN → RIR → провайдер.</p><span class="badge pass">Проверено на Sepolia</span><p class="pillar-links"><a href="history.html#HX-0195">Итоги REG-001 →</a></p></li><li><h3>Пакеты без IP</h3><p>Пакет несёт владельца, NFT и правило соединения получателя и идёт прямо в кадрах Ethernet. MAC указывает ближайшего соседа, адрес из реестра — конечный узел.</p><span class="badge warn">Измерено без реестра</span><p class="pillar-links"><a href="experiments.html#native">Опыт на пяти машинах →</a><a href="https://lab.ipvx.org/?lang=ru#mesh">Стенд вживую ↗</a></p></li>'''
+body+=f'''<li><h3>Имена без иерархии DNS</h3><p>{NAME_RESULT}</p><span class="badge">Тестовый реестр</span><p class="pillar-links"><a href="architecture.html#names">Как это задумано →</a></p></li>'''
+body+=f'''<li><h3>Выбор маршрута</h3><p>{ROUTE_RULE}</p><span class="badge">Тестовый реестр</span><p class="pillar-links"><a href="architecture.html#route-choice">Как это задумано →</a></p></li></ol><p class="small">Части описаны в исходных статьях IPvX. <a href="publications.html">Открыть публикации →</a></p></section>'''
+body+='''<aside class="rfc-cell"><h2>Разработка открыта для обсуждения</h2><p>Предложите исследование, изменение протокола или свою модель.</p><p>Допуск и принятие вклада — после одобрения большинством действующего состава. Сейчас проект находится в начальной фазе: один участник с правом голоса.</p><a class="button secondary" href="participate.html">Предложить участие</a><a href="governance.html">Как считаются голоса →</a></aside></div>'''
+body+=f'''<section class="section" id="status"><div class="section-intro"><h2>Где мы сейчас</h2><p>{RELEASE_GOAL} {PROGRESS_LINK}</p></div><div class="experiment-rows"><a href="history.html#HX-0195"><strong>Реестр на живой цепочке</strong><span>REG-001 · Sepolia: 30 шагов, 47 транзакций; изменение действует через 14–19 минут</span><span class="badge pass">Выполнено</span></a><a href="history.html#HX-0208"><strong>Пакеты по реестру</strong><span>NET-001-F · на тестовом состоянии реестра: 14 из 14 проверок, 8 ноября 2026; на живом состоянии (NET-001-L) — впереди</span><span class="badge warn">Тестовое состояние: PASS</span></a><a href="architecture.html#names"><strong>Имена из реестра</strong><span>NAME-001 · резолвер IRS отвечает на запросы имён по записям реестра</span><span class="badge">Тестовый реестр</span></a><a href="architecture.html#route-choice"><strong>Выбор маршрута</strong><span>{ROUTE_RESULT}</span><span class="badge">Тестовый реестр</span></a></div></section>'''
+body+='''<section class="section"><div class="section-intro"><h2>Агенты и модели — одно из применений</h2><p>Прежние опыты проверяли, как языковые модели обмениваются задачами через собственный формат пакетов. Это сценарий применения сети, а не определение IPvX; журналы и выводы этих опытов сохранены.</p></div><div class="experiment-rows"><a href="experiments.html#native"><strong>Пять машин, два маршрута</strong><span>Нативный обмен и перестроение пути</span><span class="badge pass">Измерено</span></a><a href="experiments.html#documents"><strong>384 задачи с документами</strong><span>16 процессов на одной машине; без LLM</span><span class="badge pass">Измерено</span></a><a href="experiments.html#llm"><strong>Две модели, общая задача</strong><span>IPvX, прямой IP и IP через посредника</span><span class="badge pass" id="llm-home-status">Измерено</span></a><a href="experiments.html#scale"><strong>До 256 маршрутизаторов</strong><span>Расчёт с ещё не реализованными допущениями</span><span class="badge">Моделирование</span></a></div></section>'''
+body+=f'''<section class="section"><div class="section-intro"><h2>Протокол пишется вместе</h2><p>RFC — рабочие документы проекта. Их номера не означают публикацию в IETF или принятие стандарта.</p></div>{rfc_rows()}</section>'''
 (ROOT/'index.html').write_text(layout('index.html','IPvX: адреса, имена и маршруты вместо IP и DNS',body))
 (ROOT/'bcp.html').write_text(layout('bcp.html','BCP 0.2',bcp_header()+render_bcp(ROOT)+'<section class="section"><h2>Вопросы и идеи по BCP</h2><p>Обсуждение BCP идёт на форуме участников; предложения изменить документ — через RFC и GitHub.</p><a class="button secondary" href="forum.html?c=bcp">Открыть раздел BCP на форуме</a></section>'))
 arch=heading('Как устроен IPvX','Четыре части: реестр, пакетный слой, имена и выбор маршрута. Ниже — что из них уже реализовано и проверено, а затем исторический прототип, на котором измерялась доставка без IP.')
+arch+='''<section class="section" id="process" aria-labelledby="process-title">
+<div class="section-intro">
+<h2 id="process-title">Как идёт пакет</h2>
+<p>В опыте с Chrome браузер обращался по HTTP к адаптеру на том же компьютере. Адаптер проверял имя по тестовому реестру. Для LOPUX предложена интеграция IPvX прямо в браузер.</p>
+</div>
+<div class="process-feature">
+<figure>
+<video controls playsinline preload="none" poster="assets/process/poster.png" src="assets/process/stack.mp4" aria-labelledby="process-stack" aria-describedby="process-stack-note"></video>
+<figcaption>
+<h3 id="process-stack">От имени до квитанции · 06:37</h3>
+<p id="process-stack-note">27 глав о работе IPvX. Пояснения на русском языке в кадре, без звука.</p>
+<p class="pillar-links"><a href="assets/process/stack.mp4" hreflang="ru">Видео (MP4)</a><a href="assets/process/stack-ru.txt" hreflang="ru">Расшифровка (TXT)</a><a href="assets/process/poster.png">Обложка (PNG)</a></p>
+</figcaption>
+</figure>
+<ol class="process-steps">
+<li>По имени получателя отправитель находит запись узла и проверяет её по доверенному снимку реестра.</li>
+<li>В адресе IPX:NFT:SC поле IPX указывает владельца, NFT обозначает узел в этом реестре, SC указывает правило соединения.</li>
+<li>Отправитель проверяет согласие обеих сторон и разрешения на каждом переходе. Из доступных путей он выбирает один.</li>
+<li>Отправитель шифрует данные для получателя и подписывает пакет. Каждый маршрутизатор проверяет подписи и права, затем передаёт пакет следующему соседу в новом кадре Ethernet.</li>
+<li>Получатель расшифровывает данные. Для квитанции он отдельно проверяет обратный путь. Квитанция о приёме и сообщение о завершении работы имеют разный смысл.</li>
+</ol>
+</div>
+<div class="process-media">
+<figure>
+<img src="assets/process/address.png" loading="lazy" decoding="async" alt="Адрес IPX:NFT:SC связывает владельца, узел и правило соединения. Пакет адресован получателю, кадр Ethernet передаётся ближайшему соседу.">
+<figcaption><h3>Адрес и пакет</h3>
+<p class="pillar-links"><a href="assets/process/address.png">Схема в полном размере (PNG)</a><a href="packet-replay.html">Записанные кадры отдельного опыта →</a></p></figcaption>
+</figure>
+<figure>
+<video controls playsinline preload="none" poster="assets/process/route.png" src="assets/process/route.mp4" aria-labelledby="process-route" aria-describedby="process-route-note"></video>
+<figcaption>
+<h3 id="process-route">Смена маршрута · 00:32</h3>
+<p id="process-route-note">Модель показывает переход на запасной путь при отказе маршрутизатора. Скорости сетей в ней не сравниваются.</p>
+<p class="pillar-links"><a href="assets/process/route.mp4">Видео (MP4)</a><a href="assets/process/route.png">Обложка (PNG)</a><a href="assets/process/routes.html" hreflang="ru">Интерактивная модель сети из 42 узлов на русском языке →</a></p>
+</figcaption>
+</figure>
+</div>
+</section>'''
 arch+='''<section class="prose" id="registry"><h2>Реестр: адрес из блокчейна</h2><p>В исходных статьях адрес IPvX записан тремя частями: сторона подключения, сущность (NFT) и правило соединения (смарт-контракт). Его не выдаёт цепочка ICANN → RIR → провайдер: владение и правила записаны в реестре, который может проверить любой.</p><p>В BCP 0.2 это три контракта. NodeRegistry связывает NFT узла с владельцем и ключами. TransitPolicy и ConnectionPolicy задают, через кого можно пройти и с кем можно соединиться; правило действует, только когда согласны обе стороны. Пакет BCP несёт владельца, NFT и правило соединения получателя.</p><p>Опыт REG-001 проверил эти контракты на тестовой цепочке Sepolia: чужой владелец не может изменить узел, а изменение становится действующим для узлов через 14–19 минут — после финализации блока. <a href="history.html#HX-0195">Итоги REG-001 →</a></p></section>'''
 arch+=render_bcp(ROOT,compact=True)
-arch+='''<section class="prose" id="names"><h2>Имена: резолвер IRS</h2><p>Во второй исходной статье имена берутся из реестра, а не из иерархии DNS. Резолвер IRS отвечает на обычные запросы имён, но данные берёт из блокчейна. Имена плоские и не зависят от корневой зоны ICANN; в статье показана рабочая зона <code>iedn.ipvx</code>.</p><p>В исследовании этот трек ещё не начат. Протокол NAME-001 будет написан после опыта NET-001, когда реестр уже будет давать узлам настоящее состояние.</p></section>'''
-arch+='''<section class="prose" id="route-choice"><h2>Выбор маршрута</h2><p>Договоры между NFT задают разрешённые пути, но не выбирают среди них лучший. Выбор можно делать по цене, задержке или условиям договора; в исходной статье эту задачу поручают ИИ. В исследовании выбор маршрута по договорам ещё не проверялся.</p></section>'''
+arch+=f'''<section class="prose" id="names"><h2>Имена: резолвер IRS</h2><p>Во второй исходной статье имена берутся из реестра, а не из иерархии DNS. Резолвер IRS отвечает на обычные запросы имён, но данные берёт из блокчейна. Имена плоские и не зависят от корневой зоны ICANN; в статье показана рабочая зона <code>iedn.ipvx</code>.</p><p>{NAME_RESULT} {PROGRESS_LINK}</p></section>'''
+arch+=f'''<section class="prose" id="route-choice"><h2>Выбор маршрута</h2><p>{ROUTE_RULE}</p><p>{ROUTE_RESULT} {PROGRESS_LINK}</p></section>'''
 arch+=article('Где остаётся IP','''<p>IPvX заменяет IP-адресацию и DNS, а не надстраивается над ними. На переходном этапе пакеты IPvX можно перевозить через существующий IP; тогда IP — только носитель, а не часть адреса.</p><p>Сейчас IP остаётся там, где без него пока не обойтись: этот сайт, управление машинами стенда, установка моделей и чтение реестра с узла Ethereum. В опытах с доставкой кадры между узлами идут без IP. Если соединить площадки IP-туннелем, это будет переходный режим, и он не докажет отказ от IP в нижележащей сети.</p>''')
 arch+=render_research_architecture(ROOT)
 arch+='<section class="section" id="prototype-trace">'+trace()+'</section>'
@@ -43,9 +147,78 @@ arch+=article('Узел без TCP/IP: проверенный опыт','<p>В �
 forum=heading('Форум участников','Вопросы, идеи и разбор работы над IPvX. Читать может любой; писать можно после входа через Relcom ID. Новое сообщение участника публикуется после проверки.')
 forum+='<section class="section forum" data-forum><p class="forum-status" role="status" aria-live="polite"></p><div class="forum-view"><noscript><p>Для форума нужен JavaScript. Читать RFC и историю проекта можно без него: <a href="rfcs.html">RFC</a>, <a href="history.html">история</a>.</p></noscript></div><p class="small">Форум служит для обсуждения. Изменение RFC идёт через <a href="rfc-0007.html">предложение к RFC</a> или PR в GitHub, а не через голосование на форуме.</p></section>'
 (ROOT/'forum.html').write_text(layout('forum.html','Форум',forum))
-(ROOT/'architecture.html').write_text(layout('architecture.html','Устройство сети',arch))
+architecture=layout('architecture.html','Устройство сети',arch)
+(ROOT/'architecture.html').write_text(architecture.replace('</head>','<link rel="stylesheet" href="assets/process.css"></head>'))
 exp=heading('Эксперименты и результаты','Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.')
 exp=exp.removesuffix('</div>')+research_jump()+'</div>'
+exp+=f'''<section class="prose" id="ipvx-1"><div class="gate-head"><h2>На пути к IPvX 1.0</h2><span class="badge warn"><code>NET-001-L · NOT_RUN</code></span></div>
+<p>{LAB_STATUS}</p><p>{ROUTE_RESULT}</p><a class="button" href="history.html#entries">Читать историю →</a></section>'''
+exp+='''<section class="prose" id="refresh-windows" aria-labelledby="rw-title">
+<div class="gate-head"><h2 id="rw-title">Когда Helios готов читать реестр</h2><span class="badge">Только чтение · 20.12.2026</span></div>
+<p>Мы опросили Helios 244 раза и получили 20 ответов «готов». Эти ответы образовали четыре окна. В каждом мы проверили код и связи трёх контрактов Sepolia. Транзакций и передачи пакетов IPvX в этой серии не было.</p>
+<figure>
+<figcaption>Время первого ответа «готов» в каждом окне указано в минутах и секундах от начала опыта. Промежутки измерены от последнего такого ответа до первого в следующем окне.</figcaption>
+<ol class="rw-line" role="list">
+<li class="rw-open"><span><strong>Окно 1</strong> <time datetime="PT45.001S">00:45</time></span></li>
+<li class="rw-gap"><span>360,011 с</span></li>
+<li class="rw-open"><span><strong>Окно 2</strong> <time datetime="PT420.012S">07:00</time></span></li>
+<li class="rw-gap"><span>360,010 с</span></li>
+<li class="rw-open"><span><strong>Окно 3</strong> <time datetime="PT805.023S">13:25</time></span></li>
+<li class="rw-gap"><span>370,015 с</span></li>
+<li class="rw-open"><span><strong>Окно 4</strong> <time datetime="PT1200.039S">20:00</time></span></li>
+</ol>
+<p class="rw-key">Штриховка показывает часть каждого промежутка сверх 300 секунд.</p>
+</figure>
+<div class="rw-rules">
+<div><h3>0.1 · Фиксированный интервал</h3>
+<p>Полное чтение должно проходить хотя бы раз в 300 секунд. Все три промежутка между готовыми ответами превысили этот предел.</p></div>
+<div><h3>0.2 · Предложение</h3>
+<p>Проверять готовность каждые 5 секунд. Читать реестр при каждом переходе в состояние готовности и затем каждые 300 секунд, пока Helios готов. Опрос не продлевает срок действия снимка.</p></div>
+</div>
+<a href="history.html#HX-0330">Запись опыта в журнале <span aria-hidden="true">→</span></a>
+<h3>Проверка в модели</h3>
+<p>Отдельно мы повторили расписание на трёх модельных узлах. С действующими разрешениями прошли семь передач с квитанциями. При двух отзывах разрешений и смене ключа маршрутизатор трижды остановил передачу.</p>
+<a href="history.html#HX-0335">Как проверяли отказы <span aria-hidden="true">→</span></a>
+</section>'''
+exp+='''<section class="prose" id="registry-stages" aria-labelledby="rs-title">
+<div class="gate-head"><h2 id="rs-title">Как отзыв разрешения меняет доставку</h2><span class="badge">Локальная проверка · EVM</span></div>
+<p>Три узла получили номера при регистрации. Мы сверили четыре состояния реестра. На каждом шаге прежние ограничения сохранялись.</p>
+<ol class="rs-path" role="list">
+<li><code>A · 4</code><span>Отправитель</span></li>
+<li><code>R · 5</code><span>Маршрутизатор</span></li>
+<li><code>B · 6</code><span>Получатель</span></li>
+</ol>
+<ol class="rs-steps" role="list">
+<li><code>setup</code><strong>Доставка подтверждена</strong><span>B расшифровал подписанный пакет от A. Обратная квитанция дошла до A через R.</span></li>
+<li><code>N07b</code><strong>Квитанция отклонена</strong><span>После отзыва разрешения на передачу от B к A маршрутизатор R отклонил свежую квитанцию.</span></li>
+<li><code>N07a</code><strong>Переход закрыт</strong><span>Данные от A ещё доходили до B. После отзыва разрешения на участке R → B маршрутизатор остановил следующий пакет.</span></li>
+<li><code>N06</code><strong>Ключи заменены</strong><span>R отклонил приветствие со старым ключом A. С новым ключом R разрешил начать проверку соседа.</span></li>
+</ol>
+<p class="rs-note">Все четыре шага проверены в памяти. Новое приветствие не восстанавливает прежний маршрут.</p>
+<a href="history.html#HX-0336">Как проверяли состояния реестра <span aria-hidden="true">→</span></a>
+<p><a href="history.html#HX-0337">Как проверяли передачу пакетов <span aria-hidden="true">→</span></a></p>
+<p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Четыре образца для разработчиков</a></p>
+</section>'''
+exp+='''<section class="prose" id="inclusion-path" aria-labelledby="ip-title">
+<div class="gate-head"><h2 id="ip-title">Как проверить операцию в более раннем блоке</h2><span class="badge">Модель · без сети</span></div>
+<p>Узел должен получить контрольную точку отдельно от доказательства. В этом примере точку 130 задаёт модель. По хешам предыдущих блоков идём от неё назад к операции в блоке 122.</p>
+<figure>
+<div class="ip-chains">
+<div class="ip-row ip-ok"><strong>Дошли до 122</strong>
+<ol aria-hidden="true"><li><code>130</code></li><li><code>129</code></li><li><code>128</code></li><li><code>127</code></li><li><code>126</code></li><li><code>125</code></li><li><code>124</code></li><li><code>123</code></li><li><code>122</code></li></ol>
+</div>
+<div class="ip-row ip-stop"><strong>Сбой на 126</strong>
+<ol aria-hidden="true"><li><code>130</code></li><li><code>129</code></li><li><code>128</code></li><li><code>127</code></li><li><code>126</code></li><li><code>125</code></li><li><code>124</code></li><li><code>123</code></li><li><code>122</code></li></ol>
+</div>
+</div>
+<figcaption>
+<p>В первой цепочке все восемь ссылок верны. В блоке 122 мы проверили операцию и квитанцию.</p>
+<p>Во второй раз мы изменили только заголовок блока 126. Его хеш перестал совпадать с записью в блоке 127. Проверка остановилась, хотя блоки 130 и 122 остались прежними.</p>
+</figcaption>
+</figure>
+<a href="history.html#HX-0338">Как проверяли связь между блоками <span aria-hidden="true">→</span></a>
+<p><a href="history.html#HX-0339">Что меняется при переходе от 512 к 513 ссылкам <span aria-hidden="true">→</span></a></p>
+</section>'''
 exp+=render_bcp(ROOT,compact=True)
 exp+=article('Живой стенд: lab.ipvx.org','<p>Отдельный живой стенд использует пять ВМ на трёх физических хостах, синтетических агентов без LLM и административный IP. Это другая конфигурация, чем записанный strict-LLM-опыт с тремя гостями без INET/IPv6. Ни тот, ни другой не реализуют блокчейн-реестр BCP; конфигурация подложки между гипервизорами отдельно не подтверждена. На <a href="https://lab.ipvx.org/?lang=ru#mesh">lab.ipvx.org</a> видны текущие маршруты, хронология отказа посредника и подписанные доказательства каждого перехода. Страница только для просмотра: внутренние адреса и расшифрованные результаты скрыты, отключать узлы может только оператор стенда.</p>')
 exp+=article('Завершённый опыт: модели в гостевых ОС без TCP/IP','<p>A, B и R работали внутри трёх гостевых ОС на разных физических хостах. Две локальные модели выполнили четыре совместные задачи через IPvX и через IP-контроль. Внешнее управление сохраняло IP.</p><p><a class="button" href="packet-replay.html#observatory">Исследовать задачи и узлы</a> · <a href="data/strict-agent-manifest.json">Манифест записи</a> · <a href="data/strict-readiness-2026-10-27.json">Предшествующая проверка готовности</a></p>')
@@ -69,8 +242,13 @@ for ref in ('llm','native','documents','scale'):
  start=exp.index(f'<section class="section" id="{ref}">');end=exp.index('</h2>',start)+5
  exp=exp[:end]+discuss('experiments.'+ref,'Обсудить опыт на форуме')+exp[end:]
 exp+=render_research_links(ROOT)
-(ROOT/'experiments.html').write_text(layout('experiments.html','Эксперименты',exp))
-(ROOT/'rfcs.html').write_text(layout('rfcs.html','Проекты RFC',heading('Совместная разработка RFC','Обсуждаем устройство протокола через конкретные предложения, проверяемые критерии и открытые решения.')+rfc_rows()+article('Как меняется документ',f'<p>Черновик → предложение изменения → обсуждение → голосование → проверка реализации → принятая версия. Все опубликованные документы — черновики. Нет ни одного принятого стандарта.</p><a class="button" href="{REPO}/issues/new?template=proposal.yml">Предложить RFC или изменение</a>')+article('RFC проекта и RFC IETF','<p>Локальная нумерация помогает обсуждать тексты и их версии. Она не означает присвоения номера RFC Editor, одобрения IETF или совместимости с промышленными протоколами.</p>')))
+experiments=layout('experiments.html','Эксперименты',exp)
+(ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"><link rel="stylesheet" href="assets/registry-stages.css"><link rel="stylesheet" href="assets/inclusion-path.css"></head>'))
+draft=render_program()+'''<section class="prose" id="early-draft">
+<h2>Ранняя версия архитектурного черновика</h2><p lang="en">IPvX Architecture and Interoperability Experiment</p><p><code>draft-ipvx-architecture-00</code></p>
+<p class="gate-foot"><a class="button" hreflang="en" href="rfc/draft-ipvx-architecture-00.txt">Читать Internet-Draft (TXT)</a>
+<a hreflang="en" href="rfc/draft-ipvx-architecture-00.xml" download>Скачать XML</a></p></section>'''
+(ROOT/'rfcs.html').write_text(layout('rfcs.html','Проекты RFC',heading('Совместная разработка RFC','Обсуждаем устройство протокола через конкретные предложения, проверяемые критерии и открытые решения.')+draft+'<section class="section"><h2>Локальные предложения проекта</h2>'+rfc_rows()+'</section>'+article('Как меняется документ',f'<p>Черновик → предложение изменения → обсуждение → голосование → проверка реализации → принятая версия. Все опубликованные документы — черновики. Нет ни одного принятого стандарта.</p><a class="button" href="{REPO}/issues/new?template=proposal.yml">Предложить RFC или изменение</a>')+article('RFC проекта и RFC IETF','<p>Локальная нумерация помогает обсуждать тексты и их версии. Она не означает присвоения номера RFC Editor, одобрения IETF или совместимости с промышленными протоколами.</p>'),stylesheet='assets/process.css',agent_label='Каталог агентов'))
 pub=heading('Публикации и материалы','Исходные идеи, текущие протоколы и воспроизводимые результаты — с прямыми ссылками на источники.')
 pub+=f'''<a class="publication" href="https://archive.org/details/ipv-x-ecosystem_202405/IPvX_Ecosystem.pdf"><h2>IPvX Ecosystem</h2><p>Исходная концепция экосистемы IPvX. Публикация на Internet Archive.</p><span>Открыть документ ↗</span></a><a class="publication" href="https://archive.org/details/rapid-distributed-ipv-x-resolver/Rapid+distributed+IPvX+resolver"><h2>Rapid distributed IPvX resolver</h2><p>Распределённое разрешение идентификаторов. Исходный исследовательский материал.</p><span>Открыть материал ↗</span></a><a class="publication" href="https://github.com/relcom-technologies/IPvX_resolver"><h2>IPvX resolver</h2><p>Существующая реализация резолвера. Это отдельная работа; она не равна новой нативной сети или готовому глобальному протоколу.</p><span>Репозиторий ↗</span></a><a class="publication" href="{REPO}/tree/main/rfc"><h2>Рабочие документы исследований</h2><p>Проекты RFC, история изменений и обсуждения.</p><span>Исходные тексты ↗</span></a>'''
 (ROOT/'publications.html').write_text(layout('publications.html','Публикации',pub))
@@ -167,7 +345,7 @@ if history_path.exists():
  status_names={'request':'Запрос','proposed':'Предложение','adopted':'Решение','implemented':'Реализовано','measured':'Измерено','failure':'Неудачная попытка','not_established':'Не доказано','in_progress':'В работе','explanatory':'Пояснение','review':'Рецензия','model_output':'Ответ модели','corrected':'Уточнение','superseded':'Пересмотрено'}
  h=heading('История проекта','Сохраняем предложения участников, изменения решений, неудачные попытки и результаты. Новые выводы дополняют предыдущие записи.')
  h+=article('Как читать эту историю','<p>У каждой записи есть автор высказывания или действия и тот, кто её зафиксировал. Начальная история восстановлена по доступной беседе и файлам; неизвестные даты не придуманы. Это журнал атрибуции, а не криптографическая проверка личности или голосование.</p><p><a href="history/events.jsonl">Скачать журнал JSONL</a> · <a href="history/participants.json">Участники и основания атрибуции</a> · <a href="history/history-ru.txt">Читать исходную хронологию</a> · <a href="data/downloads/ipvx-research-history.zip" download>Вся доступная история ZIP</a></p>')
- h+='<section class="prose history-list"><h2>Записи участников</h2><p>Сначала новые записи. Разверните событие, чтобы увидеть основание, источники и ограничения.</p>'
+ h+='<section class="prose history-list" id="entries"><h2>Записи участников</h2><p>Сначала новые записи. Разверните событие, чтобы увидеть основание, источники и ограничения.</p>'
  for event in reversed(events):
   e=lambda key:html.escape(str(event.get(key,'')))
   actor=html.escape(names.get(event['attributed_to'],event['attributed_to']))
@@ -184,7 +362,8 @@ if history_path.exists():
  h+='</section>'
  (ROOT/'history.html').write_text(layout('history.html','История проекта',h))
 
-pub_links='<a class="publication" href="blog.html"><h2>Блог исследований</h2><p>Статьи и заметки IPvX в Relcom Press.</p><span>Последние публикации →</span></a><a class="publication" href="history.html"><h2>История решений и участников</h2><p>Как менялись идеи, какие проверки проведены и что остаётся открытым.</p><span>Читать историю →</span></a>'
+pub_links=f'''<a class="publication" href="rfcs.html#internet-draft"><h2>{DRAFT_TITLE}</h2><p>{DRAFT_STATUS}</p><span>{DRAFT_LINK}</span></a>'''
+pub_links+='<a class="publication" href="blog.html"><h2>Блог исследований</h2><p>Статьи и заметки IPvX в Relcom Press.</p><span>Последние публикации →</span></a><a class="publication" href="history.html"><h2>История решений и участников</h2><p>Как менялись идеи, какие проверки проведены и что остаётся открытым.</p><span>Читать историю →</span></a>'
 (ROOT/'publications.html').write_text(layout('publications.html','Публикации',pub.replace('</div>','</div>'+pub_links,1)))
 
 # Replay remains a separate, explicitly saved measurement view.

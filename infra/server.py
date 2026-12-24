@@ -9,6 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://press.relcom.com; object-src 'none'; base-uri 'none'; form-action 'self' https://github.com https://id.relcom.com; frame-ancestors 'none'"
+REVIEW_PATHS = {'/community/v1/author-review' + tail for tail in ('', '/en', '/ru', '/style')}
 AUTH_PATHS = {'/auth/login', '/auth/callback', '/auth/session', '/auth/logout'}
 COMMUNITY_PATH = re.compile(r'/community/v1/(?:agents/proposals(?:/page/[0-9]{1,4}|/proposal_[a-f0-9]{24}/decision)?|session|moderation|audit|roles|members(?:/member_[a-f0-9]{24}/access)?|rfcs/rfc-000[1-7]/entries|entries/[1-9][0-9]{0,8}(?:/vote|/moderation)?|forum/(?:categories(?:/(?:bcp|blog|rfc|experiments|architecture|questions|meta)/threads)?|threads/[1-9][0-9]{0,8}(?:/posts|/moderation)?|posts/[1-9][0-9]{0,8}/moderation|subjects/[a-z0-9][a-z0-9.-]{0,79}/threads|search|moderation|profile|notifications))')
 
@@ -44,7 +45,7 @@ class PublicFiles(BaseHTTPRequestHandler):
                 return
             self.proxy_a2a('HEAD' if head else 'GET')
             return
-        if path in AUTH_PATHS or COMMUNITY_PATH.fullmatch(path):
+        if path in AUTH_PATHS or path in REVIEW_PATHS or COMMUNITY_PATH.fullmatch(path):
             if path != urlsplit(self.path).path:
                 self.send_error(404)
                 return
@@ -87,7 +88,7 @@ class PublicFiles(BaseHTTPRequestHandler):
                 return
             self.proxy_a2a('POST')
             return
-        if path != '/auth/logout' and not COMMUNITY_PATH.fullmatch(path):
+        if path not in ('/auth/logout', '/community/v1/author-review') and not COMMUNITY_PATH.fullmatch(path):
             self.send_error(404)
             return
         self.proxy_auth('POST')
@@ -131,6 +132,12 @@ class PublicFiles(BaseHTTPRequestHandler):
 
     def proxy_auth(self, method):
         """Only the fixed, loopback authentication process receives these requests."""
+        if urlsplit(self.path).path in REVIEW_PATHS:
+            if (self.path not in REVIEW_PATHS or len(self.headers.get_all('Host', [])) != 1
+                    or any(len(self.headers.get_all(name, [])) > 1 for name in
+                           ('Cookie', 'Origin', 'Sec-Fetch-Site', 'Content-Type'))):
+                self.send_error(400)
+                return
         if not self.server.auth_port:
             self.send_error(503, 'Sign-in is available on the public production portal')
             return
@@ -162,7 +169,7 @@ class PublicFiles(BaseHTTPRequestHandler):
             self.send_response(response.status)
             for name, value in response.getheaders():
                 if name.lower() in ('content-type', 'set-cookie', 'location', 'cache-control', 'pragma',
-                                    'vary', 'retry-after', 'allow'):
+                                    'vary', 'retry-after', 'allow', 'x-robots-tag'):
                     self.send_header(name, value)
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()
