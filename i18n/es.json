@@ -5346,5 +5346,13 @@
   "73d23162cc595b7f": "La decisión se basa en una sola serie de cuatro ventanas. No autoriza una ejecución en vivo ni transacciones.",
   "13a9acbec3108cd6": "Registrado por: Claude Code — asistente del propietario (ipvx-agent-lab, banco público). Reconstruido a partir de fuentes disponibles.",
   "f05bd3c9d40a173d": "353 eventos hasta HX-0353 con autores, motivos, comprobaciones y límites.",
-  "ff498dbc326c660c": "614,8 KiB · 12 archivos"
+  "ff498dbc326c660c": "614,8 KiB · 12 archivos",
+  "6a6a97847cbe72e7": "HX-0354 · El resultado de N08 se conserva en disco",
+  "35e7e5beb2b1bc2d": "La primera respuesta tras bloquear las fuentes, el paso a un estado caducado y el resultado de la limpieza de NET-001-L se guardan ahora en un archivo aparte de un solo uso. Antes solo existían en la memoria del proceso.",
+  "9f546c28771c80d3": "Si el proceso se detuviera, se perdería el resultado principal de N08, y el experimento no se puede repetir. Cada fila se escribe antes de evaluarla, por lo que también se conserva una primera respuesta incorrecta. El archivo contiene el hash del diario cerrado de 53 filas, cuyo formato no ha cambiado. El revisor vuelve a calcular el resultado a partir del archivo y de cuatro informes.",
+  "27fac6133c745eeb": "experiments/bcp02-net-001-l/outage_evidence.py",
+  "4babcb31aa2f8b35": "experiments/bcp02-net-001-l/test_outage_evidence.py",
+  "f5c390554fe95b42": "Probado solo fuera del banco de pruebas. Los contadores, las reglas del cortafuegos y la disponibilidad de las fuentes se fijaron a mano en las pruebas. Todavía no se ha escrito el programa que ejecuta todo el experimento y llama a este módulo. No hubo ejecuciones en vivo ni transacciones.",
+  "66d74a6c1761e7eb": "354 eventos hasta HX-0354 con autores, motivos, comprobaciones y límites.",
+  "e0febd867476075d": "616,0 KiB · 12 archivos"
 }

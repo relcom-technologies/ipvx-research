@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "f05bd3c9d40a173d",
-      "source": "353 события по HX-0353; авторы, основания, проверки и ограничения.",
+      "id": "66d74a6c1761e7eb",
+      "source": "354 события по HX-0354; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ff498dbc326c660c",
-      "source": "614.8 КиБ · 12 файлов",
+      "id": "e0febd867476075d",
+      "source": "616.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,6 +5472,76 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "6a6a97847cbe72e7",
+      "source": "HX-0354 · Исход N08 сохраняется на диск",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "d39d06df51885046",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-24",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "35e7e5beb2b1bc2d",
+      "source": "Первый ответ после блокировки источников, переход к устаревшему состоянию и итог очистки NET-001-L теперь попадают в отдельный одноразовый файл. Раньше они хранились только в памяти процесса.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "9f546c28771c80d3",
+      "source": "При остановке процесса главный результат N08 пропал бы, а повторить опыт нельзя. Строка записывается до оценки, поэтому неверный первый ответ тоже остаётся. Файл содержит хеш закрытого журнала из 53 строк, формат журнала не изменился. Проверяющий заново вычисляет исход по файлу и четырём отчётам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "27fac6133c745eeb",
+      "source": "experiments/bcp02-net-001-l/outage_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4babcb31aa2f8b35",
+      "source": "experiments/bcp02-net-001-l/test_outage_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f5c390554fe95b42",
+      "source": "Проверено только вне стенда. Счётчики, правила файрвола и доступность источников в тестах заданы вручную. Общий исполнитель прогона, который вызывает этот модуль, ещё не написан. Живых запусков и транзакций не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "f783d2b1013528b6",
       "source": "HX-0353 · Владелец принял правило обновления 0.2",
       "context": "history.html:text:section/details/summary"
@@ -5492,19 +5562,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "e36d92130ad2b345",
       "source": "20 декабря четыре окна подряд прошли проверку. Возраст точки при чтении составил 800–813 с, интервал между точками 372–396 с. Предел 1800 с выдерживает пропуск одного окна, но не двух.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "38bcd3264a5d0f92",
@@ -5517,19 +5577,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "a76cc6b0297fdbe0",
       "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "73d23162cc595b7f",
@@ -5545,16 +5595,6 @@
       "id": "aaec31e73513a38c",
       "source": "HX-0352 · Сбор доказательств между окнами Helios",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
-      "id": "d39d06df51885046",
-      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-24",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2447c1704631ef55",
@@ -5577,11 +5617,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "a31d91adb1b750f7",
       "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
       "context": "history.html:text:ul/li/a"
@@ -5590,11 +5625,6 @@
       "id": "99b3e629f630327d",
       "source": "Время задано моделью по записям 20 декабря. Чтение блоков выше финализированной точки через Helios и длительность проверки журнала на ВМ не измерены. Живых запусков и транзакций не было.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "262fca7da23d6d19",

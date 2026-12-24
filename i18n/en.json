@@ -5346,5 +5346,13 @@
   "73d23162cc595b7f": "The decision rests on one series of four windows. It does not authorize a live run or transactions.",
   "13a9acbec3108cd6": "Recorded by: Claude Code — the owner's assistant (ipvx-agent-lab, public stand). Reconstructed from available sources.",
   "f05bd3c9d40a173d": "353 events through HX-0353 with authors, rationale, checks and limits.",
-  "ff498dbc326c660c": "614.8 KiB · 12 files"
+  "ff498dbc326c660c": "614.8 KiB · 12 files",
+  "6a6a97847cbe72e7": "HX-0354 · The N08 outcome is kept on disk",
+  "35e7e5beb2b1bc2d": "The first answer after the sources are blocked, the change to stale state and the result of the NET-001-L cleanup now go to a separate one-use file. Before, they existed only in process memory.",
+  "9f546c28771c80d3": "If the process stopped, the main result of N08 would be lost, and the experiment cannot be repeated. A row is written before it is judged, so a wrong first answer is kept too. The file holds the hash of the closed 53-row journal, whose format has not changed. A reviewer recomputes the outcome from the file and four reports.",
+  "27fac6133c745eeb": "experiments/bcp02-net-001-l/outage_evidence.py",
+  "4babcb31aa2f8b35": "experiments/bcp02-net-001-l/test_outage_evidence.py",
+  "f5c390554fe95b42": "Tested only outside the stand. The counters, firewall rules and source availability were set by hand in the tests. The program that runs the whole experiment and calls this module has not been written yet. There were no live runs or transactions.",
+  "66d74a6c1761e7eb": "354 events through HX-0354 with authors, rationale, checks and limits.",
+  "e0febd867476075d": "616.0 KiB · 12 files"
 }

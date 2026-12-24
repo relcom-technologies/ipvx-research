@@ -123,7 +123,9 @@ Times and finality were simulated. Live revocation delays are still unknown.
 
 The [local N08 rehearsal](../experiments/bcp02-net-001-l/n08/README.md)
 tested Linux filtering and recovery with a synthetic registry. A cached
-reply despite the block is an inconclusive outcome.
+reply despite the block is an inconclusive outcome. The first answer and the
+cleanup check now reach a [separate one-use file](../experiments/bcp02-net-001-l/outage_evidence.py)
+before they are judged. This was tested offline only.
 
 In the [local state delivery check](../experiments/bcp02-net-001-l/README.md#односторонняя-передача-состояния),
 three separate node processes committed the next registry checkpoint in the

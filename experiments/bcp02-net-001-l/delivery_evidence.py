@@ -53,6 +53,14 @@ def check_frame(stage, selection, previous, packet):
                            traffic=f["traffic"], size=len(f["ciphertext"]), max_hops=f["max_hops"])
 
 
+def receivers(ports, publisher):
+    """Three nodes, three distinct pipes, one publisher."""
+    stats = [os.fstat(p.fd) for p in ports.values()]
+    need(set(ports) == {"A", "R", "B"}
+         and len({(s.st_dev, s.st_ino) for s in stats}) == 3
+         and all(p.follows(publisher) for p in ports.values()), "three receivers")
+
+
 class DeliveryEvidence:
     """A successful read closes setup only. Each change needs a timed rejection."""
 
@@ -176,10 +184,7 @@ class DeliveryEvidence:
         need(reserve["event"] == "reserve" and reserve["stage"] == stage
              and reserve["call"] == 21 + len(self.reports) and included["event"] == "included"
              and tx == included["transaction"], "pending transaction")
-        stats = [os.fstat(p.fd) for p in ports.values()]
-        need(set(ports) == {"A", "R", "B"}
-             and len({(s.st_dev, s.st_ino) for s in stats}) == 3
-             and all(p.follows(self.publisher) for p in ports.values()), "three receivers")
+        receivers(ports, self.publisher)
         sequence = self.publisher.publication_number
         # A fresh signature and sequence can still describe a point R already read.
         need(all(p.publication_number < sequence and not p.has_seen(point)
