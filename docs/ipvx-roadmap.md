@@ -26,7 +26,7 @@ independent operators. Keep these evidence sets separate.
 On 2026-12-18 a [read-only preflight](../experiments/bcp02-net-001-l/preflight/result.json)
 verified the three run 6 contract runtimes and immutable links in three
 windows. The fourth required read stopped with `STATE_UNAVAILABLE`. The
-refresh rule remains open. On 2026-12-19 the [first diagnostic](../experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json)
+refresh rule remained open. On 2026-12-19 the [first diagnostic](../experiments/bcp02-net-001-l/preflight/diagnostic-start-20261219.json)
 stopped at a non-executable mount. In the [next authorized series](../experiments/bcp02-net-001-l/preflight/diagnostic-checkpoint-20261219.json)
 Helios 0.12.0 passed the hash and version gate, then the combined
 checkpoint check failed before sync. No contract reads took place.
@@ -68,6 +68,8 @@ was not met on this schedule. No registry selection for A/R/B, packet delivery,
 wallet or transaction was involved. Earlier failures remain unexplained.
 The [offline journal check](../experiments/bcp02-net-001-l/audit_diagnostic.py)
 verifies timing and event consistency. No raw proofs were retained.
+On 2026-12-24 the owner accepted the 0.2 refresh rule on this evidence. It
+tolerates one missed window, not two, and does not authorize a run.
 
 An [offline replay of all 244 probes](../experiments/bcp02-net-001-l/refresh_replay.json)
 distinguishes the unconditional 300 s interval in 0.1 from the 0.2 proposal.

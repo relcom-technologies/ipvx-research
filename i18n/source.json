@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "61a854607adf4cab",
-      "source": "352 события по HX-0352; авторы, основания, проверки и ограничения.",
+      "id": "f05bd3c9d40a173d",
+      "source": "353 события по HX-0353; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "6a499ef7f3998f60",
-      "source": "613.9 КиБ · 12 файлов",
+      "id": "ff498dbc326c660c",
+      "source": "614.8 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,6 +5472,76 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "f783d2b1013528b6",
+      "source": "HX-0353 · Владелец принял правило обновления 0.2",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "199d6db958cdb817",
+      "source": "Решение",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "4d6467d4f178c373",
+      "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-24",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ece3678a7713efe4",
+      "source": "Владелец принял правило 0.2 для NET-001-L. Готовность Helios проверяется каждые 5 с, состояние читается сразу при открытии окна.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "e36d92130ad2b345",
+      "source": "20 декабря четыре окна подряд прошли проверку. Возраст точки при чтении составил 800–813 с, интервал между точками 372–396 с. Предел 1800 с выдерживает пропуск одного окна, но не двух.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "38bcd3264a5d0f92",
+      "source": "Conversation: IPvX owner decision on the NET-001-L refresh rule, 2026-12-24 UTC",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "cb62ac653b3d7f34",
+      "source": "experiments/bcp02-net-001-l/protocol.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a76cc6b0297fdbe0",
+      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "73d23162cc595b7f",
+      "source": "Решение основано на одной серии из четырёх окон. Оно не разрешает живой запуск и транзакции.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "13a9acbec3108cd6",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Восстановлено по доступным источникам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "aaec31e73513a38c",
       "source": "HX-0352 · Сбор доказательств между окнами Helios",
       "context": "history.html:text:section/details/summary"
@@ -5492,19 +5562,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "013ed35b585ef703",
       "source": "Издатель принимает точку выше блока операции только с доказательством из того же окна. Иначе прогон остановился бы после 21 отправленной операции. В модели прежний код три окна подряд начинал с нуля и не закончил сбор. С сохранением блоков его завершает второе окно. Цепочка от точки по-прежнему проверяется целиком.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "2a7460cd2f3327bd",
@@ -5522,24 +5582,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "a76cc6b0297fdbe0",
-      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "a31d91adb1b750f7",
       "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "99b3e629f630327d",
@@ -6340,11 +6385,6 @@
       "id": "8f5f10911ad20502",
       "source": "HX-0329 · Разрешение на чтение и выпуск материалов IPvX",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "199d6db958cdb817",
-      "source": "Решение",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "e70a6cf2e1d47e07",
@@ -13825,11 +13865,6 @@
       "id": "2f4a7cd027d98b50",
       "source": "Предлагаю разделить готовность Helios и возраст данных, а обратную квитанцию проверить до отзыва транзита. Иначе нельзя установить сеанс B с R. При первой репетиции копия байткода не сохранила состояние конструктора. Теперь вызовы проверяются на отдельно созданных локальных контрактах.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "cb62ac653b3d7f34",
-      "source": "experiments/bcp02-net-001-l/protocol.json",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "a304b8ef3796070d",
