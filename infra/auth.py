@@ -345,6 +345,14 @@ class AuthService:
 
     def handle(self, method, path, headers, body=b''):
         target = urlsplit(path)
+        if target.path == '/community/v1/author-review' or target.path.startswith('/community/v1/author-review/'):
+            from author_review import handle
+            try:
+                return AuthResponse(*handle(self, method, path, headers, body))
+            except AuthFailure:
+                return _response(401, {'error': 'sign_in_required'})
+            except ProviderUnavailable:
+                return _response(503, {'error': 'sign_in_temporarily_unavailable'})
         if target.path.startswith('/community/'):
             return self.handle_community(method, path, headers, body)
         if target.path not in ('/auth/login', '/auth/callback', '/auth/session', '/auth/logout'):

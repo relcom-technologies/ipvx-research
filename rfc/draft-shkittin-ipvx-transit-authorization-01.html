@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Transit Authorization</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-transit-authorization-01"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-transit-authorization-01-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-transit-authorization-01-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-transit-authorization-01.pdf">Download PDF</a><a href="draft-shkittin-ipvx-transit-authorization-00.html">Archive · 00</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 01</div><h1>IPvX Transit Authorization</h1><code>draft-shkittin-ipvx-transit-authorization-01</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transit-authorization-01">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transit-authorization-01</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>This document defines a testable decision for an IPvX packet crossing an operator boundary. Endpoints consent to a directional connection. Adjacent owners consent to each directed edge. A connection names specific edge versions so that later changes cannot expand its scope silently.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. Two decisions on one path</a></li><li><a href="#sec-2">2. Rules and explicit consent</a></li><li><a href="#sec-3">3. Forwarding and withdrawal</a></li><li><a href="#sec-4">4. A reproducible authorization matrix</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy Considerations</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. Two decisions on one path</h2>
+<p>A and B agree that A may send DATA to B. R operates a transit node. The path A, R, B also requires effective A to R and R to B rules. Registering R as a router gives it a role. The owners still decide which traffic may cross each edge <a href="#ARCH">[ARCH]</a>.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="178" viewBox="0 0 540 178">
+              <title>One connection and its two constituent edges</title>
+              <rect x="9.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="43.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">A</text>
+              <line x1="43.0" y1="29" x2="43.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="236.0" y="4" width="68" height="25" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">R</text>
+              <line x1="270.0" y1="29" x2="270.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="463.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="497.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">B</text>
+              <line x1="497.0" y1="29" x2="497.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <line x1="43.0" y1="56" x2="492.0" y2="56.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,56.00 490.00,52.60 490.00,59.40" fill="black"/>
+              <rect x="157.0" y="36" width="226" height="18" fill="white"/>
+              <text x="270.0" y="50" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Connection AB</text>
+              <line x1="43.0" y1="88" x2="265.0" y2="88.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="270.00,88.00 263.00,84.60 263.00,91.40" fill="black"/>
+              <text x="156.5" y="82" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Edge AR</text>
+              <line x1="270.0" y1="120" x2="492.0" y2="120.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,120.00 490.00,116.60 490.00,123.40" fill="black"/>
+              <text x="383.5" y="114" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Edge RB</text>
+              <line x1="497.0" y1="152" x2="48.0" y2="152.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,152.00 50.00,155.40 50.00,148.60" fill="black"/>
+              <rect x="157.0" y="132" width="226" height="18" fill="white"/>
+              <text x="270.0" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Separate return grant BA</text>
+            </svg></div><figcaption>Figure 1. One connection and its two constituent edges</figcaption></figure>
+<p>The example evaluates a packet using a verified registry snapshot. It assumes identity checks already succeeded. It neither purchases transit nor specifies tariffs, payments or a global exchange of offers.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Rules and explicit consent</h2>
+<p>Each agreement stores an ordered pair of distinct node tokens, a nonzero 64-bit version, the two 64-bit key epochs and a consent mask. Bit values 1 and 2 represent the two parties. The mask MUST equal 3 for use. A party is represented by its current owner account. A transfer approval alone conveys no policy authority <a href="#BILATERAL">[BILATERAL]</a>.</p>
+<table id="tab-1"><caption>Table 1. Additional conditions on a grant</caption><thead><tr><th scope="col">Object</th><th scope="col">Required fields and bounds</th></tr></thead><tbody><tr><td data-label="Object">Both types</td><td data-label="Required fields and bounds">Traffic mask 1 to 7, ciphertext limit 16 to 1500 octets</td></tr><tr><td data-label="Object">Edge <a href="#EDGE">[EDGE]</a></td><td data-label="Required fields and bounds">Unsigned 32-bit cost and direction</td></tr><tr><td data-label="Object">Connection <a href="#CONN">[CONN]</a></td><td data-label="Required fields and bounds">Hop limit 1 to 7, 1 to 64 pinned edges</td></tr><tr><td data-label="Object">Traffic bits</td><td data-label="Required fields and bounds">DATA 1, RECEIPT 2, ERROR 4</td></tr></tbody></table>
+<p>A proposal by either owner binds the current epochs, increments the version and clears both consents. Each owner consents to the exact version for its own token. Either current owner can withdraw, incrementing the version and clearing both bits. Refuse stale versions and arithmetic overflow. Consent checks require active, current epochs <a href="#BILATERAL">[BILATERAL]</a>.</p>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>A proposal never supplies implicit consent</title>
+              <rect x="4.0" y="13" width="115.75" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="61.88" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Proposed v1</text>
+              <text x="61.88" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Mask 0</text>
+              <line x1="119.75" y1="44" x2="136.75" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="141.75,44.00 134.75,40.60 134.75,47.40" fill="black"/>
+              <rect x="142.75" y="13" width="115.75" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="200.62" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">A consents</text>
+              <text x="200.62" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Mask 1</text>
+              <line x1="258.5" y1="44" x2="275.5" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="280.50,44.00 273.50,40.60 273.50,47.40" fill="black"/>
+              <rect x="281.5" y="13" width="115.75" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="339.38" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">B consents</text>
+              <text x="339.38" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Mask 3</text>
+              <line x1="397.25" y1="44" x2="414.25" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="419.25,44.00 412.25,40.60 412.25,47.40" fill="black"/>
+              <rect x="420.25" y="13" width="115.75" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="478.12" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">Withdraw v2</text>
+              <text x="478.12" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Mask 0</text>
+            </svg></div><figcaption>Figure 2. A proposal never supplies implicit consent</figcaption></figure>
+<p>For this deployment derive rule IDs with ruleIdFor in <a href="#EDGE">[EDGE]</a> and <a href="#CONN">[CONN]</a>. The domain, chain, contract, ordered tokens and salt are bound together. Supply nonzero edge IDs in strictly increasing order when proposing a connection. Pin each active edge&#x27;s current version.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. Forwarding and withdrawal</h2>
+<p>At both the packet checkpoint C and the newest usable checkpoint L verify active endpoints, current owner accounts and epochs, endpoint roles at the ends and the router role at every intermediate node <a href="#IDENTITY">[IDENTITY]</a>. Never combine records from different execution blocks in one snapshot. The read interface <a href="#VIEWS">[VIEWS]</a> describes values. Mode 1 can read its authenticated validating node at the pinned block. Mode 2 requires local verification of account and storage paths <a href="#BOOT">[BOOT]</a>. An unproved eth_call or allowsEdge answer grants nothing.</p>
+<p>Check the connection direction, version, status and hop limit. For every path edge require the exact ordered pair, active status, current version and a true allowsEdge result. Apply the class mask and ciphertext limit at the connection and every edge. Count the authentication tag in the ciphertext, excluding enc. Failure of any requirement MUST prevent transmission.</p>
+<p>For mode 2 use the compiled ConnectionPolicy layout <a href="#LAYOUT">[LAYOUT]</a> with the authenticated code and immutable links of <a href="#CONN">[CONN]</a>. Let K be Keccak-256 and m(k,b) the integer K(BE32(k) followed by BE32(b)). Use unsigned 32-octet big-endian words, slot arithmetic modulo 2 raised to 256 and the storage proof key K(BE32(slot)). Count packed offsets from the low end.</p>
+<p>For connection ID q, prove three words starting at m(q,0). They contain source token, destination token and the packed agreement. Its version, source epoch and destination epoch each occupy eight octets at offsets 0, 8 and 16. The consent byte is at 24. At u = m(q,1), trafficMask, maxHops and maxCiphertext have offsets 0, 4 and 5 and widths 4, 1 and 2. Require unused high bits zero. Apply the bounds above. Reject a zero version, an inactive party or a mismatch with the packet.</p>
+<p>For each traversed edge ID e prove the low 64-bit pin at m(e,m(q,2)), with zero high bits. Require a nonzero pin equal to the packet version and the proven active edge version in this snapshot. This is the membership lookup used by allowsEdge. To enumerate the grant separately, prove the length at u+1, in 1 through 64 for an active grant. Its consecutive IDs start at integer K(BE32(u+1)). Require a strictly increasing list of nonzero IDs. Do not infer the current version from the list.</p>
+<p>Class c = 0, 1 or 2 requires trafficMask AND (1 shifted left by c) to be nonzero <a href="#PACKET">[PACKET]</a>. This yields mask values 1, 2 and 4. Check the actual ciphertext length including the tag, excluding the encapsulation. A scheduled refresh holds the affected decision until the complete snapshot has been checked and atomically installed.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>An active replacement does not update an old pin</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Connection AB</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Pins AR v1</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Current AR</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Active v3</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">allowsEdge</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">False</text>
+            </svg></div><figcaption>Figure 3. An active replacement does not update an old pin</figcaption></figure>
+<p>If AR is replaced, even an active new version cannot satisfy the old pin. Resubmit the connection with the desired current versions and obtain fresh consent from both parties. No automatic change to an unrelated connection is implied.</p>
+<p>Under <a href="#BCP">[BCP]</a>, missing or stale evidence blocks use. Distinguish it from a verified policy denial. After learning of a verified withdrawal, stop using the affected permission immediately, including for queued packets. The network cannot recall bytes already delivered.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. A reproducible authorization matrix</h2>
+<p>Use active nodes A, R and B at epoch 1. Grant DATA on AR, RB and the connection AB with hop limit 2. Set the three ciphertext limits to 200, 150 and 180 octets respectively. Pin both edges at version 1. Start each row from this baseline with a valid packet and valid sessions. Keep an independent control flow active.</p>
+<table id="tab-2"><caption>Table 2. Expected decisions with other inputs held fixed</caption><thead><tr><th scope="col">Input</th><th scope="col">Outcome</th></tr></thead><tbody><tr><td data-label="Input">134 plaintext octets</td><td data-label="Outcome">150 ciphertext octets fit</td></tr><tr><td data-label="Input">135 plaintext octets</td><td data-label="Outcome">RB refuses 151 octets</td></tr><tr><td data-label="Input">Only A consents to AB</td><td data-label="Outcome">Connection inactive</td></tr><tr><td data-label="Input">New active AR version</td><td data-label="Outcome">Old pin fails</td></tr><tr><td data-label="Input">R changes epoch</td><td data-label="Outcome">Both old edge grants fail</td></tr><tr><td data-label="Input">No reverse connection</td><td data-label="Outcome">Forward DATA can pass, no return packet</td></tr><tr><td data-label="Input">L withdraws AB, C still allows</td><td data-label="Outcome">No new use of AB</td></tr></tbody></table>
+<p>Compare each decision and its first failing condition at source, relay and destination. Test each verifier separately when an earlier node prevented delivery. For a live withdrawal record submission, independent observation of finality and local enforcement separately as specified in <a href="#ARCH">[ARCH]</a>.</p>
+<p>Keep reverse neighbor permissions in place while removing the end-to-end permission from B to A. This isolates the return-path decision from neighbor admission. Observe B directly. A timeout at A cannot distinguish a refusal to forward from a missing return path.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>A signature on an old packet cannot make an obsolete grant current. A forwarding implementation MUST pin contract identity and code and check for a changed snapshot at release. Local operator policy may further restrict traffic but MUST NOT widen a registry grant.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy Considerations</h2>
+<p>Rule identifiers and public consents can reveal business relationships. Avoid customer names and commercial terms in shared evidence. Preserve enough version information to reproduce the decision.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p>The cited contracts define a particular experimental binding. The matrix in Section 4 is a proposed test. Independent operation across commercial networks remains to be demonstrated.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="BCP"><strong>[BCP]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/README.md">IPvX BCP 0.2, Binary Protocol Profile</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="BILATERAL"><strong>[BILATERAL]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol">BilateralPolicy Contract</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="CONN"><strong>[CONN]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/ConnectionPolicy.sol">ConnectionPolicy Contract</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="EDGE"><strong>[EDGE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/TransitPolicy.sol">TransitPolicy Contract</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="VIEWS"><strong>[VIEWS]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/contract-views.json">BCP 0.2, Contract Read Interfaces</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="LAYOUT"><strong>[LAYOUT]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json">ConnectionPolicy Storage Layout and Compilation Evidence</a>. IPvX Project, 2026.</li>
+<li id="IDENTITY"><strong>[IDENTITY]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-identity-registry-02">IPvX Identity and Registry</a> · <a href="draft-shkittin-ipvx-identity-registry-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-identity-registry-02, December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-02">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-02, December 2026, Work in Progress.</li>
+<li id="BOOT"><strong>[BOOT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02">IPvX Network Bootstrap and Trust Establishment</a> · <a href="draft-shkittin-ipvx-bootstrap-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-bootstrap-02, December 2026, Work in Progress.</li>
+<li id="PACKET"><strong>[PACKET]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-packet-format-01">IPvX Packet Format</a> · <a href="draft-shkittin-ipvx-packet-format-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-packet-format-01, December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-routing-01.html">IPvX Routing Protocol</a> <a href="draft-shkittin-ipvx-name-resolution-01.html">IPvX Name Resolution System</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>

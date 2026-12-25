@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX over Ethernet</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-ethernet-01"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-ethernet-01-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-ethernet-01-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-ethernet-01.pdf">Download PDF</a><a href="draft-shkittin-ipvx-ethernet-00.html">Archive · 00</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 01</div><h1>IPvX over Ethernet</h1><code>draft-shkittin-ipvx-ethernet-01</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-ethernet-01">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-ethernet-01</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>This document describes a controlled Ethernet binding for IPvX. A single isolated link carries bootstrap evidence and subsequent IPvX messages. Their first four payload octets select distinct decoders. The capture procedure separates native operation from a tunnel or an upstream dependency.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. One link, two phases</a></li><li><a href="#sec-2">2. Frame envelope and dispatch</a></li><li><a href="#sec-3">3. From discovery to the first session</a></li><li><a href="#sec-4">4. Capture procedure and byte counts</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy Considerations</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. One link, two phases</h2>
+<p>Connect endpoint A and router R by a dedicated, untagged link. Configure the interface, two individual MAC addresses, permitted experiment and profile at both ends. For these trials use the local experimental EtherType 0x88B5 <a href="#RFC9542">[RFC9542]</a>. Coordinate its use on the link. It is not a permanent assignment to IPvX.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>Dispatch on a configured port</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Ethernet</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">0x88B5</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Magic</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">IXBS or BCP0</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">Decoder</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Exact version and size</text>
+            </svg></div><figcaption>Figure 1. Dispatch on a configured port</figcaption></figure>
+<p>A can obtain evidence over the link using <a href="#BOOT">[BOOT]</a>. Only after local verification and admission can the link carry authorized application traffic. Record separately whether R obtained its evidence over IP. A native last hop alone does not demonstrate a native end-to-end system <a href="#ARCH">[ARCH]</a>.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Frame envelope and dispatch</h2>
+<p>Offsets are from the destination MAC. The experiment counts bytes after stripping the preamble and frame check sequence. A receiver MUST know whether its capture interface supplies the check sequence. Do not infer this by trimming arbitrary trailing bytes.</p>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="88" viewBox="0 0 540 88">
+              <title>Untagged frame before the check sequence</title>
+              <rect x="4.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="69.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Destination</text>
+              <rect x="137.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="202.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Source</text>
+              <rect x="270.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="335.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">EtherType</text>
+              <rect x="403.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="468.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Payload</text>
+              <rect x="4.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="69.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">6</text>
+              <rect x="137.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="202.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">6</text>
+              <rect x="270.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="335.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">2</text>
+              <rect x="403.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="468.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">96 to 1500</text>
+            </svg></div><figcaption>Figure 2. Untagged frame before the check sequence</figcaption></figure>
+<table id="tab-1"><caption>Table 1. Dispatch and length rules</caption><thead><tr><th scope="col">Offset</th><th scope="col">Check</th></tr></thead><tbody><tr><td data-label="Offset">0, 6</td><td data-label="Check">Destination and source, six octets each</td></tr><tr><td data-label="Offset">12</td><td data-label="Check">Two octets 88 b5 in hexadecimal</td></tr><tr><td data-label="Offset">14</td><td data-label="Check">ASCII IXBS or BCP0</td></tr><tr><td data-label="Offset">18</td><td data-label="Check">IXBS version 2 or BCP major 0</td></tr><tr><td data-label="Offset">20 for IXBS</td><td data-label="Check">Two-octet length after its 96-octet header</td></tr><tr><td data-label="Offset">22 for BCP0</td><td data-label="Check">Two-octet length including the 44-octet header</td></tr></tbody></table>
+<p>Require exact capture length 14 + 96 + payload_len for IXBS and 14 + frame_len for BCP0. Apply the specific minimum and maximum of the selected message <a href="#WIRE">[WIRE]</a>. The 1500-octet MTU excludes the Ethernet header. Reject unknown magic, mixed formats, truncated or additional bytes. No VLAN, fragmentation or fallback encapsulation is part of this test.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. From discovery to the first session</h2>
+<p>DISCOVER uses the broadcast destination and a fresh run nonce. An OFFER identifies a candidate set of bytes. Pin one source MAC, scope, nonce, bundle ID and length for that run. Use unicast for OFFER, FETCH and STATE. Follow the eligibility and resource rules in <a href="#BOOT">[BOOT]</a>.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="274" viewBox="0 0 540 274">
+              <title>Same two ports before and after verification</title>
+              <rect x="9.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="43.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">A</text>
+              <line x1="43.0" y1="29" x2="43.0" y2="269" stroke="black" stroke-width="1.35"/>
+              <rect x="463.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="497.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">R</text>
+              <line x1="497.0" y1="29" x2="497.0" y2="269" stroke="black" stroke-width="1.35"/>
+              <line x1="43.0" y1="56" x2="492.0" y2="56.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,56.00 490.00,52.60 490.00,59.40" fill="black"/>
+              <text x="270.0" y="50" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">IXBS DISCOVER</text>
+              <line x1="497.0" y1="88" x2="48.0" y2="88.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,88.00 50.00,91.40 50.00,84.60" fill="black"/>
+              <text x="270.0" y="82" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">IXBS OFFER</text>
+              <line x1="43.0" y1="120" x2="492.0" y2="120.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,120.00 490.00,116.60 490.00,123.40" fill="black"/>
+              <text x="270.0" y="114" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">IXBS FETCH i</text>
+              <line x1="497.0" y1="152" x2="48.0" y2="152.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,152.00 50.00,155.40 50.00,148.60" fill="black"/>
+              <text x="270.0" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">IXBS STATE i</text>
+              <line x1="43.0" y1="184" x2="492.0" y2="184.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,184.00 490.00,180.60 490.00,187.40" fill="black"/>
+              <text x="270.0" y="178" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">BCP0 HELLO</text>
+              <line x1="497.0" y1="216" x2="48.0" y2="216.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,216.00 50.00,219.40 50.00,212.60" fill="black"/>
+              <text x="270.0" y="210" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">BCP0 CHALLENGE</text>
+              <line x1="43.0" y1="248" x2="492.0" y2="248.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,248.00 490.00,244.60 490.00,251.40" fill="black"/>
+              <text x="270.0" y="242" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">BCP0 CONFIRM</text>
+            </svg></div><figcaption>Figure 3. Same two ports before and after verification</figcaption></figure>
+<p>For a bundle of length L from 1 through 4194304, request one chunk at a time. FETCH includes 1024 zero octets. STATE returns min(1024, L - 1024i) octets. Check i before subtraction. An offer or a matching digest alone MUST NOT enable HELLO. Verify all evidence and policy first.</p>
+<p>In the next phase broadcast HELLO locally. Match its claimed MAC to the observed source. Unicast CHALLENGE and CONFIRM bind both MAC addresses. Subsequent ROUTE and routed frames use the admitted neighbor binding. Each hop replaces the outer addresses. Link-layer broadcast MUST NOT be forwarded as a routing mechanism.</p>
+<p>Use a single mode 2 profile and execution binding for the continuous example <a href="#NEIGHBOR">[NEIGHBOR]</a>. While a scheduled refresh suspends permissions, proof traffic remains possible. Data transmission, delivery and handshake use wait for revalidation.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. Capture procedure and byte counts</h2>
+<p>Use independent captures on the link and host event records. Record any capture truncation, hardware filtering, tag removal and missing frames. A captured transmission does not establish a corresponding receive event. Correlate by the full frame digest and direction. Keep separate observations for repeated identical bytes.</p>
+<table id="tab-2"><caption>Table 2. Frame sizes for separate test inputs, excluding FCS</caption><thead><tr><th scope="col">Frame</th><th scope="col">Ethernet octets</th></tr></thead><tbody><tr><td data-label="Frame">DISCOVER or OFFER</td><td data-label="Ethernet octets">110</td></tr><tr><td data-label="Frame">FETCH or full STATE</td><td data-label="Ethernet octets">1134</td></tr><tr><td data-label="Frame">Final STATE for L = 35013</td><td data-label="Ethernet octets">307</td></tr><tr><td data-label="Frame">HELLO <a href="#PACKET-VEC">[PACKET-VEC]</a></td><td data-label="Ethernet octets">282</td></tr><tr><td data-label="Frame">CHALLENGE or CONFIRM</td><td data-label="Ethernet octets">402</td></tr><tr><td data-label="Frame">V06 and V07</td><td data-label="Ethernet octets">976 each</td></tr><tr><td data-label="Frame">V11</td><td data-label="Ethernet octets">1514</td></tr></tbody></table>
+<p>For allow in <a href="#BOOT-VEC">[BOOT-VEC]</a>, the 35013-octet bundle has 34 full chunks and a final 197 octets. With no loss there are two discovery frames plus two frames for each of 35 chunks, or 72 frames before HELLO. Check both lengths and ordering.</p>
+<p>In the continuous test only the HELLO specified in Section 7.2 of <a href="#BOOT">[BOOT]</a> follows these 72 frames. Match its profile, token 4, source MAC, execution tuple, signature and exact frame digest. The deny run stops at frame 72. The packet fixtures <a href="#PACKET-VEC">[PACKET-VEC]</a> use a different network, profile, tokens and addresses. Their sizes in the table are independent parser cases. Never concatenate their frames to the proof exchange.</p>
+<p>Repeat on a different interface and with a wrong scope, unsupported version and mismatched length. No such input may create session state. For a native claim inventory all active links for registry, names, time and management. State explicitly which links were observed and which dependencies remain unknown.</p>
+<p>For the deny example the bundle has 35004 octets. Its last chunk is 188 octets and the last Ethernet frame has 298 octets. The 72 bootstrap frames can be received successfully even though admission is refused. No HELLO for that candidate may follow the refusal.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>The receiver MUST filter by configured interface, addresses and protocol before reserving reassembly state. A MAC address is a local locator. Verify the registry binding separately. Bound response rate and discard incomplete runs on expiry <a href="#BOOT">[BOOT]</a>.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy Considerations</h2>
+<p>Captures can associate device ports with public node records. Use test MAC addresses, restrict raw traces and publish only the evidence needed to reproduce lengths and directions.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p><a href="#PACKET-VEC">[PACKET-VEC]</a> and <a href="#BOOT-VEC">[BOOT-VEC]</a> provide offline examples of the two formats. Combining them in this order on one physical link with independent devices remains an experiment.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="BOOT-VEC"><strong>[BOOT-VEC]</strong> <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json">IXBS Version 2, Synthetic Examples</a>. IPvX Research, December 2026, Synthetic data for the bootstrap draft.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="PACKET-VEC"><strong>[PACKET-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/vectors.json">BCP 0.2, Frozen Packet Test Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="WIRE"><strong>[WIRE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/wire-format.json">BCP 0.2, Field Layouts and Validation Rules</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="BOOT"><strong>[BOOT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02">IPvX Network Bootstrap and Trust Establishment</a> · <a href="draft-shkittin-ipvx-bootstrap-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-bootstrap-02, December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="RFC9542"><strong>[RFC9542]</strong> <a href="https://www.rfc-editor.org/info/rfc9542">IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters</a>. D. Eastlake 3rd, J. Abley, Y. Li, BCP 141, RFC 9542, DOI 10.17487/RFC9542, April 2024.</li>
+<li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-02">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-02, December 2026, Work in Progress.</li>
+<li id="NEIGHBOR"><strong>[NEIGHBOR]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-neighbor-discovery-01">IPvX Neighbor Discovery</a> · <a href="draft-shkittin-ipvx-neighbor-discovery-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-neighbor-discovery-01, December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-transport-01.html">IPvX Transport Protocol</a> <a href="draft-shkittin-ipvx-security-00.html">IPvX Security and Key Management</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>
