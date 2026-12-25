@@ -1,0 +1,809 @@
+{
+ "kind": "offline trial with a local registry model; not a BCP run",
+ "date": "2026-12-25",
+ "revision": "d96a4457b9257852d860e5d856aacf8f5426aee9",
+ "job": "https://github.com/relcom-technologies/ipvx-research/actions/runs/51756740323",
+ "foreign_frame": "refused with FAIL_ISOLATION in a second pass",
+ "status": "LINUX_TRIAL",
+ "machine": "x86_64",
+ "kernel": "7.0.0-1024-azure",
+ "python": "3.13.5",
+ "policy_exit": 0,
+ "run": {
+  "seconds": 76.8,
+  "cases": [
+   {
+    "case": "P01",
+    "data_attempts": 10,
+    "deliveries": 10,
+    "originals": 10,
+    "sha256": "9d2a00766c687992d7ff4f2385c688073f153a25d312054cf815eaac03ddd3a1",
+    "worker_rows": 10
+   },
+   {
+    "case": "P02",
+    "data_attempts": 1,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "4cb8841d269ad4e09898b9da727485e70e346fa34ff708fe1bd7200bd0ac2dd9",
+    "worker_rows": 1
+   },
+   {
+    "case": "N01",
+    "data_attempts": 0,
+    "deliveries": 0,
+    "originals": 0,
+    "sha256": "551bb35038e6b4c5838c0e446ae0f32898e73fc733ebae5bbae358dfab1f24b0",
+    "worker_rows": 0
+   },
+   {
+    "case": "N02",
+    "data_attempts": 1,
+    "deliveries": 0,
+    "originals": 10,
+    "sha256": "a18562eaa68fdc552b21b22526e65b673279fc942493c61672daaa0854c9e283",
+    "worker_rows": 0
+   },
+   {
+    "case": "N03",
+    "data_attempts": 2,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "c5c7fae19b4ab503c40b8278c31d14ad889c74f8100c2403730f510c8ee31931",
+    "worker_rows": 1
+   },
+   {
+    "case": "N04",
+    "data_attempts": 2,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "29c26dab2060f98a97c2d9d5f2445fb9e3aeabbd16b08b72d5b08e43d4553351",
+    "worker_rows": 1
+   },
+   {
+    "case": "N05",
+    "data_attempts": 2,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "3513f2c27aed632932985d65622b660a81700b63d2da8cf5d0fe90af5ef2db83",
+    "worker_rows": 1
+   },
+   {
+    "case": "N09",
+    "data_attempts": 3,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "15f05d66540bd678ed715dda3c997c63fdf77d680b6482f5ad49773894330650",
+    "worker_rows": 1
+   },
+   {
+    "case": "N10",
+    "data_attempts": 1,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "a1ecaf03f1efdfc242326cc508ad40d0279dee56f5cffc99a7b0f13c611cf83a",
+    "worker_rows": 1
+   },
+   {
+    "case": "N11",
+    "data_attempts": 3,
+    "deliveries": 1,
+    "originals": 1,
+    "sha256": "e0aac5165da1f88b4d180fa40c0d8fdf6c699e673e51396636f28d890ae83a2e",
+    "worker_rows": 0
+   }
+  ],
+  "captures": {
+   "P01": {
+    "L1": {
+     "packets": 55,
+     "drops": 0,
+     "frames": 55
+    },
+    "L2": {
+     "packets": 55,
+     "drops": 0,
+     "frames": 55
+    }
+   },
+   "P02": {
+    "L1": {
+     "packets": 8,
+     "drops": 0,
+     "frames": 8
+    },
+    "L2": {
+     "packets": 8,
+     "drops": 0,
+     "frames": 8
+    }
+   },
+   "N01": {
+    "L1": {
+     "packets": 5,
+     "drops": 0,
+     "frames": 5
+    },
+    "L2": {
+     "packets": 5,
+     "drops": 0,
+     "frames": 5
+    }
+   },
+   "N02": {
+    "L1": {
+     "packets": 31,
+     "drops": 0,
+     "frames": 31
+    },
+    "L2": {
+     "packets": 30,
+     "drops": 0,
+     "frames": 30
+    }
+   },
+   "N03": {
+    "L1": {
+     "packets": 9,
+     "drops": 0,
+     "frames": 9
+    },
+    "L2": {
+     "packets": 8,
+     "drops": 0,
+     "frames": 8
+    }
+   },
+   "N04": {
+    "L1": {
+     "packets": 9,
+     "drops": 0,
+     "frames": 9
+    },
+    "L2": {
+     "packets": 8,
+     "drops": 0,
+     "frames": 8
+    }
+   },
+   "N05": {
+    "L1": {
+     "packets": 11,
+     "drops": 0,
+     "frames": 11
+    },
+    "L2": {
+     "packets": 11,
+     "drops": 0,
+     "frames": 11
+    }
+   },
+   "N09": {
+    "L1": {
+     "packets": 14,
+     "drops": 0,
+     "frames": 14
+    },
+    "L2": {
+     "packets": 19,
+     "drops": 0,
+     "frames": 19
+    }
+   },
+   "N10": {
+    "L1": {
+     "packets": 12,
+     "drops": 0,
+     "frames": 12
+    },
+    "L2": {
+     "packets": 12,
+     "drops": 0,
+     "frames": 12
+    }
+   },
+   "N11": {
+    "L1": {
+     "packets": 22,
+     "drops": 0,
+     "frames": 22
+    },
+    "L2": {
+     "packets": 22,
+     "drops": 0,
+     "frames": 22
+    }
+   }
+  },
+  "processes": [
+   {
+    "pid": 59,
+    "node": "L1",
+    "uid": 60004,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22074"
+    ]
+   },
+   {
+    "pid": 60,
+    "node": "L2",
+    "uid": 60004,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "19454"
+    ]
+   },
+   {
+    "pid": 78,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23588",
+     "23590"
+    ]
+   },
+   {
+    "pid": 79,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22089"
+    ]
+   },
+   {
+    "pid": 77,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21044"
+    ]
+   },
+   {
+    "pid": 81,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22098",
+     "22100"
+    ]
+   },
+   {
+    "pid": 80,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22561"
+    ]
+   },
+   {
+    "pid": 82,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23643"
+    ]
+   },
+   {
+    "pid": 83,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23668"
+    ]
+   },
+   {
+    "pid": 85,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21092"
+    ]
+   },
+   {
+    "pid": 84,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22117",
+     "22119"
+    ]
+   },
+   {
+    "pid": 87,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22584",
+     "22586"
+    ]
+   },
+   {
+    "pid": 88,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22132"
+    ]
+   },
+   {
+    "pid": 86,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21104"
+    ]
+   },
+   {
+    "pid": 91,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22202"
+    ]
+   },
+   {
+    "pid": 89,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23745"
+    ]
+   },
+   {
+    "pid": 90,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22673",
+     "22675"
+    ]
+   },
+   {
+    "pid": 93,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23761",
+     "23763"
+    ]
+   },
+   {
+    "pid": 92,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22216"
+    ]
+   },
+   {
+    "pid": 94,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21185"
+    ]
+   },
+   {
+    "pid": 96,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23778",
+     "23780"
+    ]
+   },
+   {
+    "pid": 95,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22228"
+    ]
+   },
+   {
+    "pid": 97,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21197"
+    ]
+   },
+   {
+    "pid": 99,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22266",
+     "22268"
+    ]
+   },
+   {
+    "pid": 98,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23792"
+    ]
+   },
+   {
+    "pid": 100,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22762"
+    ]
+   },
+   {
+    "pid": 101,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23830"
+    ]
+   },
+   {
+    "pid": 103,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22781",
+     "22783"
+    ]
+   },
+   {
+    "pid": 102,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "21218"
+    ]
+   },
+   {
+    "pid": 104,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23842"
+    ]
+   },
+   {
+    "pid": 105,
+    "node": "A",
+    "uid": 60001,
+    "namespace_inode": 4026532364,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22356"
+    ]
+   },
+   {
+    "pid": 107,
+    "node": "B",
+    "uid": 60003,
+    "namespace_inode": 4026532472,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "22800"
+    ]
+   },
+   {
+    "pid": 106,
+    "node": "R",
+    "uid": 60002,
+    "namespace_inode": 4026532418,
+    "status": {
+     "CapEff": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "CapBnd": "0000000000000000",
+     "CapAmb": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "packet_sockets": [
+     "23857",
+     "23859"
+    ]
+   }
+  ],
+  "hidden_interfaces": [],
+  "inventory": {
+   "A": [
+    "lo",
+    "a0"
+   ],
+   "R": [
+    "lo",
+    "r0",
+    "r1"
+   ],
+   "B": [
+    "lo",
+    "b0"
+   ]
+  }
+ },
+ "outcome": "PASS"
+}

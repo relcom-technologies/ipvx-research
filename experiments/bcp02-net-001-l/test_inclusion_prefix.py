@@ -4,6 +4,7 @@ The full writer path uses two ephemeral test signers and 50-gas envelopes.
 The separate modeled fixture retains artificial senders for negative cases.
 Both use synthetic blocks, local EVM calls and offline packet delivery.
 """
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
@@ -16,16 +17,20 @@ import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.codec import hexdata, hx, keccak256
+from adapters.bcp02.store import Store
 from audit import ROOT, STAGES, audit, audit_prefix, prepare, prepare_prefix
 from bcp import build
 from bcp.wire import Checkpoint, Reject
 from decision import Decision, check_copy
 from delivery_evidence import DeliveryEvidence
+from outage_evidence import OutageEvidence, review_outage
 from publication_budget import bench, SECOND
+from reader import recheck_deployment
 from registry_scope import RegistryRun
 from witness import collect_stage
 from review import encode
 from selected_packets import exercise
+from state_pipe import PipePort
 from test_audit import NODE, repack
 from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
@@ -329,57 +334,69 @@ class PrefixPublication(unittest.TestCase):
             self.slot.reserve(self.lab.wall(), stage="N07a", transaction=b"x"*32, gas=50,
                               fee_per_gas=int(self.data["fee"]))
 
-    def start_outage(self):
-        exercise(self, complete=True)
+    def start_outage(self, **options):
+        """Close the three changes, then claim the N08 record before its barrier."""
+        exercise(self, complete=True, **options)
         lab = self.lab
-        self.assertEqual(self.proved, [21, 22, 23, 24])
         self.assertEqual([lab.read(port) for port in lab.ports.values()], ["ACCEPT"]*3)
         self.baseline_rules = sha256(b"local test policy").digest()
-        self.delivery.timeline.barrier(self.milliseconds(), last_checkpoint=lab.head,
-                                       utc=lab.wall(), rules_before=self.baseline_rules,
-                                       reader_ready=True)
+        self.outage = OutageEvidence(self.path.parent, self.delivery, ports=lab.ports, selection=lab.scope)
+        self.addCleanup(self.outage.close)
+        self.outage.baseline(rules=self.baseline_rules)
         return lab, self.delivery.timeline
+
+    def outage_record(self):
+        path, = self.path.parent.glob("n08-*.jsonl")
+        raw = path.read_bytes()
+        return raw, check_copy(raw, self.outage.tip)
 
     def test_one_required_read_after_three_changes_can_still_succeed(self):
         lab, timeline = self.start_outage()
+        self.assertEqual(self.proved, [21, 22, 23, 24])
         before = self.path.read_bytes()
+        # Explicit synthetic observations. The fixture has no network or firewall.
+        nothing = dict(blocked_packets=0, emitted_frames=0, replacement_ids=0)
         with patch.object(lab.sender, "poll", wraps=lab.sender.poll) as poll:
-            self.assertEqual(poll(clock_trusted=True, barrier=True), lab.head)
-            self.assertEqual([lab.read(p) for p in lab.ports.values()], ["ACCEPT"]*3)
             with self.assertRaisesRegex(TimelineError, "first outage read returned data"):
-                timeline.outage_result(self.milliseconds(), utc=lab.wall(), reason="AVAILABLE",
-                                       forced_reads=poll.call_count, blocked_packets=0,
-                                       emitted_frames=0, replacement_ids=0)
-        timeline.restored(self.milliseconds(), rules_after=self.baseline_rules,
-                          execution_reachable=True, consensus_reachable=True)
+                self.outage.required(lambda: nothing)
+            with self.assertRaisesRegex(ValueError, "unexpected required"):
+                self.outage.required(lambda: nothing)
+            poll.assert_called_once_with(clock_trusted=True, barrier=True)
+        self.outage.restored(rules=self.baseline_rules, execution_reachable=True, consensus_reachable=True)
         self.assertTrue(timeline.recovery.verified)
         self.assertEqual(timeline.first_outage_read.blocked_packets, 0)
         self.assertNotEqual(timeline.phase, "finished")
+        _, rows = self.outage_record()
+        self.assertEqual([row["event"] for row in rows], ["baseline", "required", "restored"])
+        self.assertEqual(rows[1]["answers"], dict.fromkeys(("reader", "R", "A", "B"), "AVAILABLE"))
+        self.assertEqual(rows[0]["checkpoint"], lab.head.encode().hex())
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_one_failed_required_read_then_expiry_on_all_three_ports(self):
-        lab, timeline = self.start_outage()
+        self.configure(capture("--writer"), signed=True)
+        lab, timeline = self.start_outage(before_ready=self.measured_change)
         before = self.path.read_bytes()
+        counted = dict(blocked_packets=1, emitted_frames=0, replacement_ids=0)
         with patch.object(lab.registry, "exchange", side_effect=Reject("STATE_UNAVAILABLE")) as source:
-            with self.assertRaisesRegex(Reject, "STATE_UNAVAILABLE"):
-                lab.sender.poll(clock_trusted=True, barrier=True)
+            self.outage.required(lambda: counted)
             self.assertEqual(source.call_count, 1)
-            for age, expected in ((None, "STATE_UNAVAILABLE"), (1800, "STATE_UNAVAILABLE"),
-                                  (1801, "STATE_STALE")):
-                if age is not None:
-                    lab.tick = (lab.head.timestamp + age - lab.epoch) * SECOND
-                self.assertEqual([lab.read(p) for p in lab.ports.values()], [expected]*3)
-                if age != 1800:
-                    # Explicit synthetic observation. The fixture has no network or firewall.
-                    timeline.outage_result(self.milliseconds(), utc=lab.wall(), reason=expected,
-                                           forced_reads=1, blocked_packets=1,
-                                           emitted_frames=0, replacement_ids=0)
+            lab.tick = (lab.head.timestamp + 1800 - lab.epoch) * SECOND
+            self.assertEqual([lab.read(p) for p in lab.ports.values()], ["STATE_UNAVAILABLE"]*3)
+            lab.tick += SECOND
+            self.outage.expired(lambda: counted)
             self.assertEqual(source.call_count, 1)
-        timeline.restored(self.milliseconds(), rules_after=self.baseline_rules,
-                          execution_reachable=True, consensus_reachable=True)
+        self.outage.restored(rules=self.baseline_rules, execution_reachable=True, consensus_reachable=True)
         self.assertTrue(timeline.recovery.verified)
         self.assertEqual(timeline.phase, "finished")
         self.assertEqual(self.path.read_bytes(), before)
+        # Rebuild the same outcome from the retained files alone.
+        raw, rows = self.outage_record()
+        self.assertEqual([set(row["answers"].values()) for row in rows[:3]],
+                         [{"AVAILABLE"}, {"STATE_UNAVAILABLE"}, {"STATE_STALE"}])
+        self.assertEqual(review_outage(raw, self.outage.tip, journal=before, journal_tip=self.slot.tip,
+                                       reports=[record for _, record in self.delivery.reports]),
+                         dict(phase="finished", failure=None, first_answer="STATE_UNAVAILABLE",
+                              recovery_verified=True))
 
     def test_refusal_one_ms_late_never_opens_next_transaction(self):
         with self.assertRaisesRegex(TimelineError, "first rejection deadline"):
@@ -425,6 +442,39 @@ class PrefixPublication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "three receivers"):
             self.accepted(1)
         self.stopped(21)
+
+    def test_first_observation_is_recorded_for_every_node(self):
+        """R, A and B read one publication at different instants on the shared clock."""
+        read, port_read = DeliveryEvidence.read, PipePort.read
+        expected = []
+
+        def staggered(driver, raw, **kwargs):
+            names = {id(port): name for name, port in kwargs["ports"].items()}
+            seen = {}
+
+            def slow(port, *args, **options):
+                name = names[id(port)]
+                self.lab.tick += dict(R=0, A=40, B=70)[name]*(SECOND//1000)
+                bundle = port_read(port, *args, **options)
+                seen[name] = self.milliseconds()
+                return bundle
+
+            with patch.object(PipePort, "read", slow):
+                state = read(driver, raw, **kwargs)
+            expected.append(seen)
+            return state
+
+        # Leave room for the later reads inside the 20 s limit counted from R.
+        with patch.object(DeliveryEvidence, "read", staggered):
+            exercise(self, complete=True, delays_ms=(19_000, 750, 1250))
+        records = [json.loads(record) for _, record in self.delivery.reports]
+        self.assertEqual([r.get("observations_ms") for r in records], expected)
+        for record in records:
+            seen = record["observations_ms"]
+            self.assertEqual((seen["A"]-seen["R"], seen["B"]-seen["A"]), (40, 70))
+        # The deadline still starts at R, before the later reads at A and B.
+        self.assertEqual([r["observations_ms"]["R"] for r in records[1:]],
+                         [r["observed_ms"] for r in records[1:]])
 
     def test_second_read_cannot_restart_deadline(self):
         read = DeliveryEvidence.read
@@ -511,6 +561,12 @@ class PrefixPublication(unittest.TestCase):
             stateRoot=hx(cp.state_root), timestamp=hex(cp.timestamp),
             parentHash=sample["parent"])
         self.chain.states[hx(cp.block_hash)] = self.chain.states[hx(included.block_hash)]
+        # The coordinator reads this point first, through its own adapter and store.
+        self.lab.tick = (cp.timestamp-self.chain.points[1].timestamp)*SECOND
+        self.chain.head = 2
+        with closing(Store(":memory:", self.chain.binding.fingerprint)) as store:
+            self.assertEqual(recheck_deployment(self.chain.binding, store, clock_trusted=True,
+                                                now=self.lab.wall), cp)
         self.run_scope.expect("N07b", included.number, receipt_hash, anchor=cp)
         self.data["proofs"][21] = sample["broken" if broken else "evidence"]
         cut = self.cut(2)

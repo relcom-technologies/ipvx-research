@@ -4,6 +4,7 @@ One caller controls the clock and the three ports in this offline harness.
 The log covers calls through this driver, not independent Ethernet captures.
 The operator supplies any transaction transport. No built-in RPC or retry.
 """
+from dataclasses import replace
 from functools import wraps
 from hashlib import sha256
 import os
@@ -53,14 +54,23 @@ def check_frame(stage, selection, previous, packet):
                            traffic=f["traffic"], size=len(f["ciphertext"]), max_hops=f["max_hops"])
 
 
+def receivers(ports, publisher):
+    """Three nodes, three distinct pipes, one publisher."""
+    stats = [os.fstat(p.fd) for p in ports.values()]
+    need(set(ports) == {"A", "R", "B"}
+         and len({(s.st_dev, s.st_ino) for s in stats}) == 3
+         and all(p.follows(publisher) for p in ports.values()), "three receivers")
+
+
 class DeliveryEvidence:
     """A successful read closes setup only. Each change needs a timed rejection."""
 
-    def __init__(self, slot, *, publisher, window_ms, now_ms, utc):
+    def __init__(self, slot, *, publisher, window_ms, now_ms, utc, keep=None):
         self.publisher = publisher
         self.slot = slot
         self.timeline = Timeline(window_ms)
         self.now_ms, self.utc = now_ms, utc
+        self.keep = keep  # store the report bytes before the journal cites their hash
         self.reports = []
         self.pending = self.previous = None
         self._reservation = self._ack = self._mined = self._accepted_sequence = None
@@ -70,6 +80,25 @@ class DeliveryEvidence:
     @property
     def observations(self):
         return [(point, sha256(record).digest()) for point, record in self.reports]
+
+    @terminal
+    def refresh(self, *, selection, ports):
+        """Follow a newer finalized point that leaves the approved registry state unchanged.
+
+        Finality takes longer than one refresh. A probe lives 60 s at most, so it is
+        built on the last point before the change, not on the point of the last report.
+        """
+        need(self.previous is not None and self.pending is None, "unread change")
+        if self.now_ms() >= self.timeline.start:  # setup ends before the experiment window
+            self.timeline.advance(self.now_ms())
+        need(self.publisher.port.registry_run.stage == STAGES[len(self.reports)-1], "missed first publication")
+        receivers(ports, self.publisher)
+        views = [ports[name].read(selection, now=self.utc(), clock_trusted=True).view.latest
+                 for name in ("R", "A", "B")]
+        need(views[0] == views[1] == views[2]
+             and replace(views[0], checkpoint=self.previous.checkpoint) == self.previous, "unequal refresh")
+        self.previous = views[0]
+        return views[0]
 
     @terminal
     def reserve(self, signed, *, nonce):
@@ -176,10 +205,7 @@ class DeliveryEvidence:
         need(reserve["event"] == "reserve" and reserve["stage"] == stage
              and reserve["call"] == 21 + len(self.reports) and included["event"] == "included"
              and tx == included["transaction"], "pending transaction")
-        stats = [os.fstat(p.fd) for p in ports.values()]
-        need(set(ports) == {"A", "R", "B"}
-             and len({(s.st_dev, s.st_ino) for s in stats}) == 3
-             and all(p.follows(self.publisher) for p in ports.values()), "three receivers")
+        receivers(ports, self.publisher)
         sequence = self.publisher.publication_number
         # A fresh signature and sequence can still describe a point R already read.
         need(all(p.publication_number < sequence and not p.has_seen(point)
@@ -188,12 +214,17 @@ class DeliveryEvidence:
             need(self._accepted_sequence == sequence, "missed first publication")
         elif stage != "setup":
             self.timeline.accepted(self.now_ms(), point)
-        views, numbers = [], []
+        views, numbers, observations = [], [], {}
         for name in ("R", "A", "B"):
             port = ports[name]
             latest = port.read(selection, now=self.utc(), clock_trusted=True).view.latest
-            if name == "R" and stage != "setup":
-                self.timeline.observed(self.now_ms(), latest.checkpoint)
+            # The first local read of this point at each node, on the shared clock.
+            at = observations[name] = self.now_ms()
+            if stage != "setup":  # the experiment window opens after setup
+                if name == "R":
+                    self.timeline.observed(at, latest.checkpoint)
+                else:
+                    self.timeline.advance(at)
             views.append(latest)
             numbers.append(port.publication_number)
         need(views[0].checkpoint == point and views[0] == views[1] == views[2]
@@ -201,7 +232,7 @@ class DeliveryEvidence:
              "unequal publication")
         data = dict(format="ipvx-local-delivery-1", stage=stage, transaction=tx, tip=tip.hex(),
                     checkpoint=point.encode().hex(), publication=sequence,
-                    publisher=self.publisher.public.hex(),
+                    publisher=self.publisher.public.hex(), observations_ms=observations,
                     snapshot_sha256=sha256(body(views[0], selection)).hexdigest())
         if self._ack is not None:
             acknowledged, reserved_tip, at = self._ack
@@ -242,6 +273,7 @@ class DeliveryEvidence:
         closed = self.now_ms()
         self.timeline.close_case(closed, forbidden_frames=count)
         data.update(frame_sha256=sha256(frame).hexdigest(), relay=selection.nfts[1],
+                    prior_checkpoint=self.previous.checkpoint.encode().hex(),
                     kind=packet.kind, reason=reason, forbidden_frames=count,
                     submitted_ms=m.submitted, included_ms=m.included, finalized_ms=m.finalized,
                     accepted_ms=m.accepted, observed_ms=m.observed, rejected_ms=m.rejected,
@@ -254,6 +286,8 @@ class DeliveryEvidence:
         need(data["tip"] == self.slot.tip.hex(), "changed journal")
         now = self.utc()
         record = encode(dict(data, utc=now))
+        if self.keep is not None:
+            self.keep(data["stage"], record)
         self.slot.observed(now, stage=data["stage"], point=state.checkpoint,
                            evidence=sha256(record).digest())
         self.reports.append((state.checkpoint, record))

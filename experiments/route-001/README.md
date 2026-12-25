@@ -28,7 +28,9 @@ pre-established local sessions. There are no live links or time measurements.
 
 Reject loops and signature changes. Test equal costs in both announcement
 orders, link loss, recovery, changed policy, expired advertisements and no
-permitted path. A single unexpected route, forbidden delivery or duplicate
+permitted path. Two parallel rules between the same nodes can have equal cost.
+The core list then keeps their arrival order, so use the choice from step 3
+instead of the first entry of that list. A single unexpected route, forbidden delivery or duplicate
 execution fails this local test. An injected link state is not a failure
 detector. Measuring detection, convergence, packet loss and state growth
 across independently operated routers remains open.

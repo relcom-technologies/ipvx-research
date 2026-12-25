@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "1b3af09e940c5f81",
-      "source": "365 событий по HX-0365; авторы, основания, проверки и ограничения.",
+      "id": "76b3400edc853987",
+      "source": "376 событий по HX-0376; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "f1f8a12ca4635e47",
-      "source": "627.4 КиБ · 12 файлов",
+      "id": "54164e73d4a559bc",
+      "source": "642.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5667,13 +5667,23 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "104a2dac97b827e2",
-      "source": "HX-0365 · Квитанции финализированного блока Sepolia",
+      "id": "45806f8e57950424",
+      "source": "HX-0376 · Координатор NET-001-L подключён к стенду без живого запуска",
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "89c42d78c6bdf308",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "f542885e965f4667",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "fa91f4d05ee22f7f",
+      "source": "Написан Stand для стенда: проверка допуска, внешняя подпись, одна отправка, квитанции, чтение через Helios, пробные кадры, базовые варианты и барьер N08. Полный порядок прошёл на локальной цепочке: 53 строки журнала, четыре отчёта и файл N08. Потерянный ответ расходует слот, повторная отправка отклоняется. Барьер на настоящем nftables отключил тестовый процесс от источников и освободил трафик после гибели установившего его процесса.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5682,8 +5692,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a1d97ff73a047159",
-      "source": "Два закреплённых источника согласовали контрольную точку. Сверен хеш заголовка и построены пути для первой и последней операций. Журнал и завершение службы сверены до удаления временных файлов.",
+      "id": "c64fb46d667f4116",
+      "source": "Операции и квитанции идут через отдельный RPC с закреплённым сертификатом: голова Helios сдвигается примерно раз в 384 с, и 21 последовательная операция не уложилась бы во время прогона. Ответ этого RPC предварительный, его подтверждает доказательство включения. Барьер выбирает пакеты по пользователю Helios, потому что адреса источников меняются. Ключи кошельков остаются в отдельной программе подписи.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5692,14 +5702,434 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "a31d91adb1b750f7",
-      "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
+      "id": "b02b6716312c51d9",
+      "source": "experiments/bcp02-net-001-l/live_stand.py",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "01307b4e4cd84b5c",
-      "source": "experiments/bcp02-net-001-l/preflight/block_witness.py",
+      "id": "3ab4a7bed3e5a5e4",
+      "source": "experiments/bcp02-net-001-l/n08_barrier.py",
       "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "06799e6da0a8c52c",
+      "source": "experiments/bcp02-net-001-l/probe_nodes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "277478f5980df090",
+      "source": "experiments/bcp02-net-001-l/test_live_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cd940591f9b433e5",
+      "source": "experiments/bcp02-net-001-l/test_n08_barrier.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9a2579b4e7435c4d",
+      "source": "experiments/bcp02-net-001-l/barrier_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b15580b2e2c11c10",
+      "source": "experiments/bcp02-net-001-l/stand-trial-20261225.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c410b90b935088c",
+      "source": ".github/workflows/net-001-l.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f23b6d0e49191d81",
+      "source": "Первые четыре прогона в CI не прошли из-за ошибок в тестовой модели и тестах. Код подключения при этом не менялся.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "84721aae52e753ba",
+      "source": "Настоящие Helios, RPC, программа подписи и файрвол ВМ не проверялись. Отказ после отзыва решает ядро узла R внутри процесса координатора, это не наблюдение на проводе. Хеши исходников и образа ВМ из допуска сверяет оператор. Программы запуска нет.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "d0a79fddaf78eae6",
+      "source": "Серверы и Sepolia не использовались, транзакций не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c6ac4d1410c0d214",
+      "source": "HX-0375 · Узел NET-001-L прошёл десять базовых вариантов на интерфейсах veth",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4860afe459ec4a9a",
+      "source": "Процессы узлов и захватов запущены в отдельных пространствах имён Linux x86_64 под своими UID. Десять базовых вариантов дали те же исходы, что NET-001-F. Все 33 проверки процессов чисты: прав нет, seccomp включён, IP-сокетов нет. Счётчики ядра совпали с захватами, потерь не было. Посторонний кадр IPv4 остановил прогон с исходом FAIL_ISOLATION.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c3ff140c85b70a3d",
+      "source": "На Mac владельца x86_64 эмулируется, и закреплённая политика seccomp не загружается. Обхода нет: прогон там завершается исходом BLOCKED_BY_PLATFORM. Владелец разрешил проверку на временной машине GitHub в задании PR, без сети в контейнере и без секретов. Раньше CI проекта не создавал пространства имён и не запускал привилегированные процессы.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "951bad6a00820593",
+      "source": "experiments/bcp02-net-001-l/linux_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "18806e09de768e13",
+      "source": "experiments/bcp02-net-001-l/linux_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c27ae1a18f4e4a24",
+      "source": "experiments/bcp02-net-001-l/linux_trial.sh",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9dba23bcbddc8e28",
+      "source": "experiments/bcp02-net-001-l/linux_stand.Dockerfile",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b95fdebb4a9f913c",
+      "source": "experiments/bcp02-net-001-l/test_linux_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d652aa12c86dfef",
+      "source": "experiments/bcp02-net-001-l/linux-trial-20261225.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "2bbb795176f98564",
+      "source": "Первые три прогона в CI завершились ошибкой в самой пробной программе, она исправлена. Код узла и правила оценки при этом не менялись.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "4cac26a838642771",
+      "source": "Состояние реестра взято из локальной модели, прогон кончается перед N07b. Подпись, отправка, чтение через Helios и барьер N08 на стенде не проверены. Ненулевой счётчик потерь от ядра не наблюдался. Серверы не использовались, транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "86d42209f3e80023",
+      "source": "HX-0374 · Владелец принял правку PR 118 вместо перевыпуска хешей",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "199d6db958cdb817",
+      "source": "Решение",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "76578c55e7bbdd88",
+      "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "efc7bc01821688ff",
+      "source": "Владелец принял возврат закреплённого browser.yml вместо перевыпуска хешей исходников BCP. PR 118 слит в main.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "f32d8333c9fa34fa",
+      "source": "Сначала владелец выбрал перевыпуск. При подготовке выяснилось, что preserve.py входит в закреплённый набор раннера, поэтому его правка потребовала бы нового подтверждения владельца. Возврат файла этого не требует: хеш области раннера и подтверждение от 8 ноября остаются прежними.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "80a37ef8ab0c7ceb",
+      "source": "8f9adbcd",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "cfc951697d0cd7f3",
+      "source": "Решение записано по описанию PR 118 и сообщению сессии, где владелец ответил на вопрос о слиянии. Выкладку и запуск раннера оно не разрешает.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "13a9acbec3108cd6",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Восстановлено по доступным источникам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3856ebe0f4e44f0f",
+      "source": "HX-0373 · Узел NET-001-L работает отдельными процессами и сверяется с захватами",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4221fda62c4457cb",
+      "source": "Подготовлен процесс узла A, R или B с номерами из реестра и процесс захвата одного участка. Десять базовых вариантов прошли в отдельных процессах на локальных сокетах с теми же исходами, что в NET-001-F. В N09 процесс B завершается, и новый продолжает с тем же журналом. P02 и N09 прошли также в реальном времени. Потеря кадра в захвате, ненулевой счётчик потерь, чужой EtherType и гибель узла останавливают прогон до N07b.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "57e90f4c795cfb1a",
+      "source": "Канал состояния допускает одного читателя, поэтому подписанные записи издателя дословно копируются в файл каждой роли. Новый процесс проверяет их с первой записи и не получает старое состояние при пропуске. Правила захвата взяты из верификатора F, но соответствие кадров требуется внутри одного варианта. Сырые записи прогона F этому отвечают.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "47091437b9f4ef2c",
+      "source": "experiments/bcp02-net-001-l/stand_node.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9d243781e628f1ab",
+      "source": "experiments/bcp02-net-001-l/state_spool.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e3fbff99e838df78",
+      "source": "experiments/bcp02-net-001-l/case_processes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "fcae6a346ae34a1e",
+      "source": "experiments/bcp02-net-001-l/base_cases.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c130b52c4497fdfe",
+      "source": "experiments/bcp02-net-001-l/coordinator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5a92119ed8e1af34",
+      "source": "experiments/bcp02-net-001-l/process_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7f95e455155954d0",
+      "source": "experiments/bcp02-net-001-l/test_case_processes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aa0e182e7abde605",
+      "source": "experiments/bcp02-net-001-l/test_base_cases.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "74d9bd1a6f10a326",
+      "source": "Пакетные сокеты, пространства имён, сброс прав и настоящий счётчик потерь ядра не запускались. Подключения к стенду нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "0ab0fb020f53b9c3",
+      "source": "HX-0372 · Координатор NET-001-L выполняет десять базовых вариантов до N07b",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "9ad3975d756ce088",
+      "source": "Между подготовкой и N07b координатор выполнил в модели P01, P02, N01–N05 и N09–N11 на неизменном состоянии реестра. Все десять исходов совпали с NET-001-F. Использовано 27 логических запросов и 25 попыток данных. Файл каждого варианта записывается на диск до оценки, а неверный исход останавливает прогон до N07b.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "dd90349919998478",
+      "source": "Сценарии и условия исхода взяты из закреплённого кода NET-001-F. Проверка одного варианта сверена с сырыми журналами прогона F. Она показала, что условие N03 выполняет и обычный отказ R при старте. По тексту протокола F отказ теперь должен относиться к внедрённому кадру. Результат F этому отвечает и не меняется. Предел времени проверки NET-001-L в CI увеличен с 10 до 15 минут: прошлый запуск занял почти девять.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "13d087831365475e",
+      "source": "experiments/bcp02-net-001-l/base_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "efb4c3d458924f38",
+      "source": "experiments/bcp02-net-001-l/test_coordinator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4a7ac27bc32631bd",
+      "source": "Кадры передаёт очередь в одном процессе, захватов нет. Часы, блоки и окна задал тест. Перезапуск B в N09 сохраняет порт состояния. Узла и подключения для стенда нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "6908d316a8c4de28",
+      "source": "HX-0371 · Координатор NET-001-L прошёл весь порядок изменений в модели",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "d016583ccdd783c7",
+      "source": "Координатор выполнил подготовку, N07b, N07a, N06 и N08 на локальной EVM. Получены закрытый журнал из 53 строк, четыре отчёта и файл N08. Сбой в любом вызове оператора останавливает прогон, и следующая операция не отправляется.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "85f235b0ee0cc33b",
+      "source": "Модель с окнами по 30 с раз в 384 с показала, что состояние обновляется два-три раза за одно ожидание финальности. Прежний учёт принимал пробный кадр только на точке прошлого отчёта и остановил бы живой прогон после первой отправленной операции. Теперь основа переносится на последнюю точку перед изменением при полном совпадении остального состояния. Пробный кадр готовится один раз на открытие окна, иначе превышается предел в 40 запросов. Закреплённые файлы не менялись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "49d540a722a89528",
+      "source": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "382a119b2401fc6c",
+      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e3ec67a71102c16c",
+      "source": "Блоки, часы, окна, счётчики и файрвол заданы тестом. Реализации для стенда нет. Базовые варианты P01, P02, N01–N05 и N09–N11 координатор не выполняет. Пропуск окна с нужной точкой завершает прогон. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "8eef550764ae66bc",
+      "source": "HX-0370 · BCP 0.2 отправляет HELLO до проверки разрешений",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "a5079e121a2ac236",
+      "source": "Рецензия",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "397941ef7e14fc8c",
+      "source": "Вне стенда проверены девять из 21 пункта ревью черновиков: допуск соседа и полный путь, порядок HELLO, выбор маршрута, N29 и единицы передачи. BCP 0.2 отвечает отказом только после HELLO, а класс и размер проверяет на первом DATA.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a2bffb3dea2f75d8",
+      "source": "Раздел 6.4 Bootstrap 03 требует решения до HELLO. Тесты записывают это ожидание и нынешнее поведение рядом. Файлы ядра закреплены подтверждением владельца и не менялись. При двух правилах равной стоимости список ядра зависит от порядка прихода, выбор в ROUTE-001 от него не зависит. Исходные байты N29 дают AUTH_FAILED, уточнённые INVALID_PAYLOAD, хранятся они отдельно. Все 12 строк таблицы STREAM-022 совпали с сохранённой сводкой.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "7dea9c531d7a96d5",
+      "source": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3a5cbc37af0828e1",
+      "source": "experiments/bcp02-net-001-l/selected_packets.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ecfae607e3a47752",
+      "source": "experiments/route-001/test_paths.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b1b329aac35c6d76",
+      "source": "bcp/evidence/offline-checks.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "206423f2c332728c",
+      "source": "experiments/stream-022/evidence/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "6a1478a8440e58cd",
+      "source": "Ответы реестра в части тестов изменены вручную. Предела стоимости до сеанса в BCP 0.2 нет, менять профиль без решения владельца нельзя. Остальные 12 пунктов ревью здесь не проверялись. Живых запусков и транзакций не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "df7f9f74db649221",
+      "source": "HX-0369 · Исход N08 сохраняется на диск",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "d39d06df51885046",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-24",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "35e7e5beb2b1bc2d",
+      "source": "Первый ответ после блокировки источников, переход к устаревшему состоянию и итог очистки NET-001-L теперь попадают в отдельный одноразовый файл. Раньше они хранились только в памяти процесса.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "9f546c28771c80d3",
+      "source": "При остановке процесса главный результат N08 пропал бы, а повторить опыт нельзя. Строка записывается до оценки, поэтому неверный первый ответ тоже остаётся. Файл содержит хеш закрытого журнала из 53 строк, формат журнала не изменился. Проверяющий заново вычисляет исход по файлу и четырём отчётам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27fac6133c745eeb",
+      "source": "experiments/bcp02-net-001-l/outage_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4babcb31aa2f8b35",
+      "source": "experiments/bcp02-net-001-l/test_outage_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "f5c390554fe95b42",
+      "source": "Проверено только вне стенда. Счётчики, правила файрвола и доступность источников в тестах заданы вручную. Общий исполнитель прогона, который вызывает этот модуль, ещё не написан. Живых запусков и транзакций не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "df9088ace5ccc335",
+      "source": "HX-0368 · Владелец принял правило обновления 0.2",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4d6467d4f178c373",
+      "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-24",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ece3678a7713efe4",
+      "source": "Владелец принял правило 0.2 для NET-001-L. Готовность Helios проверяется каждые 5 с, состояние читается сразу при открытии окна.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "e36d92130ad2b345",
+      "source": "20 декабря четыре окна подряд прошли проверку. Возраст точки при чтении составил 800–813 с, интервал между точками 372–396 с. Предел 1800 с выдерживает пропуск одного окна, но не двух.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "38bcd3264a5d0f92",
+      "source": "Conversation: IPvX owner decision on the NET-001-L refresh rule, 2026-12-24 UTC",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "cb62ac653b3d7f34",
+      "source": "experiments/bcp02-net-001-l/protocol.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "a76cc6b0297fdbe0",
+      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "73d23162cc595b7f",
+      "source": "Решение основано на одной серии из четырёх окон. Оно не разрешает живой запуск и транзакции.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "9819eff36e7212c4",
+      "source": "HX-0367 · Сбор доказательств между окнами Helios",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2447c1704631ef55",
+      "source": "Сборщик доказательств NET-001-L сохраняет прочитанные блоки между окнами Helios. Раньше каждая попытка начиналась с нуля. По измерениям 20 декабря подготовке из 21 операции нужно не меньше 36 с, а окна длились 20–30 с.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "013ed35b585ef703",
+      "source": "Издатель принимает точку выше блока операции только с доказательством из того же окна. Иначе прогон остановился бы после 21 отправленной операции. В модели прежний код три окна подряд начинал с нуля и не закончил сбор. С сохранением блоков его завершает второе окно. Цепочка от точки по-прежнему проверяется целиком.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "2a7460cd2f3327bd",
@@ -5712,14 +6142,59 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
+      "id": "a31d91adb1b750f7",
+      "source": "experiments/bcp02-net-001-l/preflight/block-witness-20261220.json",
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
+      "id": "99b3e629f630327d",
+      "source": "Время задано моделью по записям 20 декабря. Чтение блоков выше финализированной точки через Helios и длительность проверки журнала на ВМ не измерены. Живых запусков и транзакций не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "5d0c2a123fc626cb",
+      "source": "HX-0366 · Время первого чтения у каждого из трёх узлов",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4d1b3fe4477d7f7e",
+      "source": "Отчёт о доставке NET-001-L теперь хранит отдельную отметку первого чтения снимка узлами R, A и B. Раньше записывалась только отметка R. В тесте с задержками 40 и 70 мс все три отметки совпали с часами модели.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "ef3c442454646768",
+      "source": "По заданию владельца порядок наблюдений нужен для каждого узла. Срок отказа по-прежнему отсчитывается от чтения R. Новый тест не проходил до изменения и проходит после него. Локально прошли 311 тестов Python и 18 тестов Node.js. При той же проверке установлено, что падение интеграционного CI на dc838abd повторяется локально на b0fca9a1. Сценарий preserve.py ожидает прежнюю версию browser.yml.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "8cc89fb4d0f616bd",
+      "source": "integration/bcp02/preserve.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "05122515ae9aedeb",
+      "source": "Часы, блоки и чтения заданы локальной моделью в одном процессе. Транзакций и кадров в сети не было. Проверка preserve.py не исправлена: её файл закреплён хешами NET-001-F, и для изменения нужно решение владельца.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "104a2dac97b827e2",
+      "source": "HX-0365 · Квитанции финализированного блока Sepolia",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "89c42d78c6bdf308",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "a1d97ff73a047159",
+      "source": "Два закреплённых источника согласовали контрольную точку. Сверен хеш заголовка и построены пути для первой и последней операций. Журнал и завершение службы сверены до удаления временных файлов.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "01307b4e4cd84b5c",
+      "source": "experiments/bcp02-net-001-l/preflight/block_witness.py",
+      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "067b0f814ce1f835",
@@ -5754,11 +6229,6 @@
     {
       "id": "e7e73c4fbdfe0404",
       "source": "experiments/bcp02-net-001-l/witness.test.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5820,11 +6290,6 @@
       "id": "a368bb1c9896506f",
       "source": "Одни монотонные часы обслуживают отправителя, читателя и маршрутизатор. Хеш операции и доказательство связывают квитанцию с блоком. Потеря подтверждения закрывает слот после одной попытки.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "382a119b2401fc6c",
-      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3df8ff881efe2369",
@@ -6052,11 +6517,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "3a5cbc37af0828e1",
-      "source": "experiments/bcp02-net-001-l/selected_packets.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "c215930b361c2b45",
       "source": "experiments/bcp02-net-001-l/window_delivery.json",
       "context": "history.html:text:ul/li/a"
@@ -6107,11 +6567,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "f542885e965f4667",
-      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "420b365480eaa942",
       "source": "7 ноября в browser.yml добавили проверку форума. Этот файл закреплён хешем среди исходников BCP, и сверка integration/bcp02/preserve.py перестала проходить. Её workflow на правки сайта не запускается, поэтому поломку заметили только в декабре. Файл возвращён к принятой версии, а проверку форума запускает browser_community_check.mjs. Новый тест сверяет закреплённые файлы на каждом PR.",
       "context": "history.html:text:section/details/p"
@@ -6155,11 +6610,6 @@
       "id": "0e9f5bf6848b7b97",
       "source": "Workflow интеграции на этой правке не запускается, потому что его пути не затронуты. Его шаги выполнены локально.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "92721a282f9396bf",
@@ -6235,11 +6685,6 @@
       "id": "8290da22651baa7f",
       "source": "HX-0352 · Переводчик форума: отдельная установка и пробный перевод без записи",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "e571434ba400389d",
@@ -6462,11 +6907,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "a5079e121a2ac236",
-      "source": "Рецензия",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "113283259f55dc24",
       "source": "План IPvX 1.0 учитывает 21 замечание к двенадцати черновикам и задаёт критерии следующих опытов.",
       "context": "history.html:text:section/details/p"
@@ -6475,11 +6915,6 @@
       "id": "34bee6c3054d4488",
       "source": "Для каждого решения указаны имеющиеся данные и наблюдение, необходимое для подтверждения.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "a76cc6b0297fdbe0",
-      "source": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "2a03a59073cf6dd8",
@@ -7027,11 +7462,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "199d6db958cdb817",
-      "source": "Решение",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "e70a6cf2e1d47e07",
       "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-20",
       "context": "history.html:text:section/details/p"
@@ -7269,11 +7699,6 @@
     {
       "id": "454b2a314dc64f75",
       "source": "experiments/stream-022/attempts.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "206423f2c332728c",
-      "source": "experiments/stream-022/evidence/observed.json",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -14387,11 +14812,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ecfae607e3a47752",
-      "source": "experiments/route-001/test_paths.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "34215d7ab7f8310d",
       "source": "experiments/bcp02-net-001-l/review.py",
       "context": "history.html:text:ul/li/a"
@@ -14500,11 +14920,6 @@
       "id": "2f4a7cd027d98b50",
       "source": "Предлагаю разделить готовность Helios и возраст данных, а обратную квитанцию проверить до отзыва транзита. Иначе нельзя установить сеанс B с R. При первой репетиции копия байткода не сохранила состояние конструктора. Теперь вызовы проверяются на отдельно созданных локальных контрактах.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "cb62ac653b3d7f34",
-      "source": "experiments/bcp02-net-001-l/protocol.json",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "a304b8ef3796070d",
@@ -16330,11 +16745,6 @@
       "id": "2c7ef61c8a22a67b",
       "source": "Сохранить исходные коммиты и обоих родителей merge commit, включив разрешение и границы принятия в историю того же PR. Слияние исходников не означает подтверждения финальности блокчейна, независимой совместимости или разрешения на сетевой запуск.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "b1b329aac35c6d76",
-      "source": "bcp/evidence/offline-checks.json",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3a75e2cf8ed0403d",

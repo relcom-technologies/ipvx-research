@@ -148,6 +148,15 @@ def exercise(case, *, complete=False, delays_ms=(20_000, 750, 1250), before_read
     case.assertEqual(pending.fields["checkpoint"], cp)
     changed = refusal(3, a, pending, "POLICY_DENIED")
 
+    # R->B has been withdrawn while B->R is still active. BCP 0.2 announces
+    # HELLO before any neighbor decision. The responder must not answer it.
+    for src, dst in ((r, b), (b, r)):
+        lab.tick += SECOND
+        with case.assertRaisesRegex(Reject, "POLICY_DENIED"):
+            handshake(src, dst, "one-sided")
+        case.assertEqual(decisions[-1], "PENDING_CHALLENGE")
+        case.assertFalse(cores[dst]._core._confirms)  # no CHALLENGE was sent
+
     # R-B is already closed. Test only the first hop with an intentionally
     # unauthorized DATA in the local harness. Do not send it to B.
     cp = changed.checkpoint

@@ -1,4 +1,5 @@
 """Collect one NET-001-L stage from the operator's pinned loopback light client."""
+from contextlib import contextmanager
 import math
 from pathlib import Path
 import subprocess
@@ -50,14 +51,19 @@ def header_fields(block):
     return fields
 
 
-def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, transport=None):
-    """Return proof bytes for RegistryRun.supply. Caller supplies an independently
-    checked candidate and (height, block hash, index, submitted hash) for each call.
-    Previous stages keep their original checkpoints; the normal audit rechecks them.
-    """
-    require(type(binding) is LightBinding and type(checkpoint) is Checkpoint, "STATE_UNAVAILABLE")
+@contextmanager
+def closed():
+    """Any malformed reply, local failure or missed deadline withholds the result."""
+    try:
+        yield
+    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, RecursionError):
+        raise Reject("STATE_UNAVAILABLE") from None
+
+
+def session(binding, head, timeout, transport):
+    require(type(binding) is LightBinding and type(head) is Checkpoint, "STATE_UNAVAILABLE")
     require(type(timeout) in (float, int) and 0 < timeout and math.isfinite(timeout), "STATE_UNAVAILABLE")
-    checkpoint.encode()
+    head.encode()
     deadline = time.monotonic() + timeout
 
     def remaining():
@@ -71,57 +77,98 @@ def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, tr
         result, = rpc.batch([(method, params)], remaining())
         return result
 
-    try:
+    return read, remaining
+
+
+def walk(read, remaining, head, locations, cache):
+    """Follow parent links from head to the first call. Only target blocks need full transactions.
+
+    cache holds each block under its own hash as soon as it is read. An entry is used
+    only where that hash is the next parent and the same calls are requested.
+    """
+    grouped = {}
+    last = (-1, -1)
+    for height, block_hash, index, submitted in locations:
+        require(type(height) is int and 0 < height <= head.number
+                and head.number - height <= 512 and type(index) is int
+                and 0 <= index < 65536 and (height, index) > last, "STATE_UNAVAILABLE")
+        require(all(type(s) is bytes and len(s) == 32 for s in (block_hash, submitted)),
+                "STATE_UNAVAILABLE")
+        grouped.setdefault(height, []).append((block_hash, dict(index=index, hash=hx(submitted))))
+        last = (height, index)
+
+    blocks = {}
+    headers = []
+    expected = head.block_hash
+    newer = head.timestamp + 1
+    path_size = 0
+    for height in range(head.number, min(grouped)-1, -1):
+        targets = grouped.get(height, ())
+        wanted = [t for _, t in targets]
+        fields, known, paths = cache.get(expected, (None, None, None))
+        block = None
+        if fields is None or (wanted and known != wanted):
+            block = read("eth_getBlockByNumber", [hex(height), bool(targets)])
+            fields, known, paths = header_fields(block), [], None
+        point, parent = execution_header(fields)
+        require(point.number == height and point.block_hash == expected and 0 < point.timestamp < newer
+                and (height != head.number or point == head), "STATE_UNAVAILABLE")
+        if targets:
+            require(all(address == point.block_hash for address, _ in targets), "STATE_UNAVAILABLE")
+            if block is not None:
+                receipts = read("eth_getBlockReceipts", [hex(height)])
+                paths = convert(dict(block=block, receipts=receipts, targets=wanted), remaining())
+                require(type(paths) is list and len(paths) == len(targets), "STATE_UNAVAILABLE")
+                known = wanted
+            path_size += len(encode(paths))
+            require(path_size <= LIMIT, "STATE_UNAVAILABLE")
+            blocks[height] = paths
+        cache[expected] = fields, known, paths
+        headers.append(fields)
+        expected, newer = parent, point.timestamp
+    return headers, blocks
+
+
+def prefetch(binding, head, locations, *, cache, timeout, transport=None):
+    """Read ahead below any later block while the stage still waits for finality.
+
+    This proves nothing. Blocks read before the deadline stay in cache, so the next
+    light-client window continues there. collect_stage repeats every check.
+    """
+    read, remaining = session(binding, head, timeout, transport)
+    with closed():
+        walk(read, remaining, head, locations, cache)
+
+
+def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, transport=None, cache=None):
+    """Return proof bytes for RegistryRun.supply. Caller supplies an independently
+    checked candidate and (height, block hash, index, submitted hash) for each call.
+    Previous stages keep their original checkpoints; the normal audit rechecks them.
+    """
+    read, remaining = session(binding, checkpoint, timeout, transport)
+    cache = {} if cache is None else cache
+    with closed():
         require(type(previous) is bytes and 0 < len(previous) <= LIMIT, "STATE_UNAVAILABLE")
         prefix = strict_json(previous)
         require(type(prefix) is list and len(prefix) in (0, 21, 22, 23), "STATE_UNAVAILABLE")
         require(type(locations) in (list, tuple) and len(locations) == (1 if prefix else 21),
                 "STATE_UNAVAILABLE")
-        grouped = {}
-        last = (-1, -1)
-        for height, block_hash, index, submitted in locations:
-            require(type(height) is int and 0 < height <= checkpoint.number
-                    and checkpoint.number - height <= 512 and type(index) is int
-                    and 0 <= index < 65536 and (height, index) > last, "STATE_UNAVAILABLE")
-            require(all(type(s) is bytes and len(s) == 32 for s in (block_hash, submitted)),
-                    "STATE_UNAVAILABLE")
-            grouped.setdefault(height, []).append((block_hash, dict(index=index, hash=hx(submitted))))
-            last = (height, index)
-
-        # Walk the exact numbered history which Helios can serve, checking each
-        # hash against the parent link. Only target blocks need full transactions.
-        blocks = {}
-        headers = []
-        expected = checkpoint.block_hash
-        newer = checkpoint.timestamp + 1
-        path_size = 0
-        for height in range(checkpoint.number, min(grouped)-1, -1):
-            targets = grouped.get(height, ())
-            block = read("eth_getBlockByNumber", [hex(height), bool(targets)])
-            point, parent = execution_header(block)
-            require(point.number == height and point.block_hash == expected and 0 < point.timestamp < newer
-                    and (height != checkpoint.number or point == checkpoint), "STATE_UNAVAILABLE")
-            headers.append(header_fields(block))
-            expected, newer = parent, point.timestamp
-            if targets:
-                require(all(address == point.block_hash for address, _ in targets), "STATE_UNAVAILABLE")
-                receipts = read("eth_getBlockReceipts", [hex(height)])
-                paths = convert(dict(block=block, receipts=receipts, targets=[t for _, t in targets]), remaining())
-                require(type(paths) is list and len(paths) == len(targets), "STATE_UNAVAILABLE")
-                path_size += len(encode(paths))
-                require(path_size <= LIMIT, "STATE_UNAVAILABLE")
-                blocks[height] = paths
+        headers, blocks = walk(read, remaining, checkpoint, locations, cache)
 
         # Validate the canonical encoding/hash of every header, including the
         # intervening blocks without registry calls. Emit in original call order.
-        raw = convert(dict(headers=headers), remaining())
+        try:
+            raw = convert(dict(headers=headers), remaining())
+        except subprocess.CalledProcessError:
+            cache.clear()  # never let one bad reply block every later window
+            raise
         require(len(raw) == len(headers), "STATE_UNAVAILABLE")
         size = len(previous)
         for height, paths in sorted(blocks.items()):
             depth = checkpoint.number - height
             for path in paths:
                 require(path["header"] == raw[depth], "STATE_UNAVAILABLE")
-                path["descendants"] = raw[:depth][::-1]
+                path = dict(path, descendants=raw[:depth][::-1])
                 size += len(encode(path)) + 1
                 require(size <= LIMIT, "STATE_UNAVAILABLE")
                 prefix.append(path)
@@ -129,5 +176,3 @@ def collect_stage(binding, checkpoint, locations, *, previous=b"[]", timeout, tr
         require(len(result) <= LIMIT, "STATE_UNAVAILABLE")
         remaining()
         return result
-    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, RecursionError):
-        raise Reject("STATE_UNAVAILABLE") from None

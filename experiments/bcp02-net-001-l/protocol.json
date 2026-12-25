@@ -28,13 +28,16 @@
     "age_measured_from": "finalized execution header timestamp",
     "observed_acceptance_age_seconds": {"min": 781, "max": 792, "source": "REG-001 run 6, snapshots S1-S4"},
     "refresh": {
-      "status": "proposed",
+      "status": "accepted",
+      "accepted_by": "project owner",
+      "accepted_on": "2026-12-24",
+      "authorizes_run": false,
       "probe_period_seconds": 5,
       "continuous_ready_read_period_seconds": 300,
       "read_on_ready_transition": true,
       "on_syncing": "probe only, no snapshot issued by a probe, never extend the age of an existing checkpoint",
       "on_required_read_failure": "deny use immediately, expired state remains STATE_STALE",
-      "basis": "three verified windows, fourth mandatory read failed; schedule remains open"
+      "basis": "2026-12-18: three verified windows, fourth mandatory read failed. 2026-12-20: four verified windows, block age 800-813 s at the read, 372-396 s between blocks. One missed window stays under 1800 s, two do not."
     },
     "read_only_preflight": {
       "date": "2026-12-18",
@@ -46,7 +49,7 @@
       "trace": "preflight/windows.jsonl",
       "new_check_required_before_writes": true
     },
-    "refresh_period_finding": {"status": "open", "date": "2026-11-06", "source": "experiments/bcp02-reg-001-lc, results.head_cadence", "observed": "with lodestar-sepolia.chainsafe.io the Helios head advanced after 384 s in the one full interval measured, and eth_syncing was false for about 32 s of it, so the adapter cannot refresh every 300 s", "estimate": "the finalized block was 815 s old at the read; one interval adds about 384 s, so state stays under 1800 s with reads in each window and about one missed window, from one read only"},
+    "refresh_period_finding": {"status": "closed", "closed_by": "state_source.refresh, accepted 2026-12-24", "date": "2026-11-06", "source": "experiments/bcp02-reg-001-lc, results.head_cadence", "observed": "with lodestar-sepolia.chainsafe.io the Helios head advanced after 384 s in the one full interval measured, and eth_syncing was false for about 32 s of it, so the adapter cannot refresh every 300 s", "estimate": "the finalized block was 815 s old at the read; one interval adds about 384 s, so state stays under 1800 s with reads in each window and about one missed window, from one read only"},
     "clock_skew_seconds": 5
   },
   "contracts": {
@@ -101,7 +104,7 @@
   "prerequisites": [
     {"item": "Helios 0.12.0 installed on the stand with an explicit checkpoint (VALIDATOR-001 and relcom-infra PR854 closed 2026-11-05: no separate VM); the temporary instance of REG-001-LC was removed", "owner": "project owner", "status": "open"},
     {"item": "current state of the REG-001 run 6 contracts read in mode LC with zero transactions and equal to S4 plus the 20 setKeys writes of the R4 series (experiments/bcp02-reg-001-lc); closes R1 and accepts the mode (S1-S3 are older than the light client window)", "owner": "project", "status": "closed", "closed_on": "2026-11-06", "evidence": "experiments/bcp02-reg-001-lc/result.json"},
-    {"item": "the snapshot refresh rule reconciled with the readable window of the light client (state_source.refresh_period_finding)", "owner": "project", "status": "open"},
+    {"item": "the snapshot refresh rule reconciled with the readable window of the light client (state_source.refresh_period_finding)", "owner": "project", "status": "closed", "closed_on": "2026-12-24", "evidence": "experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json"},
     {"item": "NET-001-F components implemented, reviewed and NET-001-F run first", "owner": "project", "status": "closed", "closed_on": "2026-11-08", "evidence": "experiments/bcp02-net-001-f/result.json"},
     {"item": "verify the three run 6 runtime hashes and immutable links at a fresh finalized block through LC before writes", "owner": "project", "status": "open"},
     {"item": "L-only components: per-run registry writer, live state-reader binding, finality-wait scheduler, firewall barrier for N08", "owner": "project", "status": "open"},
