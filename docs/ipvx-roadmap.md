@@ -14,6 +14,10 @@ The [first architecture working copy](ipvx-architecture-draft.md) sets out
 the proposed independent implementation exercise. Its intended category is
 Experimental. This is a pre-submission document with no IETF status.
 
+The [map of remaining work](ipvx-1.0-remaining-work.md) lists every exit
+condition below with its evidence and gaps. Outside implementers start
+[here](external-implementers.md).
+
 ## Baseline
 
 [REG-001](../experiments/bcp02-reg-001/README.md) measured Sepolia registry
