@@ -15,9 +15,14 @@ first answer before anyone compared it. **88 of 91 cases matched.**
 | 11, ciphertext that does not decrypt | AUTH_FAILED | INVALID_PAYLOAD | No code stated |
 | 23, block hash differs between the two Ethereum clients | FINALITY_REQUIRED | STATE_UNAVAILABLE | No code stated |
 
-The [notes](notes.md) were written before the comparison. They mark 10 and 11
-as unsure and 23 as a guess. Four other guesses (19, 35, 36, 37) and three
+The [notes](notes.md) mark 10 and 11 as unsure and 23 as a guess. They already
+did so when the comparison ran. The assistant then edited their wording without
+being told the result. Four other guesses (19, 35, 36, 37) and three
 other unsure cases (15, 31, 48) matched. The notes list the other gaps.
+
+The assistant also judged whether a [whole node](coverage.md) could be built from
+the archive: of 15 topics it found one covered, nine partly covered and five not.
+A frame reader can be built. A node that joins someone else's network cannot.
 
 ## Limits
 
@@ -30,7 +35,7 @@ other unsure cases (15, 31, 48) matched. The notes list the other gaps.
 ## Files
 
 [Reader](reader.py), [first answer](answer.json), its [hashes](first.sha256),
-[notes](notes.md) and [comparison](comparison.json). In `first.sha256`,
+[notes](notes.md), [coverage](coverage.md) and [comparison](comparison.json). In `first.sha256`,
 `../kit/request.json` is the request inside the unpacked archive. To repeat the
 comparison, unpack the reviewer archive and run in its root:
 

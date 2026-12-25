@@ -78,7 +78,7 @@ beforehand as places where the documents give no rule: which error to report
 for a wrong ciphertext hash, for ciphertext that does not decrypt, and for a
 block hash that differs between the two Ethereum clients. Four more state cases
 matched by guess. The [record](../experiments/interop-001/kit-trial/README.md)
-keeps its code, answer and notes. This tests the documents. It is not an
+keeps its code, answer, notes and a view of which topics a whole node lacks. This tests the documents. It is not an
 outside implementation.
 
 ## What the documents leave open
@@ -95,7 +95,7 @@ D1 to D7 are the owner's decisions listed there.
 | 2 | An English text of the binding BCP 0.2 rules | The [profile](proposals/bcp-0.2/README.md) and its [predecessor](proposals/bcp-minimal-0.1.md) are in Russian only | A translation, or an English normative text (D4) | Agent, after D4 |
 | 3 | A table from condition to error code | `FINALITY_REQUIRED` appears only as a [number in a list](proposals/bcp-0.2/wire-format.json). Codes for a packet from the future and for most handshake faults are not stated | A table with one line per condition | Agent |
 | 4 | One order of checks | The [wire format](proposals/bcp-0.2/wire-format.json) lists framing checks in two different orders | The same table | Agent; the owner if the pinned profile must change |
-| 5 | Registry details in the archive: contracts, storage layout, how records are created | [Contracts](../contracts/bcp02/README.md) are linked but not packed | Add them and the light-client profile to the archive | Agent |
+| 5 | Registry details in the archive: contracts, addresses and code hashes, storage layout, how records are created | [Contracts](../contracts/bcp02/README.md) are linked but not packed. Without the code hashes a team cannot compute the profile identifier of a deployment | Add them and the light-client profile to the archive | Agent |
 | 6 | Startup against a real registry | Two designs exist: the [bootstrap draft](../rfc/draft-shkittin-ipvx-bootstrap-03.html) with Ethereum proofs, which stops at the Electra version, and the [witness signatures](../experiments/bootstrap-001/README.md) of the lab experiments | A choice (D3) and one format with test data | Owner, agent |
 | 7 | Checks before the first packet | The [identity](../rfc/draft-shkittin-ipvx-identity-registry-02.html) and bootstrap drafts want traffic class, size and cost checked first. The [reference core](../bcp/state.py) checks class and size later and has no cost limit there | One rule, then a test | Owner for the profile, agent |
 | 8 | Choice between equal routes | The profile and the [core](../bcp/core.py) compare three values, [ROUTE-001](../experiments/route-001/README.md) five | One rule in the specification | Agent; the owner for the profile |
@@ -106,6 +106,7 @@ D1 to D7 are the owner's decisions listed there.
 | 13 | Reserved numbers and version upgrades | `IXR4` marks two different records, in [BOOTSTRAP-004](../experiments/bootstrap-004/README.md) and [STREAM-004](../experiments/stream-004/README.md). EtherType 0x88B5 is reserved for local experiments | An allocation table and rules for new versions (D5) | Owner, agent |
 | 14 | Broken references in the archive | 242 linked files are not packed. Omitting code and answers is deliberate, but the rights statement, the drafts, ROUTE-006 to 008 and BOOTSTRAP-007 to 016 are missing too | Pack them or link to the web | Agent |
 | 15 | Licence, security contact, conformance policy | None exists ([rights statement](../README.md#content-and-dependency-rights)) | D1 and D5 | Owner |
+| 16 | Session and relay behaviour: who starts, crossed HELLOs, replacing a live session, when to send ERROR, what a relay keeps over a restart | The [coverage table](../experiments/interop-001/kit-trial/coverage.md), topics 2, 5 and 6. [ROUTE-006 to 008](../experiments/route-008/README.md) tested parts of it but are not in the archive | One state machine in the specification (1.0-3) | Agent |
 
 The case descriptions and notes reveal the expected result of cases 29 and 30,
 so a match there says little.
