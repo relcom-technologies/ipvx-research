@@ -51,3 +51,90 @@
   #process .process-media { grid-template-columns: minmax(0, 1fr); }
   #process .pillar-links { gap: 0 14px; }
 }
+
+/* Publication index and stand-alone reading copies. */
+#internet-draft h3 {
+  margin: 2rem 0 0.6rem;
+}
+.draft-topics {
+  margin: 0;
+  padding-inline-start: 2.2rem;
+  max-width: 76ch;
+}
+.draft-topics li {
+  padding: 0.85rem 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+.draft-topics li::marker {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.draft-topics h4 {
+  margin: 0;
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+.draft-topics p {
+  margin: 0.25rem 0;
+}
+.draft-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+}
+.draft-formats a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ipvx-public-draft {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 56rem;
+  padding: clamp(1rem, 3vw, 2.5rem) clamp(1rem, 3.5vw, 2rem) 4rem;
+  color: #172528;
+  background: #fff;
+  font: 1.0625rem/1.57 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.ipvx-public-draft *,
+.ipvx-public-draft *::before,
+.ipvx-public-draft *::after { box-sizing: border-box; }
+.ipvx-public-draft :is(h1, h2, h3, h4) { line-height: 1.2; text-wrap: balance; color: #12383a; }
+.ipvx-public-draft h1 { font-size: clamp(1.8rem, 5vw, 2.9rem); }
+.ipvx-public-draft h2 { border-top: 1px solid #ccd9d8; margin-top: 1.7em; padding-top: 1em; }
+.ipvx-public-draft :is(dt, caption) { font-weight: 650; }
+.ipvx-public-draft :is(ul, ol) { padding-inline-start: 1.6em; }
+.ipvx-public-draft :is(.ulBare, .ulEmpty) { list-style: none; }
+.ipvx-public-draft dd { margin: 0 0 .85em 1.2em; }
+.ipvx-public-draft a { color: #145c63; text-underline-offset: .16em; }
+.ipvx-public-draft .pubnav { display: flex; flex-wrap: wrap; gap: .45rem 1.15rem; align-items: center;
+  font-size: .94rem; border-bottom: 1px solid #9ab6ae; padding-bottom: .9rem; margin-bottom: 1.5rem; }
+.ipvx-public-draft .pubnav a { font-weight: 600; }
+.ipvx-public-draft .selfRef { color: inherit; text-decoration: none; }
+.ipvx-public-draft .pilcrow:not(:focus):not(:hover) { color: #647975; font-size: .75em; }
+.ipvx-public-draft [data-draft-indent] { margin-inline-start: 1.5em; }
+.ipvx-public-draft pre { max-width: 100%; overflow-x: auto; padding: .8em; background: #f5f7f6; }
+.ipvx-public-draft table { border-collapse: collapse; font-size: .94em; }
+.ipvx-public-draft :is(th, td) { padding: .5em .6em; text-align: left; vertical-align: top; border-bottom: 1px solid #bdcfce; }
+.ipvx-public-draft caption { text-align: left; }
+.ipvx-public-draft figure { margin: 1.5em 0; break-inside: avoid; }
+.ipvx-public-draft :is(.scheme, .art-svg, .table) { max-width: 100%; overflow-x: auto; }
+.ipvx-public-draft figure svg { display: block; width: 100%; min-width: 540px; max-width: 46rem; height: auto; margin: auto; }
+.ipvx-public-draft svg text { font-family: Arial, sans-serif; }
+.ipvx-public-draft figcaption { color: #104f49; font-weight: 600; font-size: .92em; margin: .55em 0; }
+.ipvx-public-draft .en { display: none; }
+.ipvx-public-draft #parallel:checked ~ main .en { display: block; font-size: .92em; color: #465c60;
+  font-weight: 400; border-inline-start: 3px solid #c6d9d9; margin: .45em 0; padding-inline-start: .7em; }
+.ipvx-public-draft label[for="parallel"] { cursor: pointer; }
+@media (max-width: 620px) {
+  .ipvx-public-draft { font-size: 1rem; }
+  .ipvx-public-draft table { display: block; max-width: 100%; overflow-x: auto; }
+  .ipvx-public-draft figcaption { position: sticky; left: 0; }
+}
+@media print {
+  .ipvx-public-draft { max-width: none; padding: 0; font: 10.5pt/1.4 serif; }
+  .ipvx-public-draft :is(.pubnav, .pilcrow, .toplink, #parallel, label[for="parallel"]) { display: none; }
+  .ipvx-public-draft figure svg { min-width: 0; }
+}
