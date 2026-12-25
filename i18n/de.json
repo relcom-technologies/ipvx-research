@@ -5371,5 +5371,15 @@
   "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
   "e3ec67a71102c16c": "Blöcke, Uhren, Fenster, Zähler und Firewall gibt der Test vor. Eine Umsetzung für den Prüfstand fehlt. Die Grundfälle P01, P02, N01–N05 und N09–N11 führt der Koordinator nicht aus. Wird das Fenster mit dem benötigten Punkt verpasst, endet der Lauf. Es gab keine Transaktionen und keine Live-Läufe, NET-001-L bleibt NOT_RUN.",
   "f201a9c95379af20": "356 Ereignisse bis HX-0356 mit Autoren, Begründungen, Prüfungen und Grenzen.",
-  "476bea2faa6ff9a3": "619,3 KiB · 12 Dateien"
+  "476bea2faa6ff9a3": "619,3 KiB · 12 Dateien",
+  "eb8471ed347d6a67": "HX-0357 · Der Koordinator von NET-001-L führt die zehn Grundfälle vor N07b aus",
+  "9ad3975d756ce088": "Zwischen Vorbereitung und N07b führte der Koordinator im Modell P01, P02, N01–N05 und N09–N11 auf unverändertem Registerzustand aus. Alle zehn Ergebnisse stimmten mit NET-001-F überein. Verbraucht wurden 27 logische Anfragen und 25 Datenversuche. Die Datei jedes Falls wird vor der Bewertung auf die Festplatte geschrieben, und ein falsches Ergebnis beendet den Lauf vor N07b.",
+  "dd90349919998478": "Szenarien und Ergebnisbedingungen stammen aus dem festgeschriebenen Code von NET-001-F. Die Prüfung eines einzelnen Falls wurde mit den Rohjournalen des F-Laufs abgeglichen. Dabei zeigte sich, dass auch eine gewöhnliche Ablehnung durch R beim Start die Bedingung von N03 erfüllt. Nach dem Text des F-Protokolls muss sich die Ablehnung nun auf den eingeschleusten Rahmen beziehen. Das F-Ergebnis erfüllt dies und ändert sich nicht. Das Zeitlimit der NET-001-L-Prüfung in der CI wurde von 10 auf 15 Minuten erhöht, weil der letzte Lauf fast neun Minuten dauerte.",
+  "4a7ac27bc32631bd": "Die Rahmen überträgt eine Warteschlange in einem Prozess, Mitschnitte gibt es nicht. Uhren, Blöcke und Fenster gibt der Test vor. Beim Neustart von B in N09 bleibt der Zustandsport erhalten. Knoten und Anbindung für den Prüfstand fehlen. Es gab keine Transaktionen und keine Live-Läufe, NET-001-L bleibt NOT_RUN.",
+  "fcae6a346ae34a1e": "experiments/bcp02-net-001-l/base_cases.py",
+  "aa0e182e7abde605": "experiments/bcp02-net-001-l/test_base_cases.py",
+  "13d087831365475e": "experiments/bcp02-net-001-l/base_fixture.py",
+  "1c410b90b935088c": ".github/workflows/net-001-l.yml",
+  "0dcb65da9a72b3d3": "357 Ereignisse bis HX-0357 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "e6819e8e25fc74a2": "620,7 KiB · 12 Dateien"
 }

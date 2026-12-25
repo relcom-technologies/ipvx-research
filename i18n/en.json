@@ -5371,5 +5371,15 @@
   "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
   "e3ec67a71102c16c": "Blocks, clocks, windows, counters and the firewall are set by the test. There is no implementation for the stand. The coordinator does not run the base cases P01, P02, N01–N05 and N09–N11. Missing the window with the required point ends the run. There were no transactions or live runs, and NET-001-L remains NOT_RUN.",
   "f201a9c95379af20": "356 events through HX-0356 with authors, rationale, checks and limits.",
-  "476bea2faa6ff9a3": "619.3 KiB · 12 files"
+  "476bea2faa6ff9a3": "619.3 KiB · 12 files",
+  "eb8471ed347d6a67": "HX-0357 · The NET-001-L coordinator runs the ten base cases before N07b",
+  "9ad3975d756ce088": "Between setup and N07b the coordinator ran P01, P02, N01–N05 and N09–N11 in the model on an unchanged registry state. All ten outcomes matched NET-001-F. They used 27 logical requests and 25 data attempts. The file of each case is written to disk before it is judged, and a wrong outcome stops the run before N07b.",
+  "dd90349919998478": "Scenarios and outcome conditions come from the pinned NET-001-F code. The check of a single case was compared with the raw journals of the F run. It showed that an ordinary refusal by R at start also satisfies the N03 condition. Following the text of the F protocol, the refusal must now concern the injected frame. The F result meets this and does not change. The time limit of the NET-001-L check in CI was raised from 10 to 15 minutes because the last run took almost nine.",
+  "4a7ac27bc32631bd": "A queue in one process carries the frames, and there are no captures. The test sets clocks, blocks and windows. The restart of B in N09 keeps the state port. There is no node or connection for the stand. There were no transactions or live runs, and NET-001-L remains NOT_RUN.",
+  "fcae6a346ae34a1e": "experiments/bcp02-net-001-l/base_cases.py",
+  "aa0e182e7abde605": "experiments/bcp02-net-001-l/test_base_cases.py",
+  "13d087831365475e": "experiments/bcp02-net-001-l/base_fixture.py",
+  "1c410b90b935088c": ".github/workflows/net-001-l.yml",
+  "0dcb65da9a72b3d3": "357 events through HX-0357 with authors, rationale, checks and limits.",
+  "e6819e8e25fc74a2": "620.7 KiB · 12 files"
 }

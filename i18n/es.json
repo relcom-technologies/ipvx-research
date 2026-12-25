@@ -5371,5 +5371,15 @@
   "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
   "e3ec67a71102c16c": "Los bloques, los relojes, las ventanas, los contadores y el cortafuegos los fija la prueba. No existe una implementación para el banco de pruebas. El coordinador no ejecuta los casos base P01, P02, N01–N05 y N09–N11. Perder la ventana con el punto necesario termina la ejecución. No hubo transacciones ni ejecuciones en vivo, y NET-001-L sigue en NOT_RUN.",
   "f201a9c95379af20": "356 eventos hasta HX-0356 con autores, motivos, comprobaciones y límites.",
-  "476bea2faa6ff9a3": "619,3 KiB · 12 archivos"
+  "476bea2faa6ff9a3": "619,3 KiB · 12 archivos",
+  "eb8471ed347d6a67": "HX-0357 · El coordinador de NET-001-L ejecuta los diez casos base antes de N07b",
+  "9ad3975d756ce088": "Entre la preparación y N07b, el coordinador ejecutó en el modelo P01, P02, N01–N05 y N09–N11 sobre un estado del registro sin cambios. Los diez resultados coincidieron con NET-001-F. Se usaron 27 solicitudes lógicas y 25 intentos de datos. El archivo de cada caso se escribe en disco antes de evaluarlo, y un resultado incorrecto detiene la ejecución antes de N07b.",
+  "dd90349919998478": "Los escenarios y las condiciones de resultado proceden del código fijado de NET-001-F. La comprobación de un solo caso se contrastó con los registros originales de la ejecución F. Mostró que un rechazo normal de R al inicio también cumple la condición de N03. Según el texto del protocolo F, el rechazo debe referirse ahora a la trama inyectada. El resultado de F lo cumple y no cambia. El límite de tiempo de la comprobación de NET-001-L en CI pasó de 10 a 15 minutos porque la última ejecución duró casi nueve.",
+  "4a7ac27bc32631bd": "Las tramas las transporta una cola en un solo proceso y no hay capturas. Los relojes, los bloques y las ventanas los fija la prueba. El reinicio de B en N09 conserva el puerto de estado. No existen un nodo ni una conexión para el banco de pruebas. No hubo transacciones ni ejecuciones en vivo, y NET-001-L sigue en NOT_RUN.",
+  "fcae6a346ae34a1e": "experiments/bcp02-net-001-l/base_cases.py",
+  "aa0e182e7abde605": "experiments/bcp02-net-001-l/test_base_cases.py",
+  "13d087831365475e": "experiments/bcp02-net-001-l/base_fixture.py",
+  "1c410b90b935088c": ".github/workflows/net-001-l.yml",
+  "0dcb65da9a72b3d3": "357 eventos hasta HX-0357 con autores, motivos, comprobaciones y límites.",
+  "e6819e8e25fc74a2": "620,7 KiB · 12 archivos"
 }

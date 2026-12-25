@@ -1,9 +1,12 @@
 """Run the whole NET-001-L order against one local EVM, synthetic blocks and a simulated clock.
 
+The ten base cases use the pinned F node on the live state ports, see base_fixture.py.
+
 The chain has a block every 12 s and opens a 30 s light-client window per epoch,
 so the finalized point moves two or three times inside every wait. Times are
 chosen by the test and say nothing about Sepolia, Helios or the stand.
 """
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -17,6 +20,8 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
 from adapters.bcp02.codec import hexdata, hx
 from adapters.bcp02.store import Store
 from audit import ROOT, audit
+from base_cases import BASE, review_case
+from base_fixture import TICK, CaseLab
 from bcp import build
 from bcp.wire import Checkpoint, Reject, ethernet, uint
 from coordinator import Coordinator, Stand
@@ -35,7 +40,7 @@ from timeline import TimelineError
 
 EPOCH, FINAL_S, WINDOW_S = 32, 790, 30
 # Each change enters a block shortly after the coordinator can have sent it.
-SLOTS = [*range(1, 22), 101, 196, 292]
+SLOTS = [*range(1, 22), 110, 196, 292]
 LAST = 330
 STAGES = ("setup", "N07b", "N07a", "N06")
 
@@ -61,6 +66,7 @@ class Model(Stand):
         self.blocked = self.dropped = 0
         self.shut, self.busy_from, self.leaks = None, None, 0
         self.frames, self.labels = [], 0
+        self.final_s, self.cases, self.playing, self.tamper = FINAL_S, None, None, {}
         self.chain = chain = replica(data)
         chain.points, chain.states, chain.el = chain.points[:1], {}, {hx(chain.points[0].block_hash):
             chain.el[hx(chain.points[0].block_hash)]}
@@ -94,7 +100,11 @@ class Model(Stand):
         return self.lab.monotonic() if self.lab else self._ns / SECOND
 
     def sleep(self, seconds):
-        if self.lab:
+        if self.playing:
+            for _ in range(round(seconds / TICK)):
+                self.lab.tick += int(TICK * SECOND)
+                self.cases.tick()
+        elif self.lab:
             self.lab.tick += int(seconds * SECOND)
         else:
             self._ns += int(seconds * SECOND)
@@ -119,9 +129,9 @@ class Model(Stand):
         if self.blocked:
             self.dropped += 1
             raise ConnectionError("dropped")
-        opened = (self.elapsed() - FINAL_S) // (12*EPOCH)
+        opened = (self.elapsed() - self.final_s) // (12*EPOCH)
         self.chain.head = max(opened, 0)
-        self.chain.syncing = (False if opened > 0 and self.elapsed() - FINAL_S - opened*12*EPOCH < WINDOW_S
+        self.chain.syncing = (False if opened > 0 and self.elapsed() - self.final_s - opened*12*EPOCH < WINDOW_S
                               and opened != self.shut
                               and (self.busy_from is None or self.elapsed() < self.busy_from)
                               else {"currentBlock": "0x1"})
@@ -164,7 +174,21 @@ class Model(Stand):
             self.keys[nft], self.links[nft] = signing(slot), mac(slot)
             self.cores[nft] = AdapterCore(lab.ports[role], journal, lab.scope, nft, mac(slot),
                                           decryption_key=encryption(slot))
+        self.cases = CaseLab(lab.ports, lab.scope, run_id=self.case.external["reviewed"]["run_id"],
+                             wall=self.wall, monotonic=self.monotonic)
+        self.case.addCleanup(lambda: self.cases.stack and self.cases.stop())
         return lab.sender, lab.ports, LightAdapter(run.binding, store)
+
+    def start_case(self, case):
+        self.playing = case
+        self.cases.start(case)
+
+    def case_finished(self):
+        return self.cases.done
+
+    def stop_case(self):
+        case, self.playing = self.playing, None
+        return self.tamper.get(case, lambda *evidence: evidence)(*self.cases.stop())
 
     def clock(self):
         return dict(now=self.wall(), monotonic=self.monotonic(), clock_trusted=True)
@@ -319,9 +343,23 @@ class CoordinatorRun(unittest.TestCase):
         self.assertLessEqual(self.stand.calls["probe"], 12)
         self.assertEqual({p.name for p in self.root.iterdir()},
                          {"public-fixture.jsonl", "end.jsonl", outage.name,
-                          *(f"{kind}-{stage}.jsonl" for kind in ("report", "proofs") for stage in STAGES)})
+                          *(f"{kind}-{stage}.jsonl" for kind in ("report", "proofs") for stage in STAGES),
+                          *(f"case-{case}.jsonl" for case in BASE)})
 
-    def stopped(self, error, *, sends, step, reports, setup=None, message=""):
+        # The ten cases ran after setup was recorded and before the N07b reservation, on one unchanged state.
+        self.assertEqual([row["case"] for row in result["cases"]], list(BASE))
+        setup_tip = sha256(raw.splitlines(keepends=True)[43]).hexdigest()
+        cases = [self.file("case-" + case) for case in BASE]
+        for case, row in zip(cases, result["cases"], strict=True):
+            self.assertEqual(dict(review_case(case), sha256=sha256(case).hexdigest()), row)
+            record = json.loads(case)
+            self.assertEqual((record["journal"], record["checkpoints"]), (setup_tip, [rows[0]["checkpoint"]]))
+            self.assertLessEqual(record["finished_ms"], rows[1]["reserved_ms"])
+        probes = self.stand.calls["probe"]
+        self.assertLessEqual(sum(row["originals"] for row in result["cases"]) + probes, 40)
+        self.assertLessEqual(sum(row["data_attempts"] for row in result["cases"]) + probes, 120)
+
+    def stopped(self, error, *, sends, step, reports, setup=None, message="", stopped_nodes=True):
         """The first failure ends the run, keeps the files and blocks every later call."""
         with self.subTest(step=step, error=error.__name__):
             coordinator = self.prepare()
@@ -336,6 +374,8 @@ class CoordinatorRun(unittest.TestCase):
             rows = check_copy(self.file("public-fixture"), bytes.fromhex(end["journal_tip"]))
             self.assertEqual([r["transaction"] for r in rows if r["event"] == "reserve"], end["submissions"])
             self.assertEqual(sum(r["event"] == "observed" for r in rows), reports)
+            if stopped_nodes:
+                self.assertIsNone(self.stand.playing)
             for row in end["reports"]:
                 self.assertTrue(self.file("report-" + row["stage"]))
             self.assertFalse([p for p in self.root.iterdir() if b"secret" in p.read_bytes()])
@@ -368,6 +408,64 @@ class CoordinatorRun(unittest.TestCase):
         self.fault("sign", 21, sends=20, step="setup call 21", reports=0)
         self.fault("send", 21, sends=21, step="setup call 21", reports=0)
         self.fault("publish", 1, sends=21, step="setup publication", reports=0)
+
+    def test_wrong_outcome_of_any_base_case_blocks_n07b(self):
+        for case in BASE:
+            def one_event_short(events, *rest, case=case):
+                """Drop the last refusal, completion or unknown outcome: the case has not met its rule."""
+                decisive = "UNKNOWN" if case in ("N02", "N11") else "REJECT" if case[0] == "N" else "COMPLETED"
+                if case == "N05":
+                    return [e for e in events if e.get("disposition") != "DUPLICATE"], *rest
+                return [e for e in events if e["decision"] != decisive], *rest
+
+            end = self.stopped(ValueError, message=case, sends=21, reports=1, step=case,
+                               setup=lambda stand: stand.tamper.update({case: one_event_short}))
+            done = BASE[:BASE.index(case)]
+            self.assertEqual([row["case"] for row in end["cases"]], list(done))
+            # The refused evidence is on disk, and a reviewer reaches the same refusal.
+            with self.assertRaisesRegex(ValueError, case):
+                review_case(self.file("case-" + case))
+            self.assertEqual({p.name for p in self.root.glob("case-*")}, {f"case-{c}.jsonl" for c in (*done, case)})
+
+    def test_any_operator_failure_during_a_base_case_stops_the_nodes(self):
+        base = dict(sends=21, reports=1)
+        self.fault("start_case", 1, step="P01", **base)
+        self.fault("case_finished", 1, step="P01", **base)
+        self.fault("start_case", 10, step="N11", **base)
+        for number, case in ((1, "P01"), (4, "N02")):
+            self.stopped(Fault, setup=lambda stand: stand.fail.update(stop_case=number), step=case,
+                         stopped_nodes=False, **base)
+            self.assertIsNone(json.loads(self.file("case-" + case))["events"])
+
+    def test_unfinished_base_case_ends_after_90_seconds(self):
+        def endless(stand):
+            finished = object.__getattribute__(stand, "case_finished")
+            stand.case_finished = lambda: finished() and stand.playing != "N03"
+        self.stopped(ValueError, message="case deadline", setup=endless, sends=21, reports=1, step="N03")
+        record = json.loads(self.file("case-N03"))
+        self.assertIsNone(record["finished_ms"])
+        self.assertTrue(record["events"])
+        self.assertTrue(90_000 < record["closed_ms"] - record["started_ms"] < 92_000)
+
+    def test_interrupted_base_case_keeps_its_evidence(self):
+        def interrupt(stand):
+            def finished():
+                if stand.playing == "N02" and stand.cases.relay_stopped:
+                    raise KeyboardInterrupt
+                return stand.cases.done
+            stand.case_finished = finished
+        self.stopped(KeyboardInterrupt, setup=interrupt, sends=21, reports=1, step="N02")
+        self.assertTrue(json.loads(self.file("case-N02"))["relay_stopped"])
+
+    def test_newer_finalized_point_during_a_base_case(self):
+        # The second window opens while N02 waits for its bounded outcomes.
+        def sooner(stand):
+            stand.final_s = 460
+            stand.fail["sign"] = 22
+        end = self.stopped(Fault, setup=sooner, sends=21, reports=1, step="N07b signature")
+        points = {row["case"]: json.loads(self.file("case-" + row["case"]))["checkpoints"] for row in end["cases"]}
+        self.assertEqual({case for case, seen in points.items() if len(seen) == 2}, {"N02"})
+        self.assertEqual((points["P01"][-1], points["N03"][0]), tuple(points["N02"]))
 
     def test_any_operator_failure_during_a_change_stops_there(self):
         for index, stage in enumerate(STAGES[1:], 1):
@@ -435,17 +533,17 @@ class CoordinatorRun(unittest.TestCase):
                      sends=22, reports=1, step="N07b refusal")
 
     def test_window_closing_before_publication_ends_the_run(self):
-        # The proof is bound to one finalized point. The next window has another one
-        # and, in this schedule, also comes after the 1500 s finality limit.
+        # The proof is bound to one finalized point. The next window has another one. It opens
+        # within the 1500 s finality limit here, so the mismatch ends the run and not the limit.
         supply = RegistryRun.supply
 
         def closing(run, **evidence):
             supply(run, **evidence)
             if run.stage == "setup":
-                self.stand.shut = (self.stand.elapsed() - FINAL_S) // (12*EPOCH)
+                self.stand.shut = (self.stand.elapsed() - self.stand.final_s) // (12*EPOCH)
 
         with patch.object(RegistryRun, "supply", closing):
-            self.stopped(TimelineError, message="finality wait limit", sends=22, reports=1, step="N07b finality")
+            self.stopped(Reject, message="STATE_CONFLICT", sends=22, reports=1, step="N07b finality")
 
     def test_missed_windows_let_the_state_expire(self):
         end = self.stopped(Reject, message="STATE_STALE", setup=lambda stand: setattr(stand, "busy_from", 1250),
@@ -455,13 +553,14 @@ class CoordinatorRun(unittest.TestCase):
     def test_report_is_on_disk_before_the_journal_cites_it(self):
         create = _create
 
-        def full(directory, name):
-            if name == "report-N07b":
-                raise OSError("no space")
-            return create(directory, name)
+        for lost, sends, step in (("case-N04", 21, "N04"), ("report-N07b", 22, "N07b refusal")):
+            def full(directory, name):
+                if name == lost:
+                    raise OSError("no space")
+                return create(directory, name)
 
-        with patch("coordinator._create", full):
-            self.stopped(OSError, sends=22, reports=1, step="N07b refusal")
+            with patch("coordinator._create", full):
+                self.stopped(OSError, sends=sends, reports=1, step=step)
 
     def point(self, value):
         point = next(p for p in self.stand.chain.points if p.encode().hex() == value)

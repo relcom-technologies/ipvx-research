@@ -1,4 +1,4 @@
-"""Drive one NET-001-L run: setup, N07b, N07a, N06, then the N08 outage.
+"""Drive one NET-001-L run: setup, ten unchanged-state cases, N07b, N07a, N06, then the N08 outage.
 
 One use, one thread, no retry. This file opens no socket, holds no key and
 changes no firewall. The operator's Stand signs, sends, reads receipts, builds
@@ -9,6 +9,7 @@ Any exception closes the journal, so no later call can be reserved or sent.
 Files already written stay, and a second start in that directory is refused.
 """
 from contextlib import suppress
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from adapters.bcp02.binding import Selection
 from adapters.bcp02.codec import execution_header
 from audit import STAGES
+from base_cases import BASE, CASE_MS, FORMAT, REQUESTS, STATE_MODE, review_case
 from bcp.wire import Reject, require
 from decision import _create
 from delivery_evidence import DeliveryEvidence
@@ -31,7 +33,10 @@ PREFETCH_SECONDS = 4
 COLLECT_SECONDS = 20
 # A probe expires 60 s after issue. Replace it early enough to survive proof collection.
 PROBE_REUSE_MS = 20_000
-PROBES_MAX = json.loads((HERE / "protocol.json").read_bytes())["limits"]["logical_requests_max"]
+LIMITS = json.loads((HERE / "protocol.json").read_bytes())["limits"]
+# The base cases take their requests first. Every probe is one more request and at most one DATA attempt.
+PROBES_MAX = LIMITS["logical_requests_max"] - REQUESTS
+ATTEMPTS_MAX = LIMITS["data_attempts_max"] - PROBES_MAX
 
 
 class Stand:
@@ -55,6 +60,19 @@ class Stand:
 
     def publish(self, run):
         """(Publisher, {A, R, B} ports, a second LightAdapter with its own store)."""
+        raise NotImplementedError
+
+    def start_case(self, case):
+        """Start A, R and B with empty journals and play the pinned F scenario of this case."""
+        raise NotImplementedError
+
+    def case_finished(self):
+        """True once the scenario has ended and late frames have drained. Never waits."""
+        raise NotImplementedError
+
+    def stop_case(self):
+        """Stop all nodes, also after a partial start. Return their closed evidence:
+        (F events of A, R and B, {node: portable journal tables}, monotonic stop of R or None)."""
         raise NotImplementedError
 
     def probe(self, stage, state):
@@ -108,6 +126,7 @@ class Coordinator:
         self.submissions, self._locations = [], []
         self._proofs, self._cache = b"[]", {}
         self._held, self._probes, self._ahead_ms = None, 0, None
+        self.cases, self._attempts = [], 0
         self.barrier = "never raised"
         self.step = "new"
 
@@ -122,6 +141,8 @@ class Coordinator:
         need(self.step == "new", "used coordinator")
         try:
             self._setup()
+            for case in BASE:
+                self._case(case)
             for stage in STAGES[1:]:
                 self._change(stage)
             self._outage()
@@ -162,12 +183,12 @@ class Coordinator:
             return None  # nothing was claimed here; the directory may belong to another run
         timeline = self.delivery and self.delivery.timeline
         result = dict(
-            format="ipvx-net-001-l-coordinator-1", run_id=self.reviewed["run_id"], outcome=outcome,
+            format="ipvx-net-001-l-coordinator-2", run_id=self.reviewed["run_id"], outcome=outcome,
             step=self.step, error=None if error is None else type(error).__name__,
             code=error.code if isinstance(error, Reject) else None,
             timeline=timeline and dict(phase=timeline.phase, failure=timeline.failure),
             checked=self._checked.encode().hex(), journal_tip=self.slot.tip.hex(),
-            submissions=[tx.hex() for tx in self.submissions],
+            submissions=[tx.hex() for tx in self.submissions], cases=self.cases,
             reports=[dict(stage=stage, checkpoint=point.encode().hex(), sha256=evidence.hex())
                      for stage, (point, evidence) in zip(
                          STAGES, self.delivery.observations if self.delivery else ())],
@@ -211,6 +232,46 @@ class Coordinator:
         self.step = "experiment window"
         while self.utc() < self.reviewed["setup_deadline"] or self.now_ms() < window:
             self._idle()
+
+    # Cases on the unchanged registry state
+
+    def _case(self, case):
+        """One F scenario. The file is synchronized before its outcome is judged."""
+        self.step = case
+        points = [self.delivery.previous.checkpoint]
+        nodes = dict(zip("ARB", self.run_scope.selection.nfts, strict=True))
+        started = self.now_ms()
+        record = dict(format=FORMAT, case=case, run_id=self.reviewed["run_id"], state_mode=STATE_MODE,
+                      journal=self.slot.tip.hex(), nodes=nodes, started_ms=started, finished_ms=None,
+                      events=None, journals=None, relay_stopped=None)
+        try:
+            self.stand.start_case(case)
+            while not self.stand.case_finished():
+                self.delivery.timeline.advance(self.now_ms())
+                need(self.now_ms() - started <= CASE_MS, "case deadline")
+                self._idle()
+                if self.delivery.previous.checkpoint != points[-1]:
+                    points.append(self.delivery.previous.checkpoint)
+            record["finished_ms"] = self.now_ms()
+        except BaseException:
+            # Keep the first failure. Still stop the nodes and store what they recorded.
+            with suppress(Exception):
+                self._close_case(record, points)
+            raise
+        raw = self._close_case(record, points)
+        result = review_case(raw)
+        self._attempts += result["data_attempts"]
+        need(self._attempts <= ATTEMPTS_MAX, "data attempt limit")
+        self.cases.append(dict(result, sha256=sha256(raw).hexdigest()))
+        self.delivery.timeline.advance(self.now_ms())
+
+    def _close_case(self, record, points):
+        try:
+            record["events"], record["journals"], record["relay_stopped"] = self.stand.stop_case()
+        finally:
+            raw = encode(dict(record, closed_ms=self.now_ms(), checkpoints=[p.encode().hex() for p in points]))
+            self._keep("case-" + record["case"], raw)
+        return raw
 
     def _change(self, stage):
         self.step = stage + " signature"
