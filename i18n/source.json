@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "c1165eb37a763846",
-      "source": "355 событий по HX-0355; авторы, основания, проверки и ограничения.",
+      "id": "f201a9c95379af20",
+      "source": "356 событий по HX-0356; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "5f6da5ab6b4ffba3",
-      "source": "617.7 КиБ · 12 файлов",
+      "id": "476bea2faa6ff9a3",
+      "source": "619.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,6 +5472,81 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "874e9a54849c9581",
+      "source": "HX-0356 · Координатор NET-001-L прошёл весь порядок изменений в модели",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "f542885e965f4667",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "d016583ccdd783c7",
+      "source": "Координатор выполнил подготовку, N07b, N07a, N06 и N08 на локальной EVM. Получены закрытый журнал из 53 строк, четыре отчёта и файл N08. Сбой в любом вызове оператора останавливает прогон, и следующая операция не отправляется.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "85f235b0ee0cc33b",
+      "source": "Модель с окнами по 30 с раз в 384 с показала, что состояние обновляется два-три раза за одно ожидание финальности. Прежний учёт принимал пробный кадр только на точке прошлого отчёта и остановил бы живой прогон после первой отправленной операции. Теперь основа переносится на последнюю точку перед изменением при полном совпадении остального состояния. Пробный кадр готовится один раз на открытие окна, иначе превышается предел в 40 запросов. Закреплённые файлы не менялись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c130b52c4497fdfe",
+      "source": "experiments/bcp02-net-001-l/coordinator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "efb4c3d458924f38",
+      "source": "experiments/bcp02-net-001-l/test_coordinator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "49d540a722a89528",
+      "source": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "382a119b2401fc6c",
+      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "e3ec67a71102c16c",
+      "source": "Блоки, часы, окна, счётчики и файрвол заданы тестом. Реализации для стенда нет. Базовые варианты P01, P02, N01–N05 и N09–N11 координатор не выполняет. Пропуск окна с нужной точкой завершает прогон. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "ac1fb76ad29c05b7",
       "source": "HX-0355 · BCP 0.2 отправляет HELLO до проверки разрешений",
       "context": "history.html:text:section/details/summary"
@@ -5482,29 +5557,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "f542885e965f4667",
-      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "397941ef7e14fc8c",
       "source": "Вне стенда проверены девять из 21 пункта ревью черновиков: допуск соседа и полный путь, порядок HELLO, выбор маршрута, N29 и единицы передачи. BCP 0.2 отвечает отказом только после HELLO, а класс и размер проверяет на первом DATA.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "a2bffb3dea2f75d8",
       "source": "Раздел 6.4 Bootstrap 03 требует решения до HELLO. Тесты записывают это ожидание и нынешнее поведение рядом. Файлы ядра закреплены подтверждением владельца и не менялись. При двух правилах равной стоимости список ядра зависит от порядка прихода, выбор в ROUTE-001 от него не зависит. Исходные байты N29 дают AUTH_FAILED, уточнённые INVALID_PAYLOAD, хранятся они отдельно. Все 12 строк таблицы STREAM-022 совпали с сохранённой сводкой.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "7dea9c531d7a96d5",
@@ -5522,11 +5582,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "b1b329aac35c6d76",
       "source": "bcp/evidence/offline-checks.json",
       "context": "history.html:text:ul/li/a"
@@ -5537,29 +5592,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "6a1478a8440e58cd",
       "source": "Ответы реестра в части тестов изменены вручную. Предела стоимости до сеанса в BCP 0.2 нет, менять профиль без решения владельца нельзя. Остальные 12 пунктов ревью здесь не проверялись. Живых запусков и транзакций не было.",
       "context": "history.html:text:details/ul/li"
     },
     {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "6a6a97847cbe72e7",
       "source": "HX-0354 · Исход N08 сохраняется на диск",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "d39d06df51885046",
@@ -5695,11 +5735,6 @@
       "id": "ef3c442454646768",
       "source": "По заданию владельца порядок наблюдений нужен для каждого узла. Срок отказа по-прежнему отсчитывается от чтения R. Новый тест не проходил до изменения и проходит после него. Локально прошли 311 тестов Python и 18 тестов Node.js. При той же проверке установлено, что падение интеграционного CI на dc838abd повторяется локально на b0fca9a1. Сценарий preserve.py ожидает прежнюю версию browser.yml.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "382a119b2401fc6c",
-      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "8cc89fb4d0f616bd",

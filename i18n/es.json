@@ -5362,5 +5362,14 @@
   "7dea9c531d7a96d5": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
   "6a1478a8440e58cd": "En parte de las pruebas las respuestas del registro se modificaron a mano. BCP 0.2 no tiene un límite de coste antes de la sesión, y el perfil no debe cambiarse sin una decisión del propietario. Los otros 12 comentarios no se comprobaron aquí. No hubo ejecuciones en vivo ni transacciones.",
   "c1165eb37a763846": "355 eventos hasta HX-0355 con autores, motivos, comprobaciones y límites.",
-  "5f6da5ab6b4ffba3": "617,7 KiB · 12 archivos"
+  "5f6da5ab6b4ffba3": "617,7 KiB · 12 archivos",
+  "874e9a54849c9581": "HX-0356 · El coordinador de NET-001-L completó todo el orden de cambios en el modelo",
+  "d016583ccdd783c7": "El coordinador ejecutó la preparación, N07b, N07a, N06 y N08 en una EVM local. El resultado es un registro cerrado de 53 filas, cuatro informes y el archivo de N08. Un fallo en cualquier llamada del operador detiene la ejecución y la siguiente operación no se envía.",
+  "85f235b0ee0cc33b": "Un modelo con ventanas de 30 s cada 384 s mostró que el estado se actualiza dos o tres veces durante una sola espera de finalidad. El control anterior aceptaba una trama de prueba solo en el punto del informe previo y habría detenido una ejecución en vivo tras enviar el primer cambio. Ahora la base pasa al último punto anterior al cambio si el resto del estado coincide por completo. La trama de prueba se prepara una vez por apertura de ventana; de lo contrario se supera el límite de 40 solicitudes. No se modificó ningún archivo fijado.",
+  "c130b52c4497fdfe": "experiments/bcp02-net-001-l/coordinator.py",
+  "efb4c3d458924f38": "experiments/bcp02-net-001-l/test_coordinator.py",
+  "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
+  "e3ec67a71102c16c": "Los bloques, los relojes, las ventanas, los contadores y el cortafuegos los fija la prueba. No existe una implementación para el banco de pruebas. El coordinador no ejecuta los casos base P01, P02, N01–N05 y N09–N11. Perder la ventana con el punto necesario termina la ejecución. No hubo transacciones ni ejecuciones en vivo, y NET-001-L sigue en NOT_RUN.",
+  "f201a9c95379af20": "356 eventos hasta HX-0356 con autores, motivos, comprobaciones y límites.",
+  "476bea2faa6ff9a3": "619,3 KiB · 12 archivos"
 }

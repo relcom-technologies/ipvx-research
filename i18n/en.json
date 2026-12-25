@@ -5362,5 +5362,14 @@
   "7dea9c531d7a96d5": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
   "6a1478a8440e58cd": "In some of the tests the registry answers were edited by hand. BCP 0.2 has no cost ceiling before a session, and the profile must not be changed without the owner's decision. The other 12 review comments were not checked here. There were no live runs or transactions.",
   "c1165eb37a763846": "355 events through HX-0355 with authors, rationale, checks and limits.",
-  "5f6da5ab6b4ffba3": "617.7 KiB · 12 files"
+  "5f6da5ab6b4ffba3": "617.7 KiB · 12 files",
+  "874e9a54849c9581": "HX-0356 · The NET-001-L coordinator completed the whole order of changes in the model",
+  "d016583ccdd783c7": "The coordinator ran setup, N07b, N07a, N06 and N08 on a local EVM. This produced a closed journal of 53 rows, four reports and the N08 file. A failure in any operator call stops the run, and the next operation is not sent.",
+  "85f235b0ee0cc33b": "A model with 30 s windows every 384 s showed that the state is refreshed two or three times during one wait for finality. The earlier accounting accepted a probe frame only at the point of the previous report and would have stopped a live run after its first sent change. The baseline now moves to the last point before the change, provided the rest of the state matches completely. A probe frame is prepared once per window opening, otherwise the limit of 40 requests is exceeded. No pinned file changed.",
+  "c130b52c4497fdfe": "experiments/bcp02-net-001-l/coordinator.py",
+  "efb4c3d458924f38": "experiments/bcp02-net-001-l/test_coordinator.py",
+  "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
+  "e3ec67a71102c16c": "Blocks, clocks, windows, counters and the firewall are set by the test. There is no implementation for the stand. The coordinator does not run the base cases P01, P02, N01–N05 and N09–N11. Missing the window with the required point ends the run. There were no transactions or live runs, and NET-001-L remains NOT_RUN.",
+  "f201a9c95379af20": "356 events through HX-0356 with authors, rationale, checks and limits.",
+  "476bea2faa6ff9a3": "619.3 KiB · 12 files"
 }

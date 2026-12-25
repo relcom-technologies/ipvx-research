@@ -5362,5 +5362,14 @@
   "7dea9c531d7a96d5": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
   "6a1478a8440e58cd": "In einem Teil der Tests wurden die Antworten des Registers von Hand geändert. BCP 0.2 kennt keine Kostengrenze vor einer Sitzung, und das Profil darf ohne Entscheidung des Eigentümers nicht geändert werden. Die übrigen 12 Anmerkungen wurden hier nicht geprüft. Es gab keine Live-Läufe und keine Transaktionen.",
   "c1165eb37a763846": "355 Ereignisse bis HX-0355 mit Autoren, Begründungen, Prüfungen und Grenzen.",
-  "5f6da5ab6b4ffba3": "617,7 KiB · 12 Dateien"
+  "5f6da5ab6b4ffba3": "617,7 KiB · 12 Dateien",
+  "874e9a54849c9581": "HX-0356 · Der Koordinator von NET-001-L durchlief die gesamte Reihenfolge der Änderungen im Modell",
+  "d016583ccdd783c7": "Der Koordinator führte Vorbereitung, N07b, N07a, N06 und N08 auf einer lokalen EVM aus. Ergebnis sind ein geschlossenes Journal mit 53 Zeilen, vier Berichte und die N08-Datei. Ein Fehler in einem beliebigen Aufruf des Betreibers beendet den Lauf, und die nächste Operation wird nicht gesendet.",
+  "85f235b0ee0cc33b": "Ein Modell mit Fenstern von 30 s alle 384 s zeigte, dass der Zustand während einer Wartezeit auf Finalität zwei- bis dreimal aktualisiert wird. Die frühere Erfassung akzeptierte einen Prüfrahmen nur am Punkt des vorigen Berichts und hätte einen Live-Lauf nach der ersten gesendeten Änderung beendet. Die Grundlage wechselt nun zum letzten Punkt vor der Änderung, sofern der übrige Zustand vollständig übereinstimmt. Ein Prüfrahmen wird einmal pro Fensteröffnung vorbereitet, sonst wird die Grenze von 40 Anfragen überschritten. Festgeschriebene Dateien wurden nicht geändert.",
+  "c130b52c4497fdfe": "experiments/bcp02-net-001-l/coordinator.py",
+  "efb4c3d458924f38": "experiments/bcp02-net-001-l/test_coordinator.py",
+  "49d540a722a89528": "experiments/bcp02-net-001-l/coordinator_chain.mjs",
+  "e3ec67a71102c16c": "Blöcke, Uhren, Fenster, Zähler und Firewall gibt der Test vor. Eine Umsetzung für den Prüfstand fehlt. Die Grundfälle P01, P02, N01–N05 und N09–N11 führt der Koordinator nicht aus. Wird das Fenster mit dem benötigten Punkt verpasst, endet der Lauf. Es gab keine Transaktionen und keine Live-Läufe, NET-001-L bleibt NOT_RUN.",
+  "f201a9c95379af20": "356 Ereignisse bis HX-0356 mit Autoren, Begründungen, Prüfungen und Grenzen.",
+  "476bea2faa6ff9a3": "619,3 KiB · 12 Dateien"
 }
