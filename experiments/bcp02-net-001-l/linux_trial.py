@@ -127,12 +127,11 @@ def trial(answers, *, linux):
             self.wrap(cases)
             return cases
 
-        def start_case(self, case):
-            if self.lab.started is None:
-                self.lab.started = time.monotonic_ns()
-                self.shift = dict(monotonic=self.lab.ns/SECOND - self.lab.started/SECOND, epoch=self.lab.epoch)
-                self.cases.open()
-            super().start_case(case)
+        def open_links(self):
+            """The end of the simulated time. The captures must listen before the first case is dated."""
+            self.lab.started = time.monotonic_ns()
+            self.shift = dict(monotonic=self.lab.ns/SECOND - self.lab.started/SECOND, epoch=self.lab.epoch)
+            self.cases.open()
 
         def sleep(self, seconds):
             if self.lab is None or self.lab.started is None:
@@ -155,13 +154,26 @@ def trial(answers, *, linux):
                     "s.send(bytes(12) + bytes((8, 0)) + bytes(46))")
             subprocess.check_call(["ip", "netns", "exec", NS["A"], sys.executable, "-I", "-c", code], timeout=10)
 
-    class ForeignFrame(local.SeparateProcesses):
+    class Order(local.SeparateProcesses):
+        def coordinator(self, stand):
+            coordinator = super().coordinator(stand)
+            if linux:
+                case = coordinator._case
+
+                def first(name):
+                    coordinator._case = case
+                    stand.open_links()
+                    case(name)
+                coordinator._case = first
+            return coordinator
+
+    class ForeignFrame(Order):
         def runTest(self):
             with local.patch.object(whole, "Model", Foreign), local.patch("publication_budget.Fixture", Clock):
                 whole.CoordinatorRun.stopped(self, ValueError, sends=21, reports=1, step="P01",
                                              message="FAIL_ISOLATION")
 
-    class Run(local.SeparateProcesses):
+    class Run(Order):
         def runTest(self):
             stand = Model if linux else local.ProcessModel
             fail = dict(sign=22) if linux else dict(start_case=1)
