@@ -38,3 +38,21 @@ jobs:
           go vet "${files[@]}"
           go test -count=1 -v "${files[@]}"
         shell: bash
+  # Allowed by the owner on 2026-12-25. The container has no network and no mounts of the runner.
+  net-001-l-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: python3 -m pip install -r adapters/bcp02/requirements.lock
+      - run: npm --prefix contracts/bcp02 ci --ignore-scripts --no-audit --no-fund
+      - name: Run the base cases on real veth links in an offline container
+        run: |
+          status=0
+          experiments/bcp02-net-001-l/linux_trial.sh "$RUNNER_TEMP/answers.json" "$RUNNER_TEMP/trial.json" || status=$?
+          cat "$RUNNER_TEMP/trial.json"
+          exit $status
