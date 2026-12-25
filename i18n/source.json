@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "0dcb65da9a72b3d3",
-      "source": "357 событий по HX-0357; авторы, основания, проверки и ограничения.",
+      "id": "c628844a6c759893",
+      "source": "358 событий по HX-0358; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "819c7f09c3fae302",
-      "source": "619.2 КиБ · 12 файлов",
+      "id": "7b1814754ab984cc",
+      "source": "620.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1415,6 +1415,46 @@
       "id": "40754ebd7b2156f6",
       "source": "Четыре образца для разработчиков",
       "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "a4034e3fadf3d4cf",
+      "source": "Проверить свой читатель состояния",
+      "context": "experiments.html:text:main/section/h2"
+    },
+    {
+      "id": "51775a64a0fb66fb",
+      "source": "В этом опыте маршрутизатор читает локальный снимок реестра и решает, разрешён ли путь A → R → B и обратный путь. Для своей реализации можно выбрать любой язык. Достаточно описания и файла с входными данными.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "a8de1d03485cbe60",
+      "source": "Описание формата (английский)",
+      "context": "experiments.html:text:ul/li/a"
+    },
+    {
+      "id": "f471739f742763cc",
+      "source": "Скачать входные данные (gzip)",
+      "context": "experiments.html:text:ul/li/a"
+    },
+    {
+      "id": "47f8207cc7d01293",
+      "source": "Распакуйте файл и передайте его байты читателю через стандартный ввод. Сохраните первый вывод и версию своего кода. Затем сравните все 562 строки, включая последний перевод строки.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "dd133447e47055d6",
+      "source": "Эталонные ответы",
+      "context": "experiments.html:text:ul/li/a"
+    },
+    {
+      "id": "46b4a713c09ef1b2",
+      "source": "Указатель сценариев и контрольные суммы",
+      "context": "experiments.html:text:ul/li/a"
+    },
+    {
+      "id": "070dfd145401e0bd",
+      "source": "На этих данных реализации проекта на Go и Python дали одинаковые ответы. Испытание реализации внешнего производителя остаётся открытым.",
+      "context": "experiments.html:text:main/section/p"
     },
     {
       "id": "370ce2b46fc9d26f",
@@ -5557,6 +5597,91 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "60e4f2f537646a56",
+      "source": "HX-0358 · Упражнение для разработчика читателя состояния",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "89c42d78c6bdf308",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "32ef641f77d51eee",
+      "source": "Для проверки стороннего читателя подготовлены описание формата, сжатые входные данные, ответы и указатель сценариев. Автономный читатель Go воспроизвёл 562 строки. При обмене через три локальных канала проверены 696 ответов на macOS.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "22b77b7fe984dc1a",
+      "source": "Материалы сохранённого эксперимента перенесены в рабочую ветку. Читатель получает одинаковые входные байты независимо от языка и может сверить свой первый результат по строкам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "1a9576c5bc28a7aa",
+      "source": "experiments/bcp02-net-001-l/publication-results.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d18f5aa433408631",
+      "source": "experiments/bcp02-net-001-l/pipe-results.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8269a04475858a5c",
+      "source": "experiments/bcp02-net-001-l/test_publication_transcript.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "109b0644df395889",
+      "source": "experiments/bcp02-net-001-l/test_pipe_compare.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "def953513506b680",
+      "source": "data/reader-exercise/publication-exercise.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "868ce50cdf6262d0",
+      "source": "data/reader-exercise/publication-input.txt.gz",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0b0255d51f65b95b",
+      "source": "data/reader-exercise/publication-result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "78a533402946e07e",
+      "source": "data/reader-exercise/publication-expected.txt",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "95b9dda98c86aae0",
+      "source": "Обе реализации подготовлены участниками одного проекта. Проверка внешнего производителя и испытание с действующим реестром остаются открытыми.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "3842b5db98dd605e",
       "source": "HX-0357 · Повторная выдача той же точки",
       "context": "history.html:text:section/details/summary"
@@ -5567,29 +5692,14 @@
       "context": "history.html:text:details/summary/span"
     },
     {
-      "id": "89c42d78c6bdf308",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "07e4ddfbf9e7bd72",
       "source": "В модели повторная выдача через 1 мс позволяла начать отсчёт заново. Добавили проверку уже прочитанной точки. Опыт останавливается до записи отказа и следующей операции.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "e29a3fc6112e267b",
       "source": "Номер выдачи меняется и при неизменном состоянии. Первый запуск нового теста пропустил запоздалый отказ. После исправления тест прошёл. В выгрузке журнала также исправили склонение слова «событие».",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "382a119b2401fc6c",
@@ -5622,19 +5732,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "d426b101ca6c8669",
       "source": "Проверены локальные каналы с заданными часами. Независимого наблюдения на стенде пока нет.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "b95dbfd103c8df69",

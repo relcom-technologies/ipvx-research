@@ -1,0 +1,1257 @@
+{
+  "cases_per_order": 13,
+  "decisions_per_reader_per_order": {
+    "ACCEPT": 18,
+    "FINALITY_REQUIRED": 1,
+    "STATE_STALE": 2,
+    "STATE_UNAVAILABLE": 35,
+    "TIME_UNTRUSTED": 2
+  },
+  "events": {
+    "burst8": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        2,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        3,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        4,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        5,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        6,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        7,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        8,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 8 132 OK/2 OK/2"
+      ],
+      [
+        "same-probe",
+        6000000001,
+        6000000001,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 8 132 - -"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "burst9": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        2,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        3,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        4,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        5,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        6,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        7,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        8,
+        1
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        9,
+        1
+      ],
+      [
+        "overrun",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 0 - - -"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "clock": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        6,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "TIME_UNTRUSTED 1 132 - -"
+      ],
+      [
+        "read",
+        1000000000,
+        1000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "TIME_UNTRUSTED 1 132 - -"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "cycle": [
+      [
+        "startup",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 0 - - -"
+      ],
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "pending1",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "pending2",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "pending3",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "commit",
+        2,
+        2
+      ],
+      [
+        "retained",
+        5000000000,
+        5000000000,
+        0,
+        1,
+        1
+      ],
+      [
+        "reply",
+        "ACCEPT 2 164 OK/2 POLICY_DENIED"
+      ],
+      [
+        "latest",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        2
+      ],
+      [
+        "reply",
+        "ACCEPT 2 164 OK/2 POLICY_DENIED"
+      ],
+      [
+        "publish",
+        10,
+        3,
+        false
+      ],
+      [
+        "pending1",
+        10000000000,
+        10000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 2 164 - -"
+      ],
+      [
+        "pending2",
+        10000000000,
+        10000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 2 164 - -"
+      ],
+      [
+        "pending3",
+        10000000000,
+        10000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 2 164 - -"
+      ],
+      [
+        "commit",
+        3,
+        3
+      ],
+      [
+        "retained",
+        10000000000,
+        10000000000,
+        0,
+        1,
+        2
+      ],
+      [
+        "reply",
+        "ACCEPT 3 196 POLICY_DENIED POLICY_DENIED"
+      ],
+      [
+        "latest",
+        10000000000,
+        10000000000,
+        0,
+        null,
+        3
+      ],
+      [
+        "reply",
+        "ACCEPT 3 196 POLICY_DENIED POLICY_DENIED"
+      ],
+      [
+        "publish",
+        15,
+        4,
+        false
+      ],
+      [
+        "pending1",
+        15000000000,
+        15000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 3 196 - -"
+      ],
+      [
+        "pending2",
+        15000000000,
+        15000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 3 196 - -"
+      ],
+      [
+        "pending3",
+        15000000000,
+        15000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 3 196 - -"
+      ],
+      [
+        "commit",
+        4,
+        4
+      ],
+      [
+        "retained",
+        15000000000,
+        15000000000,
+        0,
+        1,
+        3
+      ],
+      [
+        "reply",
+        "ACCEPT 4 228 KEY_REVOKED KEY_REVOKED"
+      ],
+      [
+        "latest",
+        15000000000,
+        15000000000,
+        0,
+        null,
+        4
+      ],
+      [
+        "reply",
+        "ACCEPT 4 228 POLICY_DENIED POLICY_DENIED"
+      ],
+      [
+        "publish",
+        20,
+        4,
+        true
+      ],
+      [
+        "pending1",
+        20000000000,
+        20000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 4 228 - -"
+      ],
+      [
+        "pending2",
+        20000000000,
+        20000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 4 228 - -"
+      ],
+      [
+        "pending3",
+        20000000000,
+        20000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 4 228 - -"
+      ],
+      [
+        "outage"
+      ],
+      [
+        "outage",
+        20000000000,
+        20000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 4 228 - -"
+      ],
+      [
+        "before-expiry",
+        1752999999999,
+        1752999999999,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 4 228 - -"
+      ],
+      [
+        "after-expiry",
+        1753000000000,
+        1753000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_STALE 4 228 - -"
+      ]
+    ],
+    "eof": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "closed"
+      ],
+      [
+        "eof",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ]
+    ],
+    "expiry": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "header-limit",
+        5000000000,
+        5999999999,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "header-elapsed",
+        5999999999,
+        6000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_STALE 1 132 - -"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "interleave": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "changed",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "drained"
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "commit",
+        2,
+        2
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "resumed",
+        5000000000,
+        5000000000,
+        0,
+        1,
+        1
+      ],
+      [
+        "reply",
+        "ACCEPT 2 164 OK/2 POLICY_DENIED"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "late": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "late",
+        6000000001,
+        6000000001,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 0 - - -"
+      ],
+      [
+        "publish",
+        7,
+        1,
+        false
+      ],
+      [
+        "commit",
+        2,
+        1
+      ],
+      [
+        "closed-admission",
+        7000000000,
+        7000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 0 - - -"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "lease": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "lease-limit",
+        5000000000,
+        6000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "lease-elapsed",
+        6000000000,
+        6000000001,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "publish",
+        7,
+        1,
+        false
+      ],
+      [
+        "commit",
+        2,
+        1
+      ],
+      [
+        "fresh",
+        7000000000,
+        7000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 2 132 OK/2 OK/2"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "queue": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "commit",
+        2,
+        2
+      ],
+      [
+        "queued",
+        5000000000,
+        5000000000,
+        0,
+        1,
+        1
+      ],
+      [
+        "reply",
+        "ACCEPT 2 164 OK/2 POLICY_DENIED"
+      ],
+      [
+        "read",
+        5000000000,
+        5000000000,
+        0,
+        0,
+        null
+      ],
+      [
+        "reply",
+        "FINALITY_REQUIRED 2 164 - -"
+      ],
+      [
+        "read",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        0
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 2 164 - -"
+      ],
+      [
+        "read",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 2 164 OK/2 POLICY_DENIED"
+      ],
+      [
+        "closed"
+      ]
+    ],
+    "stop1": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "pending1",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "stopped",
+        1
+      ],
+      [
+        "after-stop",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "after-stop",
+        6000000000,
+        6000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ]
+    ],
+    "stop2": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "pending1",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "pending2",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "stopped",
+        2
+      ],
+      [
+        "after-stop",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "after-stop",
+        6000000000,
+        6000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ]
+    ],
+    "stop3": [
+      [
+        "publish",
+        0,
+        1,
+        false
+      ],
+      [
+        "commit",
+        1,
+        1
+      ],
+      [
+        "read",
+        0,
+        0,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "ACCEPT 1 132 OK/2 OK/2"
+      ],
+      [
+        "publish",
+        5,
+        2,
+        false
+      ],
+      [
+        "pending1",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "pending2",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "pending3",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "stopped",
+        3
+      ],
+      [
+        "after-stop",
+        5000000000,
+        5000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ],
+      [
+        "after-stop",
+        6000000000,
+        6000000000,
+        0,
+        null,
+        null
+      ],
+      [
+        "reply",
+        "STATE_UNAVAILABLE 1 132 - -"
+      ]
+    ]
+  },
+  "fifo_prefix": 9,
+  "fixture_sha256": "a932acf182e4b27157140d812070333f40406acc8f25da2f5a996ea3d1649cc5",
+  "public_keys": {
+    "GGG": {
+      "burst8": "090f6c950dab2d3e0d433e5991f48f267f369e22657b2134287727b7afffa118",
+      "burst9": "ce61f2f61e77332b0a5f7b0a7e39eecaf9927e29908619fb96e6a9e17ac9f787",
+      "clock": "93788c5351c3f475006e6bd02340c774bb2c39c1375c53fbeeaf3ea0d25dec56",
+      "cycle": "3f1c27b4242c88b69568f687c76ab9c91f4d91338ad0238e436a39e3ce8cdc1e",
+      "eof": "928e8dcdf6c04689ee98595ee195de0c13268bab5b2725304bd7d54da4559322",
+      "expiry": "78edf3641d7f8db84a5b99a31d59d18ce8b5b9dbc05ff535709c2905a437d0c8",
+      "interleave": "f3a4372053812bf54788515258f54b5aa376ca78edfabe910f2632640d386099",
+      "late": "d93a2705b1ca08fe1378525b3b29425de81bffd33be4a2fe37e098a8028847b7",
+      "lease": "335487ee1df35db485486464856d0150db5852b56042beaa8ca0b99d32b88a5d",
+      "queue": "9ea07151a7d688c8161248fc59e048f245874377ee791d0afec29b67a96ab791",
+      "stop1": "246525066af1d0c950187c70f9f3c74d87086d23a8d64ef23137a7ed85ffb9b3",
+      "stop2": "2812ff0a069cfe2e7f18afa8f991c3c65361b13cdbad32d0f2d9d45e05893e15",
+      "stop3": "cc21ed37ddb0bd45155bcb46d828053541361aacc507ad5572d06c296d8fbf9f"
+    },
+    "GPP": {
+      "burst8": "29d0f01911d72407ffca89f07dfe39f4d133e93be62cf2e08f782ca876ca0807",
+      "burst9": "aefbe0127e42e683207da5370555b158c59f10a03fc1a82083014eeee384d665",
+      "clock": "cfe21b435ca5cdf67eed86e95c0a398253238c8b40562e68e87b75524f54c49a",
+      "cycle": "9972b63a50ca520814f1e00d5938f3a920413c096ab4cc1df05105bc8b31a73e",
+      "eof": "411e5d27ec75bb645c151a588e5d7b20781df619269bc81a93feb149282cd21d",
+      "expiry": "1b48a989f648d00497a458cb5ca53e6f0eae599aff9a96854107993d87283f19",
+      "interleave": "7e098be6159a7b459d1a0a777a95b1e8855cc4ad581b427dff9ac495316c94ed",
+      "late": "e88c1f519eac32a7a32114e9ed34b4e0274c721bda14ac6f6f1a7a3f4754c7c9",
+      "lease": "abbadc0cc56c8e48e814b9b5ebe77c2403bf9c964c926efc45575a175473b3a7",
+      "queue": "47dda7ef179ee3c9d2aeb88a67e438a1956abae2f20ea2baed797d84ee854ad6",
+      "stop1": "59928dd77e5832f972de8a400668295e55aa97d85638dcdaa728b2d4dcc57b04",
+      "stop2": "f25ee756f886fdfe5b0ce8f847650f8d9f30179fe6f7baafd75d416564707f34",
+      "stop3": "749d7291bce6903d2e11bbdea8688ce0705dfc9e0e989f2d0f2cd00243bb7f6e"
+    },
+    "PGP": {
+      "burst8": "34ca0410e7f380b17579f83281a5aea71b051165f5a05ecf0947df728b8fb2b5",
+      "burst9": "9c0340493a2c00080ac8c2ebd95b6605477905b22d11fb0b21db5a7dcbdad5fc",
+      "clock": "80ed3282fd0d50da76246ab41f37c666614e2c68d6cad0e1f27cd0baf3c43b32",
+      "cycle": "889a396308d633292f8dce16e3385d4a54566da730fd466f6b6d5612ec1204b9",
+      "eof": "f2e345d74d725e760eb80c078a02b504fd822ffa00b4b917513727a367811a1e",
+      "expiry": "571e544b3885a52a3a109c78d2dd9d24a43050350afba7deee988a2e7db95e1e",
+      "interleave": "3d4b7065391ab896f39436da2021e560a587420b9bffa44f98fcc993c1e0e438",
+      "late": "b3fb5ce2e6dc2a9cee8c67a9b5c4ef6434dd48dc494f28da45d9520ed5072d04",
+      "lease": "7b3cbdb2e479988c55149dc6c6152cbdd5e77ce5398b3d0c93c7127b0f5cbf37",
+      "queue": "15a0145179c9a310049dc7341a35dcf855961b4d9e37651338730eac0b66099f",
+      "stop1": "94cc3902493e1b0347623d51e3707960e1820b7c623778472e7bab2162ed6f60",
+      "stop2": "40277b2919ebbc042ce6f970ad60567015eed89ccd0d4db2830e758e58d8b460",
+      "stop3": "3f61ac27f725777ee83cbce22cf584138a2cc583b36c8f883bc158a5a13bc8f6"
+    },
+    "PPG": {
+      "burst8": "12f9f7d48e0e759d74d3097ea5fe18633f7611033dd399587521ee9d9ab85aa6",
+      "burst9": "6eafe7fe7a8fa2546f02b50f98f770b3e3921da6992c269d0c6867e006a854dc",
+      "clock": "f55049152d434fe34be3f08d3450331e27832e5fea33660de5ae494a09e080f4",
+      "cycle": "cbdde7be093c51e0499ad222fced2687b4a72772167ef205274125770817b0ff",
+      "eof": "889f0be296277d6ad9ae322f36d5e2427251d124f19f5fb2d3fafb4c4aff23d2",
+      "expiry": "7d4f8dcef371cd347fd6a6228fabd931325a9ad120959ddb81920c60315b6133",
+      "interleave": "1e19c2f884733d82a07c5c30484d613d037de566aac533efb06a1020cd2d30f4",
+      "late": "12340e3b32371c25a1b07e5941a3a10248b520e982566fb4e558f58fa530e29a",
+      "lease": "167d32c0e3acf1709a9f37932aaeba39944faefe2b1c06ce73c7f463a12e734a",
+      "queue": "d0e97dc644466faf2213e0d98305f28b0a76231dded302d0c08a711ce0ad78e3",
+      "stop1": "399bf7d9057ddecec40e81f77465a8fe4749e1f11c536139325ce2b41884b6ab",
+      "stop2": "858851be668a2f0da33ec445ae83f7811312bda1e8db69dc906e01505d11e4e1",
+      "stop3": "874c94195554bdb77c8a000b47462b40c1efb45879ebe6887bdaae2db00885e5"
+    }
+  },
+  "publishers": 52,
+  "replies": 696,
+  "scope": "Local pipes, synthetic clocks and contract states, one operator. NET-001-L NOT_RUN.",
+  "skipped_for_capacity": [],
+  "steps_sha256": "3292ec8e1ddb5cdebbd4721483396cc6714247849afa56ccd0ed5561e603dfd8"
+}
