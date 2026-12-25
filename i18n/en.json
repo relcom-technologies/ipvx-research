@@ -5581,5 +5581,18 @@
   "dd18fe37ce76ccf4": "374 events through HX-0374, with contributors, rationale, checks and limitations.",
   "025343fa2d6cb07d": "639.1 KiB · 12 files",
   "76578c55e7bbdd88": "IPvX initiator and user of this conversation · 2026-12-25",
-  "80a37ef8ab0c7ceb": "8f9adbcd"
+  "80a37ef8ab0c7ceb": "8f9adbcd",
+  "c6ac4d1410c0d214": "HX-0375 · The NET-001-L node passed the ten base cases on veth interfaces",
+  "4860afe459ec4a9a": "The node and capture processes ran in separate Linux x86_64 namespaces under their own UIDs. The ten base cases gave the same outcomes as NET-001-F. All 33 process checks are clean: no capabilities, seccomp on, no IP sockets. The kernel counters matched the captures and nothing was dropped. A foreign IPv4 frame stopped the run with FAIL_ISOLATION.",
+  "c3ff140c85b70a3d": "On the owner's Mac x86_64 is emulated and the pinned seccomp policy does not load. There is no workaround: the trial ends there with BLOCKED_BY_PLATFORM. The owner allowed the check on a temporary GitHub machine in the PR job, with no network in the container and no secrets. Until now the project's CI did not create namespaces or run privileged processes.",
+  "2bbb795176f98564": "The first three CI runs failed because of errors in the trial program itself, which are fixed. The node code and the review rules did not change.",
+  "4cac26a838642771": "The registry state comes from the local model and the trial ends before N07b. Signing, sending, reading through Helios and the N08 barrier on the stand are not checked. A nonzero kernel drop count was not observed. No servers were used, there were no transactions or live runs, and NET-001-L remains NOT_RUN.",
+  "951bad6a00820593": "experiments/bcp02-net-001-l/linux_stand.py",
+  "18806e09de768e13": "experiments/bcp02-net-001-l/linux_trial.py",
+  "c27ae1a18f4e4a24": "experiments/bcp02-net-001-l/linux_trial.sh",
+  "9dba23bcbddc8e28": "experiments/bcp02-net-001-l/linux_stand.Dockerfile",
+  "b95fdebb4a9f913c": "experiments/bcp02-net-001-l/test_linux_stand.py",
+  "5d652aa12c86dfef": "experiments/bcp02-net-001-l/linux-trial-20261225.json",
+  "4c31b5cf8cf7e0d3": "375 events through HX-0375, with contributors, rationale, checks and limitations.",
+  "ae3ee8d405f15a67": "641.0 KiB · 12 files"
 }

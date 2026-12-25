@@ -5581,5 +5581,18 @@
   "dd18fe37ce76ccf4": "374 Ereignisse bis HX-0374 mit Beteiligten, Begründungen, Prüfungen und Einschränkungen.",
   "025343fa2d6cb07d": "639.1 KiB · 12 Dateien",
   "76578c55e7bbdd88": "Initiator von IPvX und Nutzer dieser Unterhaltung · 2026-12-25",
-  "80a37ef8ab0c7ceb": "8f9adbcd"
+  "80a37ef8ab0c7ceb": "8f9adbcd",
+  "c6ac4d1410c0d214": "HX-0375 · Der Knoten von NET-001-L bestand die zehn Grundfälle auf veth-Schnittstellen",
+  "4860afe459ec4a9a": "Die Knoten- und Mitschnittprozesse liefen in getrennten Linux-Namensräumen auf x86_64 unter eigenen UIDs. Die zehn Grundfälle ergaben dieselben Ergebnisse wie NET-001-F. Alle 33 Prozessprüfungen sind sauber: keine Rechte, seccomp aktiv, keine IP-Sockets. Die Kernelzähler stimmten mit den Mitschnitten überein, Verluste gab es nicht. Ein fremder IPv4-Rahmen stoppte den Lauf mit FAIL_ISOLATION.",
+  "c3ff140c85b70a3d": "Auf dem Mac des Eigentümers wird x86_64 emuliert, und die festgeschriebene seccomp-Richtlinie lässt sich nicht laden. Umgangen wird das nicht: Der Probelauf endet dort mit BLOCKED_BY_PLATFORM. Der Eigentümer erlaubte die Prüfung auf einer temporären GitHub-Maschine im PR-Job, ohne Netz im Container und ohne Geheimnisse. Bisher legte die CI des Projekts keine Namensräume an und startete keine privilegierten Prozesse.",
+  "2bbb795176f98564": "Die ersten drei CI-Läufe scheiterten an Fehlern im Probeprogramm selbst, sie sind behoben. Der Knotencode und die Bewertungsregeln blieben unverändert.",
+  "4cac26a838642771": "Der Registerzustand stammt aus dem lokalen Modell, der Probelauf endet vor N07b. Signieren, Senden, Lesen über Helios und die N08-Sperre auf dem Prüfstand sind nicht geprüft. Ein Verlustzähler des Kernels ungleich null wurde nicht beobachtet. Es wurden keine Server genutzt, es gab keine Transaktionen und keine Live-Läufe, NET-001-L bleibt NOT_RUN.",
+  "951bad6a00820593": "experiments/bcp02-net-001-l/linux_stand.py",
+  "18806e09de768e13": "experiments/bcp02-net-001-l/linux_trial.py",
+  "c27ae1a18f4e4a24": "experiments/bcp02-net-001-l/linux_trial.sh",
+  "9dba23bcbddc8e28": "experiments/bcp02-net-001-l/linux_stand.Dockerfile",
+  "b95fdebb4a9f913c": "experiments/bcp02-net-001-l/test_linux_stand.py",
+  "5d652aa12c86dfef": "experiments/bcp02-net-001-l/linux-trial-20261225.json",
+  "4c31b5cf8cf7e0d3": "375 Ereignisse bis HX-0375 mit Beteiligten, Begründungen, Prüfungen und Einschränkungen.",
+  "ae3ee8d405f15a67": "641.0 KiB · 12 Dateien"
 }

@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "dd18fe37ce76ccf4",
-      "source": "374 события по HX-0374; авторы, основания, проверки и ограничения.",
+      "id": "4c31b5cf8cf7e0d3",
+      "source": "375 событий по HX-0375; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "025343fa2d6cb07d",
-      "source": "639.1 КиБ · 12 файлов",
+      "id": "ae3ee8d405f15a67",
+      "source": "641.0 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5667,6 +5667,101 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "c6ac4d1410c0d214",
+      "source": "HX-0375 · Узел NET-001-L прошёл десять базовых вариантов на интерфейсах veth",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "e078c61c3e49f21a",
+      "source": "Реализовано",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "f542885e965f4667",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4860afe459ec4a9a",
+      "source": "Процессы узлов и захватов запущены в отдельных пространствах имён Linux x86_64 под своими UID. Десять базовых вариантов дали те же исходы, что NET-001-F. Все 33 проверки процессов чисты: прав нет, seccomp включён, IP-сокетов нет. Счётчики ядра совпали с захватами, потерь не было. Посторонний кадр IPv4 остановил прогон с исходом FAIL_ISOLATION.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c3ff140c85b70a3d",
+      "source": "На Mac владельца x86_64 эмулируется, и закреплённая политика seccomp не загружается. Обхода нет: прогон там завершается исходом BLOCKED_BY_PLATFORM. Владелец разрешил проверку на временной машине GitHub в задании PR, без сети в контейнере и без секретов. Раньше CI проекта не создавал пространства имён и не запускал привилегированные процессы.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "951bad6a00820593",
+      "source": "experiments/bcp02-net-001-l/linux_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "18806e09de768e13",
+      "source": "experiments/bcp02-net-001-l/linux_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c27ae1a18f4e4a24",
+      "source": "experiments/bcp02-net-001-l/linux_trial.sh",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9dba23bcbddc8e28",
+      "source": "experiments/bcp02-net-001-l/linux_stand.Dockerfile",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b95fdebb4a9f913c",
+      "source": "experiments/bcp02-net-001-l/test_linux_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "5d652aa12c86dfef",
+      "source": "experiments/bcp02-net-001-l/linux-trial-20261225.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c410b90b935088c",
+      "source": ".github/workflows/net-001-l.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2bbb795176f98564",
+      "source": "Первые три прогона в CI завершились ошибкой в самой пробной программе, она исправлена. Код узла и правила оценки при этом не менялись.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "4cac26a838642771",
+      "source": "Состояние реестра взято из локальной модели, прогон кончается перед N07b. Подпись, отправка, чтение через Helios и барьер N08 на стенде не проверены. Ненулевой счётчик потерь от ядра не наблюдался. Серверы не использовались, транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "86d42209f3e80023",
       "source": "HX-0374 · Владелец принял правку PR 118 вместо перевыпуска хешей",
       "context": "history.html:text:section/details/summary"
@@ -5687,29 +5782,14 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f32d8333c9fa34fa",
       "source": "Сначала владелец выбрал перевыпуск. При подготовке выяснилось, что preserve.py входит в закреплённый набор раннера, поэтому его правка потребовала бы нового подтверждения владельца. Возврат файла этого не требует: хеш области раннера и подтверждение от 8 ноября остаются прежними.",
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "80a37ef8ab0c7ceb",
       "source": "8f9adbcd",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "cfc951697d0cd7f3",
@@ -5725,16 +5805,6 @@
       "id": "3856ebe0f4e44f0f",
       "source": "HX-0373 · Узел NET-001-L работает отдельными процессами и сверяется с захватами",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "e078c61c3e49f21a",
-      "source": "Реализовано",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
-      "id": "f542885e965f4667",
-      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "4221fda62c4457cb",
@@ -5787,19 +5857,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "74d9bd1a6f10a326",
       "source": "Пакетные сокеты, пространства имён, сброс прав и настоящий счётчик потерь ядра не запускались. Подключения к стенду нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "0ab0fb020f53b9c3",
@@ -5824,11 +5884,6 @@
     {
       "id": "efb4c3d458924f38",
       "source": "experiments/bcp02-net-001-l/test_coordinator.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "1c410b90b935088c",
-      "source": ".github/workflows/net-001-l.yml",
       "context": "history.html:text:ul/li/a"
     },
     {

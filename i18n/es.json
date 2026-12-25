@@ -5581,5 +5581,18 @@
   "dd18fe37ce76ccf4": "374 eventos hasta HX-0374, con autores, motivos, comprobaciones y limitaciones.",
   "025343fa2d6cb07d": "639.1 KiB · 12 archivos",
   "76578c55e7bbdd88": "Promotor de IPvX y usuario de esta conversación · 2026-12-25",
-  "80a37ef8ab0c7ceb": "8f9adbcd"
+  "80a37ef8ab0c7ceb": "8f9adbcd",
+  "c6ac4d1410c0d214": "HX-0375 · El nodo de NET-001-L superó los diez casos base en interfaces veth",
+  "4860afe459ec4a9a": "Los procesos de nodos y capturas se ejecutaron en espacios de nombres separados de Linux x86_64 con sus propios UID. Los diez casos base dieron los mismos resultados que NET-001-F. Las 33 comprobaciones de procesos están limpias: sin privilegios, seccomp activo y sin sockets IP. Los contadores del núcleo coincidieron con las capturas y no hubo pérdidas. Una trama IPv4 ajena detuvo la ejecución con FAIL_ISOLATION.",
+  "c3ff140c85b70a3d": "En el Mac del propietario x86_64 se emula y la política seccomp fijada no se carga. No se elude: la prueba termina allí con BLOCKED_BY_PLATFORM. El propietario permitió la comprobación en una máquina temporal de GitHub dentro del trabajo del PR, sin red en el contenedor y sin secretos. Hasta ahora la CI del proyecto no creaba espacios de nombres ni ejecutaba procesos con privilegios.",
+  "2bbb795176f98564": "Las tres primeras ejecuciones en CI fallaron por errores del propio programa de prueba, ya corregidos. El código del nodo y las reglas de evaluación no cambiaron.",
+  "4cac26a838642771": "El estado del registro procede del modelo local y la prueba termina antes de N07b. La firma, el envío, la lectura mediante Helios y la barrera N08 en el banco de pruebas no se han comprobado. No se observó un contador de pérdidas del núcleo distinto de cero. No se usaron servidores, no hubo transacciones ni ejecuciones en vivo, y NET-001-L sigue en NOT_RUN.",
+  "951bad6a00820593": "experiments/bcp02-net-001-l/linux_stand.py",
+  "18806e09de768e13": "experiments/bcp02-net-001-l/linux_trial.py",
+  "c27ae1a18f4e4a24": "experiments/bcp02-net-001-l/linux_trial.sh",
+  "9dba23bcbddc8e28": "experiments/bcp02-net-001-l/linux_stand.Dockerfile",
+  "b95fdebb4a9f913c": "experiments/bcp02-net-001-l/test_linux_stand.py",
+  "5d652aa12c86dfef": "experiments/bcp02-net-001-l/linux-trial-20261225.json",
+  "4c31b5cf8cf7e0d3": "375 eventos hasta HX-0375, con autores, motivos, comprobaciones y limitaciones.",
+  "ae3ee8d405f15a67": "641.0 KiB · 12 archivos"
 }
