@@ -74,7 +74,14 @@ class LiveModel(whole.Model):
         super().__init__(case, data, blocks)
         self.answers = {}
         self.lab = lab = Fixture(0, 0, registry=self.chain)
-        lab.epoch, self.answer = self.start, lab.exchange
+        lab.epoch = self.start
+
+        def answer(*args):
+            if not self.sent and self.busy_from is None:
+                # The run starts in an open window whose finalized point precedes every call.
+                self.chain.head, self.chain.syncing = 0, False
+            return lab.exchange(*args)
+        self.answer = answer
         clock = SimpleNamespace(monotonic=lab.monotonic)
         for target, value in {
                 "integration.bcp02.runtime.time": clock, "adapters.bcp02.reader.time": clock,
