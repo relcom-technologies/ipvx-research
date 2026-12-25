@@ -87,6 +87,31 @@
       "context": "account.html:text:header/div/a"
     },
     {
+      "id": "5bd57038dbadd651",
+      "source": "Язык",
+      "context": "account.html:attribute:aria-label"
+    },
+    {
+      "id": "6da140fdd4be0189",
+      "source": "Русский",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "ba118bf7fc9c1aed",
+      "source": "English",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "801cfe0fa1182664",
+      "source": "Deutsch",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
+      "id": "94b382b61b9dde0f",
+      "source": "Español",
+      "context": "account.html:text:body/nav/a"
+    },
+    {
       "id": "20f6203b19297010",
       "source": "Участник исследования",
       "context": "account.html:text:main/div/h1"
@@ -1117,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "3fffd2b7cc353999",
-      "source": "353 событий по HX-0353; авторы, основания, проверки и ограничения.",
+      "id": "6f048eae87834584",
+      "source": "354 событий по HX-0354; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ff498dbc326c660c",
-      "source": "614.8 КиБ · 12 файлов",
+      "id": "67472c85d656d4d0",
+      "source": "616.4 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5497,6 +5522,86 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "f7ec3146a084e50f",
+      "source": "HX-0354 · Сверка закреплённых исходников BCP снова проходит",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2ccdb3e3ca5897bf",
+      "source": "Уточнение",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "f542885e965f4667",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "420b365480eaa942",
+      "source": "7 ноября в browser.yml добавили проверку форума. Этот файл закреплён хешем среди исходников BCP, и сверка integration/bcp02/preserve.py перестала проходить. Её workflow на правки сайта не запускается, поэтому поломку заметили только в декабре. Файл возвращён к принятой версии, а проверку форума запускает browser_community_check.mjs. Новый тест сверяет закреплённые файлы на каждом PR.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7a12c4ab140beeeb",
+      "source": "Владелец выбрал перевыпуск хешей. При подготовке выяснилось, что перевыпуск меняет закреплённый набор раннера и снимает подтверждение владельца из HX-0206. Всё расхождение состояло в одной строке, поэтому сделана правка меньше. Закреплённые файлы раннера и подтверждённый хеш остались прежними.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "c76511afeed26896",
+      "source": ".github/workflows/browser.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "511792743ac5a70a",
+      "source": "scripts/browser_community_check.mjs",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4e0f709794417a4e",
+      "source": "scripts/test_accepted_sources.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1f1fb581b3b07c4a",
+      "source": "integration/bcp02/evidence/preservation.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "0e393fbc4b380fea",
+      "source": "runners/bcp02/launch-config.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2672ed9d9b0ec3cb",
+      "source": "Владелец ещё не рассматривал эту правку вместо перевыпуска.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "0e9f5bf6848b7b97",
+      "source": "Workflow интеграции на этой правке не запускается, потому что его пути не затронуты. Его шаги выполнены локально.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "92721a282f9396bf",
       "source": "HX-0353 · Карта оставшейся работы до IPvX 1.0 и вход для внешней команды",
       "context": "history.html:text:section/details/summary"
@@ -5517,19 +5622,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "fb0bdb484a5c7c2c",
       "source": "Дату версии 1.0 назвать нельзя: нужны внешняя команда и три независимых оператора, а их участие в документах не отмечено. Поэтому карта показывает порядок работ и решения, которых ждёт каждая из них. Новые наборы не создавались: готовых хватает для первого шага, а описания целого узла пока нет.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "a0abeb4dddfdb208",
@@ -5562,11 +5657,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "0f05231d07fc54ba",
       "source": "Все опыты в карте провёл один оператор. Независимой реализации и независимых операторов нет.",
       "context": "history.html:text:details/ul/li"
@@ -5580,11 +5670,6 @@
       "id": "c83bdc786b4069c6",
       "source": "Лицензию, получателей приглашений и порядок слияния черновых запросов решает владелец. Живых запусков и транзакций не было.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "8290da22651baa7f",
@@ -6265,11 +6350,6 @@
       "id": "cf64654ab6f6a595",
       "source": "HX-0334 · Исправлена кодировка расшифровки фильма",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "2ccdb3e3ca5897bf",
-      "source": "Уточнение",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "cb0138c5034c7208",
@@ -14042,11 +14122,6 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0e393fbc4b380fea",
-      "source": "runners/bcp02/launch-config.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "11fe384991771319",
       "source": "runners/bcp02/LAUNCH.md",
       "context": "history.html:text:ul/li/a"
@@ -15459,11 +15534,6 @@
     {
       "id": "d87c4ee674e93eaa",
       "source": "integration/bcp02/evidence/checks.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "1f1fb581b3b07c4a",
-      "source": "integration/bcp02/evidence/preservation.json",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -20692,11 +20762,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "511792743ac5a70a",
-      "source": "scripts/browser_community_check.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "ccde079ec4670308",
       "source": "conversation:2026-10-27-final-community-review",
       "context": "history.html:text:details/ul/li"
@@ -21289,11 +21354,6 @@
     {
       "id": "98f731a2d8ea80c6",
       "source": "scripts/test_auth.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "c76511afeed26896",
-      "source": ".github/workflows/browser.yml",
       "context": "history.html:text:ul/li/a"
     },
     {

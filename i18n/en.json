@@ -5368,5 +5368,14 @@
   "929c37c6ae33975f": "docs/external-implementers.md",
   "3b2f035cd5647cad": "docs/outreach/draft-implementation-team.md",
   "f0637c0dbfcde349": "docs/outreach/draft-operators.md",
-  "8b8b2fd78f7efe0a": "experiments/interop-001/kit-trial/README.md"
+  "8b8b2fd78f7efe0a": "experiments/interop-001/kit-trial/README.md",
+  "420b365480eaa942": "On 7 November a forum check was added to browser.yml. That file is pinned by hash among the BCP sources, so the comparison in integration/bcp02/preserve.py stopped passing. Its workflow does not start for website edits, so the breakage was noticed only in December. The file is back at the accepted version, and browser_community_check.mjs starts the forum check. A new test compares the pinned files on every PR.",
+  "7a12c4ab140beeeb": "The owner chose to reissue the hashes. Preparation showed that a reissue changes the pinned runner set and voids the owner confirmation in HX-0206. The whole divergence was a single line, so a smaller change was made. The pinned runner files and the confirmed hash stay the same.",
+  "4e0f709794417a4e": "scripts/test_accepted_sources.py",
+  "2672ed9d9b0ec3cb": "The owner has not yet reviewed this change as a replacement for the reissue.",
+  "0e9f5bf6848b7b97": "The integration workflow does not start for this change, because none of its paths are touched. Its steps were run locally.",
+  "f542885e965f4667": "Claude Code — the owner's assistant (ipvx-agent-lab, public stand) · 2026-12-25",
+  "6f048eae87834584": "354 events through HX-0354, with contributors, rationale, checks and limitations.",
+  "f7ec3146a084e50f": "HX-0354 · The check of pinned BCP sources passes again",
+  "67472c85d656d4d0": "616.4 KiB · 12 files"
 }
