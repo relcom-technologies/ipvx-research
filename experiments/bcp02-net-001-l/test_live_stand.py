@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from adapters.bcp02.binding import Endpoint
-from adapters.bcp02.codec import hexdata
+from adapters.bcp02.codec import hexdata, hx
 from audit import audit
 from base_cases import BASE, COUNTS
 from base_fixture import CaseLab
@@ -75,6 +75,9 @@ class LiveModel(whole.Model):
         self.answers = {}
         self.lab = lab = Fixture(0, 0, registry=self.chain)
         lab.epoch = self.start
+
+        # The code and its immutable links are already there at the first point. Nothing is registered yet.
+        self.chain.states[hx(self.chain.points[0].block_hash)] = data["stages"]["setup"]
 
         def answer(*args):
             if not self.sent and self.busy_from is None:
