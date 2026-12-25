@@ -5354,5 +5354,13 @@
   "4babcb31aa2f8b35": "experiments/bcp02-net-001-l/test_outage_evidence.py",
   "f5c390554fe95b42": "Probado solo fuera del banco de pruebas. Los contadores, las reglas del cortafuegos y la disponibilidad de las fuentes se fijaron a mano en las pruebas. Todavía no se ha escrito el programa que ejecuta todo el experimento y llama a este módulo. No hubo ejecuciones en vivo ni transacciones.",
   "66d74a6c1761e7eb": "354 eventos hasta HX-0354 con autores, motivos, comprobaciones y límites.",
-  "e0febd867476075d": "616,0 KiB · 12 archivos"
+  "e0febd867476075d": "616,0 KiB · 12 archivos",
+  "ac1fb76ad29c05b7": "HX-0355 · BCP 0.2 envía HELLO antes de comprobar los permisos",
+  "f542885e965f4667": "Claude Code — asistente del propietario (ipvx-agent-lab, banco público) · 2026-12-25",
+  "397941ef7e14fc8c": "Se comprobaron fuera del banco de pruebas nueve de los 21 comentarios sobre los borradores: admisión del vecino y ruta completa, orden de HELLO, elección de ruta, N29 y unidades de transferencia. BCP 0.2 rechaza solo después de HELLO y comprueba la clase y el tamaño solo en el primer DATA.",
+  "a2bffb3dea2f75d8": "La sección 6.4 de Bootstrap 03 exige una decisión antes de HELLO. Las pruebas registran esta expectativa junto al comportamiento actual. Los archivos del núcleo están fijados por la confirmación del propietario y no se modificaron. Con dos reglas de igual coste, la lista del núcleo depende del orden de llegada, mientras que la elección de ROUTE-001 no depende de él. Los bytes originales de N29 dan AUTH_FAILED y los precisados INVALID_PAYLOAD. Se conservan por separado. Las 12 filas de la tabla de STREAM-022 coinciden con el resumen guardado.",
+  "7dea9c531d7a96d5": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
+  "6a1478a8440e58cd": "En parte de las pruebas las respuestas del registro se modificaron a mano. BCP 0.2 no tiene un límite de coste antes de la sesión, y el perfil no debe cambiarse sin una decisión del propietario. Los otros 12 comentarios no se comprobaron aquí. No hubo ejecuciones en vivo ni transacciones.",
+  "c1165eb37a763846": "355 eventos hasta HX-0355 con autores, motivos, comprobaciones y límites.",
+  "5f6da5ab6b4ffba3": "617,7 KiB · 12 archivos"
 }

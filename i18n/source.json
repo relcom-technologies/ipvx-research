@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "66d74a6c1761e7eb",
-      "source": "354 события по HX-0354; авторы, основания, проверки и ограничения.",
+      "id": "c1165eb37a763846",
+      "source": "355 событий по HX-0355; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e0febd867476075d",
-      "source": "616.0 КиБ · 12 файлов",
+      "id": "5f6da5ab6b4ffba3",
+      "source": "617.7 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,6 +5472,86 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "ac1fb76ad29c05b7",
+      "source": "HX-0355 · BCP 0.2 отправляет HELLO до проверки разрешений",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "a5079e121a2ac236",
+      "source": "Рецензия",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "f542885e965f4667",
+      "source": "Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд) · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "397941ef7e14fc8c",
+      "source": "Вне стенда проверены девять из 21 пункта ревью черновиков: допуск соседа и полный путь, порядок HELLO, выбор маршрута, N29 и единицы передачи. BCP 0.2 отвечает отказом только после HELLO, а класс и размер проверяет на первом DATA.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "a2bffb3dea2f75d8",
+      "source": "Раздел 6.4 Bootstrap 03 требует решения до HELLO. Тесты записывают это ожидание и нынешнее поведение рядом. Файлы ядра закреплены подтверждением владельца и не менялись. При двух правилах равной стоимости список ядра зависит от порядка прихода, выбор в ROUTE-001 от него не зависит. Исходные байты N29 дают AUTH_FAILED, уточнённые INVALID_PAYLOAD, хранятся они отдельно. Все 12 строк таблицы STREAM-022 совпали с сохранённой сводкой.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "7dea9c531d7a96d5",
+      "source": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3a5cbc37af0828e1",
+      "source": "experiments/bcp02-net-001-l/selected_packets.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "ecfae607e3a47752",
+      "source": "experiments/route-001/test_paths.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b1b329aac35c6d76",
+      "source": "bcp/evidence/offline-checks.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "206423f2c332728c",
+      "source": "experiments/stream-022/evidence/observed.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "6a1478a8440e58cd",
+      "source": "Ответы реестра в части тестов изменены вручную. Предела стоимости до сеанса в BCP 0.2 нет, менять профиль без решения владельца нельзя. Остальные 12 пунктов ревью здесь не проверялись. Живых запусков и транзакций не было.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "6a6a97847cbe72e7",
       "source": "HX-0354 · Исход N08 сохраняется на диск",
       "context": "history.html:text:section/details/summary"
@@ -5492,19 +5572,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "9f546c28771c80d3",
       "source": "При остановке процесса главный результат N08 пропал бы, а повторить опыт нельзя. Строка записывается до оценки, поэтому неверный первый ответ тоже остаётся. Файл содержит хеш закрытого журнала из 53 строк, формат журнала не изменился. Проверяющий заново вычисляет исход по файлу и четырём отчётам.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "27fac6133c745eeb",
@@ -5522,24 +5592,9 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "f5c390554fe95b42",
       "source": "Проверено только вне стенда. Счётчики, правила файрвола и доступность источников в тестах заданы вручную. Общий исполнитель прогона, который вызывает этот модуль, ещё не написан. Живых запусков и транзакций не было.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "f783d2b1013528b6",
@@ -5995,11 +6050,6 @@
       "id": "4ed1c55e413cb517",
       "source": "Получение снимка и решение по пакету происходят в разное время. Повторное чтение не должно сдвигать начало отсчёта. При смене ключей проверили пакет DATA отдельно от приветствия HELLO.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "3a5cbc37af0828e1",
-      "source": "experiments/bcp02-net-001-l/selected_packets.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "c215930b361c2b45",
@@ -6664,11 +6714,6 @@
     {
       "id": "2a03a59073cf6dd8",
       "source": "experiments/stream-022/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "206423f2c332728c",
-      "source": "experiments/stream-022/evidence/observed.json",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -13782,11 +13827,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "ecfae607e3a47752",
-      "source": "experiments/route-001/test_paths.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "34215d7ab7f8310d",
       "source": "experiments/bcp02-net-001-l/review.py",
       "context": "history.html:text:ul/li/a"
@@ -15137,11 +15177,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "a5079e121a2ac236",
-      "source": "Рецензия",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "23c5b6d535e2de8d",
       "source": "Codex — основной ассистент этой беседы · 2026-11-01T15:10:16Z",
       "context": "history.html:text:section/details/p"
@@ -15755,11 +15790,6 @@
       "id": "2c7ef61c8a22a67b",
       "source": "Сохранить исходные коммиты и обоих родителей merge commit, включив разрешение и границы принятия в историю того же PR. Слияние исходников не означает подтверждения финальности блокчейна, независимой совместимости или разрешения на сетевой запуск.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "b1b329aac35c6d76",
-      "source": "bcp/evidence/offline-checks.json",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3a75e2cf8ed0403d",

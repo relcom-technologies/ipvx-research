@@ -5354,5 +5354,13 @@
   "4babcb31aa2f8b35": "experiments/bcp02-net-001-l/test_outage_evidence.py",
   "f5c390554fe95b42": "Tested only outside the stand. The counters, firewall rules and source availability were set by hand in the tests. The program that runs the whole experiment and calls this module has not been written yet. There were no live runs or transactions.",
   "66d74a6c1761e7eb": "354 events through HX-0354 with authors, rationale, checks and limits.",
-  "e0febd867476075d": "616.0 KiB · 12 files"
+  "e0febd867476075d": "616.0 KiB · 12 files",
+  "ac1fb76ad29c05b7": "HX-0355 · BCP 0.2 sends HELLO before checking permissions",
+  "f542885e965f4667": "Claude Code — the owner's assistant (ipvx-agent-lab, public stand) · 2026-12-25",
+  "397941ef7e14fc8c": "Nine of the 21 review comments on the drafts were checked outside the stand: neighbor admission and the full path, the order of HELLO, route choice, N29 and transfer units. BCP 0.2 refuses only after HELLO, and checks class and size only on the first DATA.",
+  "a2bffb3dea2f75d8": "Section 6.4 of Bootstrap 03 requires a decision before HELLO. The tests record this expectation and the present behavior side by side. The core files are pinned by the owner's confirmation and were not changed. With two rules of equal cost the core list depends on arrival order, while the choice in ROUTE-001 does not. The original N29 bytes give AUTH_FAILED and the refined ones INVALID_PAYLOAD. They are kept separately. All 12 rows of the STREAM-022 table match the retained summary.",
+  "7dea9c531d7a96d5": "experiments/bcp02-net-001-l/test_neighbor_scope.py",
+  "6a1478a8440e58cd": "In some of the tests the registry answers were edited by hand. BCP 0.2 has no cost ceiling before a session, and the profile must not be changed without the owner's decision. The other 12 review comments were not checked here. There were no live runs or transactions.",
+  "c1165eb37a763846": "355 events through HX-0355 with authors, rationale, checks and limits.",
+  "5f6da5ab6b4ffba3": "617.7 KiB · 12 files"
 }

@@ -115,6 +115,34 @@ class Paths(unittest.TestCase):
             self.network(costs=(2, 2), order=order)
             self.assertEqual(self.pick().nodes, (A, R, B))
 
+    def test_parallel_rules_with_equal_cost_ignore_arrival_order(self):
+        """Only the rule differs. The core list then keeps arrival order, the choice must not."""
+        listed, chosen = [], []
+        for order in ((0, 1), (1, 0)):
+            self.network(costs=(1, 9))
+            snap = self.view.packet
+            first = snap.edges[digest(bytes((R, B)))]
+            rules = (first, replace(first, rule=digest(b"parallel rule")))
+            self.policy = replace(self.policy, allowed_edges=frozenset([*snap.edges, rules[1].rule]))
+            snap = replace(snap, edges={**snap.edges, rules[1].rule: rules[1]},
+                           connections={self.policy.rule: self.policy})
+            self.view = replace(self.view, packet=snap, latest=snap)
+            for core in self.cores.values():
+                core.state = self.view
+                core._routes.clear()
+            for seq, i in enumerate(order, 5):
+                nonce = digest(bytes([seq]))
+                origin = advertise(PROFILE, snap.checkpoint, snap.nodes[B], signing(B), link(R, B),
+                                   seq, nonce, NOW, NOW+30)
+                self.send(B, R, origin)
+                self.send(R, A, advertise(PROFILE, snap.checkpoint, snap.nodes[R], signing(R), link(A, R),
+                                          seq, nonce, NOW, NOW+30, suffix=origin,
+                                          edge=(rules[i].rule, 1), view=self.view))
+            listed.append([f.fields["edges"][0][0] for f in self.cores[A].routes(**CLOCK)])
+            chosen.append(self.pick().edges[1][0])
+        self.assertEqual(listed[0], listed[1][::-1])
+        self.assertEqual(chosen, [min(rule.rule for rule in rules)]*2)
+
     def test_ineligible_cheap_first_edge_cannot_win(self):
         self.network(costs=(2, 3), cheap=True)
         self.assertEqual(self.pick().cost, 4)
