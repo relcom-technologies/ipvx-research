@@ -164,7 +164,12 @@ def trial(answers, *, linux):
                     coordinator._case = case
                     stand.open_links()
                     case(name)
-                coordinator._case = first
+
+                def end(stage):
+                    """The next call depends on real dates, so its Node.js check cannot be recorded."""
+                    coordinator.step = stage
+                    raise whole.Fault(stage)
+                coordinator._case, coordinator._change = first, end
             return coordinator
 
     class ForeignFrame(Order):
@@ -176,11 +181,11 @@ def trial(answers, *, linux):
     class Run(Order):
         def runTest(self):
             stand = Model if linux else local.ProcessModel
-            fail = dict(sign=22) if linux else dict(start_case=1)
+            fail = {} if linux else dict(start_case=1)
             started = time.monotonic()
             with local.patch.object(whole, "Model", stand), local.patch("publication_budget.Fixture", Clock):
                 self.end = whole.CoordinatorRun.stopped(
-                    self, whole.Fault, sends=21, reports=1, step="N07b signature" if linux else BASE[0],
+                    self, whole.Fault, sends=21, reports=1, step="N07b" if linux else BASE[0],
                     setup=lambda stand: stand.fail.update(fail))
             if linux:
                 self.report = dict(
