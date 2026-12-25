@@ -5380,6 +5380,15 @@
   "aa0e182e7abde605": "experiments/bcp02-net-001-l/test_base_cases.py",
   "13d087831365475e": "experiments/bcp02-net-001-l/base_fixture.py",
   "1c410b90b935088c": ".github/workflows/net-001-l.yml",
-  "0dcb65da9a72b3d3": "357 eventos hasta HX-0357 con autores, motivos, comprobaciones y límites.",
-  "e6819e8e25fc74a2": "620,7 KiB · 12 archivos"
+  "65df9e29f2cab730": "HX-0358 · El nodo de NET-001-L funciona en procesos separados y se contrasta con capturas",
+  "4221fda62c4457cb": "Están listos un proceso para el nodo A, R o B con números del registro y un proceso de captura para un tramo. Los diez casos base pasaron en procesos separados sobre sockets locales con los mismos resultados que en NET-001-F. En N09 el proceso B termina y uno nuevo continúa con el mismo diario. P02 y N09 también pasaron en tiempo real. Una trama ausente de la captura, un contador de pérdidas distinto de cero, un EtherType ajeno o la caída de un nodo detienen la ejecución antes de N07b.",
+  "57e90f4c795cfb1a": "El canal de estado admite un solo lector, por lo que los registros firmados del emisor se copian literalmente en un archivo por función. Un proceso nuevo los comprueba desde el primero y no recibe un estado antiguo si falta alguno. Las reglas de captura proceden del verificador de F, pero las tramas deben coincidir dentro de un mismo caso. Los datos originales de la ejecución F lo cumplen.",
+  "74d9bd1a6f10a326": "No se han ejecutado los sockets de paquetes, los espacios de nombres, la renuncia a privilegios ni el contador real de pérdidas del núcleo. No hay conexión con el banco de pruebas. No hubo transacciones ni ejecuciones en vivo, y NET-001-L sigue en NOT_RUN.",
+  "47091437b9f4ef2c": "experiments/bcp02-net-001-l/stand_node.py",
+  "9d243781e628f1ab": "experiments/bcp02-net-001-l/state_spool.py",
+  "e3fbff99e838df78": "experiments/bcp02-net-001-l/case_processes.py",
+  "5a92119ed8e1af34": "experiments/bcp02-net-001-l/process_fixture.py",
+  "7f95e455155954d0": "experiments/bcp02-net-001-l/test_case_processes.py",
+  "c628844a6c759893": "358 eventos hasta HX-0358 con autores, motivos, comprobaciones y límites.",
+  "504c6ac32ee5c9f5": "622,3 KiB · 12 archivos"
 }

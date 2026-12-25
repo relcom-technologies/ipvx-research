@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "0dcb65da9a72b3d3",
-      "source": "357 событий по HX-0357; авторы, основания, проверки и ограничения.",
+      "id": "c628844a6c759893",
+      "source": "358 событий по HX-0358; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "e6819e8e25fc74a2",
-      "source": "620.7 КиБ · 12 файлов",
+      "id": "504c6ac32ee5c9f5",
+      "source": "622.3 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5472,8 +5472,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "eb8471ed347d6a67",
-      "source": "HX-0357 · Координатор NET-001-L выполняет десять базовых вариантов до N07b",
+      "id": "65df9e29f2cab730",
+      "source": "HX-0358 · Узел NET-001-L работает отдельными процессами и сверяется с захватами",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5487,8 +5487,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "9ad3975d756ce088",
-      "source": "Между подготовкой и N07b координатор выполнил в модели P01, P02, N01–N05 и N09–N11 на неизменном состоянии реестра. Все десять исходов совпали с NET-001-F. Использовано 27 логических запросов и 25 попыток данных. Файл каждого варианта записывается на диск до оценки, а неверный исход останавливает прогон до N07b.",
+      "id": "4221fda62c4457cb",
+      "source": "Подготовлен процесс узла A, R или B с номерами из реестра и процесс захвата одного участка. Десять базовых вариантов прошли в отдельных процессах на локальных сокетах с теми же исходами, что в NET-001-F. В N09 процесс B завершается, и новый продолжает с тем же журналом. P02 и N09 прошли также в реальном времени. Потеря кадра в захвате, ненулевой счётчик потерь, чужой EtherType и гибель узла останавливают прогон до N07b.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5497,8 +5497,8 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "dd90349919998478",
-      "source": "Сценарии и условия исхода взяты из закреплённого кода NET-001-F. Проверка одного варианта сверена с сырыми журналами прогона F. Она показала, что условие N03 выполняет и обычный отказ R при старте. По тексту протокола F отказ теперь должен относиться к внедрённому кадру. Результат F этому отвечает и не меняется. Предел времени проверки NET-001-L в CI увеличен с 10 до 15 минут: прошлый запуск занял почти девять.",
+      "id": "57e90f4c795cfb1a",
+      "source": "Канал состояния допускает одного читателя, поэтому подписанные записи издателя дословно копируются в файл каждой роли. Новый процесс проверяет их с первой записи и не получает старое состояние при пропуске. Правила захвата взяты из верификатора F, но соответствие кадров требуется внутри одного варианта. Сырые записи прогона F этому отвечают.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5507,18 +5507,23 @@
       "context": "history.html:text:section/details/h3"
     },
     {
+      "id": "47091437b9f4ef2c",
+      "source": "experiments/bcp02-net-001-l/stand_node.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9d243781e628f1ab",
+      "source": "experiments/bcp02-net-001-l/state_spool.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e3fbff99e838df78",
+      "source": "experiments/bcp02-net-001-l/case_processes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
       "id": "fcae6a346ae34a1e",
       "source": "experiments/bcp02-net-001-l/base_cases.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "aa0e182e7abde605",
-      "source": "experiments/bcp02-net-001-l/test_base_cases.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "13d087831365475e",
-      "source": "experiments/bcp02-net-001-l/base_fixture.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5527,8 +5532,18 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "efb4c3d458924f38",
-      "source": "experiments/bcp02-net-001-l/test_coordinator.py",
+      "id": "5a92119ed8e1af34",
+      "source": "experiments/bcp02-net-001-l/process_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7f95e455155954d0",
+      "source": "experiments/bcp02-net-001-l/test_case_processes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aa0e182e7abde605",
+      "source": "experiments/bcp02-net-001-l/test_base_cases.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -5537,24 +5552,54 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "1c410b90b935088c",
-      "source": ".github/workflows/net-001-l.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "02b7a03ed5618d42",
       "source": "Ограничения",
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "4a7ac27bc32631bd",
-      "source": "Кадры передаёт очередь в одном процессе, захватов нет. Часы, блоки и окна задал тест. Перезапуск B в N09 сохраняет порт состояния. Узла и подключения для стенда нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "id": "74d9bd1a6f10a326",
+      "source": "Пакетные сокеты, пространства имён, сброс прав и настоящий счётчик потерь ядра не запускались. Подключения к стенду нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
       "context": "history.html:text:details/ul/li"
     },
     {
       "id": "eef48afb7e7c7a81",
       "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
       "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "eb8471ed347d6a67",
+      "source": "HX-0357 · Координатор NET-001-L выполняет десять базовых вариантов до N07b",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "9ad3975d756ce088",
+      "source": "Между подготовкой и N07b координатор выполнил в модели P01, P02, N01–N05 и N09–N11 на неизменном состоянии реестра. Все десять исходов совпали с NET-001-F. Использовано 27 логических запросов и 25 попыток данных. Файл каждого варианта записывается на диск до оценки, а неверный исход останавливает прогон до N07b.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "dd90349919998478",
+      "source": "Сценарии и условия исхода взяты из закреплённого кода NET-001-F. Проверка одного варианта сверена с сырыми журналами прогона F. Она показала, что условие N03 выполняет и обычный отказ R при старте. По тексту протокола F отказ теперь должен относиться к внедрённому кадру. Результат F этому отвечает и не меняется. Предел времени проверки NET-001-L в CI увеличен с 10 до 15 минут: прошлый запуск занял почти девять.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "13d087831365475e",
+      "source": "experiments/bcp02-net-001-l/base_fixture.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "efb4c3d458924f38",
+      "source": "experiments/bcp02-net-001-l/test_coordinator.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c410b90b935088c",
+      "source": ".github/workflows/net-001-l.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "4a7ac27bc32631bd",
+      "source": "Кадры передаёт очередь в одном процессе, захватов нет. Часы, блоки и окна задал тест. Перезапуск B в N09 сохраняет порт состояния. Узла и подключения для стенда нет. Транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
     },
     {
       "id": "874e9a54849c9581",

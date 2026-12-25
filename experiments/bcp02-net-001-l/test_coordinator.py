@@ -174,10 +174,14 @@ class Model(Stand):
             self.keys[nft], self.links[nft] = signing(slot), mac(slot)
             self.cores[nft] = AdapterCore(lab.ports[role], journal, lab.scope, nft, mac(slot),
                                           decryption_key=encryption(slot))
-        self.cases = CaseLab(lab.ports, lab.scope, run_id=self.case.external["reviewed"]["run_id"],
-                             wall=self.wall, monotonic=self.monotonic)
-        self.case.addCleanup(lambda: self.cases.stack and self.cases.stop())
+        self.cases = self.open_cases(run, run_id=self.case.external["reviewed"]["run_id"],
+                                     wall=self.wall, monotonic=self.monotonic)
         return lab.sender, lab.ports, LightAdapter(run.binding, store)
+
+    def open_cases(self, run, **options):
+        cases = CaseLab(self.lab.ports, self.lab.scope, **options)
+        self.case.addCleanup(lambda: cases.stack and cases.stop())
+        return cases
 
     def start_case(self, case):
         self.playing = case

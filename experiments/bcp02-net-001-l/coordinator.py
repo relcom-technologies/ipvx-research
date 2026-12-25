@@ -25,6 +25,7 @@ from outage_evidence import OutageEvidence
 from reader import HERE, PROBE_SECONDS, READY_SECONDS
 from registry_scope import RegistryRun
 from review import encode, need
+from runners.bcp02.common import run_id
 from witness import WitnessHTTP, collect_stage, prefetch
 from writer import RegistryWriter
 
@@ -72,7 +73,8 @@ class Stand:
 
     def stop_case(self):
         """Stop all nodes, also after a partial start. Return their closed evidence:
-        (F events of A, R and B, {node: portable journal tables}, monotonic stop of R or None)."""
+        (F events of A, R and B, {node: portable journal tables}, monotonic stop of R or None,
+        {link: what its capture saw since the previous case}). See case_processes.py."""
         raise NotImplementedError
 
     def probe(self, stage, state):
@@ -117,6 +119,7 @@ class Coordinator:
                  wall, monotonic, sleep, transport=None):
         self.directory, self.stand, self.binding = Path(directory), stand, binding
         self.reviewed = dict(reviewed)
+        run_id(self.reviewed["run_id"])  # the nodes accept a narrower form than the permit; find out before sending
         self._permit = dict(envelope=envelope, reviewed=self.reviewed, public_key=public_key,
                             wallets=wallets, keys=keys)
         self.wall, self.monotonic, self.sleep = wall, monotonic, sleep
@@ -243,7 +246,10 @@ class Coordinator:
         started = self.now_ms()
         record = dict(format=FORMAT, case=case, run_id=self.reviewed["run_id"], state_mode=STATE_MODE,
                       journal=self.slot.tip.hex(), nodes=nodes, started_ms=started, finished_ms=None,
-                      events=None, journals=None, relay_stopped=None)
+                      started_utc=self.utc(), events=None, journals=None, relay_stopped=None, captures=None,
+                      profile=self.binding.profile.hex(),
+                      signing_keys={role: self.delivery.previous.nodes[nft].signing_key.hex()
+                                    for role, nft in nodes.items()})
         try:
             self.stand.start_case(case)
             while not self.stand.case_finished():
@@ -267,9 +273,11 @@ class Coordinator:
 
     def _close_case(self, record, points):
         try:
-            record["events"], record["journals"], record["relay_stopped"] = self.stand.stop_case()
+            (record["events"], record["journals"], record["relay_stopped"],
+             record["captures"]) = self.stand.stop_case()
         finally:
-            raw = encode(dict(record, closed_ms=self.now_ms(), checkpoints=[p.encode().hex() for p in points]))
+            raw = encode(dict(record, closed_ms=self.now_ms(), closed_utc=self.utc(),
+                              checkpoints=[p.encode().hex() for p in points]))
             self._keep("case-" + record["case"], raw)
         return raw
 

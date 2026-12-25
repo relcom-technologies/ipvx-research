@@ -8,25 +8,43 @@ import unittest
 
 from base_cases import BASE, COUNTS, FORMAT, REQUESTS, STATE_MODE, portable, review_case
 from review import encode
+from runners.bcp02.common import read_json
+from runners.bcp02.fixture import FixtureChain
+from runners.bcp02.pcap import frames
 from runners.bcp02.scenarios import observed
 from runners.bcp02.verifier import events, tables
 
 F = Path(__file__).resolve().parents[1] / "bcp02-net-001-f"
 
 
+def captured(link, first, last):
+    """The part of F's one capture file that belongs to a case."""
+    folder = F / "raw/run/captures" / link
+    with open(folder / "capture.pcap", "rb") as file:
+        part = [[at, raw.hex()] for at, raw in frames(file) if first <= at <= last]
+    statistics, = read_json(folder / "capture-statistics.json")["statistics"]
+    ready = next(e["monotonic"] for e in events(folder / "events.jsonl") if e["decision"] == "READY")
+    return dict(ready=ready, packets=len(part), drops=statistics["drops"], unfiltered=statistics["unfiltered"],
+                frames=part)
+
+
 def recorded(case):
-    """Real events and journals. Only the envelope that L adds is written here."""
+    """Real events, journals and frames. Only the envelope that L adds is written here."""
     folder = F / "raw/run/cases" / case
     rows, journals = [], {}
     with tempfile.TemporaryDirectory() as copy:
         for node in "ARB":
             rows += events(folder / node / "events.jsonl")
             journals[node] = portable(tables(shutil.copy(folder / node / "core.sqlite", Path(copy) / node)))
-    times = [e["monotonic"] for e in rows]
+    times, utc = ([e[k] for e in rows] for k in ("monotonic", "utc"))
+    public = read_json(F / "raw/run/dataset/public-keys.json")
     return dict(format=FORMAT, case=case, run_id="bcp-net001-run-0003", state_mode=STATE_MODE, journal="00"*32,
                 nodes=dict(A=1, R=3, B=2), checkpoints=sorted({e["checkpoint_C"] for e in rows} - {None}),
                 started_ms=int(min(times)*1000), finished_ms=int(max(times)*1000), closed_ms=int(max(times)*1000),
-                events=rows, journals=journals,
+                started_utc=min(utc), closed_utc=max(utc), events=rows, journals=journals,
+                captures={link: captured(link, min(utc), max(utc)) for link in ("L1", "L2")},
+                profile=FixtureChain(read_json(F / "raw/run/dataset/dataset.json")).binding.profile.hex(),
+                signing_keys={node: public[str(dict(A=1, R=3, B=2)[node])]["signing"]["public_key_hex"] for node in "ARB"},
                 relay_stopped=json.loads((folder / "closed.json").read_bytes())["relay_stopped_monotonic"])
 
 
@@ -75,6 +93,39 @@ class BaseCases(unittest.TestCase):
             self.assertTrue(observed(record["events"], "N03"))  # the F condition alone would still pass
 
         self.refused("N03", noise_only, "injected frame was not refused")
+
+    def test_a_report_without_its_frames_is_refused(self):
+        def without(link, match):
+            def change(record):
+                c = record["captures"][link]
+                c["frames"] = [row for row in c["frames"] if not match(bytes.fromhex(row[1]))]
+                c["packets"] = len(c["frames"])
+            return change
+
+        def also(raw):
+            def change(record):
+                c = record["captures"]["L2"]
+                c["frames"].append([c["frames"][-1][0], raw(bytes.fromhex(c["frames"][-1][1])).hex()])
+                c["packets"] += 1
+            return change
+
+        def on(link, **values):
+            return lambda record: record["captures"][link].update(values)
+
+        for case in BASE:
+            self.refused(case, without("L1", lambda raw: True), "without capture")
+            self.refused(case, on("L1", drops=1), "capture coverage")
+        # The delivery reaches B on L2. The hop rewrites the outside, so L1 has another frame for it.
+        self.refused("P02", without("L2", lambda raw: len(raw) == 1514), "without capture")
+        self.refused("P02", lambda r: r["captures"].pop("L2"), "missing capture")
+        self.refused("P02", on("L2", unfiltered=False), "capture coverage")
+        self.refused("P02", on("L2", packets=0), "capture coverage")
+        self.refused("P02", on("L2", ready=10**9), "late capture")
+        self.refused("P02", lambda r: r["captures"]["L1"]["frames"][0].__setitem__(0, 0), "capture time")
+        self.refused("P02", also(lambda raw: raw[:12] + b"\x08\x00" + raw[14:]), "EtherType")
+        self.refused("P02", also(lambda raw: raw[:-1] + bytes([raw[-1] ^ 1])), "invalid frame")
+        self.refused("P02", also(lambda raw: raw[:-5]), "invalid frame")
+        self.refused("P02", lambda r: r["signing_keys"].update(R=r["signing_keys"]["A"]), "invalid frame")
 
     def test_evidence_of_one_case_is_not_another(self):
         for case in BASE:
