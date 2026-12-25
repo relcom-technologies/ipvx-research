@@ -12,7 +12,7 @@ from integration.bcp02.tests.cycle_fixture import encryption, h, mac, signing
 from publication_budget import SECOND
 
 
-def exercise(case, *, complete=False, delays_ms=(20_000, 750, 1250)):
+def exercise(case, *, complete=False, delays_ms=(20_000, 750, 1250), before_ready=None):
     lab = case.start()
     if complete:
         # Keep the oldest point within the 1800 s budget across 1200 s gaps.
@@ -105,6 +105,8 @@ def exercise(case, *, complete=False, delays_ms=(20_000, 750, 1250)):
     def wait(index):
         # Prepare the pending frame one second before the next ready response.
         at = (case.chain.points[index].timestamp-case.chain.points[1].timestamp)*SECOND
+        if before_ready is not None:
+            before_ready(index, lambda until: advance(until, cp))
         advance(at-SECOND, cp)
 
     def refusal(index, src, packet, reason):

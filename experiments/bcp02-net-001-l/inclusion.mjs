@@ -57,23 +57,30 @@ function proposal(contract, to, args) {
     [id('IPvX-BCP/0.2/' + domain + '-rule'), 11155111n, to, ...args.slice(0, 3)]));
 }
 
-export function checkInclusion({ wallets, deployment, step, submittedHash, reserved, tx, receipt }) {
+export function checkCall({ wallets, deployment, step, reserved, tx }) {
   const { contract, wallet, method, args } = step;
   const abi = inclusionInterface(contract);
   const from = address(wallets[wallet]), to = address(deployment[contract]);
   assert.notEqual(address(wallets.W1), address(wallets.W2));
   assert.equal(tx.chainId, 11155111n);
   assert.equal(tx.value, 0n);
-  // The offline envelope uses explicit gas and fee caps. Reject a receipt
-  // that cannot belong to that reservation even when the logs match.
   for (const limit of [reserved.gasLimit, reserved.maxFeePerGas]) {
     assert.ok(typeof limit === 'bigint' && limit > 0n && limit < (1n << 64n));
   }
   assert.equal(tx.gasLimit, reserved.gasLimit);
   assert.equal(tx.maxFeePerGas, reserved.maxFeePerGas);
+  assert.equal(tx.data, abi.encodeFunctionData(method, args));
+  assert.equal(address(tx.from), from);
+  assert.equal(address(tx.to), to);
+}
+
+export function checkInclusion({ wallets, deployment, step, submittedHash, reserved, tx, receipt }) {
+  checkCall({ wallets, deployment, step, reserved, tx });
+  const { contract, wallet, method, args } = step;
+  const abi = inclusionInterface(contract);
+  const from = address(wallets[wallet]), to = address(deployment[contract]);
   assert.ok(typeof receipt.gasUsed === 'bigint' && receipt.gasUsed > 0n && receipt.gasUsed <= tx.gasLimit);
   assert.ok(typeof receipt.gasPrice === 'bigint' && receipt.gasPrice >= 0n && receipt.gasPrice <= tx.maxFeePerGas);
-  assert.equal(tx.data, abi.encodeFunctionData(method, args));
   assert.equal(receipt.status, 1);
   assert.ok(Number.isSafeInteger(receipt.blockNumber) && receipt.blockNumber > 0);
   assert.ok(Number.isSafeInteger(receipt.index) && receipt.index >= 0);

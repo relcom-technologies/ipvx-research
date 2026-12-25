@@ -22,10 +22,10 @@ from test_cycle_l import Registry
 from test_decision import inputs
 
 
-def capture():
+def capture(mode="--snapshots"):
     return json.loads(subprocess.check_output(
         ["node", "--import", "./contracts/bcp02/test/offline.mjs",
-         str(HERE / "audit_fixture.mjs"), "--snapshots"], cwd=ROOT, timeout=120))
+         str(HERE / "audit_fixture.mjs"), mode], cwd=ROOT, timeout=120))
 
 
 def replica(d):
@@ -49,13 +49,13 @@ def replica(d):
     return chain
 
 
-def arguments(d, chain):
+def arguments(d, chain, *, budget=550):
     point = chain.points[1]
     plan = registry_plan("public-fixture", d["wallets"], d["keys"])
     kwargs = inputs(chain.points[0], d["start"], binding=chain.binding.fingerprint,
                     registry_plan_sha256=sha256(encode(plan)).hexdigest(),
                     setup_deadline=d["start"]+1200, max_fee_per_gas_wei=int(d["fee"]),
-                    max_total_fee_wei=550*int(d["fee"]))
+                    max_total_fee_wei=budget*int(d["fee"]))
     del kwargs["checked"]
     return dict(kwargs, binding=chain.binding, keys=d["keys"], wallets=d["wallets"],
                 setup=d["selection"], block_number=point.number, block_hash=point.block_hash)

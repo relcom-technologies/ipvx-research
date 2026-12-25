@@ -26,8 +26,10 @@ jobs:
         with: {go-version: '1.26.x', cache: false}
       - run: python3 -m pip install -r adapters/bcp02/requirements.lock
       - run: npm --prefix contracts/bcp02 ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix experiments/bcp02-net-001-l/gas ci --ignore-scripts --no-audit --no-fund
+      - run: node --import ./contracts/bcp02/test/offline.mjs experiments/bcp02-net-001-l/gas/rehearse.mjs --check
       - run: python3 -B -m unittest discover -s experiments/bcp02-net-001-l -v
-      - run: node --import ./contracts/bcp02/test/offline.mjs --test experiments/bcp02-net-001-l/registry.test.mjs experiments/bcp02-net-001-l/proof.test.mjs
+      - run: node --import ./contracts/bcp02/test/offline.mjs --test experiments/bcp02-net-001-l/registry.test.mjs experiments/bcp02-net-001-l/proof.test.mjs experiments/bcp02-net-001-l/witness.test.mjs
       - name: Verify the Go reader and pipe replay
         working-directory: experiments/bcp02-net-001-l
         env: {GOPROXY: 'off', GOTOOLCHAIN: local}

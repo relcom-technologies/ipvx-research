@@ -66,7 +66,7 @@ def _create(directory, identifier):
         os.close(root)
 
 
-def _stop_on_error(operation):
+def journal_operation(operation):
     """Stop permanently on validation or storage failures."""
     @wraps(operation)
     def checked(self, *args, **kwargs):
@@ -112,7 +112,7 @@ class Decision:
         if fd is not None:
             os.close(fd)
 
-    @_stop_on_error
+    @journal_operation
     def _record(self, now, event, **fields):
         need(type(now) is int and self._now <= now < self._terms["not_after"], "time window")
         data = encode(dict(sequence=self._events, previous=self._tip.hex(), utc=now,
@@ -124,7 +124,7 @@ class Decision:
         self._tip = sha256(data).digest()
         return self._tip
 
-    @_stop_on_error
+    @journal_operation
     def reserve(self, now, *, stage, transaction, gas, fee_per_gas):
         """Record worst-case spend before any hypothetical submission."""
         need(self._pending is None and self._gate is None, "outstanding evidence")
@@ -142,7 +142,7 @@ class Decision:
         return self._record(now, "reserve", call=self._calls, stage=stage, transaction=tx,
                             gas=gas, fee_per_gas=fee_per_gas, upper_wei=upper)
 
-    @_stop_on_error
+    @journal_operation
     def included(self, now, *, transaction, receipt, gas_used, gas_price, status):
         """Only after external inclusion and ABI checks. Unknown outcomes stay reserved."""
         need(self._pending is not None, "no reservation")
@@ -158,7 +158,7 @@ class Decision:
         return self._record(now, "included", transaction=tx, receipt=digest(receipt),
                             gas_used=gas_used, gas_price=gas_price, spent_wei=self._spent)
 
-    @_stop_on_error
+    @journal_operation
     def observed(self, now, *, stage, point, evidence):
         """Bind the preceding stage to its independently checked snapshot and case record."""
         need(self._gate is not None and stage == self._gate, "unexpected observation")

@@ -45,6 +45,18 @@
 <div><strong>Rechazo a los 20.001 ms</strong><span>Prueba detenida</span></div>
 </div>
 <p class="rs-note">En las dos variantes de N07b el plazo empieza cuando R lee por primera vez la instantánea actualizada. Las demoras se fijan en el modelo. El tiempo desde el envío de la transacción se mide por separado.</p>
+<p>En el ensayo local, dos claves de prueba firmaron las 24 transacciones. Se verificaron todas las firmas y los recibos. Los tres nodos leyeron el nuevo estado tras cada una de las cuatro actualizaciones del registro.</p>
+<h3>Qué se mide entre el envío y el rechazo</h3>
+<p>Envío → confirmación del hash → recibo → cabecera verificada → publicación → lectura de R → rechazo</p>
+<p>En el ensayo local, el receptor confirmó el hash de los bytes recibidos. En N07b transcurrieron 422,180 s en el reloj del modelo desde el envío hasta el rechazo, incluidos 20 s tras la primera lectura de R.</p>
+<p>En una ejecución local de 24 llamadas, los participantes pagaron 7.092.411 unidades de gas. La cabecera registró 4.993.920. Las diferencias entre recibos consecutivos coincidieron con los cargos a los pagadores.</p>
+<p>El recopilador reprodujo las raíces de transacciones y recibos de un bloque de referencia de Ethereum. En un ensayo local de IPvX, el verificador aceptó las pruebas de 24 operaciones en cuatro etapas.</p>
+<p>En la máquina virtual dedicada, Helios devolvió el bloque 12.376.123 de Sepolia. Se reconstruyeron ambas raíces con 233 transacciones y 233 recibos. La lectura y la comprobación tardaron 3,986 s una vez listo el cliente.</p>
+<p><a href="history.es.html#HX-0365">Resultado de la máquina virtual dedicada</a></p>
+<p><a href="history.es.html#HX-0364">Cómo verificar un recibo a partir de los datos del bloque</a></p>
+<p><a href="history.es.html#HX-0363">Cómo se midió el gas de las 24 operaciones</a></p>
+<p><a href="history.es.html#HX-0362">Cómo se registraron las siete marcas de tiempo</a></p>
+<p><a href="history.es.html#HX-0361">De la transacción firmada a la decisión de R</a></p>
 <p><a href="history.es.html#HX-0356">Cómo comprobamos el plazo de rechazo <span aria-hidden="true">→</span></a></p>
 <a href="history.es.html#HX-0336">Cómo comprobamos los estados del registro <span aria-hidden="true">→</span></a>
 <p><a href="history.es.html#HX-0337">Cómo comprobamos la transmisión de paquetes <span aria-hidden="true">→</span></a></p>

@@ -1,20 +1,21 @@
 """Exercise the pending proof gate before every publication in a local EVM.
 
-No wallet, real transaction, network, or LC finality. The positive fixture
-models the two EVM sender addresses only in a disposable Node test process.
-The normal verifier must refuse those same artificial signatures.
+The full writer path uses two ephemeral test signers and 50-gas envelopes.
+The separate modeled fixture retains artificial senders for negative cases.
+Both use synthetic blocks, local EVM calls and offline packet delivery.
 """
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 import json
+import socket
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from adapters.bcp02.codec import hexdata, hx
+from adapters.bcp02.codec import hexdata, hx, keccak256
 from audit import ROOT, STAGES, audit, audit_prefix, prepare, prepare_prefix
 from bcp import build
 from bcp.wire import Checkpoint, Reject
@@ -22,12 +23,14 @@ from decision import Decision, check_copy
 from delivery_evidence import DeliveryEvidence
 from publication_budget import bench, SECOND
 from registry_scope import RegistryRun
+from witness import collect_stage
 from review import encode
 from selected_packets import exercise
 from test_audit import NODE, repack
 from test_decision import inputs
 from test_registry_scope import arguments, capture, replica
 from timeline import TimelineError
+from writer import RegistryWriter
 
 
 # Test process only. Keep the sender map out of the audit input and verifier.
@@ -55,9 +58,13 @@ class PrefixPublication(unittest.TestCase):
         cls.fixture = capture()
 
     def setUp(self):
-        self.data = deepcopy(self.fixture)
+        self.configure(self.fixture)
+
+    def configure(self, fixture, *, signed=False):
+        self.data = deepcopy(fixture)
+        self.signed = signed
         self.chain = replica(self.data)
-        self.args = arguments(self.data, self.chain)
+        self.args = arguments(self.data, self.chain, budget=1050 if signed else 550)
         self.delivery = None
         self.submissions, self.proved = [], []
         self.checked = self.chain.points[0]
@@ -67,12 +74,28 @@ class PrefixPublication(unittest.TestCase):
         self.review["binding"] = self.chain.binding.fingerprint
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.path = root / "public-fixture.jsonl"
-        self.slot = Decision(root, now=self.args["now"], checked=self.checked, **self.review)
-        self.addCleanup(self.slot.close)
         self.external = dict(self.review, keys=self.data["keys"], wallets=self.data["wallets"])
+        if self.signed:
+            self.now = self.args["now"]
+            self.slot = RegistryWriter(root, clock=lambda: self.now, checked=self.checked, **self.external)
+        else:
+            self.slot = Decision(root, now=self.args["now"], checked=self.checked, **self.review)
+        self.addCleanup(self.slot.close)
+        if self.signed:
+            self.record_calls(21, 3)
+            height, block, _ = self.slot.last_inclusion
+            self.args.update(setup=self.slot.setup_selection, block_number=height, block_hash=block)
         self.run_scope = RegistryRun(**self.args)
         self.lab = self.enterContext(bench(registry=self.chain, registry_run=self.run_scope))
-        if modeled:
+        if self.signed:
+            def verified_head(point):
+                if self.delivery is not None:
+                    self.delivery.finalized_head(point)
+                    if self.delivery.timeline.phase == "accepted":
+                        # Simulate the remaining contract reads and proof processing.
+                        self.lab.tick += 180 * (SECOND // 1000)
+            self.lab.adapter.on_finalized_head = verified_head
+        if modeled and not self.signed:
             run = subprocess.run
 
             def trial(command, **options):
@@ -97,19 +120,58 @@ class PrefixPublication(unittest.TestCase):
     def milliseconds(self):
         return self.lab.tick // (SECOND // 1000)
 
-    def cut(self, index):
-        """Stop at included. No next call and no report for this stage."""
-        count = 20+index
+    def record_calls(self, count, lead):
         fee = int(self.data["fee"])
         for call in self.data["calls"][len(self.submissions):count]:
             tx, stamp = hexdata(call["hash"]), call["stamp"]
-            self.submissions.append(tx)
-            # These synthetic UTC times are also the source of the offline
-            # monotonic replay. Include submission time in the finality wait.
-            lead = self.lead_seconds if index > 2 else 3
-            self.slot.reserve(stamp-lead, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
-            self.slot.included(stamp+1, transaction=tx, receipt=hexdata(call["receipt"]),
-                               gas_used=20, gas_price=fee, status=1)
+            if self.signed:
+                self.now = stamp-lead
+                handoff = self.slot.reserve(hexdata(call["raw"]), nonce=call["nonce"])
+                self.assertEqual(handoff.transaction, tx)
+                self.submissions.append(handoff.transaction)
+                self.now = stamp+1
+                self.slot.included(encode(call["rpc"]))
+            else:
+                self.slot.reserve(stamp-lead, stage=call["stage"], transaction=tx, gas=50, fee_per_gas=fee)
+                self.submissions.append(tx)
+                self.slot.included(stamp+1, transaction=tx, receipt=hexdata(call["receipt"]),
+                                   gas_used=20, gas_price=fee, status=1)
+
+    def measured_change(self, index, advance):
+        """Use the same monotonic clock as the reader and relay; never convert journal UTC."""
+        call = self.data["calls"][19+index]
+        lead = self.lead_seconds if index > 2 else 3
+        stamp = (call["stamp"]-self.lab.epoch)*SECOND
+        advance(stamp-lead*SECOND)
+        self.now = self.lab.wall()
+        handoff = self.delivery.reserve(hexdata(call["raw"]), nonce=call["nonce"])
+        advance(self.lab.tick + 1250*(SECOND//1000))
+        self.now = self.lab.wall()
+
+        # One local datagram crosses the kernel. The peer hashes the bytes it
+        # received. Both endpoints are private to the test and have no RPC.
+        left, right = socket.socketpair(type=socket.SOCK_DGRAM)
+        with left, right:
+            for endpoint in (left, right):
+                endpoint.settimeout(1)
+
+            def send(signed):
+                self.assertEqual(left.send(signed), len(signed))
+                received = right.recv(131072)
+                self.assertEqual(received, hexdata(call["raw"]))
+                self.assertEqual(right.send(keccak256(received)), 32)
+                self.lab.tick += 125*(SECOND//1000)
+                return left.recv(33)
+
+            self.submissions.append(self.delivery.submit(handoff, send))
+        advance(stamp+SECOND+80*(SECOND//1000))
+        self.now = self.lab.wall()
+        self.delivery.included(encode(call["rpc"]))
+
+    def cut(self, index):
+        """Stop at included. No next call and no report for this stage."""
+        count = 20+index
+        self.record_calls(count, self.lead_seconds if index > 2 else 3)
         raw = self.path.read_bytes()
         rows = check_copy(raw, self.slot.tip)
         self.assertEqual(len(rows), (43, 46, 49, 52)[index-1])
@@ -117,9 +179,29 @@ class PrefixPublication(unittest.TestCase):
         cp = self.chain.points[index]
         self.lab.tick = (cp.timestamp-self.chain.points[1].timestamp)*SECOND
         self.chain.head, self.lab.head = index, cp
+        if "rpcBlock" in self.data["calls"][0]:
+            calls = self.data["calls"]
+            first = 0 if index == 1 else count-1
+            targets = [(101+i, hexdata(calls[i]["block"]), 0, self.submissions[i])
+                       for i in range(first, count)]
+            self.collected = collect_stage(self.chain.binding, cp, targets, timeout=90,
+                                           previous=getattr(self, "collected", b"[]"), transport=self)
+            self.assertEqual(json.loads(self.collected), self.data["proofs"][:count])
+            proofs = self.collected
+        else:
+            proofs = encode(self.data["proofs"][:count])
         return dict(raw=raw, tip=self.slot.tip, checked=self.checked,
-                    submissions=list(self.submissions), observations=list(self.observations),
-                    proofs=encode(self.data["proofs"][:count]))
+                    submissions=list(self.submissions), observations=list(self.observations), proofs=proofs)
+
+    def batch(self, requests, timeout):
+        self.assertGreater(timeout, 0)
+        (method, params), = requests
+        call = self.data["calls"][int(params[0], 16)-101]
+        if method == "eth_getBlockReceipts":
+            self.assertEqual(len(params), 1)
+            return [[call["rpc"]]]
+        self.assertEqual((method, params[1]), ("eth_getBlockByNumber", True))
+        return [call["rpcBlock"]]
 
     lead_seconds = 300
 
@@ -131,18 +213,23 @@ class PrefixPublication(unittest.TestCase):
             window = (self.args["reviewed"]["setup_deadline"] - lab.epoch) * 1000
             self.delivery = DeliveryEvidence(self.slot, publisher=lab.sender, window_ms=window,
                                              now_ms=self.milliseconds, utc=lab.wall)
-        else:
+        elif not self.signed:
             self.delivery.transition(raw, block=self.run_scope._pending[0], point=cp, epoch=lab.epoch)
-        self.assertEqual(lab.sender.poll(clock_trusted=True), cp)
+        if self.signed and index > 1:
+            self.assertEqual(self.delivery.poll(clock_trusted=True), cp)
+            lab.tick += 250*(SECOND//1000)
+        else:
+            self.assertEqual(lab.sender.poll(clock_trusted=True), cp)
         self.assertEqual(self.run_scope.stage, STAGES[index-1])
         return self.delivery.read(raw, stage=self.run_scope.stage, point=cp,
                                   selection=lab.scope, ports=lab.ports)
 
     def accepted(self, index):
         cp = self.chain.points[index]
-        if index > 1:
+        evidence = self.cut(index)
+        if index > 1 and not self.signed:
             self.run_scope.expect(STAGES[index-1], cp.number, cp.block_hash)
-        self.run_scope.supply(**self.cut(index))
+        self.run_scope.supply(**evidence)
         return self.publish(index)
 
     def rejected(self, reason):
@@ -163,16 +250,40 @@ class PrefixPublication(unittest.TestCase):
             lab.sender.poll(clock_trusted=True)
         self.assertEqual(check_copy(self.path.read_bytes(), self.slot.tip)[-1]["event"], "included")
 
+    def test_receipt_seen_after_finalized_head_cannot_complete_case(self):
+        self.configure(capture("--writer"), signed=True)
+
+        def late_receipt(index, advance):
+            send = self.delivery.submit
+
+            def observe_head_first(handoff, transport):
+                tx = send(handoff, transport)
+                # The verified-head callback has already seen the receipt block.
+                self.delivery.finalized_head(self.chain.points[index])
+                return tx
+
+            with patch.object(self.delivery, "submit", side_effect=observe_head_first):
+                self.measured_change(index, advance)
+
+        with self.assertRaisesRegex(ValueError, "finalized head already seen before receipt"):
+            exercise(self, complete=True, before_ready=late_receipt)
+        self.assertTrue(self.delivery.failed)
+        self.assertEqual(len(self.delivery.reports), 1)
+        self.assertEqual(check_copy(self.path.read_bytes(), self.slot.tip)[-1]["event"], "included")
+        with self.assertRaisesRegex(ValueError, "closed journal"):
+            self.slot.next_call()
+
     def test_packets_across_four_audited_publications(self):
-        exercise(self, complete=True)
-        self.assertEqual(self.proved, [21, 22, 23, 24])
+        self.configure(capture("--witness"), signed=True)
+        exercise(self, complete=True, before_ready=self.measured_change)
+        self.assertEqual(self.slot.setup_selection, self.data["selection"])
         complete = prepare(self.path.read_bytes(), tip=self.slot.tip, checked=self.checked,
                            observations=self.observations, submissions=self.submissions, **self.external)
         self.assertEqual(len(complete["anchors"]), 4)
         raw = self.path.read_bytes()
         rows = check_copy(raw, self.slot.tip)
         self.assertEqual(len(rows), 53)
-        closed = audit(raw, encode(self.data["proofs"]), tip=self.slot.tip, checked=self.checked,
+        closed = audit(raw, self.collected, tip=self.slot.tip, checked=self.checked,
                        observations=self.observations, submissions=self.submissions, **self.external)
         self.assertEqual((closed["calls"], closed["stages"]), (24, 4))
         evidence = []
@@ -187,13 +298,21 @@ class PrefixPublication(unittest.TestCase):
             self.assertEqual(sha256(record).hexdigest(), row["evidence"])
             evidence.append(data)
         self.assertNotIn("reason", evidence[0])
+        for point, record, delay in zip(self.chain.points[2:], evidence[1:], (2830, 299830, 299830), strict=True):
+            self.assertEqual((record["inclusion_height"], record["inclusion_hash"]), (point.number, point.block_hash.hex()))
+            self.assertEqual(record["timing_source"], "transport-and-reader")
+            self.assertEqual(record["submitted_ms"]-record["reserved_ms"], 1250)
+            self.assertEqual(record["acknowledged_ms"]-record["submitted_ms"], 125)
+            self.assertEqual(record["included_ms"]-record["submitted_ms"], delay)
+            self.assertEqual(record["accepted_ms"]-record["finalized_ms"], 180)
+            self.assertEqual(record["observed_ms"]-record["accepted_ms"], 250)
         self.assertEqual([(e["stage"], e["kind"], e["reason"], e["relay"], e["forbidden_frames"],
                            e["rejected_ms"]-e["observed_ms"], e["l1_ms"]) for e in evidence[1:]], [
-            ("N07b", 6, "POLICY_DENIED", 5, 0, 20_000, 423_000),
-            ("N07a", 5, "POLICY_DENIED", 5, 0, 750, 700_750),
-            ("N06", 5, "KEY_REVOKED", 5, 0, 1_250, 701_250)])
+            ("N07b", 6, "POLICY_DENIED", 5, 0, 20_000, 422_180),
+            ("N07a", 5, "POLICY_DENIED", 5, 0, 750, 699_930),
+            ("N06", 5, "KEY_REVOKED", 5, 0, 1_250, 700_430)])
         self.assertEqual(self.delivery.timeline.phase, "outage")
-        self.assertEqual(self.delivery.timeline.advance(self.milliseconds()), 1_011_250)
+        self.assertEqual(self.delivery.timeline.advance(self.milliseconds()), 1_014_140)
         # Replacing a detached report with a digest of a call alone must fail.
         bad = self.observations
         bad[-1] = (point, sha256(encode(self.data["calls"][-1])).digest())

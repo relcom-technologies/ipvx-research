@@ -1,0 +1,202 @@
+{
+  "scope": "Offline private-chain rehearsal; no live fee quote or spending authority.",
+  "vm": "@ethereumjs/vm@10.2.0",
+  "fork": "amsterdam",
+  "chain_id": 31337,
+  "block_gas_limit": 60000000,
+  "per_call_test_gas_limit": 2000000,
+  "effective_test_wei_per_gas": "8",
+  "archive": {
+    "sha256": "6406944d826e6701a5d473f6045da5d65e03d31e58cf819aa0422b06ba74c4bc",
+    "setup_calls": 21,
+    "setup_gas": 5171155,
+    "transit_proposals_in_archive_order": [
+      491401,
+      491401,
+      69983,
+      69983
+    ],
+    "connection_proposals_in_archive_order": [
+      1097195,
+      158215
+    ],
+    "withdraw_receipts": 0
+  },
+  "calls": [
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "NodeRegistry",
+      "method": "register",
+      "gas": 695665
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "NodeRegistry",
+      "method": "register",
+      "gas": 597745
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "NodeRegistry",
+      "method": "register",
+      "gas": 695665
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "propose",
+      "gas": 491401
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 66912
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 67045
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "propose",
+      "gas": 491401
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 66912
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 67045
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "propose",
+      "gas": 491401
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 66900
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 67033
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "TransitPolicy",
+      "method": "propose",
+      "gas": 491401
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 66912
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "consent",
+      "gas": 67045
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "ConnectionPolicy",
+      "method": "propose",
+      "gas": 1097183
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "ConnectionPolicy",
+      "method": "consent",
+      "gas": 66964
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "ConnectionPolicy",
+      "method": "consent",
+      "gas": 67097
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "ConnectionPolicy",
+      "method": "propose",
+      "gas": 1097195
+    },
+    {
+      "stage": "setup",
+      "wallet": "W2",
+      "contract": "ConnectionPolicy",
+      "method": "consent",
+      "gas": 66964
+    },
+    {
+      "stage": "setup",
+      "wallet": "W1",
+      "contract": "ConnectionPolicy",
+      "method": "consent",
+      "gas": 67097
+    },
+    {
+      "stage": "N07b",
+      "wallet": "W2",
+      "contract": "ConnectionPolicy",
+      "method": "withdraw",
+      "gas": 39115
+    },
+    {
+      "stage": "N07a",
+      "wallet": "W1",
+      "contract": "TransitPolicy",
+      "method": "withdraw",
+      "gas": 39103
+    },
+    {
+      "stage": "N06",
+      "wallet": "W1",
+      "contract": "NodeRegistry",
+      "method": "setKeys",
+      "gas": 61210
+    }
+  ],
+  "setup_gas": 6952983,
+  "paid_gas": 7092411,
+  "block_gas_used": 4993920,
+  "gas_by_payer": {
+    "W1": 4501029,
+    "W2": 2591382
+  }
+}
