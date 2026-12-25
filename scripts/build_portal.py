@@ -209,11 +209,13 @@ exp+='''<section class="prose" id="reader-exercise" aria-labelledby="reader-titl
 <h2 id="reader-title">Проверить свой читатель состояния</h2>
 <p>В этом опыте маршрутизатор читает локальный снимок реестра и решает, разрешён ли путь A → R → B и обратный путь. Для своей реализации можно выбрать любой язык. Достаточно описания и файла с входными данными.</p>
 <ul>
+<li><a href="data/reader-exercise/implementer-v1.zip" download>Комплект разработчика (ZIP, 42 КиБ)</a></li>
 <li><a href="data/reader-exercise/publication-exercise.md">Описание формата (английский)</a></li>
 <li><a href="data/reader-exercise/publication-input.txt.gz" download>Скачать входные данные (gzip)</a></li>
 </ul>
 <p>Распакуйте файл и передайте его байты читателю через стандартный ввод. Сохраните первый вывод и версию своего кода. Затем сравните все 562 строки, включая последний перевод строки.</p>
 <ul>
+<li><a href="data/reader-exercise/reviewer-v1.zip" download>Комплект проверяющего (ZIP, 15 КиБ)</a></li>
 <li><a href="data/reader-exercise/publication-expected.txt">Эталонные ответы</a></li>
 <li><a href="data/reader-exercise/publication-result.json">Указатель сценариев и контрольные суммы</a></li>
 </ul>
