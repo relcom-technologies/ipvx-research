@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>IPvX Network Bootstrap and Trust Establishment</title>
+<meta content="Alexey Shkittin" name="author">
+<meta content="Nikolay Labaznikov" name="author">
+<meta content="
+       An IPvX node can check its first neighbor before it has an IP address, a route, or a session. The node requests Ethereum proofs in Ethernet frames. Starting from a recent finalized block root installed by its owner, it verifies Ethereum finality, the execution state root, the registry keys, and both directions of transit. This experimental profile specifies the exchange, the checks required before sending HELLO, and recovery when the evidence is incomplete or too old.
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="IPvX" name="keyword">
+<meta content="network bootstrap" name="keyword">
+<meta content="trust establishment" name="keyword">
+<meta content="Ethernet" name="keyword">
+<meta content="registry" name="keyword">
+
+
+
+
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-bootstrap-00-ru.html"><link rel="stylesheet" href="../assets/process.css?v=b6ef899e4606c2e2"></head>
+<body class="xml2rfc ipvx-public-draft">
+<div id="review-label"><nav class="pubnav" aria-label="Documents"><a href="../rfcs.html#internet-draft">← RFC projects</a><a href="draft-shkittin-ipvx-bootstrap-00-ru.html" lang="ru" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-bootstrap-00.pdf" hreflang="en">PDF (EN)</a><a href="draft-shkittin-ipvx-bootstrap-00-ru.pdf" hreflang="ru">PDF (RU)</a><a href="draft-shkittin-ipvx-architecture-00.html">Network architecture →</a></nav><p><strong>IPvX project draft for public review</strong> · 20 December 2026<br><code>draft-shkittin-ipvx-bootstrap-00</code> · Proposed category: Experimental<br>This site hosts revision 00. The authors have published the document as an individual Internet-Draft. No RFC number has been assigned. Publication as a draft does not imply IETF approval or standards status. Current revision in the IETF Datatracker:<br><a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/">https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/</a></p></div>
+<h1 id="title">IPvX Network Bootstrap and Trust Establishment</h1>
+<p class="byline">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.</p>
+<p><a href="draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Test data (JSON)</a></p><section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">An IPvX node can check its first neighbor before it has an IP address, a route, or a session. The node requests Ethereum proofs in Ethernet frames. Starting from a recent finalized block root installed by its owner, it verifies Ethereum finality, the execution state root, the registry keys, and both directions of transit. This experimental profile specifies the exchange, the checks required before sending HELLO, and recovery when the evidence is incomplete or too old.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#review-label" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-roles" class="internal xref">Conventions and Roles</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-what-the-owner-installs" class="internal xref">What the Owner Installs</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1" class="keepWithNext"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-network-and-trust-inputs" class="internal xref">Network and Trust Inputs</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-identifying-the-requested-r" class="internal xref">Identifying the Requested Records</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-time-and-limits" class="internal xref">Time and Limits</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-ethernet-exchange" class="internal xref">Ethernet Exchange</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-frame-format" class="internal xref">Frame Format</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-from-discover-to-state" class="internal xref">From DISCOVER to STATE</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-resource-bounds" class="internal xref">Resource Bounds</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-contents-of-the-proof-bundl" class="internal xref">Contents of the Proof Bundle</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-encoding-and-order" class="internal xref">Encoding and Order</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-account-and-storage-proof-e" class="internal xref">Account and Storage Proof Encoding</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-local-verification-at-a" class="internal xref">Local Verification at A</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-verify-ethereum-finality" class="internal xref">Verify Ethereum Finality</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-check-continuity-and-save-p" class="internal xref">Check Continuity and Save Progress</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-verify-three-accounts-and-e" class="internal xref">Verify Three Accounts and Eighteen Storage Words</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
+                <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-when-a-can-send-hello" class="internal xref">When A Can Send HELLO</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.5">
+                <p id="section-toc.1-1.6.2.5.1"><a href="#section-6.5" class="auto internal xref">6.5</a>.  <a href="#name-refresh-restart-and-recover" class="internal xref">Refresh, Restart and Recovery</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-interoperability-experiment" class="internal xref">Interoperability Experiment</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-procedure-and-success-crite" class="internal xref">Procedure and Success Criteria</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-two-reproducible-offline-ex" class="internal xref">Two Reproducible Offline Examples</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">An endpoint A is connected by one Ethernet cable to router R. A can transmit a frame immediately. To start an IPvX session it first needs the registered public keys of R and current transit permissions. Fetching these through an established session would create a circular dependency. This document supplies one bootstrap procedure for <span>[<a href="#ARCH" class="cite xref">ARCH</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">A broadcasts a request identifying a locally chosen registry and starting point. R offers a set of bytes. A retrieves the bytes in pieces, verifies them locally and decides whether to send HELLO. Any implementation can prepare or relay the same proofs. The identity of the supplier has no bearing on whether a record is true.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<span id="name-how-a-starts-without-an-ip-"></span><div id="fig-introduction">
+<figure id="figure-1">
+        <div id="section-1-3.1">
+          <div class="alignCenter art-svg artwork" id="section-1-3.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="216" viewBox="0 0 540 216">
+              <title>How A starts without an IP connection</title>
+              <desc>The owner installs a trusted checkpoint independently of R. A requests evidence over Ethernet and verifies it locally before HELLO. R may use cached data.</desc>
+              <rect x="6" y="6" width="243" height="62" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+              <text x="127.5" y="24" font-family="sans-serif" font-size="12.3" text-anchor="middle" fill="black" font-weight="bold">Owner of A</text>
+              <text x="127.5" y="41" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="black">Network settings, time and keys</text>
+              <text x="127.5" y="56" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="black">Independently verified checkpoint</text>
+              <rect x="291" y="6" width="243" height="62" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+              <text x="412.5" y="24" font-family="sans-serif" font-size="12.3" text-anchor="middle" fill="black" font-weight="bold">Source of data for R</text>
+              <text x="412.5" y="41" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="black">Saved snapshot or upstream feed</text>
+              <text x="412.5" y="56" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="black">Delivery to R is outside this exchange</text>
+              <line x1="82" y1="68" x2="82" y2="96.52" stroke-width="1.3" stroke="black"></line>
+              <polygon points="82,101 85.2,94.6 78.8,94.6" fill="black"></polygon>
+              <rect x="7" y="102" width="150" height="62" fill="white" stroke="black" rx="6" stroke-width="1.15"></rect>
+              <text x="82" y="128" font-family="sans-serif" font-size="17" text-anchor="middle" fill="black" font-weight="bold">A</text>
+              <text x="82" y="149" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="black" font-weight="bold">New node</text>
+              <line x1="458" y1="68" x2="458" y2="96.52" stroke-width="1.3" stroke="black"></line>
+              <polygon points="458,101 461.2,94.6 454.8,94.6" fill="black"></polygon>
+              <rect x="383" y="102" width="150" height="62" fill="white" stroke="black" rx="6" stroke-width="1.15"></rect>
+              <text x="458" y="128" font-family="sans-serif" font-size="17" text-anchor="middle" fill="black" font-weight="bold">R</text>
+              <text x="458" y="149" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="black" font-weight="bold">Router</text>
+              <text x="270" y="94" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="black" font-weight="bold">Local Ethernet link</text>
+              <line x1="157" y1="124" x2="377.52" y2="124" stroke-width="1.3" stroke="black"></line>
+              <polygon points="382,124 375.6,120.8 375.6,127.2" fill="black"></polygon>
+              <text x="270" y="118" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Request</text>
+              <line x1="383" y1="151" x2="162.48" y2="151" stroke-width="1.6" stroke="black"></line>
+              <polygon points="158,151 164.4,154.2 164.4,147.8" fill="black"></polygon>
+              <text x="270" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Ethereum proofs</text>
+              <line x1="82" y1="164" x2="82" y2="177.52" stroke-width="1.3" stroke="black"></line>
+              <polygon points="82,182 85.2,175.6 78.8,175.6" fill="black"></polygon>
+              <rect x="6" y="182" width="528" height="28" fill="black" stroke="black" rx="4" stroke-width="1.15"></rect>
+              <text x="270" y="200" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="white" font-weight="bold">A uses its own trust anchor to check the evidence before HELLO.</text>
+            </svg><a href="#section-1-3.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-how-a-starts-without-an-ip-" class="selfRef">How A starts without an IP connection</a>
+        </figcaption></figure>
+</div>
+<p id="section-1-4">A needs no IPv4, IPv6, DNS, Ethereum RPC connection, or prior IPvX forwarding. R can serve a cache filled earlier, accept updates over IPvX, or obtain them through another interface. Once the cached state expires, someone must deliver newer Ethereum data. A successful local exchange says nothing about the transport used upstream.<a href="#section-1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terminology">
+<section id="section-2">
+      <h2 id="name-conventions-and-roles">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-roles" class="section-name selfRef">Conventions and Roles</a>
+      </h2>
+<p id="section-2-1">The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span>
+        <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">Requirements apply to the experimental IXBS version 2 profile. A runs an Ethereum light client. The owner provisions A and chooses its policy. In this two-device experiment, R is both the candidate neighbor and the supplier. R can delegate preparation of the proof bundle. The supplier needs no IPvX signing key to serve it.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">An Ethereum slot is a scheduled block opportunity. A beacon block commits to consensus state and to a block body. The body commits to an execution payload whose state root covers accounts and contract storage. A sync committee is selected by Ethereum. Its public keys are authenticated through consensus state. Its aggregate signature covers a beacon header.<a href="#section-2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="provision">
+<section id="section-3">
+      <h2 id="name-what-the-owner-installs">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-what-the-owner-installs" class="section-name selfRef">What the Owner Installs</a>
+      </h2>
+<div id="inputs">
+<section id="section-3.1">
+        <h3 id="name-network-and-trust-inputs">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-network-and-trust-inputs" class="section-name selfRef">Network and Trust Inputs</a>
+        </h3>
+<p id="section-3.1-1">Before connecting A, the owner <span class="bcp14">MUST</span> install an authenticated network configuration and a recent finalized beacon block root with its slot and an expiry. One way to do this is to export them from an independently synchronized Ethereum client under the owner's control and transfer them during local installation. The owner <span class="bcp14">MUST</span> check the network and recency independently of the bootstrap link under the Ethereum weak subjectivity policy <span>[<a href="#WS" class="cite xref">WS</a>]</span>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">The configuration binds the execution chain ID and genesis hash to the consensus genesis time, genesis_validators_root, timing and committee parameters, preset, fork versions, activation epochs and supported schemas. This profile requires Capella or later, a block_roots vector of 8192 entries and an execution state using Merkle Patricia tries. A <span class="bcp14">MUST</span> reject an unknown fork or state layout. A chain ID alone cannot establish the canonical history.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">The owner also installs the addresses and runtime code hashes of NodeRegistry, TransitPolicy and ConnectionPolicy, in that order. Verify their layout, immutable links to the intended registry, and the absence of upgradeable indirection during provisioning. Install distinct node token IDs A and R, two directed transit rule IDs AR and RA, A's local key pairs and the intended traffic, size and cost limits. Private keys <span class="bcp14">MUST</span> stay local. The owner selects the candidate R in advance for this experiment.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">The local starting point (base) is initially the installed checkpoint. On later runs it is the highest verified finalized slot and root saved for this network. An OFFER, a MAC address, a bundled configuration, and a clock value supplied by R <span class="bcp14">MUST NOT</span> create or replace a trust input. A device with no authentic starting point needs local provisioning.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="scope">
+<section id="section-3.2">
+        <h3 id="name-identifying-the-requested-r">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-identifying-the-requested-r" class="section-name selfRef">Identifying the Requested Records</a>
+        </h3>
+<p id="section-3.2-1">Use the 262-octet context in <span>[<a href="#WIRE" class="cite xref">WIRE</a>]</span> with trust_mode set to 2 as specified by the proposed light-client extension <span>[<a href="#LCMODE" class="cite xref">LCMODE</a>]</span>. Its SHA-256 digest is profile_id. This separates the light-client context from mode 1. Compute Scope as SHA-256 of the concatenation below <span>[<a href="#RFC6234" class="cite xref">RFC6234</a>]</span>. The string is ASCII without a terminator. All other terms are 32 octets. Integers use unsigned big-endian encoding (BE32).<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-ascii-art art-text artwork" id="section-3.2-2">
+<pre>"IXBS-ETH2", profile_id, genesis_validators_root,
+BE32(A), BE32(R), AR, RA</pre><a href="#section-3.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-3.2-3">Both devices <span class="bcp14">MUST</span> obtain this mapping locally. R looks up Scope in its configured set of experiments. Discovery of arbitrary neighbors or rule IDs is outside this profile. For a known salt, each rule ID is ruleIdFor(source, destination, salt) in <span>[<a href="#TRANSIT" class="cite xref">TRANSIT</a>]</span>, bound to the chain ID and the TransitPolicy address.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="assumptions">
+<section id="section-3.3">
+        <h3 id="name-time-and-limits">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-time-and-limits" class="section-name selfRef">Time and Limits</a>
+        </h3>
+<p id="section-3.3-1">The owner <span class="bcp14">MUST</span> supply a trustworthy UTC interval [lo, hi] in Unix seconds and an expiry no later than the end of the applicable weak subjectivity period. Before the run, declare the maximum permitted finalized age M, refresh interval F, request timeout T, minimum gap G between runs and a total run deadline. M and F are positive seconds with F less than M. M <span class="bcp14">MUST</span> also respect the selected profile's state age bound. T, G and the deadline are positive milliseconds on a monotonic clock.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="wire">
+<section id="section-4">
+      <h2 id="name-ethernet-exchange">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-ethernet-exchange" class="section-name selfRef">Ethernet Exchange</a>
+      </h2>
+<div id="frame">
+<section id="section-4.1">
+        <h3 id="name-frame-format">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-frame-format" class="section-name selfRef">Frame Format</a>
+        </h3>
+<p id="section-4.1-1">Use one isolated, untagged Ethernet link with two individual source MAC addresses and local experimental EtherType 0x88B5 <span>[<a href="#RFC9542" class="cite xref">RFC9542</a>]</span>. Configure this use at both ends and avoid conflicting experiments. A receiver <span class="bcp14">MUST</span> check the interface, addresses, EtherType, header and actual payload size before allocating space. Offsets start immediately after EtherType. Integers in the IXBS header and bundle framing are unsigned and big-endian.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<span id="name-header-fields"></span><table class="center" id="table-1">
+          <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-header-fields" class="selfRef">Header fields</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Offset</th>
+              <th class="text-left" rowspan="1" colspan="1">Octets</th>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0</td>
+              <td class="text-left" rowspan="1" colspan="1">4</td>
+              <td class="text-left" rowspan="1" colspan="1">ASCII IXBS</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">4</td>
+              <td class="text-left" rowspan="1" colspan="1">1</td>
+              <td class="text-left" rowspan="1" colspan="1">Version 2</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">5</td>
+              <td class="text-left" rowspan="1" colspan="1">1</td>
+              <td class="text-left" rowspan="1" colspan="1">Message type</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">6</td>
+              <td class="text-left" rowspan="1" colspan="1">2</td>
+              <td class="text-left" rowspan="1" colspan="1">Payload length after header</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">8</td>
+              <td class="text-left" rowspan="1" colspan="1">16</td>
+              <td class="text-left" rowspan="1" colspan="1">Nonce for this run</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">24</td>
+              <td class="text-left" rowspan="1" colspan="1">32</td>
+              <td class="text-left" rowspan="1" colspan="1">Scope</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">56</td>
+              <td class="text-left" rowspan="1" colspan="1">32</td>
+              <td class="text-left" rowspan="1" colspan="1">Base root or bundle ID</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">88</td>
+              <td class="text-left" rowspan="1" colspan="1">4</td>
+              <td class="text-left" rowspan="1" colspan="1">Bundle size L in octets</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">92</td>
+              <td class="text-left" rowspan="1" colspan="1">4</td>
+              <td class="text-left" rowspan="1" colspan="1">Chunk index i from zero</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-4.1-3">The header is 96 octets. A frame carries exactly the indicated payload. Ignore unknown versions, types, unmatched responses and malformed frames. No other encapsulation, padding or extension follows the payload before the Ethernet frame check sequence.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="messages">
+<section id="section-4.2">
+        <h3 id="name-from-discover-to-state">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-from-discover-to-state" class="section-name selfRef">From DISCOVER to STATE</a>
+        </h3>
+<p id="section-4.2-1">DISCOVER (1). A broadcasts to ff:ff:ff:ff:ff:ff with a fresh unpredictable nonzero 16-octet Nonce, Scope and the local base root. L, i and payload length are zero. R remains silent unless it can serve a complete matching bundle. All later messages are unicast and echo Nonce and Scope.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">OFFER (2). R returns the SHA-256 digest of the complete bundle as its ID, L from 1 through 4194304, i zero and no payload. A selects the first matching offer within its limits and fixes the source MAC, ID and L for this run. An offer conveys no verified block height or permission.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">FETCH (3). A echoes ID and L to the selected MAC. It asks for one chunk at a time in order, from i = 0 while 1024*i is less than L. The payload <span class="bcp14">MUST</span> be 1024 zero octets. This keeps a reply no larger than the request.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">STATE (4). R checks the request against the offer and echoes ID, L and i. Its payload is the next min(1024, L - 1024*i) octets starting at offset 1024*i. A accepts exactly one matching reply per index from the selected MAC. It <span class="bcp14">MUST</span> check the length and digest of the ordered result before parsing the bundle. Discard partial bundles at the end of a run.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<span id="name-from-broadcast-discovery-to"></span><div id="fig-messages">
+<figure id="figure-2">
+          <div id="section-4.2-5.1">
+            <div class="alignCenter art-svg artwork" id="section-4.2-5.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="271" viewBox="0 0 540 271">
+                <title>From broadcast discovery to the last chunk</title>
+                <desc>A broadcasts DISCOVER. R replies with OFFER. A requests one chunk at a time with FETCH. R sends STATE to A. All frames in the attempt carry the same Nonce and Scope.</desc>
+                <rect x="6" y="4" width="136" height="28" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="74" y="22" font-family="sans-serif" font-size="11.9" text-anchor="middle" fill="black" font-weight="bold">Node A</text>
+                <line x1="74" y1="32" x2="74" y2="222" stroke-width="1" stroke="black" stroke-dasharray="4 3"></line>
+                <rect x="398" y="4" width="136" height="28" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="466" y="22" font-family="sans-serif" font-size="11.9" text-anchor="middle" fill="black" font-weight="bold">Router R</text>
+                <line x1="466" y1="32" x2="466" y2="222" stroke-width="1" stroke="black" stroke-dasharray="4 3"></line>
+                <circle cx="74" cy="66" r="2.2" fill="black" stroke="black" stroke-width="0.8"></circle>
+                <line x1="74" y1="66" x2="460.1" y2="66" stroke-width="1.4" stroke="black"></line>
+                <polygon points="465,66 458,62.5 458,69.5" fill="black"></polygon>
+                <text x="270" y="45" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">DISCOVER</text>
+                <text x="270" y="60" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black">Broadcast with starting root</text>
+                <circle cx="466" cy="106" r="2.2" fill="black" stroke="black" stroke-width="0.8"></circle>
+                <line x1="466" y1="106" x2="79.9" y2="106" stroke-width="1.4" stroke="black"></line>
+                <polygon points="75,106 82,109.5 82,102.5" fill="black"></polygon>
+                <text x="270" y="85" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">OFFER</text>
+                <text x="270" y="100" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black">Bundle identifier and length L</text>
+                <circle cx="74" cy="165" r="2.2" fill="black" stroke="black" stroke-width="0.8"></circle>
+                <line x1="74" y1="165" x2="460.1" y2="165" stroke-width="1.4" stroke="black"></line>
+                <polygon points="465,165 458,161.5 458,168.5" fill="black"></polygon>
+                <text x="270" y="144" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">FETCH</text>
+                <text x="270" y="159" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black">Chunk i and 1024 zero octets</text>
+                <circle cx="466" cy="204" r="2.2" fill="black" stroke="black" stroke-width="0.8"></circle>
+                <line x1="466" y1="204" x2="79.9" y2="204" stroke-width="1.4" stroke="black"></line>
+                <polygon points="75,204 82,207.5 82,200.5" fill="black"></polygon>
+                <text x="270" y="183" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">STATE</text>
+                <text x="270" y="198" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black">Chunk i, up to 1024 octets</text>
+                <line x1="6" y1="123" x2="107" y2="123" stroke-width="0.8" stroke="black"></line>
+                <line x1="433" y1="123" x2="534" y2="123" stroke-width="0.8" stroke="black"></line>
+                <text x="270" y="127" font-family="sans-serif" font-size="11" text-anchor="middle" fill="black" font-weight="bold">One pair per chunk without retries, from i = 0</text>
+                <rect x="6" y="221" width="528" height="44" fill="white" stroke="black" rx="4" stroke-width="0.85"></rect>
+                <text x="270" y="238" font-family="sans-serif" font-size="10.95" text-anchor="middle" fill="black" font-weight="bold">All frames in one attempt carry the same Nonce and Scope.</text>
+                <text x="270" y="254" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="black">A checks the total length and hash before decoding.</text>
+              </svg><a href="#section-4.2-5.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-from-broadcast-discovery-to" class="selfRef">From broadcast discovery to the last chunk</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="limits">
+<section id="section-4.3">
+        <h3 id="name-resource-bounds">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-resource-bounds" class="section-name selfRef">Resource Bounds</a>
+        </h3>
+<p id="section-4.3-1">For each DISCOVER or FETCH, send at most three copies in total, waiting T, 2T and 4T after successive transmissions. Retries repeat the original request. Unrelated frames never reset a timer. On exhaustion or the overall deadline, discard the partial result. Wait at least G before a new run with a new Nonce. R <span class="bcp14">MUST</span> limit responses to one frame per accepted request and enforce a per-link rate limit. Both parties declare memory, work and rate limits before testing.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="proof">
+<section id="section-5">
+      <h2 id="name-contents-of-the-proof-bundl">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-contents-of-the-proof-bundl" class="section-name selfRef">Contents of the Proof Bundle</a>
+      </h2>
+<div id="envelope">
+<section id="section-5.1">
+        <h3 id="name-encoding-and-order">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-encoding-and-order" class="section-name selfRef">Encoding and Order</a>
+        </h3>
+<p id="section-5.1-1">A bundle contains the following fields in order. u8, u16 and u32 occupy one, two and four octets. Root and hash fields are 32 octets. Reject truncation, arithmetic overflow, trailing data, extra proofs, unknown tags and noncanonical encodings. The 4 MiB limit covers every field.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<span id="name-reassembly-of-the-offline-a"></span><div id="fig-envelope">
+<figure id="figure-3">
+          <div id="section-5.1-2.1">
+            <div class="alignCenter art-svg artwork" id="section-5.1-2.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="235" viewBox="0 0 540 235">
+                <title>Reassembly of the offline allow example</title>
+                <desc>In the synthetic allow case, 34 full chunks and one 197-octet chunk yield 35013 octets. The two initial frames plus 35 request-response pairs total 72 frames without retries.</desc>
+                <text x="270" y="16" font-family="sans-serif" font-size="12.15" text-anchor="middle" fill="black" font-weight="bold">Payloads of 35 STATE frames in increasing index order</text>
+                <rect x="10" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="24.9" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="39.8" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="54.7" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="69.6" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="84.5" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="99.4" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="114.3" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="129.2" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="144.1" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="159" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="173.9" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="188.8" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="203.7" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="218.6" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="233.5" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="248.4" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="263.3" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="278.2" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="293.1" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="308" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="322.9" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="337.8" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="352.7" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="367.6" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="382.5" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="397.4" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="412.3" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="427.2" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="442.1" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="457" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="471.9" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="486.8" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="501.7" y="32" width="12.5" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <rect x="516.6" y="32" width="2.4" height="18" fill="black" stroke="black" rx="1" stroke-width="0.5"></rect>
+                <line x1="10" y1="58" x2="514" y2="58" stroke-width="0.9" stroke="black"></line>
+                <line x1="10" y1="54" x2="10" y2="62" stroke-width="0.9" stroke="black"></line>
+                <line x1="514" y1="54" x2="514" y2="62" stroke-width="0.9" stroke="black"></line>
+                <text x="261" y="74" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black" font-weight="bold">i = 0 ... 33</text>
+                <line x1="518" y1="51" x2="518" y2="58" stroke-width="0.85" stroke="black"></line>
+                <line x1="518" y1="58" x2="531" y2="58" stroke-width="0.85" stroke="black"></line>
+                <line x1="531" y1="58" x2="531" y2="81" stroke-width="0.85" stroke="black"></line>
+                <line x1="531" y1="81" x2="501" y2="81" stroke-width="0.85" stroke="black"></line>
+                <text x="474" y="84" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black" font-weight="bold">i = 34</text>
+                <rect x="6" y="94" width="186" height="48" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="99" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="black" font-weight="bold">34 × 1024</text>
+                <text x="99" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="black">Full chunks (octets)</text>
+                <rect x="218" y="94" width="128" height="48" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="282" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="black" font-weight="bold">197</text>
+                <text x="282" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="black">Last part (octets)</text>
+                <rect x="374" y="94" width="160" height="48" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="454" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="black" font-weight="bold">35 013</text>
+                <text x="454" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="black">Bundle (octets)</text>
+                <text x="205" y="123" font-family="sans-serif" font-size="16" text-anchor="middle" fill="black" font-weight="bold">+</text>
+                <text x="360" y="123" font-family="sans-serif" font-size="16" text-anchor="middle" fill="black" font-weight="bold">=</text>
+                <rect x="6" y="164" width="248" height="30" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="130" y="183" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="black" font-weight="bold">Check L and SHA-256</text>
+                <rect x="286" y="164" width="248" height="30" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="410" y="183" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="black" font-weight="bold">Decode the bundle</text>
+                <line x1="254" y1="179" x2="280.52" y2="179" stroke-width="1.3" stroke="black"></line>
+                <polygon points="285,179 278.6,175.8 278.6,182.2" fill="black"></polygon>
+                <text x="270" y="220" font-family="sans-serif" font-size="10.95" text-anchor="middle" fill="black">2 discovery frames + 35 pairs of frames = 72 frames without retries.</text>
+              </svg><a href="#section-5.1-2.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-reassembly-of-the-offline-a" class="selfRef">Reassembly of the offline allow example</a>
+          </figcaption></figure>
+</div>
+<span id="name-bundle-layout"></span><table class="center" id="table-2">
+          <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-bundle-layout" class="selfRef">Bundle layout</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Encoding</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Prefix</td>
+              <td class="text-left" rowspan="1" colspan="1">ASCII IXBE, Scope, base root</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Bootstrap</td>
+              <td class="text-left" rowspan="1" colspan="1">One wrapped LightClientBootstrap</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Updates</td>
+              <td class="text-left" rowspan="1" colspan="1">u16 count (0 to 16), then tagged wrapped objects</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Continuity</td>
+              <td class="text-left" rowspan="1" colspan="1">u8 count, then that many sibling roots</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Accounts</td>
+              <td class="text-left" rowspan="1" colspan="1">Three trie proofs in contract order</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Storage</td>
+              <td class="text-left" rowspan="1" colspan="1">Eighteen trie proofs in the order in <a href="#storage" class="auto internal xref">Section 6.3</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-5.1-4">Check Scope and the base root against the request. Each wrapped object consists of four fork-version octets, a u32 byte count and exactly that many uncompressed Simple Serialize (SSZ) octets <span>[<a href="#SSZ" class="cite xref">SSZ</a>]</span>. SSZ retains its native encoding. An update tag precedes the wrapper and is u8 value 1 for LightClientUpdate or 2 for LightClientFinalityUpdate. Tag 2 can occur only once, last. Zero updates selects the already finalized base.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">Select the schema from the supported fork version and cross-check the version using the installed schedule at the bootstrap header slot or the attested header slot of the update. Apply Ethereum's fork-specific header upgrades and proof indices, including for older finalized headers. The version used for a signature is checked separately in <a href="#history" class="auto internal xref">Section 6.1</a>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="trie">
+<section id="section-5.2">
+        <h3 id="name-account-and-storage-proof-e">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-account-and-storage-proof-e" class="section-name selfRef">Account and Storage Proof Encoding</a>
+        </h3>
+<p id="section-5.2-1">To assemble a response, R locates the base beacon block, obtains its light-client bootstrap and any updates leading to the selected finalized header, and builds the continuity path from the beacon state at that header. R selects the corresponding execution block by its proven block hash. If a data source accepts only a block number, R checks the hash and resulting proofs before caching. An upstream service can assemble these bytes in advance and deliver them intact to R.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">A supplier can obtain the proof nodes through eth_getProof for the exact finalized execution block <span>[<a href="#PROOF" class="cite xref">PROOF</a>]</span>. For each trie path encode a u16 node count followed by that many pairs of a u16 length and one complete Recursive Length Prefix (RLP) node. Include the root and follow hashed child references in path order. Inline children are already present in their parents. Omit a repeated inline child. A zero count is permitted only for an empty trie with its known empty root.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">A <span class="bcp14">MUST</span> verify the path itself, including canonical RLP, compact path encoding, child references and termination <span>[<a href="#MPT" class="cite xref">MPT</a>]</span>. Reject unused, missing or out-of-order nodes. Ignore separately reported balances, keys and values. Every proof stands on its own even when several paths share nodes.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="validation">
+<section id="section-6">
+      <h2 id="name-local-verification-at-a">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-local-verification-at-a" class="section-name selfRef">Local Verification at A</a>
+      </h2>
+<div id="history">
+<section id="section-6.1">
+        <h3 id="name-verify-ethereum-finality">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-verify-ethereum-finality" class="section-name selfRef">Verify Ethereum Finality</a>
+        </h3>
+<p id="section-6.1-1">A starts with HELLO disabled. It <span class="bcp14">MUST</span> check trusted time, the base and the supported network configuration before accepting a proof. Compute the current slot using lo and the configured genesis time and slot duration. Require lo no later than hi, lo at or after genesis, and hi strictly before expiry. Validate each consensus object with the applicable Ethereum light-client rules <span>[<a href="#SYNC" class="cite xref">SYNC</a>]</span>
+          <span>[<a href="#CAPELLA" class="cite xref">CAPELLA</a>]</span>
+          <span>[<a href="#ELECTRA" class="cite xref">ELECTRA</a>]</span>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2">For LightClientBootstrap require the base slot and equality between hash_tree_root(header.beacon) and the locally saved block root. Validate the header and the current sync committee branch against header.beacon.state_root. Only then initialize the light-client store with this committee. This step is what allows an untrusted source to supply the public keys used in the next step.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">Process updates in increasing signature_slot order using process_light_client_update, expanding a finality update as prescribed by Ethereum. Enforce current slot &gt;= signature slot &gt; attested slot &gt;= finalized slot. Require the committee for the signature period. Verify each needed next committee branch under the attested state, follow committee transitions in order and reject a gap. Never install a committee on the supplier's assertion.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-4">Verify the aggregate BLS signature on attested_header.beacon using the participating public keys, DOMAIN_SYNC_COMMITTEE, genesis_validators_root and the fork version at max(signature_slot - 1, 0). For every update in this profile, require a valid finality_branch and at least two thirds participation (3 times the set-bit count &gt;= 2 times the committee size). No forced update or optimistic header can authorize a decision.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+<p id="section-6.1-5">The finality branch proves the finalized beacon header root at the finalized checkpoint in the attested beacon state. Use only a header accepted as finalized by the light-client store. Validate its execution_branch from the execution payload header to the finalized beacon body_root. The execution header's state_root is the root for account proofs. The beacon state_root is used for consensus proofs.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
+<span id="name-from-a-trusted-checkpoint-t"></span><div id="fig-history">
+<figure id="figure-4">
+          <div id="section-6.1-6.1">
+            <div class="alignCenter art-svg artwork" id="section-6.1-6.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="300" viewBox="0 0 540 300">
+                <title>From a trusted checkpoint to an execution state root</title>
+                <desc>A checks the committee and any updates. The finalized beacon header binds the consensus state and the execution payload through distinct roots. Storage proofs use the execution state root.</desc>
+                <rect x="53" y="5" width="434" height="30" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="24" font-family="sans-serif" font-size="11.7" text-anchor="middle" fill="black" font-weight="bold">Trusted beacon block root and slot</text>
+                <line x1="270" y1="35" x2="270" y2="45.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="270,50 273.2,43.6 266.8,43.6" fill="black"></polygon>
+                <rect x="13" y="50" width="514" height="55" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="68" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">A verifies the sync committee and any updates</text>
+                <text x="270" y="84" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="black">For each update, verify the signature, finality branch and participation</text>
+                <text x="270" y="97" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="black">of at least two thirds of the committee.</text>
+                <line x1="270" y1="105" x2="270" y2="115.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="270,120 273.2,113.6 266.8,113.6" fill="black"></polygon>
+                <rect x="53" y="120" width="434" height="31" fill="black" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="140" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="white" font-weight="bold">Finalized beacon header</text>
+                <line x1="270" y1="151" x2="270" y2="163" stroke-width="1.15" stroke="black"></line>
+                <line x1="131" y1="163" x2="409" y2="163" stroke-width="1.15" stroke="black"></line>
+                <line x1="131" y1="163" x2="131" y2="172.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="131,177 134.2,170.6 127.8,170.6" fill="black"></polygon>
+                <rect x="7" y="177" width="248" height="43" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="131" y="194" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">state_root</text>
+                <text x="131" y="209" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="black">Consensus state</text>
+                <line x1="131" y1="220" x2="131" y2="237.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="131,242 134.2,235.6 127.8,235.6" fill="black"></polygon>
+                <line x1="409" y1="163" x2="409" y2="172.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="409,177 412.2,170.6 405.8,170.6" fill="black"></polygon>
+                <rect x="285" y="177" width="248" height="43" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="409" y="194" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">body_root</text>
+                <text x="409" y="209" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="black">Beacon block body</text>
+                <line x1="409" y1="220" x2="409" y2="237.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="409,242 412.2,235.6 405.8,235.6" fill="black"></polygon>
+                <rect x="7" y="242" width="248" height="48" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="131" y="261" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">block_roots</text>
+                <text x="131" y="279" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Check continuity under § 6.2</text>
+                <rect x="285" y="242" width="248" height="48" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="409" y="261" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">Execution header</text>
+                <text x="409" y="279" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Its state_root authenticates accounts</text>
+                <text x="417" y="234" font-family="sans-serif" font-size="10.3" text-anchor="start" fill="black">execution_branch</text>
+              </svg><a href="#section-6.1-6.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-from-a-trusted-checkpoint-t" class="selfRef">From a trusted checkpoint to an execution state root</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="continuity">
+<section id="section-6.2">
+        <h3 id="name-check-continuity-and-save-p">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-check-continuity-and-save-p" class="section-name selfRef">Check Continuity and Save Progress</a>
+        </h3>
+<p id="section-6.2-1">Let s be the base slot and n the resulting finalized slot. If n = s, require the same block root and zero continuity roots. Reject n below s. For 0 &lt; n - s &lt;= 8192, verify a single SSZ branch proving the base block root at block_roots[s mod 8192] in the finalized BeaconState at n <span>[<a href="#BEACON" class="cite xref">BEACON</a>]</span>. Derive its generalized index from the schema at n. The count equals the path depth. Siblings run from the leaf toward the root. The result <span class="bcp14">MUST</span> equal the finalized beacon state_root.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2-2">This additional continuity check uses Ethereum's finite history window. Longer gaps require intermediate verified steps within the window or independent recovery. After verifying finality, execution binding and continuity, A <span class="bcp14">MUST</span> durably advance its saved slot and root before evaluating registry permissions. Commit atomically and protect against rollback. If storage fails, keep HELLO disabled. Discarding a bad storage proof <span class="bcp14">MUST NOT</span> restore an earlier permission.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="storage">
+<section id="section-6.3">
+        <h3 id="name-verify-three-accounts-and-e">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-verify-three-accounts-and-e" class="section-name selfRef">Verify Three Accounts and Eighteen Storage Words</a>
+        </h3>
+<p id="section-6.3-1">Let K be Ethereum Keccak-256. For each installed contract address, verify an account path for K(the 20 address octets) under the same finalized execution state root. Decode the RLP list of nonce, balance, storageRoot and codeHash. Require the installed codeHash. Use only that account's proven storageRoot for its storage paths. ConnectionPolicy is identified at this stage. No connection grant is read.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.3-2">Use the compiled storage layout <span>[<a href="#LAYOUT" class="cite xref">LAYOUT</a>]</span> at the same project revision as <span>[<a href="#WIRE" class="cite xref">WIRE</a>]</span>. Define m(k,b) as the unsigned integer K(BE32(k) concatenated with BE32(b)). Add offsets modulo 2^256. The trie key for slot p is K(BE32(p)). Decode a present RLP integer as an unsigned 256-bit value, left padded with zeros. A valid proof of an absent slot gives zero. Failure to supply a proof gives no value.<a href="#section-6.3-2" class="pilcrow">¶</a></p>
+<p id="section-6.3-3">For NodeRegistry take token k = A and then k = R. Read the owner at m(k,2), then four consecutive words starting at m(k,6). They hold the key epoch, signing public key, encryption public key, and packed status and roles. For TransitPolicy take rule k = AR and then k = RA. Read three consecutive words from m(k,0) and one at m(k,1). They hold source, destination, agreement and terms. This fixes the order of all 18 proofs.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+<span id="name-three-contract-accounts-and"></span><div id="fig-storage">
+<figure id="figure-5">
+          <div id="section-6.3-4.1">
+            <div class="alignCenter art-svg artwork" id="section-6.3-4.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="237" viewBox="0 0 540 237">
+                <title>Three contract accounts and eighteen storage words</title>
+                <desc>The same execution state root authenticates all three accounts. The verifier checks ten storage words in NodeRegistry and eight in TransitPolicy. It reads no connection grant.</desc>
+                <rect x="18" y="6" width="504" height="49" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="25" font-family="sans-serif" font-size="12.15" text-anchor="middle" fill="black" font-weight="bold">One finalized execution state root</text>
+                <text x="270" y="43" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="black">Check each account proof and the installed codeHash.</text>
+                <line x1="270" y1="55" x2="270" y2="69" stroke-width="1.15" stroke="black"></line>
+                <line x1="90" y1="69" x2="450" y2="69" stroke-width="1.15" stroke="black"></line>
+                <line x1="90" y1="69" x2="90" y2="79.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="90,84 93.2,77.6 86.8,77.6" fill="black"></polygon>
+                <rect x="6" y="84" width="168" height="104" fill="white" stroke="black" rx="5" stroke-width="1.05"></rect>
+                <text x="90" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">NodeRegistry</text>
+                <line x1="18" y1="112" x2="162" y2="112" stroke-width="0.65" stroke="black"></line>
+                <text x="90" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="black">A and R</text>
+                <text x="90" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">5 words per node</text>
+                <text x="90" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="black" font-weight="bold">10</text>
+                <line x1="270" y1="69" x2="270" y2="79.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="270,84 273.2,77.6 266.8,77.6" fill="black"></polygon>
+                <rect x="186" y="84" width="168" height="104" fill="white" stroke="black" rx="5" stroke-width="1.05"></rect>
+                <text x="270" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">TransitPolicy</text>
+                <line x1="198" y1="112" x2="342" y2="112" stroke-width="0.65" stroke="black"></line>
+                <text x="270" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="black">AR and RA</text>
+                <text x="270" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">4 words per rule</text>
+                <text x="270" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="black" font-weight="bold">8</text>
+                <line x1="450" y1="69" x2="450" y2="79.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="450,84 453.2,77.6 446.8,77.6" fill="black"></polygon>
+                <rect x="366" y="84" width="168" height="104" fill="white" stroke="black" rx="5" stroke-width="1.05"></rect>
+                <text x="450" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">ConnectionPolicy</text>
+                <line x1="378" y1="112" x2="522" y2="112" stroke-width="0.65" stroke="black"></line>
+                <text x="450" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="black">Account verified</text>
+                <text x="450" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">No grant read</text>
+                <text x="450" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="black" font-weight="bold">0</text>
+                <text x="270" y="216" font-family="sans-serif" font-size="11.7" text-anchor="middle" fill="black" font-weight="bold">10 + 8 + 0 = 18 storage proofs</text>
+                <text x="270" y="231" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="black">Use the proven storageRoot of the corresponding account for each word.</text>
+              </svg><a href="#section-6.3-4.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-three-contract-accounts-and" class="selfRef">Three contract accounts and eighteen storage words</a>
+          </figcaption></figure>
+</div>
+<span id="name-fields-within-a-word-counti"></span><table class="center" id="table-3">
+          <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-fields-within-a-word-counti" class="selfRef">Fields within a word, counting octets from the least significant end</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Word</th>
+              <th class="text-left" rowspan="1" colspan="1">Fields in order</th>
+              <th class="text-left" rowspan="1" colspan="1">Offsets</th>
+              <th class="text-left" rowspan="1" colspan="1">Widths</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Owner</td>
+              <td class="text-left" rowspan="1" colspan="1">Address</td>
+              <td class="text-left" rowspan="1" colspan="1">0</td>
+              <td class="text-left" rowspan="1" colspan="1">20</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Epoch</td>
+              <td class="text-left" rowspan="1" colspan="1">Key epoch</td>
+              <td class="text-left" rowspan="1" colspan="1">0</td>
+              <td class="text-left" rowspan="1" colspan="1">8</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Node flags</td>
+              <td class="text-left" rowspan="1" colspan="1">Status, roles</td>
+              <td class="text-left" rowspan="1" colspan="1">0, 1</td>
+              <td class="text-left" rowspan="1" colspan="1">1, 1</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Agreement</td>
+              <td class="text-left" rowspan="1" colspan="1">Version, source epoch, destination epoch, consents</td>
+              <td class="text-left" rowspan="1" colspan="1">0, 8, 16, 24</td>
+              <td class="text-left" rowspan="1" colspan="1">8, 8, 8, 1</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Terms</td>
+              <td class="text-left" rowspan="1" colspan="1">Cost, maxCiphertext, trafficMask</td>
+              <td class="text-left" rowspan="1" colspan="1">0, 4, 6</td>
+              <td class="text-left" rowspan="1" colspan="1">4, 2, 4</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-6.3-6">Keys and token IDs occupy full words. Preserve key octet order. Require zero unused high bits for this layout. A <span class="bcp14">MUST NOT</span> substitute a returned eth_call value, a provider's validity flag or a record at a different block for any of these checks.<a href="#section-6.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="decision">
+<section id="section-6.4">
+        <h3 id="name-when-a-can-send-hello">
+<a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-when-a-can-send-hello" class="section-name selfRef">When A Can Send HELLO</a>
+        </h3>
+<p id="section-6.4-1">Check the finalized execution timestamp t against the configured time of slot n. Require t &lt;= lo and hi - t &lt;= M at each use. A <span class="bcp14">MUST</span> be BLOCKED on stale, incomplete or invalid evidence, a missing contract, a code mismatch, unavailable trusted time or an unfinished refresh. A valid proof delivered twice has the same timestamp.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.4-2">For each node require a nonzero owner and epoch, status 1, roles from 1 through 3 and two distinct nonzero public keys valid for the configured suite. Require the endpoint bit (mask 1) for A and the router bit (mask 2) for R. A's registered public keys <span class="bcp14">MUST</span> match its local pairs.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.4-3">Check AR for A to R and RA for R to A. Each <span class="bcp14">MUST</span> name the correct ordered pair, have nonzero version and consents equal to 3, and carry the current epochs of both parties in that order <span>[<a href="#POLICY" class="cite xref">POLICY</a>]</span>. The two low bits of consents indicate approval by the two parties. Check maxCiphertext from 16 through 1500 and trafficMask from 1 through 7. Both directions <span class="bcp14">MUST</span> allow the requested traffic bit, size and maximum acceptable cost under local policy.<a href="#section-6.4-3" class="pilcrow">¶</a></p>
+<p id="section-6.4-4">Complete fresh evidence that fails a node or rule condition gives DENIED. A proven revocation in the reverse direction blocks admission even when the forward rule is active. A local policy refusal also gives DENIED. Only if every check succeeds is A ELIGIBLE to send HELLO for R.<a href="#section-6.4-4" class="pilcrow">¶</a></p>
+<span id="name-when-a-may-send-hello-to-r"></span><div id="fig-decision">
+<figure id="figure-6">
+          <div id="section-6.4-5.1">
+            <div class="alignCenter art-svg artwork" id="section-6.4-5.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="261" viewBox="0 0 540 261">
+                <title>When A may send HELLO to R</title>
+                <desc>Incomplete or invalid evidence blocks A. Valid evidence of missing permission or a local prohibition leads to denial. Only success permits HELLO. Conflict and recovery states take priority.</desc>
+                <text x="270" y="16" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="black" font-weight="bold">CONFLICT and RECOVERY take priority. Both prohibit HELLO.</text>
+                <rect x="6" y="32" width="313" height="53" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="162.5" y="53" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="black" font-weight="bold">Is the evidence valid, complete and fresh?</text>
+                <text x="162.5" y="71" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Check the clock and the stored checkpoint.</text>
+                <line x1="319" y1="58" x2="375.52" y2="58" stroke-width="1.3" stroke="black"></line>
+                <polygon points="380,58 373.6,54.8 373.6,61.2" fill="black"></polygon>
+                <text x="349" y="51" font-family="sans-serif" font-size="10.55" text-anchor="middle" fill="black" font-weight="bold">No</text>
+                <rect x="380" y="32" width="154" height="53" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="457" y="53" font-family="sans-serif" font-size="11.85" text-anchor="middle" fill="black" font-weight="bold">BLOCKED</text>
+                <text x="457" y="71" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="black">Evidence unusable</text>
+                <line x1="162.5" y1="85" x2="162.5" y2="106.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="162.5,111 165.7,104.6 159.3,104.6" fill="black"></polygon>
+                <text x="172" y="102" font-family="sans-serif" font-size="10.55" text-anchor="start" fill="black" font-weight="bold">Yes</text>
+                <rect x="6" y="111" width="313" height="53" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="162.5" y="132" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="black" font-weight="bold">Do A, R, AR and RA pass all checks?</text>
+                <text x="162.5" y="150" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="black">Does local policy allow this traffic?</text>
+                <line x1="319" y1="137" x2="375.52" y2="137" stroke-width="1.3" stroke="black"></line>
+                <polygon points="380,137 373.6,133.8 373.6,140.2" fill="black"></polygon>
+                <text x="349" y="130" font-family="sans-serif" font-size="10.55" text-anchor="middle" fill="black" font-weight="bold">No</text>
+                <rect x="380" y="111" width="154" height="53" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="457" y="132" font-family="sans-serif" font-size="11.85" text-anchor="middle" fill="black" font-weight="bold">DENIED</text>
+                <text x="457" y="150" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="black">Permission denied</text>
+                <line x1="162.5" y1="164" x2="162.5" y2="185.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="162.5,190 165.7,183.6 159.3,183.6" fill="black"></polygon>
+                <text x="172" y="181" font-family="sans-serif" font-size="10.55" text-anchor="start" fill="black" font-weight="bold">Yes</text>
+                <rect x="6" y="190" width="313" height="38" fill="black" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="162.5" y="214" font-family="sans-serif" font-size="12.7" text-anchor="middle" fill="white" font-weight="bold">ELIGIBLE</text>
+                <line x1="319" y1="209" x2="375.52" y2="209" stroke-width="1.3" stroke="black"></line>
+                <polygon points="380,209 373.6,205.8 373.6,212.2" fill="black"></polygon>
+                <rect x="380" y="190" width="154" height="38" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="457" y="214" font-family="sans-serif" font-size="11.6" text-anchor="middle" fill="black" font-weight="bold">HELLO to R</text>
+                <text x="270" y="252" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">R checks independently. The session still requires HELLO, CHALLENGE and CONFIRM.</text>
+              </svg><a href="#section-6.4-5.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-when-a-may-send-hello-to-r" class="selfRef">When A may send HELLO to R</a>
+          </figcaption></figure>
+</div>
+<p id="section-6.4-6">R independently checks its own state. The subsequent HELLO, CHALLENGE and CONFIRM exchange must establish possession of the registered keys and bind the session to the selected neighbor. Even if the session profile uses a broadcast greeting, only R is eligible here. Routing, data, receipts and end-to-end permissions require their own checks <span>[<a href="#ARCH" class="cite xref">ARCH</a>]</span>.<a href="#section-6.4-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="recovery">
+<section id="section-6.5">
+        <h3 id="name-refresh-restart-and-recover">
+<a href="#section-6.5" class="section-number selfRef">6.5. </a><a href="#name-refresh-restart-and-recover" class="section-name selfRef">Refresh, Restart and Recovery</a>
+        </h3>
+<p id="section-6.5-1">Start each refresh with HELLO disabled. Complete it within F of the previous successful check and before either freshness or trust expires. Suspend use of dependent permissions during checking and on failure. Rechecking the same block cannot extend its freshness or the installed trust expiry. After a restart read the saved base and repeat verification. Never restore ELIGIBLE from a saved flag.<a href="#section-6.5-1" class="pilcrow">¶</a></p>
+<p id="section-6.5-2">A bad frame or invalid branch leaves the previous base intact. Two independently verified incompatible finalized roots for one slot require persistent CONFLICT. An unverified claim cannot cause CONFLICT. Expired trust, loss of rollback protection or inability to bridge the history window requires RECOVERY. These states take precedence over all admission decisions.<a href="#section-6.5-2" class="pilcrow">¶</a></p>
+<p id="section-6.5-3">To recover, the owner <span class="bcp14">MUST</span> independently resolve any conflict, check the last saved history against an authenticated source, and provision a consistent current finalized checkpoint and expiry. If that cannot be done, keep the device offline for IPvX forwarding. A new run can then start from the replacement base. No response on this link can clear a conflict or extend trust.<a href="#section-6.5-3" class="pilcrow">¶</a></p>
+<span id="name-rechecking-a-saved-checkpoi"></span><div id="fig-recovery">
+<figure id="figure-7">
+          <div id="section-6.5-4.1">
+            <div class="alignCenter art-svg artwork" id="section-6.5-4.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="260" viewBox="0 0 540 260">
+                <title>Rechecking a saved checkpoint and recovering trust</title>
+                <desc>Refresh and restart require new verification. A verified conflict or an unusable starting point calls for independent recovery by the owner. A reply supplied by R cannot restore trust.</desc>
+                <rect x="6" y="4" width="528" height="33" fill="white" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="25" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="black" font-weight="bold">On refresh or restart, keep HELLO disabled.</text>
+                <line x1="270" y1="37" x2="270" y2="49" stroke-width="1.15" stroke="black"></line>
+                <line x1="90" y1="49" x2="450" y2="49" stroke-width="1.15" stroke="black"></line>
+                <line x1="90" y1="49" x2="90" y2="57.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="90,62 93.2,55.6 86.8,55.6" fill="black"></polygon>
+                <rect x="6" y="62" width="168" height="82" fill="white" stroke="black" rx="5" stroke-width="1"></rect>
+                <text x="90" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="black" font-weight="bold">Normal restart</text>
+                <text x="90" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">Trusted checkpoint</text>
+                <text x="90" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">is intact and still valid.</text>
+                <text x="90" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">Read it from storage.</text>
+                <line x1="270" y1="49" x2="270" y2="57.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="270,62 273.2,55.6 266.8,55.6" fill="black"></polygon>
+                <rect x="186" y="62" width="168" height="82" fill="white" stroke="black" rx="5" stroke-width="1"></rect>
+                <text x="270" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="black" font-weight="bold">CONFLICT</text>
+                <text x="270" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">Two verified roots</text>
+                <text x="270" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">for the same finalized</text>
+                <text x="270" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">slot disagree.</text>
+                <line x1="450" y1="49" x2="450" y2="57.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="450,62 453.2,55.6 446.8,55.6" fill="black"></polygon>
+                <rect x="366" y="62" width="168" height="82" fill="white" stroke="black" rx="5" stroke-width="1"></rect>
+                <text x="450" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="black" font-weight="bold">RECOVERY</text>
+                <text x="450" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">Trust has expired, rollback</text>
+                <text x="450" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">protection failed or history</text>
+                <text x="450" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="black">cannot be linked.</text>
+                <line x1="270" y1="144" x2="270" y2="155" stroke-width="1.15" stroke="black"></line>
+                <line x1="450" y1="144" x2="450" y2="155" stroke-width="1.15" stroke="black"></line>
+                <line x1="270" y1="155" x2="450" y2="155" stroke-width="1.15" stroke="black"></line>
+                <line x1="360" y1="155" x2="360" y2="161.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="360,166 363.2,159.6 356.8,159.6" fill="black"></polygon>
+                <rect x="186" y="166" width="348" height="46" fill="white" stroke="black" rx="4" stroke-width="1.15"></rect>
+                <text x="360" y="184" font-family="sans-serif" font-size="11.1" text-anchor="middle" fill="black" font-weight="bold">The owner independently checks the history</text>
+                <text x="360" y="201" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="black">and installs a consistent, current checkpoint.</text>
+                <line x1="90" y1="144" x2="90" y2="221.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="90,226 93.2,219.6 86.8,219.6" fill="black"></polygon>
+                <line x1="360" y1="212" x2="360" y2="221.52" stroke-width="1.3" stroke="black"></line>
+                <polygon points="360,226 363.2,219.6 356.8,219.6" fill="black"></polygon>
+                <rect x="6" y="226" width="528" height="29" fill="black" stroke="black" rx="5" stroke-width="1.15"></rect>
+                <text x="270" y="245" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="white" font-weight="bold">Repeat the checks. Never reuse a saved ELIGIBLE flag.</text>
+              </svg><a href="#section-6.5-4.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-rechecking-a-saved-checkpoi" class="selfRef">Rechecking a saved checkpoint and recovering trust</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="experiment">
+<section id="section-7">
+      <h2 id="name-interoperability-experiment">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-interoperability-experiment" class="section-name selfRef">Interoperability Experiment</a>
+      </h2>
+<p>The protocol choices and test parameters remain subject to author review.</p>
+<div id="exercise">
+<section id="section-7.1">
+        <h3 id="name-procedure-and-success-crite">
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-procedure-and-success-crite" class="section-name selfRef">Procedure and Success Criteria</a>
+        </h3>
+<p id="section-7.1-1">Connect independent implementations of A and R on an isolated Ethernet link. Disable IPv4 and IPv6 on A, remove cached registry answers and sessions, and retain only the provisioned inputs. Record parameters, software versions, both directions of the link and how R was supplied. Exchange roles where supported. Compare the selected finalized root, decoded values, decision and first HELLO across implementations.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-2">Require agreement on all results, no IP traffic from A, no HELLO before ELIGIBLE and bounded resource use. Exercise lost chunks, wrong forks, missing committee transitions, altered proofs, stale time, revoked permissions and restart after a failed storage check. Report bytes, elapsed time, retries, peak memory and whether any upstream component used IP. Predeclare acceptable ceilings. Report a missed ceiling separately from a verification error.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="example">
+<section id="section-7.2">
+        <h3 id="name-two-reproducible-offline-ex">
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-two-reproducible-offline-ex" class="section-name selfRef">Two Reproducible Offline Examples</a>
+        </h3>
+<p id="section-7.2-1">The test file <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">draft-shkittin-ipvx-bootstrap-00-vectors.json</a> contains inputs, complete frames without preamble or frame check sequence, proof offsets, expected roots and all slot values. The two cases use independent synthetic histories with different starting roots. Load each case separately. The public node keys and salt convention come from the project experiment <span>[<a href="#KEYS" class="cite xref">KEYS</a>]</span>. Rule IDs are recomputed for the synthetic chain and contract address.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-2">Use the Electra schema with 12-second slots, genesis time 1900000000, base slot 64, finalized slot 96, attested slot 160 and signature slot 161. All 512 test committee members participate. The continuity branch contains 19 hashes. The UTC interval is [1900001944, 1900001945]. The execution timestamp t is 1900001152, so the upper bound on the age is 793 seconds. The example uses M = 900 seconds to include this case and to test a boundary. This choice sets no deployment deadline.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">For allow, token 4 is A and token 5 is R. Both rules have version 1 and both consents. Each permits traffic bit 1, 128 octets and cost 1. The 35013-octet bundle takes 35 chunks and 72 frames including discovery. The result is ELIGIBLE. For deny, RA has version 2 and no consents. The 35004-octet bundle also takes 72 frames. The result is DENIED.<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+<p id="section-7.2-4">For each reject_cases entry, start again with allow. Apply the specified XOR at the zero-based offset in the assembled bundle and use the listed ID for OFFER, FETCH and STATE. All seven cases give BLOCKED. Only the digest case keeps the old ID. In the clock tests hold lo fixed. At hi = 1900002052 the age is exactly M. One second later the same permission is unusable.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="status">
+<section id="section-8">
+      <h2 id="name-implementation-status">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<p id="section-8-1">This section is to be removed before publishing as an RFC.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">This section follows <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>. Earlier project work tested Ethernet startup <span>[<a href="#BOOT2" class="cite xref">BOOT2</a>]</span> and, separately, light-client reads against Sepolia <span>[<a href="#ROADMAP" class="cite xref">ROADMAP</a>]</span>. Those results do not establish an end-to-end IXBS version 2 run. The published record lacks the original proof bytes for a replay of the Sepolia reads.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3">The example frames were reassembled offline. Lodestar checked the bootstrap and finality update. EthereumJS checked the account and storage paths generated with Python trie. The fixtures use generated committee keys, constructed SSZ branches and placeholder code hashes. They test proof processing with supplied public keys, without executing the contracts or proving that a live chain reached these states. No live cable trial, committee rotation or multi-vendor test of this profile is claimed.<a href="#section-8-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security">
+<section id="section-9">
+      <h2 id="name-security-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-9-1">A relies on the integrity of its initial checkpoint, clock, protected storage, contract bindings and Ethereum light-client assumptions. The light client checks Ethereum's signed consensus data and authenticated paths. It does not execute all transactions. A wrong initial network, compromised local clock or untrusted fork configuration can invalidate the result. Provision changes independently and review them before use.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">A supplier can withhold data, monopolize offers or replay a valid block within M. Neither Nonce nor a bundle digest proves that a newer block is unavailable. A recent revocation can therefore remain unseen. Select M with this exposure and normal finalization delay in mind. Independent delivery paths can improve availability. Never lower the verification requirements after a timeout.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">Limit work before decoding SSZ, checking signatures and opening trie paths. Validate all lengths before copying, avoid unbounded recursion and discard inconsistent fragments. Isolate this experiment from shared networks. Never use public test keys or constructed checkpoints in a deployment.<a href="#section-9-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy">
+<section id="section-10">
+      <h2 id="name-privacy-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-10-1">Frames expose MAC addresses, a stable Scope, the starting block, proof contents and timing. A party that knows candidate IDs can recompute Scope and infer a relationship. Use dedicated links and test identities. Restrict capture access and retention. Keep private keys and account credentials out of evidence and traces.<a href="#section-10-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana">
+<section id="section-11">
+      <h2 id="name-iana-considerations">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-11-1">This document requests no IANA action. The local experimental EtherType is used only on the configured link. This document makes no permanent EtherType assignment.<a href="#section-11-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<section id="section-12">
+      <h2 id="name-references">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<section id="section-12.1">
+        <h3 id="name-normative-references">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="BEACON">[BEACON]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Consensus Specifications</span>, <span class="refTitle">"Beacon Chain, Block Roots"</span>, <span>&lt;<a href="https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#get_block_root_at_slot">https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#get_block_root_at_slot</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="CAPELLA">[CAPELLA]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Consensus Specifications</span>, <span class="refTitle">"Capella Light Client Sync Protocol"</span>, <span>&lt;<a href="https://ethereum.github.io/consensus-specs/specs/capella/light-client/sync-protocol/">https://ethereum.github.io/consensus-specs/specs/capella/light-client/sync-protocol/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ELECTRA">[ELECTRA]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Consensus Specifications</span>, <span class="refTitle">"Electra Light Client Sync Protocol"</span>, <span>&lt;<a href="https://ethereum.github.io/consensus-specs/specs/electra/light-client/sync-protocol/">https://ethereum.github.io/consensus-specs/specs/electra/light-client/sync-protocol/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="LAYOUT">[LAYOUT]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BCP 0.2 Compiled Contract Storage Layout"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="LCMODE">[LCMODE]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BCP 0.2 Light Client Profile"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2-light-client/profile.json">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2-light-client/profile.json</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="MPT">[MPT]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Developer Documentation</span>, <span class="refTitle">"Merkle Patricia Trie"</span>, <span>&lt;<a href="https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/">https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="POLICY">[POLICY]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BilateralPolicy, Effectiveness of an Agreement"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc2119">https://www.rfc-editor.org/info/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6234">[RFC6234]</dt>
+        <dd>
+<span class="refAuthor">Eastlake 3rd, D.</span> and <span class="refAuthor">T. Hansen</span>, <span class="refTitle">"US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)"</span>, <span class="seriesInfo">RFC 6234</span>, <span class="seriesInfo">DOI 10.17487/RFC6234</span>, <time datetime="2011-05" class="refDate">May 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc6234">https://www.rfc-editor.org/info/rfc6234</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8174">https://www.rfc-editor.org/info/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9542">[RFC9542]</dt>
+        <dd>
+<span class="refAuthor">Eastlake 3rd, D.</span>, <span class="refAuthor">Abley, J.</span>, and <span class="refAuthor">Y. Li</span>, <span class="refTitle">"IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters"</span>, <span class="seriesInfo">BCP 141</span>, <span class="seriesInfo">RFC 9542</span>, <span class="seriesInfo">DOI 10.17487/RFC9542</span>, <time datetime="2024-04" class="refDate">April 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9542">https://www.rfc-editor.org/info/rfc9542</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SSZ">[SSZ]</dt>
+        <dd>
+<span class="refAuthor">Ethereum SSZ Specifications</span>, <span class="refTitle">"Simple Serialize"</span>, <span>&lt;<a href="https://github.com/ethereum/ssz-specs">https://github.com/ethereum/ssz-specs</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SYNC">[SYNC]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Consensus Specifications</span>, <span class="refTitle">"Altair Light Client Sync Protocol"</span>, <span>&lt;<a href="https://ethereum.github.io/consensus-specs/specs/altair/light-client/sync-protocol/">https://ethereum.github.io/consensus-specs/specs/altair/light-client/sync-protocol/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="TRANSIT">[TRANSIT]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"TransitPolicy, Rule Identifier and Terms"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/TransitPolicy.sol">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/TransitPolicy.sol</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIRE">[WIRE]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX BCP 0.2 wire format"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/wire-format.json">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/wire-format.json</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WS">[WS]</dt>
+      <dd>
+<span class="refAuthor">Ethereum Consensus Specifications</span>, <span class="refTitle">"Weak Subjectivity"</span>, <span>&lt;<a href="https://ethereum.github.io/consensus-specs/specs/phase0/weak-subjectivity/">https://ethereum.github.io/consensus-specs/specs/phase0/weak-subjectivity/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+<section id="section-12.2">
+        <h3 id="name-informative-references">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="ARCH">[ARCH]</dt>
+        <dd>
+<span class="refAuthor">Shkittin, A.</span> and <span class="refAuthor">N. Labaznikov</span>, <span class="refTitle">"IPvX Network Architecture"</span>, <span class="refContent"><a href="draft-shkittin-ipvx-architecture-00.html">IPvX project draft, draft-shkittin-ipvx-architecture-00, work in progress</a></span>, <time datetime="2026-12-20" class="refDate">20 December 2026</time>. </dd>
+<dd class="break"></dd>
+<dt id="BOOT2">[BOOT2]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BOOTSTRAP-002, Local cold start over Ethernet"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bootstrap-002/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bootstrap-002/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="KEYS">[KEYS]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BCP02-NET-001-L, Public Selection Vectors"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-l/selection-vectors.json">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-l/selection-vectors.json</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="PROOF">[PROOF]</dt>
+        <dd>
+<span class="refAuthor">Ethereum Improvement Proposals</span>, <span class="refTitle">"EIP-1186, RPC Method to get Merkle Proofs"</span>, <span>&lt;<a href="https://eips.ethereum.org/EIPS/eip-1186">https://eips.ethereum.org/EIPS/eip-1186</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7942">[RFC7942]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span> and <span class="refAuthor">A. Farrel</span>, <span class="refTitle">"Improving Awareness of Running Code: The Implementation Status Section"</span>, <span class="seriesInfo">BCP 205</span>, <span class="seriesInfo">RFC 7942</span>, <span class="seriesInfo">DOI 10.17487/RFC7942</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7942">https://www.rfc-editor.org/info/rfc7942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ROADMAP">[ROADMAP]</dt>
+      <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX Roadmap, Registry Evidence and Limits"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/ipvx-roadmap.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/ipvx-roadmap.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</section>
+<div id="authors-addresses">
+<section id="appendix-B">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Alexey Shkittin</span></div>
+<div dir="auto" class="left"><span class="org">Reliable Communications s.r.o.</span></div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Nikolay Labaznikov</span></div>
+<div dir="auto" class="left"><span class="org">Reliable Communications s.r.o.</span></div>
+</address>
+</section>
+</div>
+</body>
+</html>

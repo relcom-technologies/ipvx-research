@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Packet Format</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-packet-format-01"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-packet-format-01-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-packet-format-01-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-packet-format-01.pdf">Download PDF</a><a href="draft-shkittin-ipvx-packet-format-00.html">Archive · 00</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 01</div><h1>IPvX Packet Format</h1><code>draft-shkittin-ipvx-packet-format-01</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-packet-format-01">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-packet-format-01</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>This document defines the binary unit a receiver accepts on an IPvX link. It distinguishes a request, a transmission attempt and a hop. Exact length checks, signature coverage and repeat handling are illustrated by a packet traversing one router.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. Scope and packet boundaries</a></li><li><a href="#sec-2">2. Common header and body selection</a></li><li><a href="#sec-3">3. Immutable data and hop processing</a></li><li><a href="#sec-4">4. Receipts, rejection and comparison tests</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy Considerations</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. Scope and packet boundaries</h2>
+<p>A sends data to B through R. A selects the entire path. R checks the incoming packet and creates the next hop envelope. B can verify what A sent even though the envelope changed. The profile uses the fixed binary layout in <a href="#WIRE">[WIRE]</a> with the constants in <a href="#PROFILE">[PROFILE]</a>.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="178" viewBox="0 0 540 178">
+              <title>One request, two authenticated hops</title>
+              <rect x="9.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="43.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">A</text>
+              <line x1="43.0" y1="29" x2="43.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="236.0" y="4" width="68" height="25" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">R</text>
+              <line x1="270.0" y1="29" x2="270.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="463.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="497.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">B</text>
+              <line x1="497.0" y1="29" x2="497.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <line x1="43.0" y1="56" x2="265.0" y2="56.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="270.00,56.00 263.00,52.60 263.00,59.40" fill="black"/>
+              <text x="156.5" y="50" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">DATA / hop 0</text>
+              <line x1="270.0" y1="88" x2="492.0" y2="88.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,88.00 490.00,84.60 490.00,91.40" fill="black"/>
+              <text x="383.5" y="82" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">DATA / hop 1</text>
+              <line x1="497.0" y1="120" x2="275.0" y2="120.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="270.00,120.00 277.00,123.40 277.00,116.60" fill="black"/>
+              <text x="383.5" y="114" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">RECEIPT / new route</text>
+              <line x1="270.0" y1="152" x2="48.0" y2="152.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,152.00 50.00,155.40 50.00,148.60" fill="black"/>
+              <text x="156.5" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">RECEIPT / last hop</text>
+            </svg></div><figcaption>Figure 1. One request, two authenticated hops</figcaption></figure>
+<p>A receipt is another routed packet with its own source and permission. Link discovery, route selection and the contents of application records are outside this format <a href="#ARCH">[ARCH]</a>.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Common header and body selection</h2>
+<p>Offsets start at the first BCP octet. Unsigned integers are big-endian. Copy opaque identifiers in byte order. The receiver MUST check the available length before each read. A frame carries exactly one unit. No padding or extension follows it in this profile.</p>
+<p>To compute the 262-octet profile context concatenate ASCII IPvX-BCP/0.2/context and a zero octet, chain ID (32), execution genesis hash (32), addresses of NodeRegistry, TransitPolicy and ConnectionPolicy (20 each), then their execution runtime code hashes in the same order (32 each). Append suite 1 (2), MTU 1500 (2), maximum state age 1800 (4), skew 5 (2), packet lifetime 60 (2), path limit 8 (1), neighbor limit 4 (1), retention 604800 (4), read ABI version 1 (2) and the configured mode (1). Parentheses give octet counts. SHA-256 over this exact string yields profile_id. The final octet is 1 for the validated node or 2 for the light-client exercise. Never negotiate it from an incoming frame.</p>
+<table class="triple" id="tab-1"><caption>Table 1. Common header, 44 octets</caption><thead><tr><th scope="col">Offset</th><th scope="col">Size</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td data-label="Offset">0</td><td data-label="Size">4</td><td data-label="Meaning">ASCII BCP0, ending in digit zero</td></tr><tr><td data-label="Offset">4, 5</td><td data-label="Size">1 each</td><td data-label="Meaning">Major 0, minor 2</td></tr><tr><td data-label="Offset">6, 7</td><td data-label="Size">1 each</td><td data-label="Meaning">Kind, zero flags</td></tr><tr><td data-label="Offset">8, 10</td><td data-label="Size">2 each</td><td data-label="Meaning">frame_len, reserved zero</td></tr><tr><td data-label="Offset">12</td><td data-label="Size">32</td><td data-label="Meaning">Expected profile_id</td></tr></tbody></table>
+<p>Kinds 1, 2 and 3 select HELLO (268 octets), CHALLENGE and CONFIRM (388 each). Kind 4 selects ROUTE of length 240 + 144p for p from 1 to 8. Kinds 5, 6 and 7 select DATA, RECEIPT and ERROR. Their traffic classes are 0, 1 and 2 respectively.</p>
+<p>For class c use mask value 1 shifted left by c. Thus kinds 5, 6 and 7 require values 1, 2 and 4 respectively <a href="#GRANTS">[GRANTS]</a>. A policy can set multiple bits. Reject an unknown kind or an inconsistent class before using it as a shift count. Use <a href="#ETHERNET">[ETHERNET]</a> to distinguish IXBS from BCP0 on a shared test port.</p>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="150" viewBox="0 0 540 150">
+              <title>Routed unit in transmission order</title>
+              <rect x="4.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="69.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Header</text>
+              <rect x="137.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="202.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Core</text>
+              <rect x="270.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="335.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Path</text>
+              <rect x="403.0" y="6" width="131.0" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="468.5" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Edges</text>
+              <rect x="4.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="69.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">44</text>
+              <rect x="137.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="202.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">360</text>
+              <rect x="270.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="335.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">32p</text>
+              <rect x="403.0" y="37" width="131.0" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="468.5" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">40(p-1)</text>
+              <rect x="4.0" y="68" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="56.2" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">enc</text>
+              <rect x="110.4" y="68" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="162.6" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">Hash</text>
+              <rect x="216.8" y="68" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">Ciphertext</text>
+              <rect x="323.2" y="68" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="375.4" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">Signature</text>
+              <rect x="429.6" y="68" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="481.8" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">Hop</text>
+              <rect x="4.0" y="99" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="56.2" y="118" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">32</text>
+              <rect x="110.4" y="99" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="162.6" y="118" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">32</text>
+              <rect x="216.8" y="99" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="118" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">P + 16</text>
+              <rect x="323.2" y="99" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="375.4" y="118" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">64</text>
+              <rect x="429.6" y="99" width="104.4" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="481.8" y="118" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">208</text>
+            </svg></div><figcaption>Figure 2. Routed unit in transmission order</figcaption></figure>
+<p>For routed packets p counts nodes, including endpoints, and P is plaintext size. Require 2 &lt;= p &lt;= 8. There are p distinct 32-octet token numbers and p-1 entries of a 32-octet rule ID followed by an 8-octet version. The first and last nodes MUST equal the core endpoints. Require p-1 &lt;= max_hops &lt;= 7.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. Immutable data and hop processing</h2>
+<p>Relative to the core, checkpoint C occupies bytes 0 through 79. It contains block number (8), block hash (32), state root (32) and timestamp (8). Source and destination each occupy 52 octets, owner followed by token. The connection ID starts at 184, its version at 216, key epochs at 224 and 232. The 32-octet message ID, packet ID and request hash start at 240, 272 and 304. Issuance and expiry times start at 336 and 344.</p>
+<p>The final eight octets hold hop limit, traffic class, p, a zero byte, ciphertext length and two zero bytes. Check frame_len = 700 + 72p + ciphertext length. The 1500-octet ceiling leaves 568 plaintext octets for p=3 and 208 for p=8. Fragmentation is not defined.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>Checks before handing data to the application</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Hop</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Session and next node</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Source</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Signature and path</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">Destination</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Payload and request</text>
+            </svg></div><figcaption>Figure 3. Checks before handing data to the application</figcaption></figure>
+<p>The immutable region extends from Core through the source signature. Its SHA-256 digest is carried at hop offset 48. The hop also contains session ID (0), sequence (32), index i (40), seven zero bytes, sender (80), next node (112) and signature (144). Require i &lt; p-1 and sender and next node equal to path[i] and path[i+1]. A relay MUST NOT edit the immutable region.</p>
+<p>Validate the session, hop signature and immutable digest before advancing the sequence floor. Then check the source signature, ciphertext hash, time, registry and policy. Only the destination decrypts. DATA carries SHA-256 of the exact request plaintext in request_hash. Responses refer to the original request <a href="#WIRE">[WIRE]</a>.</p>
+<p>Use UTC seconds. Require 0 &lt; expires - issued &lt;= 60. Reject issuance more than five seconds ahead of the local clock or a packet past its expiry <a href="#BCP">[BCP]</a>. An untrusted clock precludes admission.</p>
+<p>The checkpoint fields describe execution state <a href="#BOOT">[BOOT]</a>, not the beacon slot. Bind that tuple to the verified finalized history before lookup. For mode 2 require t &lt;= lo and hi - t &lt;= M &lt;= 1800. Packet clock skew does not relax this check. Suspend dependent traffic for a scheduled refresh <a href="#IDENTITY">[IDENTITY]</a>.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. Receipts, rejection and comparison tests</h2>
+<p>A receipt starts with the original source token, message ID and request hash (32 octets each). Phase 1 acknowledges acceptance. Phase 2 reports completion. Seven zero octets follow the phase, then the two-octet result length, SHA-256 of the result and the result. Phase 1 has an empty result. An ERROR uses the same first 96 octets, a two-octet code and two zero octets.</p>
+<p>Use <a href="#PACKET-VEC">[PACKET-VEC]</a> in a fresh fixture context for each case. Record the first local disposition and whether any frame left the receiver. Apply the framing precedence in <a href="#WIRE">[WIRE]</a>. For example, an unsupported version precedes a length error. An oversized unit precedes a mismatch of actual and declared length.</p>
+<table id="tab-2"><caption>Table 2. Expected local outcomes</caption><thead><tr><th scope="col">Case</th><th scope="col">Observation</th></tr></thead><tbody><tr><td data-label="Case">V06 and V07</td><td data-label="Observation">Same immutable bytes, different hop envelopes</td></tr><tr><td data-label="Case">V11</td><td data-label="Observation">Exactly 1500 BCP octets, accept</td></tr><tr><td data-label="Case">N03, N04, N05</td><td data-label="Observation">MALFORMED_HEADER</td></tr><tr><td data-label="Case">N06</td><td data-label="Observation">PACKET_TOO_LARGE</td></tr><tr><td data-label="Case">N07</td><td data-label="Observation">PROFILE_MISMATCH</td></tr><tr><td data-label="Case">N29 original</td><td data-label="Observation">AUTH_FAILED before decryption <a href="#ERRATA">[ERRATA]</a></td></tr></tbody></table>
+<p>The original N29 binds the wrong neighbor session. Record this correction explicitly. Do not weaken admission to reach the later request-hash check. An authenticated retry keeps message ID and request hash but uses a fresh packet ID and hop sequence.</p>
+<p>For the two N29 inputs use the first failure in the specified validation order <a href="#ERRATA">[ERRATA]</a>. The original packet is bound to the wrong session and yields AUTH_FAILED (6). The rebound packet in <a href="#REBOUND">[REBOUND]</a> reaches the payload check and yields INVALID_PAYLOAD (19). These expectations take precedence over the historical result field for the original bytes.</p>
+<p>Keep local admission decisions, lookup results and packet errors separate. When the packet check fails for missing state or a pending refresh record STATE_UNAVAILABLE (9), for age STATE_STALE (10), for a verified conflict STATE_CONFLICT (11), and for an untrusted clock TIME_UNTRUSTED (12). For an inactive key record KEY_REVOKED (13) where applicable. A verified refusal of policy gives POLICY_DENIED (14). Preserve the internal reason. A name lookup that failed before packet creation has no packet error. These are local observations, never instructions to answer an unauthenticated frame.</p>
+<p>Key DATA duplicates by kind, source token and message ID <a href="#BCP">[BCP]</a>. A different request hash under that key gives MESSAGE_CONFLICT. COMPLETED may precede ACCEPTED. A late ACCEPTED or ERROR cannot undo completion. A different final result hash for the same operation is a conflict.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>A parser MUST bound lengths before allocating or indexing. An invalid signature MUST NOT advance replay state. Do not send errors on an unverified session. ERROR requires a permitted return path. Never generate ERROR in response to ERROR.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy Considerations</h2>
+<p>Headers expose owner accounts, paths and timing. A request digest can link retries. Diagnostic records SHOULD omit plaintext and replace identifying values with per-test labels.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p><a href="#ERRATA">[ERRATA]</a> records the local comparison against frozen bytes. This draft proposes a common reading of those cases. A matching parser result does not establish interoperability of live forwarders.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="BCP"><strong>[BCP]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/README.md">IPvX BCP 0.2, Binary Protocol Profile</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="ERRATA"><strong>[ERRATA]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2-implementation-notes.md">BCP 0.2, Correction to Test Case N29</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="PROFILE"><strong>[PROFILE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/profile.json">BCP 0.2, Constants and Algorithm Suite</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="PACKET-VEC"><strong>[PACKET-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/vectors.json">BCP 0.2, Frozen Packet Test Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="WIRE"><strong>[WIRE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/wire-format.json">BCP 0.2, Field Layouts and Validation Rules</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="GRANTS"><strong>[GRANTS]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transit-authorization-01">IPvX Transit Authorization</a> · <a href="draft-shkittin-ipvx-transit-authorization-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-transit-authorization-01, December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="REBOUND"><strong>[REBOUND]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/bcp/evidence/offline-checks.json">Offline Checks with the Rebound N29 Input</a>. IPvX Project, 2026.</li>
+<li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-02">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-02, December 2026, Work in Progress.</li>
+<li id="BOOT"><strong>[BOOT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02">IPvX Network Bootstrap and Trust Establishment</a> · <a href="draft-shkittin-ipvx-bootstrap-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-bootstrap-02, December 2026, Work in Progress.</li>
+<li id="IDENTITY"><strong>[IDENTITY]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-identity-registry-02">IPvX Identity and Registry</a> · <a href="draft-shkittin-ipvx-identity-registry-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-identity-registry-02, December 2026, Work in Progress.</li>
+<li id="ETHERNET"><strong>[ETHERNET]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-ethernet-01">IPvX over Ethernet</a> · <a href="draft-shkittin-ipvx-ethernet-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-ethernet-01, December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-identity-registry-02.html">IPvX Identity and Registry</a> <a href="draft-shkittin-ipvx-neighbor-discovery-01.html">IPvX Neighbor Discovery</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>
