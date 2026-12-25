@@ -5413,7 +5413,6 @@
   "0dcb65da9a72b3d3": "357 events through HX-0357, with contributors, rationale, checks and limitations.",
   "819c7f09c3fae302": "619.2 KiB · 12 files",
   "c420c1462caafc33": "342 events through HX-0342 with authors, rationale, checks and limits.",
-  "9daefe1637822511": "343 events through HX-0358 with authors, rationale, checks and limits.",
   "da16bb098780eb04": "604.6 KiB · 12 files",
   "a4034e3fadf3d4cf": "Test your own state reader",
   "51775a64a0fb66fb": "In this exercise a router reads a local registry snapshot and decides whether A → R → B and the reverse path are permitted. Implement the reader in any language using the specification and input file.",
@@ -5436,5 +5435,14 @@
   "78a533402946e07e": "data/reader-exercise/publication-expected.txt",
   "95b9dda98c86aae0": "Both implementations were prepared within one project. Third-party testing and the live registry trial remain open.",
   "c628844a6c759893": "358 events through HX-0358, with contributors, rationale, checks and limitations.",
-  "7b1814754ab984cc": "620.4 KiB · 12 files"
+  "7b1814754ab984cc": "620.4 KiB · 12 files",
+  "19fae429c6da7ea0": "343 events through HX-0343 with authors, rationale, checks and limits.",
+  "e2ee4c79750fdf4a": "344 events through HX-0359 with authors, rationale, checks and limits.",
+  "ce9477524ddbc148": "605.6 KiB · 12 files",
+  "00814164cae509b5": "HX-0359 · First read and recovery after N08",
+  "99caf092a55836e4": "After three simulated registry changes we tested both outcomes of the required read. On failure, three readers returned STATE_UNAVAILABLE at a snapshot age of 1800 s and STATE_STALE at 1801 s. On success, the first read was recorded and the run stopped.",
+  "8ed85b36faf017da": "In the archived cached case, zero additional drops masked the read result. The first outcome is now retained before checking drops, and the first recovery observation is recorded even after a stop. The original stop reason is preserved.",
+  "2f836260f4ea8ca8": "Time, network counters and recovery in the combined test were simulated. The archive is from an earlier local Linux rehearsal. The live registry trial remains open.",
+  "0b837a11df34adf5": "359 events through HX-0359, with contributors, rationale, checks and limitations.",
+  "08b91bb5b3b67fdc": "621.5 KiB · 12 files"
 }

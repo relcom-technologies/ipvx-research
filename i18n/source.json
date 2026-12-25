@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "c628844a6c759893",
-      "source": "358 событий по HX-0358; авторы, основания, проверки и ограничения.",
+      "id": "0b837a11df34adf5",
+      "source": "359 событий по HX-0359; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "7b1814754ab984cc",
-      "source": "620.4 КиБ · 12 файлов",
+      "id": "08b91bb5b3b67fdc",
+      "source": "621.5 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5597,9 +5597,14 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "60e4f2f537646a56",
-      "source": "HX-0358 · Упражнение для разработчика читателя состояния",
+      "id": "00814164cae509b5",
+      "source": "HX-0359 · Первое чтение и восстановление после N08",
       "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "2ccdb3e3ca5897bf",
+      "source": "Уточнение",
+      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "89c42d78c6bdf308",
@@ -5607,8 +5612,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "32ef641f77d51eee",
-      "source": "Для проверки стороннего читателя подготовлены описание формата, сжатые входные данные, ответы и указатель сценариев. Автономный читатель Go воспроизвёл 562 строки. При обмене через три локальных канала проверены 696 ответов на macOS.",
+      "id": "99caf092a55836e4",
+      "source": "После трёх модельных изменений реестра проверили оба исхода обязательного чтения. При ошибке три читателя вернули STATE_UNAVAILABLE в возрасте снимка 1800 с и STATE_STALE в 1801 с. При успехе первое чтение сохранено, опыт остановлен.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5617,14 +5622,69 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "22b77b7fe984dc1a",
-      "source": "Материалы сохранённого эксперимента перенесены в рабочую ветку. Читатель получает одинаковые входные байты независимо от языка и может сверить свой первый результат по строкам.",
+      "id": "8ed85b36faf017da",
+      "source": "При повторе архивного случая с кэшем нулевой прирост счётчиков скрыл результат чтения. Теперь исход сохраняется до проверки потерь, а первая проверка восстановления записывается даже после остановки. Она не меняет причину остановки.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "4f5983f7a10e31c4",
+      "source": "experiments/bcp02-net-001-l/timeline.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "66e666850a8a80d9",
+      "source": "experiments/bcp02-net-001-l/test_timeline.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "96760c45a9020ba5",
+      "source": "experiments/bcp02-net-001-l/n08/result.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "2f836260f4ea8ca8",
+      "source": "Время, сетевые счётчики и восстановление в сквозной проверке заданы моделью. Архив относится к прежней локальной Linux-репетиции. Испытание с действующим реестром остаётся открытым.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "60e4f2f537646a56",
+      "source": "HX-0358 · Упражнение для разработчика читателя состояния",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "32ef641f77d51eee",
+      "source": "Для проверки стороннего читателя подготовлены описание формата, сжатые входные данные, ответы и указатель сценариев. Автономный читатель Go воспроизвёл 562 строки. При обмене через три локальных канала проверены 696 ответов на macOS.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "22b77b7fe984dc1a",
+      "source": "Материалы сохранённого эксперимента перенесены в рабочую ветку. Читатель получает одинаковые входные байты независимо от языка и может сверить свой первый результат по строкам.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "1a9576c5bc28a7aa",
@@ -5667,29 +5727,14 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "95b9dda98c86aae0",
       "source": "Обе реализации подготовлены участниками одного проекта. Проверка внешнего производителя и испытание с действующим реестром остаются открытыми.",
       "context": "history.html:text:details/ul/li"
     },
     {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "3842b5db98dd605e",
       "source": "HX-0357 · Повторная выдача той же точки",
       "context": "history.html:text:section/details/summary"
-    },
-    {
-      "id": "2ccdb3e3ca5897bf",
-      "source": "Уточнение",
-      "context": "history.html:text:details/summary/span"
     },
     {
       "id": "07e4ddfbf9e7bd72",
@@ -5709,16 +5754,6 @@
     {
       "id": "8f30daa42bb2a2b2",
       "source": "experiments/bcp02-net-001-l/state_pipe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6679,11 +6714,6 @@
     {
       "id": "bfe9dca39fa8b4e7",
       "source": "experiments/bcp02-net-001-l/test_l1_cycle.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "4f5983f7a10e31c4",
-      "source": "experiments/bcp02-net-001-l/timeline.py",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -13887,11 +13917,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "96760c45a9020ba5",
-      "source": "experiments/bcp02-net-001-l/n08/result.json",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "f5a7201021e932d1",
       "source": "experiments/bcp02-net-001-l/n08_lab.py",
       "context": "history.html:text:ul/li/a"
@@ -13899,11 +13924,6 @@
     {
       "id": "b65a79a94a4e81da",
       "source": "experiments/bcp02-net-001-l/test_n08.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "66e666850a8a80d9",
-      "source": "experiments/bcp02-net-001-l/test_timeline.py",
       "context": "history.html:text:ul/li/a"
     },
     {
