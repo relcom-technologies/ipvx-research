@@ -29,6 +29,7 @@ from live_stand import CallRPC, LiveStand, SignerCommand, StandPlan
 from outage_evidence import review_outage
 from process_fixture import LocalCases
 from publication_budget import Fixture
+from timeline import TimelineError
 from test_case_processes import whole_tree
 import test_coordinator as whole
 from test_n08_barrier import UID, FakeNft, fake
@@ -240,7 +241,7 @@ class LiveModel(whole.Model):
 KEPT = {"test_any_operator_failure_during_setup_stops_there", "test_wrong_acknowledgement_or_receipt_blocks_the_next_call",
         "test_forwarding_after_the_change_blocks_the_next_call", "test_barrier_left_up_is_reported",
         "test_outage_failures_keep_the_first_error_and_take_the_barrier_down",
-        "test_barrier_that_blocks_nothing_is_not_a_result", "test_unfinished_base_case_ends_after_90_seconds"}
+        "test_unfinished_base_case_ends_after_90_seconds"}
 
 
 class LiveOrder(whole.CoordinatorRun):
@@ -311,6 +312,14 @@ class LiveOrder(whole.CoordinatorRun):
             stand.nft.fail = "after commit"
         end = self.stopped(subprocess.TimeoutExpired, setup=ambiguous, sends=24, reports=4, step="N08 barrier")
         self.assertEqual((end["barrier"], self.stand.nft.text), ("lowered", None))
+
+    def test_barrier_that_blocks_nothing_is_not_a_result(self):
+        """The table is there, but Helios still reaches its upstreams."""
+        with patch.object(LiveModel, "blocked", False):
+            end = self.stopped(TimelineError, message="first outage read returned data", sends=24, reports=4,
+                               step="N08 required read")
+        self.assertEqual((end["timeline"]["failure"], end["barrier"], self.stand.nft.text),
+                         ("first outage read returned data", "lowered", None))
 
     def test_free_checks_come_before_the_first_claim(self):
         def early(change, error):

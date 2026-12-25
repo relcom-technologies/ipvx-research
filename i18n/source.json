@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "4c31b5cf8cf7e0d3",
-      "source": "375 событий по HX-0375; авторы, основания, проверки и ограничения.",
+      "id": "76b3400edc853987",
+      "source": "376 событий по HX-0376; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "ae3ee8d405f15a67",
-      "source": "641.0 КиБ · 12 файлов",
+      "id": "54164e73d4a559bc",
+      "source": "642.9 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5667,8 +5667,8 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "c6ac4d1410c0d214",
-      "source": "HX-0375 · Узел NET-001-L прошёл десять базовых вариантов на интерфейсах veth",
+      "id": "45806f8e57950424",
+      "source": "HX-0376 · Координатор NET-001-L подключён к стенду без живого запуска",
       "context": "history.html:text:section/details/summary"
     },
     {
@@ -5682,8 +5682,8 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "4860afe459ec4a9a",
-      "source": "Процессы узлов и захватов запущены в отдельных пространствах имён Linux x86_64 под своими UID. Десять базовых вариантов дали те же исходы, что NET-001-F. Все 33 проверки процессов чисты: прав нет, seccomp включён, IP-сокетов нет. Счётчики ядра совпали с захватами, потерь не было. Посторонний кадр IPv4 остановил прогон с исходом FAIL_ISOLATION.",
+      "id": "fa91f4d05ee22f7f",
+      "source": "Написан Stand для стенда: проверка допуска, внешняя подпись, одна отправка, квитанции, чтение через Helios, пробные кадры, базовые варианты и барьер N08. Полный порядок прошёл на локальной цепочке: 53 строки журнала, четыре отчёта и файл N08. Потерянный ответ расходует слот, повторная отправка отклоняется. Барьер на настоящем nftables отключил тестовый процесс от источников и освободил трафик после гибели установившего его процесса.",
       "context": "history.html:text:section/details/p"
     },
     {
@@ -5692,14 +5692,99 @@
       "context": "history.html:text:section/details/h3"
     },
     {
-      "id": "c3ff140c85b70a3d",
-      "source": "На Mac владельца x86_64 эмулируется, и закреплённая политика seccomp не загружается. Обхода нет: прогон там завершается исходом BLOCKED_BY_PLATFORM. Владелец разрешил проверку на временной машине GitHub в задании PR, без сети в контейнере и без секретов. Раньше CI проекта не создавал пространства имён и не запускал привилегированные процессы.",
+      "id": "c64fb46d667f4116",
+      "source": "Операции и квитанции идут через отдельный RPC с закреплённым сертификатом: голова Helios сдвигается примерно раз в 384 с, и 21 последовательная операция не уложилась бы во время прогона. Ответ этого RPC предварительный, его подтверждает доказательство включения. Барьер выбирает пакеты по пользователю Helios, потому что адреса источников меняются. Ключи кошельков остаются в отдельной программе подписи.",
       "context": "history.html:text:section/details/p"
     },
     {
       "id": "27b5d1b30d35ff04",
       "source": "Источники и проверки",
       "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "b02b6716312c51d9",
+      "source": "experiments/bcp02-net-001-l/live_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "3ab4a7bed3e5a5e4",
+      "source": "experiments/bcp02-net-001-l/n08_barrier.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "06799e6da0a8c52c",
+      "source": "experiments/bcp02-net-001-l/probe_nodes.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "277478f5980df090",
+      "source": "experiments/bcp02-net-001-l/test_live_stand.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "cd940591f9b433e5",
+      "source": "experiments/bcp02-net-001-l/test_n08_barrier.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9a2579b4e7435c4d",
+      "source": "experiments/bcp02-net-001-l/barrier_trial.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "b15580b2e2c11c10",
+      "source": "experiments/bcp02-net-001-l/stand-trial-20261225.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "1c410b90b935088c",
+      "source": ".github/workflows/net-001-l.yml",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f23b6d0e49191d81",
+      "source": "Первые четыре прогона в CI не прошли из-за ошибок в тестовой модели и тестах. Код подключения при этом не менялся.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "84721aae52e753ba",
+      "source": "Настоящие Helios, RPC, программа подписи и файрвол ВМ не проверялись. Отказ после отзыва решает ядро узла R внутри процесса координатора, это не наблюдение на проводе. Хеши исходников и образа ВМ из допуска сверяет оператор. Программы запуска нет.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "d0a79fddaf78eae6",
+      "source": "Серверы и Sepolia не использовались, транзакций не было, NET-001-L остаётся NOT_RUN.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "eef48afb7e7c7a81",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c6ac4d1410c0d214",
+      "source": "HX-0375 · Узел NET-001-L прошёл десять базовых вариантов на интерфейсах veth",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "4860afe459ec4a9a",
+      "source": "Процессы узлов и захватов запущены в отдельных пространствах имён Linux x86_64 под своими UID. Десять базовых вариантов дали те же исходы, что NET-001-F. Все 33 проверки процессов чисты: прав нет, seccomp включён, IP-сокетов нет. Счётчики ядра совпали с захватами, потерь не было. Посторонний кадр IPv4 остановил прогон с исходом FAIL_ISOLATION.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "c3ff140c85b70a3d",
+      "source": "На Mac владельца x86_64 эмулируется, и закреплённая политика seccomp не загружается. Обхода нет: прогон там завершается исходом BLOCKED_BY_PLATFORM. Владелец разрешил проверку на временной машине GitHub в задании PR, без сети в контейнере и без секретов. Раньше CI проекта не создавал пространства имён и не запускал привилегированные процессы.",
+      "context": "history.html:text:section/details/p"
     },
     {
       "id": "951bad6a00820593",
@@ -5732,21 +5817,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "1c410b90b935088c",
-      "source": ".github/workflows/net-001-l.yml",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "2bbb795176f98564",
       "source": "Первые три прогона в CI завершились ошибкой в самой пробной программе, она исправлена. Код узла и правила оценки при этом не менялись.",
       "context": "history.html:text:details/ul/li"
@@ -5755,11 +5825,6 @@
       "id": "4cac26a838642771",
       "source": "Состояние реестра взято из локальной модели, прогон кончается перед N07b. Подпись, отправка, чтение через Helios и барьер N08 на стенде не проверены. Ненулевой счётчик потерь от ядра не наблюдался. Серверы не использовались, транзакций и живых запусков не было, NET-001-L остаётся NOT_RUN.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "eef48afb7e7c7a81",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Авторская запись.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "86d42209f3e80023",
