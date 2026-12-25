@@ -42,10 +42,10 @@ SECRETS = {role: dict(signing=signing(i).private_bytes_raw().hex(), encryption=e
 
 class LabCases(CaseLab):
     """The in-memory nodes behind the interface of LinuxCases."""
-    leaks = 0
 
-    def open(self):
-        pass
+    def open(self, role=None, **options):  # CaseLab opens single nodes under this name
+        if role is not None:
+            super().open(role, **options)
 
     def finished(self):
         return self.done
@@ -53,8 +53,10 @@ class LabCases(CaseLab):
     def quiet_frames(self):
         return 0
 
-    def close(self):
-        if self.stack:
+    def close(self, role=None):
+        if role is not None:
+            super().close(role)
+        elif self.stack:
             self.stop()
 
 
