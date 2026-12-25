@@ -17,5 +17,6 @@ docker run --pull=never --rm --platform linux/amd64 --network none --name ipvx-n
   --security-opt apparmor=unconfined --pids-limit 64 --memory 900m --cpus 2 -i "$image" /bin/sh -euc '
     mkdir /repo && cd /repo && tar --no-same-owner -xf - && chmod -R a+rX /repo
     mount -o remount,rw /proc/sys
+    timeout 120 /opt/trial/bin/python -B experiments/bcp02-net-001-l/barrier_trial.py >&2
     PYTHONPATH=.:experiments/bcp02-net-001-l timeout 600 /opt/trial/bin/python -B \
       experiments/bcp02-net-001-l/linux_trial.py --replay "$1"' trial "$(basename "$answers")" > "${2:-/dev/stdout}"

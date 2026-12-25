@@ -235,6 +235,15 @@ class CaseProcesses:
         return dict(ready=child["ready"], packets=mark["packets"], drops=mark["drops"], unfiltered=mark["unfiltered"],
                     frames=[[at, raw.hex()] for at, raw in frames(BytesIO(head + part))])
 
+    def quiet_frames(self):
+        """Every frame on both links since the last cut. Only between cases, when no node is running."""
+        need(self.case is None and set(self.children) == set(LINKS), "nodes are running")
+        self.pump()
+        self._check()
+        cuts = [self._cut(link) for link in LINKS]
+        need(not any(cut["drops"] for cut in cuts), "capture drops")
+        return sum(len(cut["frames"]) for cut in cuts)
+
     def close(self):
         for name in list(self.children):
             try:

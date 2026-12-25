@@ -31,7 +31,8 @@ from runners.bcp02.pcap import Writer
 from runners.bcp02.transport import PacketPort
 from state_spool import SpoolPort
 
-NODE_SECONDS, CAPTURE_SECONDS = 120, 7200
+# Captures also cover the wait for the setup's finality before the 7200 s window. They end with their parent.
+NODE_SECONDS, CAPTURE_SECONDS = 120, 14400
 FRAMES_PER_TURN = 64
 ETHERTYPE = b"\x88\xb5"
 
