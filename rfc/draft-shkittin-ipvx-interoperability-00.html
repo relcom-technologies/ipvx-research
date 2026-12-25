@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Interoperability and Conformance</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-interoperability-00"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-interoperability-00-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-interoperability-00-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-interoperability-00.pdf?v=151713c9e86ed034">Download PDF</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 00</div><h1>IPvX Interoperability and Conformance</h1><code>draft-shkittin-ipvx-interoperability-00</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-interoperability-00">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-interoperability-00</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>This document proposes a reproducible way to compare IPvX implementations. It distinguishes agreement on bytes and decisions from delivery across independent sites. The procedure records failure, success and inconclusive results separately, including the effect of clock uncertainty.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. Scope of a claim</a></li><li><a href="#sec-2">2. Preparation and comparison levels</a></li><li><a href="#sec-3">3. Delivery and loss of a router</a></li><li><a href="#sec-4">4. Withdrawal, state loss and scoring</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy and reporting</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. Scope of a claim</h2>
+<p>A result names the implementations, versions, roles, profile, topology and observation interval. Passing a decoder test does not establish delivery. Passing on a local emulator does not establish independence of operators. The full exercise follows the IPvX architecture <a href="#ARCH">[ARCH]</a> and the acceptance plan <a href="#ROADMAP">[ROADMAP]</a>.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="90" viewBox="0 0 540 90">
+              <title>Each level needs its own evidence</title>
+              <rect x="4.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="85.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Offline</text>
+              <text x="85.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Bytes and decisions</text>
+              <line x1="166.0" y1="44" x2="183.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="188.00,44.00 181.00,40.60 181.00,47.40" fill="black"/>
+              <rect x="189.0" y="13" width="162.0" height="63" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">Link</text>
+              <text x="270.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="black">Two implementations</text>
+              <line x1="351.0" y1="44" x2="368.0" y2="44.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="373.00,44.00 366.00,40.60 366.00,47.40" fill="black"/>
+              <rect x="374.0" y="13" width="162.0" height="63" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="455.0" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">Sites</text>
+              <text x="455.0" y="58" text-anchor="middle" font-family="sans-serif" font-size="11.8" fill="white">Independent operators</text>
+            </svg></div><figcaption>Figure 1. Each level needs its own evidence</figcaption></figure>
+<p>An operator MUST declare the scope before testing and retain all failures. Report PASS, FAIL, INCONCLUSIVE or NOT RUN per requirement and direction. Do not infer a single certification from a subset of trials.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Preparation and comparison levels</h2>
+<p>Use two independently authored implementations and three independently administered sites for the full trial, with several dozen nodes. One external team builds from the specification and public vectors without copying the reference implementation. Exchange endpoint and relay roles and repeat in the opposite direction.</p>
+<table id="tab-1"><caption>Table 1. Minimum evidence by test group</caption><thead><tr><th scope="col">Group</th><th scope="col">Compare</th></tr></thead><tbody><tr><td data-label="Group">Offline parsing</td><td data-label="Compare">Bytes, first error, state change <a href="#PACKET-VEC">[PACKET-VEC]</a></td></tr><tr><td data-label="Group">Bootstrap</td><td data-label="Compare">Selected state, decision, first HELLO <a href="#BOOT">[BOOT]</a></td></tr><tr><td data-label="Group">Naming</td><td data-label="Compare">Name, 84-byte result or error <a href="#NAME-VEC">[NAME-VEC]</a></td></tr><tr><td data-label="Group">Forwarding</td><td data-label="Compare">Route, rule versions, first failed condition</td></tr><tr><td data-label="Group">Delivery</td><td data-label="Compare">Output bytes, digest, duplicate count</td></tr><tr><td data-label="Group">Recovery</td><td data-label="Compare">Failure time, first new data, final delivery</td></tr></tbody></table>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="148" viewBox="0 0 540 148">
+              <title>Two paths with different intermediate routers</title>
+              <rect x="9" y="54" width="78" height="40" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="48" y="79" text-anchor="middle" font-family="sans-serif" font-size="16" fill="white" font-weight="bold">A</text>
+              <rect x="231" y="6" width="78" height="40" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270" y="31" text-anchor="middle" font-family="sans-serif" font-size="16" fill="black" font-weight="bold">R</text>
+              <rect x="231" y="102" width="78" height="40" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270" y="127" text-anchor="middle" font-family="sans-serif" font-size="16" fill="black" font-weight="bold">S</text>
+              <rect x="453" y="54" width="78" height="40" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="492" y="79" text-anchor="middle" font-family="sans-serif" font-size="16" fill="white" font-weight="bold">B</text>
+              <line x1="87" y1="70" x2="225.22" y2="27.47" stroke="black" stroke-width="1.35"/>
+              <polygon points="230.00,26.00 222.31,24.81 224.31,31.31" fill="black"/>
+              <text x="158.5" y="36" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">AR</text>
+              <line x1="309" y1="26" x2="447.22" y2="68.53" stroke="black" stroke-width="1.35"/>
+              <polygon points="452.00,70.00 446.31,64.69 444.31,71.19" fill="black"/>
+              <text x="380.5" y="36" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">RB</text>
+              <line x1="87" y1="78" x2="225.22" y2="120.53" stroke="black" stroke-width="1.35"/>
+              <polygon points="230.00,122.00 224.31,116.69 222.31,123.19" fill="black"/>
+              <text x="158.5" y="119" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">AS</text>
+              <line x1="309" y1="122" x2="447.22" y2="79.47" stroke="black" stroke-width="1.35"/>
+              <polygon points="452.00,78.00 444.31,76.81 446.31,83.31" fill="black"/>
+              <text x="380.5" y="119" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">SB</text>
+            </svg></div><figcaption>Figure 2. Two paths with different intermediate routers</figcaption></figure>
+<p>Declare topology, failure domains, versions, resource ceilings, clocks, timing targets and negative controls before running. Verify that only A and B are shared by the two transit paths. Record common infrastructure separately. Record whether data, naming, time or registry access relies on IP.</p>
+<p>For the native trial disable IPv4 and IPv6 on the participating stack including naming and registry access. Start A with no routes, sessions or cached snapshots. Retain the provisioned trust inputs, operational key pairs and reliable time. Record remote dependencies even if A emits no IP frames.</p>
+<p>For the additional offline HELLO test, first verify the 72 supplied frames of allow <a href="#BOOT">[BOOT]</a>. They do not contain a HELLO. Use the same mode 2 profile, token 4, epoch 1, roles 1, Ethernet source address and finalized execution tuple. Broadcast a HELLO <a href="#NEIGHBOR">[NEIGHBOR]</a> with the nonce octets 0x01 through 0x20 in order, signed with the public test seed of entry 1 in <a href="#TEST-KEYS">[TEST-KEYS]</a>. Verify the signature and the following SHA-256 digest of all 282 Ethernet octets without the frame check sequence. Never use these test inputs on a live network.</p>
+<pre>3c0fe7a5d5bea3d9b65a52ef4ee50211cad16eba746d3abb928abaef55ab0d7a</pre>
+<p>Declare the trust mode, network, profile_id, fork and proof sources at each node, including each router. Score local no-IP admission separately from a native network. In the separate synthetic Electra test require a matching signed HELLO after the 72 frames of allow and no HELLO after deny <a href="#BOOT">[BOOT]</a>. Both peers use trust mode 2. A pass here establishes no compatibility with a different fork. Do not substitute HELLO bytes from another profile. Require separate evidence for each route, directional connection and name <a href="#GRANTS">[GRANTS]</a> <a href="#NAMING">[NAMING]</a>. An unexercised stage is NOT RUN. Missing observations in an attempted run are INCONCLUSIVE. A known violation is FAIL.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. Delivery and loss of a router</h2>
+<p>Register the new node, verify initial state, resolve B and establish the permitted sessions and connection. Compare the first decision before any application bytes. Verify that control traffic can be distinguished from the transfer being measured. Give both implementations the same independently generated input of 1,000,000,000 octets.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="178" viewBox="0 0 540 178">
+              <title>Recovery is measured at the receiving application</title>
+              <rect x="9.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="43.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">A</text>
+              <line x1="43.0" y1="29" x2="43.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="160.33" y="4" width="68" height="25" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="194.33" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">R</text>
+              <line x1="194.33" y1="29" x2="194.33" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="311.67" y="4" width="68" height="25" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="345.67" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">S</text>
+              <line x1="345.67" y1="29" x2="345.67" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="463.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="497.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">B</text>
+              <line x1="497.0" y1="29" x2="497.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <line x1="43.0" y1="56" x2="189.33" y2="56.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="194.33,56.00 187.33,52.60 187.33,59.40" fill="black"/>
+              <text x="118.67" y="50" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Primary transfer</text>
+              <line x1="194.33" y1="88" x2="492.0" y2="88.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,88.00 490.00,84.60 490.00,91.40" fill="black"/>
+              <rect x="232.67" y="68" width="226" height="18" fill="white"/>
+              <text x="345.67" y="82" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Data before stop</text>
+              <line x1="43.0" y1="120" x2="340.67" y2="120.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="345.67,120.00 338.67,116.60 338.67,123.40" fill="black"/>
+              <rect x="81.33" y="100" width="226" height="18" fill="white"/>
+              <text x="194.33" y="114" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">Retry via S</text>
+              <line x1="345.67" y1="152" x2="492.0" y2="152.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,152.00 490.00,148.60 490.00,155.40" fill="black"/>
+              <text x="421.33" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">First new data</text>
+            </svg></div><figcaption>Figure 3. Recovery is measured at the receiving application</figcaption></figure>
+<p>Stop the entire active router R during delivery. Record the stop, detection by A, first transmission via S and first previously undelivered data accepted by B. The last event ends the recovery interval. A replacement reply or a repeated byte is insufficient. Verify completion and byte equality, and confirm that failover needed no registry write.</p>
+<p>Use a 10-second target only with a ready authorized alternate, detection within five seconds and retry and delivery within the remaining interval <a href="#ARCH">[ARCH]</a>. Otherwise predeclare a configuration-specific target. In a separate negative control leave S reachable but exclude its edge from the connection. Require no delivery over S.</p>
+<p>Test both strict timers and the separate bounded application schedule in different runs <a href="#TRANSPORT">[TRANSPORT]</a>. Record the eligible alternatives at each timeout <a href="#ROUTING">[ROUTING]</a>. For this trial, after an unanswered attempt through R select a currently authorized, ready S on the next retry even if R still ranks first. Do not remove R from the routing table solely on this timeout. The strict profile allows one outstanding DATA per session and up to three attempts with five-second waits. The separate application model uses waits of 1, 2 and 4 seconds. Test a blocked alternate separately. Include refresh holds in elapsed time and report them individually. A grouped acknowledgement experiment does not validate the per-chunk protocol.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. Withdrawal, state loss and scoring</h2>
+<p>Restore both paths. Keep a control connection with independent state dependencies active. A flow held by the same refresh cannot serve as this control. Start one fresh probe per second before withdrawal. Let U be submission time and F the monitor&#x27;s first observation of a final checkpoint containing the withdrawal. Each participant records first verification and subsequent local enforcement. Silence alone is insufficient evidence.</p>
+<table id="tab-2"><caption>Table 2. Both withdrawal bounds are declared before the run</caption><thead><tr><th scope="col">Measure</th><th scope="col">Requirement</th></tr></thead><tbody><tr><td data-label="Measure">Overall bound D</td><td data-label="Requirement">Enforcement everywhere by U + D</td></tr><tr><td data-label="Measure">Post-finality bound E</td><td data-label="Requirement">Enforcement everywhere by F + E</td></tr><tr><td data-label="Measure">Local check</td><td data-label="Requirement">No use after local verification</td></tr><tr><td data-label="Measure">Control connection</td><td data-label="Requirement">Independent grants still work</td></tr></tbody></table>
+<p>Score each bound separately. Do not add them. Continue for at least 60 seconds after the later deadline. If F is missing at U + D, continue at least 60 seconds more. If F remains missing, mark that interval unmeasured. Report zero additional delay when enforcement preceded F and retain the actual order.</p>
+<p>Separately cut only registry updates immediately after refresh. A 30-second limit applies only if the next refresh starts within 20 seconds and times out within another 10. Stop earlier on required failure or expiry. Otherwise declare the loss limit in advance. Probe at least 60 seconds beyond it.</p>
+<p>Start a controlled refresh during transfer. Require no affected use from refresh start until atomic installation and revalidation. Observe an unrelated flow separately and verify that queue release cannot resurrect a withdrawn grant. Distinguish the start of suspension from expiry of the update request. Count all elapsed time for failover and bulk transfer.</p>
+<p>With measurement uncertainty, pass a timing check only if its upper bound meets the target. A lower bound above target fails. An interval crossing the target is inconclusive. Any confirmed acceptance after local invalidation fails regardless of later refusals.</p>
+<p>Restore updates. Resume only after verifying fresh state and continuity with saved history. Repeat separately with stale state, conflicting history and loss of trusted time. Each case must prevent use of the affected state.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>Use isolated test credentials and authorized links. A test fixture MUST NOT supply the trust anchor for a live deployment. Preserve the N29 erratum <a href="#ERRATA">[ERRATA]</a>. The original packet must fail session authentication before payload processing. Do not relax checks to match an obsolete expected result.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy and reporting</h2>
+<p>Publish a row per run with source revisions, direction, requirement, observed range, decision, control result, evidence digest and unresolved limits. Remove credentials, personal identifiers and unrelated traffic. Retain enough timing and version detail for independent reproduction.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p><a href="#LOSS">[LOSS]</a> reports controlled large transfers. It measured a replacement reply under particular conditions. This document proposes an independent multi-site evaluation with a receiver-side delivery boundary. It reports no completed certification.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="ERRATA"><strong>[ERRATA]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2-implementation-notes.md">BCP 0.2, Correction to Test Case N29</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="NAME-VEC"><span id="NAMES"></span><strong>[NAME-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/name-001/vectors.json">NAME-001, Offline Name Resolution Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="PACKET-VEC"><span id="VECTORS"></span><strong>[PACKET-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/vectors.json">BCP 0.2, Frozen Packet Test Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="BOOT"><strong>[BOOT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-01">IPvX Network Bootstrap and Trust Establishment</a> · <a href="draft-shkittin-ipvx-bootstrap-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-bootstrap-01, 21 December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="LOSS"><strong>[LOSS]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/stream-022/README.md">STREAM-022, Loss of a Logical Router</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="ROADMAP"><strong>[ROADMAP]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/ipvx-roadmap.md#acceptance-exercise">Road to IPvX 1.0, Acceptance Exercise</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="TEST-KEYS"><strong>[TEST-KEYS]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/integration/bcp02/tests/contract-reads.json">Synthetic Contract Read Fixtures</a>. IPvX Project, 2026.</li>
+<li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-01">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-01, 21 December 2026, Work in Progress.</li>
+<li id="NEIGHBOR"><strong>[NEIGHBOR]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-neighbor-discovery-00">IPvX Neighbor Discovery</a> · <a href="draft-shkittin-ipvx-neighbor-discovery-00.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-neighbor-discovery-00, 21 December 2026, Work in Progress.</li>
+<li id="ROUTING"><strong>[ROUTING]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-routing-00">IPvX Routing Protocol</a> · <a href="draft-shkittin-ipvx-routing-00.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-routing-00, 21 December 2026, Work in Progress.</li>
+<li id="GRANTS"><strong>[GRANTS]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transit-authorization-00">IPvX Transit Authorization</a> · <a href="draft-shkittin-ipvx-transit-authorization-00.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-transit-authorization-00, 21 December 2026, Work in Progress.</li>
+<li id="NAMING"><strong>[NAMING]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-name-resolution-00">IPvX Name Resolution System</a> · <a href="draft-shkittin-ipvx-name-resolution-00.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-name-resolution-00, 21 December 2026, Work in Progress.</li>
+<li id="TRANSPORT"><strong>[TRANSPORT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transport-00">IPvX Transport Protocol</a> · <a href="draft-shkittin-ipvx-transport-00.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-transport-00, 21 December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-security-00.html">IPvX Security and Key Management</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>

@@ -1,0 +1,334 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Идентификаторы узлов и реестр IPvX</title><link rel="stylesheet" href="../assets/draft-identity.css?v=2448a586dc085bf7"></head><body><nav><a href="../rfcs.html#internet-draft">← Все документы</a><a href="#toc">Содержание</a><a href="draft-shkittin-ipvx-identity-registry-00.html">English</a><a href="draft-shkittin-ipvx-identity-registry-00-ru.pdf">PDF · RU ↓</a><a href="#tests">Испытания</a></nav><header>
+<p>draft-shkittin-ipvx-identity-registry-00 · 20 декабря 2026 года</p><h1>Идентификаторы узлов и реестр IPvX</h1>
+<p lang="en">IPvX Identity and Registry</p>
+<p><b>Алексей Шкиттин и Николай Лабазников</b><br>Reliable Communications s.r.o.</p><p class="status">Проект для открытого обсуждения. Предлагаемая категория — Experimental. На сайте представлена редакция 00. Авторы опубликовали документ как индивидуальный Internet-Draft. Номер RFC не присвоен. Публикация черновика не означает одобрения IETF или принятия стандарта. Актуальная редакция в IETF Datatracker:<br><a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-identity-registry/">https://datatracker.ietf.org/doc/draft-shkittin-ipvx-identity-registry/</a></p></header><main><h2>Аннотация</h2><p>Узел IPvX может сменить ключи, владельца или точку подключения. Соседу нужно понять, как при этом узнать тот же узел и когда прекратить пользоваться прежними разрешениями. Документ описывает запись в реестре, правила её изменения и проверку данных на одном подтверждённом срезе. На примере Ethernet показано, как конечный узел проверяет маршрутизатор до отправки HELLO. В двух автономных примерах записи узлов совпадают, а решения о допуске различаются.</p>
+<details id="toc" open><summary>Содержание</summary><ol>
+<li><a href="#intro">Введение</a></li>
+<li><a href="#identity">Идентификатор узла и его область действия</a></li>
+<li><a href="#record">Запись узла</a></li>
+<li><a href="#lifecycle">Регистрация и смена полномочий</a></li>
+<li><a href="#snapshot">Чтение одного проверенного состояния</a></li>
+<li><a href="#decision">От записи узла к допуску соседа</a></li>
+<li><a href="#changes">Изменения во время работы</a></li>
+<li><a href="#tests">Эксперимент по проверке совместимости</a></li>
+<li><a href="#status">Состояние реализаций</a></li>
+<li><a href="#security">Соображения безопасности</a></li>
+<li><a href="#privacy">Конфиденциальность</a></li>
+<li><a href="#iana">Вопросы IANA</a></li>
+<li><a href="#references">Ссылки</a></li>
+</ol></details>
+<h2 id="intro">1. Введение</h2>
+<p>Конечный узел A видит на линии Ethernet устройство, которое представляется маршрутизатором R с номером 5. У A есть три вопроса. В каком реестре искать запись 5? Какие открытые ключи назначил нынешний владелец? Могут ли A и R сейчас начать сеанс? Для каждого ответа нужны свои данные.</p>
+<p>Под владельцем здесь понимается аккаунт, управляющий записью в выбранном реестре. Устройством управляет оператор. Это могут быть разные стороны. Например, организация оставляет за собой право назначать ключи, а маршрутизатор подписывает сообщения собственным закрытым ключом.</p>
+<figure id="fig-1"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="146" viewBox="0 0 540 146">
+  <title>Три вопроса до начала сеанса</title>
+  <desc>Сначала определяют узел, затем проверяют ключи и условия допуска.</desc>
+  <rect x="4" y="5" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Какой узел?</text>
+  <line x1="134" y1="23" x2="149.0" y2="23.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,23.00 148.00,20.00 148.00,26.00" fill="#527577" />
+  <rect x="155" y="5" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Цепочка, реестр, номер 5</text>
+  <line x1="356" y1="23" x2="371.0" y2="23.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,23.00 370.00,20.00 370.00,26.00" fill="#527577" />
+  <rect x="377" y="5" width="159" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="27.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRef</text>
+  <rect x="4" y="54" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="76.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Какие ключи?</text>
+  <line x1="134" y1="72" x2="149.0" y2="72.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,72.00 148.00,69.00 148.00,75.00" fill="#527577" />
+  <rect x="155" y="54" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="76.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Запись на одном блоке</text>
+  <line x1="356" y1="72" x2="371.0" y2="72.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,72.00 370.00,69.00 370.00,75.00" fill="#527577" />
+  <rect x="377" y="54" width="159" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="76.2" font-family="sans-serif" font-size="12.162" text-anchor="middle" fill="#0c5954" font-weight="bold">Владелец, эпоха, ключи</text>
+  <rect x="4" y="103" width="130" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="69.0" y="125.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Можно начать?</text>
+  <line x1="134" y1="121" x2="149.0" y2="121.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="154.00,121.00 148.00,118.00 148.00,124.00" fill="#527577" />
+  <rect x="155" y="103" width="201" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="255.5" y="125.2" font-family="sans-serif" font-size="11.478" text-anchor="middle" fill="#0c5954" font-weight="bold">Оба узла, оба правила, политика</text>
+  <line x1="356" y1="121" x2="371.0" y2="121.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="376.00,121.00 370.00,118.00 370.00,124.00" fill="#527577" />
+  <rect x="377" y="103" width="159" height="36" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="456.5" y="125.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Решение о HELLO</text>
+</svg></div><figcaption>Рисунок 1. Три вопроса до начала сеанса</figcaption></figure>
+<p>Эксперимент уточняет модель реестра из <a href="#ARCH">[ARCH]</a>. Здесь определено, как независимые реализации сравнивают идентификаторы, читают записи и прекращают действие зависящих от них разрешений. Получение и проверка доказательств Ethereum по Ethernet без IPv4 и IPv6 описаны в <a href="#BOOT">[BOOT]</a>. Обозначение профиля проекта BCP 0.2 не связано с серией рекомендаций IETF Best Current Practice.</p>
+<p>Документ не вводит новый формат пакета, единый орган распределения имён и номеров, службу имён или протокол консенсуса. Производитель может написать собственную программу проверки по приведённым форматам и самостоятельно выбрать исходные данные доверия. Процедура не требует сервера, учётной записи или библиотеки Relcom.</p>
+<h3 id="terms">1.1. Условные обозначения</h3>
+<p>Английские слова MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY и OPTIONAL имеют значение по BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> только при написании прописными буквами. В переводе они указаны рядом с требованиями. При расхождении действует английский текст.</p>
+<h2 id="identity">2. Идентификатор узла и его область действия</h2>
+<p>NodeRef указывает на одну запись реестра. В ChainRef входят номер цепочки уровня исполнения и хеш её первого блока. NodeRef добавляет адрес контракта NodeRegistry и номер записи tokenId. Получатель обязан (MUST) сравнить все четыре значения. Номер 0 получатель обязан (MUST) отклонить. Сам по себе номер имеет смысл лишь в одном реестре одной цепочки.</p>
+<figure id="fig-2"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="115" viewBox="0 0 540 115">
+  <title>Как получить NodeRef из контекста и номера в кадре</title>
+  <desc>Три поля контекста и номер записи дают 116 байт для сравнения.</desc>
+  <text x="195" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Проверенный локальный контекст</text>
+  <text x="466" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">В кадре</text>
+  <line x1="5" y1="23" x2="393" y2="23" stroke="#527577" stroke-width="1.15" />
+  <line x1="401" y1="23" x2="535" y2="23" stroke="#527577" stroke-width="1.15" />
+  <rect x="5" y="31" width="116" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="63.0" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Номер цепочки</text>
+  <text x="63.0" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">32 байт</text>
+  <rect x="125" y="31" width="125" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="187.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Хеш блока 0</text>
+  <text x="187.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">32 байт</text>
+  <rect x="254" y="31" width="139" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="323.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRegistry</text>
+  <text x="323.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">20 байт</text>
+  <rect x="401" y="31" width="134" height="48" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="468.0" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">tokenId</text>
+  <text x="468.0" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">32 байт</text>
+  <text x="270" y="101" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#0c5954" font-weight="bold">NodeRef   =   32 + 32 + 20 + 32   =   116 байт</text>
+</svg></div><figcaption>Рисунок 2. Как получить NodeRef из контекста и номера в кадре</figcaption></figure>
+<p>Для теста соедините четыре поля в указанном порядке. Целые числа без знака записываются старшим байтом вперёд. Хеш и адрес копируются без изменения порядка байтов. Начальные нули сохраняются. Значение длиной 116 байт служит для сравнения. Размер кадра не меняется. При чтении кадра получатель обязан (MUST) дополнить 32-байтовый номер контекстом проверенного локального профиля <a href="#WIRE">[WIRE]</a>.</p>
+<p>Узел A может перейти на другой порт Ethernet и сохранить NodeRef. На новом канале соседей проверяют заново. Если другой реестр выделит номер 5, получатель обязан (MUST) считать это другой ссылкой даже при полном совпадении ключей.</p>
+<h3 id="context">2.1. Идентификатор и контекст разрешений</h3>
+<p>В записи IPX:NFT:SC компонент IPX обозначает 20-байтовый адрес текущего владельца, NFT — ссылку на узел, SC — контракт политики соединения и 32-байтовый номер правила. Владелец и правило не входят в NodeRef. MAC-адрес указывает на интерфейс в пределах канала. Запись не задаёт синтаксиса URI.</p>
+<p>Значение profile_id длиной 32 байта дополнительно связывает адреса трёх контрактов, хеши их исполняемого кода, режим доверия и другие параметры <a href="#WIRE">[WIRE]</a>. Переносить допуск между профилями запрещено (MUST NOT). Один NodeRef может встретиться в двух профилях или в разошедшихся историях с общим началом. Нужную историю выбирают по независимо установленной точке доверия и проверенной непрерывности <a href="#BOOT">[BOOT]</a>.</p>
+<h2 id="record">3. Запись узла</h2>
+<p>Для заданного tokenId метод node(tokenId) возвращает шесть полей в порядке, указанном в таблице <a href="#VIEWS">[VIEWS]</a>. Размеры относятся к самим значениям. В интерфейсе контракта Ethereum каждое занимает отдельное 32-байтовое слово. В хранилище два поля объединены в одном слове по правилам раздела 5.</p>
+<div class="scroll" tabindex="0"><table id="record-fields"><caption>Таблица 1. Поля результата node(tokenId)</caption><thead>
+<tr><th data-label="Поле">Поле</th><th data-label="Байт">Байт</th><th data-label="Значение">Значение</th></tr>
+</thead><tbody>
+<tr><td data-label="Поле">owner</td><td data-label="Байт">20</td><td data-label="Значение">Аккаунт, который управляет записью</td></tr>
+<tr><td data-label="Поле">keyEpoch</td><td data-label="Байт">8</td><td data-label="Значение">Номер поколения полномочий, без знака</td></tr>
+<tr><td data-label="Поле">signingKey</td><td data-label="Байт">32</td><td data-label="Значение">Открытый ключ Ed25519 для подписи</td></tr>
+<tr><td data-label="Поле">encryptionKey</td><td data-label="Байт">32</td><td data-label="Значение">Открытый ключ X25519 для HPKE</td></tr>
+<tr><td data-label="Поле">status</td><td data-label="Байт">1</td><td data-label="Значение">0 — нет записи, 1 — активна, 2 — неактивна</td></tr>
+<tr><td data-label="Поле">roles</td><td data-label="Байт">1</td><td data-label="Значение">Бит 0 — конечный узел, бит 1 — маршрутизатор</td></tr>
+</tbody></table></div>
+<figure id="fig-3"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="148" viewBox="0 0 540 148">
+  <title>Кто управляет записью и где используются ключи</title>
+  <desc>Реестр содержит только открытые ключи.</desc>
+  <rect x="4" y="4" width="150" height="49" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="79.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Владелец</text>
+  <text x="79.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Управляет записью</text>
+  <line x1="154" y1="28" x2="180.0" y2="28.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="185.00,28.00 179.00,25.00 179.00,31.00" fill="#527577" />
+  <rect x="186" y="4" width="166" height="49" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="269.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">NodeRegistry</text>
+  <text x="269.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">Открытая запись</text>
+  <line x1="352" y1="28" x2="378.0" y2="28.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="383.00,28.00 377.00,25.00 377.00,31.00" fill="#527577" />
+  <rect x="384" y="4" width="152" height="49" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="460.0" y="25.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Сосед</text>
+  <text x="460.0" y="40.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Проверяет данные</text>
+  <line x1="269" y1="53" x2="269" y2="73" stroke="#527577" stroke-width="1.15" />
+  <line x1="130" y1="73" x2="407" y2="73" stroke="#527577" stroke-width="1.15" />
+  <line x1="130" y1="73" x2="130.0" y2="86.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="130.00,91.00 133.00,85.00 127.00,85.00" fill="#527577" />
+  <line x1="407" y1="73" x2="407.0" y2="86.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="407.00,91.00 410.00,85.00 404.00,85.00" fill="#527577" />
+  <rect x="4" y="92" width="253" height="49" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="130.5" y="113.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">signingKey   /   Ed25519</text>
+  <text x="130.5" y="128.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Проверка подписей</text>
+  <rect x="282" y="92" width="254" height="49" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="409.0" y="113.5" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">encryptionKey   /   X25519</text>
+  <text x="409.0" y="128.5" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Шифрование для получателя</text>
+</svg></div><figcaption>Рисунок 3. Кто управляет записью и где используются ключи</figcaption></figure>
+<p>Для активной записи адрес владельца и эпоха должны (MUST) быть ненулевыми. Открытые ключи должны (MUST) различаться, быть ненулевыми и подходить для соответствующих алгоритмов <a href="#RFC8032">[RFC8032]</a> <a href="#RFC9180">[RFC9180]</a>. Допустимы роли 1, 2 и 3. Получатель обязан (MUST) проверить бит запрошенной роли. При записи контракт проверяет длину по типу, ненулевые значения и различие ключей <a href="#REG">[REG]</a>. При использовании ключа реализация также обязана (MUST) выполнить проверки самого алгоритма.</p>
+<p>У неактивной записи сохраняются ненулевые владелец и эпоха. Оба ключа и роли обнулены. Если записи нет, node() возвращает шесть нулевых значений, а ownerOf() завершается с ошибкой. Сбой RPC сам по себе ничего не говорит о наличии записи. По отсутствующей или неактивной записи запрещено (MUST NOT) подтверждать подлинность трафика.</p>
+<h2 id="lifecycle">4. Регистрация и смена полномочий</h2>
+<p>В таблице задано поведение реестра в эксперименте <a href="#REG">[REG]</a>. При регистрации выделяется новый положительный номер, начиная с 1. Вызывающий аккаунт становится владельцем. Контракт сохраняет два открытых ключа и маску ролей. Владельцу следует (SHOULD) хранить средства управления записью отдельно от рабочих ключей. Получатель обязан (MUST) читать итоговое состояние после всех обратных вызовов на проверенной контрольной точке.</p>
+<p>При подключении устройства оператор создаёт на нём две пары ключей и по защищённому от подмены каналу передаёт владельцу открытые части. Владелец вызывает register и сообщает выделенный номер. До начала работы устройство обязано (MUST) проверить запись и сверить оба открытых ключа со своими парами.</p>
+<div class="scroll" tabindex="0"><table id="transitions"><caption>Таблица 2. Результат успешной операции</caption><thead>
+<tr><th data-label="Операция">Операция</th><th data-label="Кто может выполнить">Кто может выполнить</th><th data-label="Состояние сразу после">Состояние сразу после</th></tr>
+</thead><tbody>
+<tr><td data-label="Операция">register</td><td data-label="Кто может выполнить">Любой аккаунт с допустимыми данными</td><td data-label="Состояние сразу после">Активна, эпоха 1</td></tr>
+<tr><td data-label="Операция">setKeys</td><td data-label="Кто может выполнить">Владелец активной или неактивной записи</td><td data-label="Состояние сразу после">Активна, эпоха + 1</td></tr>
+<tr><td data-label="Операция">revoke</td><td data-label="Кто может выполнить">Владелец активной записи</td><td data-label="Состояние сразу после">Неактивна, эпоха + 1</td></tr>
+<tr><td data-label="Операция">Передача</td><td data-label="Кто может выполнить">Владелец или уполномоченный оператор ERC-721</td><td data-label="Состояние сразу после">Неактивна, эпоха + 1</td></tr>
+</tbody></table></div>
+<figure id="fig-4"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="147" viewBox="0 0 540 147">
+  <title>Передача и повторная активация записи 5</title>
+  <desc>Номер записи сохранён при двух сменах эпохи.</desc>
+  <text x="270" y="16" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">На всех шагах сохраняется один NodeRef</text>
+  <rect x="4" y="41" width="134" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="71.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Активна</text>
+  <text x="71.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Владелец X  /  эпоха 1</text>
+  <rect x="203" y="41" width="134" height="54" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="270.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Неактивна</text>
+  <text x="270.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Владелец Y  /  эпоха 2</text>
+  <rect x="402" y="41" width="134" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="469.0" y="65.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Активна</text>
+  <text x="469.0" y="80.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Владелец Y  /  эпоха 3</text>
+  <line x1="138" y1="68" x2="197.0" y2="68.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="202.00,68.00 196.00,65.00 196.00,71.00" fill="#527577" />
+  <text x="170" y="58" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31">Передача</text>
+  <line x1="337" y1="68" x2="396.0" y2="68.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="401.00,68.00 395.00,65.00 395.00,71.00" fill="#527577" />
+  <text x="369" y="58" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31">setKeys</text>
+  <rect x="4" y="110" width="532" height="31" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="270.0" y="129.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Владельцы заново подтверждают правила для текущих эпох</text>
+</svg></div><figcaption>Рисунок 4. Передача и повторная активация записи 5</figcaption></figure>
+<p>Каждый успешный вызов setKeys увеличивает keyEpoch, даже при тех же аргументах. Передача на свой же аккаунт тоже сбрасывает ключи. Полномочие передать токен само по себе не даёт права менять ключи или подтверждать правило. Новый владелец должен явно активировать запись. Удаление номера и повторное выделение исключены. При переполнении 64-битной эпохи операция обязана (MUST) завершиться ошибкой без изменения состояния.</p>
+<p>Между двумя чтениями возможны несколько операций. Получатель может увидеть скачок эпохи, пропустив промежуточную неактивную запись. Он обязан (MUST) отменить все решения, зависящие от прежней эпохи, даже если владелец и байты ключей снова совпадают.</p>
+<h2 id="snapshot">5. Чтение одного проверенного состояния</h2>
+<p>До чтения записи выберите заранее настроенные профиль, сеть и реестр. Для всех узлов и правил используйте один проверенный финализированный блок уровня исполнения и его корень состояния. Запрещено (MUST NOT) брать ключ из одного блока, а владельца, роль, эпоху или правило из другого. Событие или квитанция о транзакции служит поводом обновить данные.</p>
+<h3 id="readers">5.1. Два способа получения полей</h3>
+<p>В режиме validated-node используйте собственные проверяющие клиенты уровней исполнения и консенсуса <a href="#VIEWS">[VIEWS]</a>. Зафиксируйте хеш финализированного блока и requireCanonical=true. Для существующей записи сравните ownerOf с владельцем из node(). Расхождение или сбой чтения блокирует использование записи. При полностью нулевом результате node() успешный вызов ownerOf не требуется.</p>
+<p>При запуске по Ethernet сначала проверьте всю цепочку доказательств по <a href="#BOOT">[BOOT]</a>. Запрещено (MUST NOT) принимать за доказательство один лишь ответ соседа или удалённого eth_call. Проверьте заданные хеши кода и точную схему хранилища <a href="#LAYOUT">[LAYOUT]</a>. Указанные позиции относятся только к этой сборке.</p>
+<figure id="fig-5"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="162" viewBox="0 0 540 162">
+  <title>Пять слов хранилища для одного номера k</title>
+  <desc>Читаются одна ячейка владельца и четыре ячейки данных.</desc>
+  <text x="56" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">m(k,2)</text>
+  <text x="322" y="15" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Четыре слова подряд с позиции m(k,6)</text>
+  <line x1="4" y1="23" x2="107" y2="23" stroke="#527577" stroke-width="1.15" />
+  <line x1="113" y1="23" x2="535" y2="23" stroke="#527577" stroke-width="1.15" />
+  <rect x="4" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="55.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">owner</text>
+  <text x="55.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">160 бит</text>
+  <rect x="111" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="162.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">keyEpoch</text>
+  <text x="162.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">64 бит</text>
+  <rect x="218" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="269.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">signingKey</text>
+  <text x="269.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">256 бит</text>
+  <rect x="325" y="31" width="103" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="376.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">encryptionKey</text>
+  <text x="376.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">256 бит</text>
+  <rect x="432" y="31" width="103" height="48" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="483.5" y="52.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">roles + status</text>
+  <text x="483.5" y="67.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">16 бит</text>
+  <line x1="483" y1="79" x2="483.0" y2="99.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="483.00,104.00 486.00,98.00 480.00,98.00" fill="#527577" />
+  <text x="118" y="119" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Младшие 16 бит последнего слова</text>
+  <text x="118" y="137" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31">Пример для маршрутизатора R</text>
+  <rect x="238" y="105" width="144" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="310.0" y="126.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">roles   /   0x02</text>
+  <text x="310.0" y="141.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Биты 15–8</text>
+  <rect x="387" y="105" width="148" height="48" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="461.0" y="126.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">status   /   0x01</text>
+  <text x="461.0" y="141.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Биты 7–0</text>
+</svg></div><figcaption>Рисунок 5. Пять слов хранилища для одного номера k</figcaption></figure>
+<p>Значение m(k,b) — беззнаковое число из Keccak-256 от последовательности BE32(k) и BE32(b). BE32 записывает целое без знака в 32 байтах старшим байтом вперёд. Смещения складываются по модулю 2^256. Сохраните порядок байтов ключей. Из общего слова извлеките status = word &amp; 255 и roles = (word &gt;&gt; 8) &amp; 255. Неиспользуемые старшие биты обязаны (MUST) быть нулевыми. Доказанное отсутствие ячейки даёт ноль. Если доказательства нет, значение неизвестно.</p>
+<h2 id="decision">6. От записи узла к допуску соседа</h2>
+<p>Ниже приведён порядок решения для подключения A к R по <a href="#BOOT">[BOOT]</a>. В начале узел A не отправляет HELLO. Нужны записи A и R и оба направленных правила на одной контрольной точке. Пока полный результат не равен ELIGIBLE, узлу A запрещено (MUST NOT) посылать HELLO. Допуск действует только для выбранного R в данном контексте.</p>
+<figure id="fig-6"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="165" viewBox="0 0 540 165">
+  <title>Порядок решения после проверки исходного доверия</title>
+  <desc>При нехватке данных проверка блокируется. Подтверждённое нарушение означает отказ.</desc>
+  <rect x="4" y="4" width="313" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="26.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Данные полны, свежи и проверены?</text>
+  <rect x="4" y="65" width="313" height="36" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="87.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Оба узла, оба правила и политика допускают?</text>
+  <line x1="317" y1="22" x2="401.0" y2="22.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,22.00 400.00,19.00 400.00,25.00" fill="#527577" />
+  <text x="361" y="16" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31" font-weight="bold">Нет</text>
+  <rect x="407" y="4" width="129" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="471.5" y="26.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">BLOCKED</text>
+  <line x1="160" y1="40" x2="160.0" y2="59.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="160.00,64.00 163.00,58.00 157.00,58.00" fill="#527577" />
+  <text x="181" y="56" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31" font-weight="bold">Да</text>
+  <line x1="317" y1="83" x2="401.0" y2="83.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,83.00 400.00,80.00 400.00,86.00" fill="#527577" />
+  <text x="361" y="77" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#172b31" font-weight="bold">Нет</text>
+  <rect x="407" y="65" width="129" height="36" rx="4" fill="white" stroke="#527577" stroke-width="1" />
+  <text x="471.5" y="87.2" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">DENIED</text>
+  <line x1="160" y1="101" x2="160.0" y2="120.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="160.00,125.00 163.00,119.00 157.00,119.00" fill="#527577" />
+  <text x="181" y="117" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#172b31" font-weight="bold">Да</text>
+  <rect x="4" y="126" width="313" height="35" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="160.5" y="147.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">ELIGIBLE</text>
+  <line x1="317" y1="143" x2="401.0" y2="143.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="406.00,143.00 400.00,140.00 400.00,146.00" fill="#527577" />
+  <rect x="407" y="126" width="129" height="35" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="471.5" y="147.7" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">HELLO</text>
+</svg></div><figcaption>Рисунок 6. Порядок решения после проверки исходного доверия</figcaption></figure>
+<p>Сначала учитывают сохранённые состояния CONFLICT и RECOVERY по <a href="#BOOT">[BOOT]</a>. Два независимо проверенных несовместимых финализированных корня для одного слота требуют CONFLICT. Истёкшее доверие или потеря защиты от отката требуют RECOVERY. Непроверенного сообщения недостаточно для установления конфликта.</p>
+<p>При неполных, недействительных или устаревших доказательствах, отсутствии достоверного времени или незавершённом обновлении результат равен BLOCKED. Для интервала времени [lo, hi], метки блока t и заданного предела возраста M требуется t ≤ lo и hi − t ≤ M. Повтор доказательства не должен (MUST NOT) продлевать срок его действия.</p>
+<p>При полных свежих данных результат DENIED означает, что нарушено условие допуска. Проверяются активность обеих записей, маска 1 у A и маска 2 у R, соответствие ключей A локальным парам, оба направления транзита и местная политика. Для каждого правила обязательны (MUST) правильный порядок узлов, действующие эпохи и версия, оба согласия и выполнение условий передачи. Только успех всех проверок разрешает HELLO.</p>
+<p>Например, без доказательства владельца R результатом будет BLOCKED. Если проверенная запись подтверждает, что R неактивен, результатом будет DENIED. В обоих случаях вернуться к прежнему сеансу нельзя.</p>
+<p>Соседу ещё предстоит доказать владение закрытым ключом подписи при установлении сеанса. Для передачи данных по маршруту требуются также разрешения на соединение и на выбранный путь <a href="#ARCH">[ARCH]</a>.</p>
+<h2 id="changes">7. Изменения во время работы</h2>
+<p>Для каждого сохранённого решения обязательна (MUST) привязка к профилю, контрольной точке, полным ссылкам на узлы, владельцам, эпохам, ключам, ролям, номерам правил, их версиям, условиям и согласиям. Можно (MAY) хранить ссылки на неизменяемый снимок. Требуется (MUST) сохранить проверенную историю и защиту от отката по <a href="#BOOT">[BOOT]</a>.</p>
+<figure id="fig-7"><div tabindex="0" class="scroll"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="146" viewBox="0 0 540 146">
+  <title>Смена эпохи, пока пакет стоит в очереди</title>
+  <desc>К моменту отправки прежнее разрешение уже не действует.</desc>
+  <rect x="4" y="4" width="158" height="52" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="83.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Очередь</text>
+  <text x="83.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Выбрана эпоха 1</text>
+  <line x1="162" y1="30" x2="185.0" y2="30.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="190.00,30.00 184.00,27.00 184.00,33.00" fill="#527577" />
+  <rect x="191" y="4" width="158" height="52" rx="4" fill="#10564f" stroke="#0c5954" stroke-width="1" />
+  <text x="270.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="white" font-weight="bold">Смена подтверждена</text>
+  <text x="270.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="white">Эпоха 2 сменила 1</text>
+  <line x1="349" y1="30" x2="372.0" y2="30.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="377.00,30.00 371.00,27.00 371.00,33.00" fill="#527577" />
+  <rect x="378" y="4" width="158" height="52" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="457.0" y="27.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Перед отправкой</text>
+  <text x="457.0" y="42.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Эпоха 1 устарела</text>
+  <line x1="457" y1="56" x2="457.0" y2="76.0" stroke="#527577" stroke-width="1.15" />
+  <polygon points="457.00,81.00 460.00,75.00 454.00,75.00" fill="#527577" />
+  <rect x="266" y="82" width="270" height="54" rx="4" fill="#edf5f2" stroke="#0c5954" stroke-width="1" />
+  <text x="401.0" y="106.0" font-family="sans-serif" font-size="12.4" text-anchor="middle" fill="#0c5954" font-weight="bold">Отправка по старому допуску запрещена</text>
+  <text x="401.0" y="121.0" font-family="sans-serif" font-size="11.45" text-anchor="middle" fill="#172b31">Для новой отправки нужна проверка</text>
+  <text x="125" y="99" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#0c5954" font-weight="bold">Идентификатор узла тот же</text>
+  <text x="125" y="117" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#172b31">Прежнее разрешение утратило силу</text>
+</svg></div><figcaption>Рисунок 7. Смена эпохи, пока пакет стоит в очереди</figcaption></figure>
+<h3 id="invalidation">7.1. Отмена прежнего допуска и повторная активация</h3>
+<p>На время обновления по <a href="#BOOT">[BOOT]</a> приостановите зависящие от него разрешения. При успехе установите проверенный снимок и отмените затронутые решения как одну локальную операцию. Отправитель обязан (MUST) повторно проверить поколение в момент использования, в том числе перед выпуском пакета из очереди. После локальной отмены нельзя снова пользоваться старыми полномочиями. Ранняя контрольная точка пакета не отменяет более поздний проверенный отзыв.</p>
+<p>При смене эпохи перестают действовать зависящие от неё сеансы и решения о пути. Старые согласия могут остаться видимыми в хранилище. По <a href="#POLICY">[POLICY]</a> одна сторона предлагает правило для текущих эпох, а оба владельца подтверждают эту версию. Отзыв только самого правила увеличивает его версию и обнуляет оба согласия. Записи узлов при этом могут остаться прежними.</p>
+<p>Реализация обязана (MUST) отклонять откат к ранней контрольной точке или меньшей эпохе той же записи в проверенной непрерывной истории. Неожиданная смена владельца, ключа, статуса или роли без увеличения эпохи в этой истории должна (MUST) блокировать использование до проверки. После перезапуска вычислите допуск заново. Одного сохранённого положительного ответа недостаточно.</p>
+<h2 id="tests">8. Эксперимент по проверке совместимости</h2>
+<h3 id="fixtures">8.1. Две независимые истории</h3>
+<p>Каждый запуск начинайте с пустого хранилища и соответствующей искусственной исходной точки из <a href="#VECTORS">[VECTORS]</a>. Нельзя применять второй пример как продолжение первого. Номер цепочки — 42424242. Адрес реестра состоит из двадцати байтов 0x31. В обоих примерах используются номера 4 и 5 и финализированный слот 96. Исходные корни различны. Возьмите контекст, интервал времени, ключи и доказательства своего примера <a href="#BOOT">[BOOT]</a>.</p>
+<div class="scroll" tabindex="0"><table id="nodes"><caption>Таблица 3. Ожидаемые записи в обоих запусках</caption><thead>
+<tr><th data-label="Узел">Узел</th><th data-label="Номер">Номер</th><th data-label="Владелец">Владелец</th><th data-label="Эпоха">Эпоха</th><th data-label="Статус и роли">Статус и роли</th></tr>
+</thead><tbody>
+<tr><td data-label="Узел">A</td><td data-label="Номер">4</td><td data-label="Владелец">0xa1</td><td data-label="Эпоха">1</td><td data-label="Статус и роли">0x0101 (конечный)</td></tr>
+<tr><td data-label="Узел">R</td><td data-label="Номер">5</td><td data-label="Владелец">0xb2</td><td data-label="Эпоха">1</td><td data-label="Статус и роли">0x0201 (маршрутизатор)</td></tr>
+</tbody></table></div>
+<p>В таблице у адресов владельцев опущены ведущие нули до 20 байт. Сравните ключ подписи и ключ шифрования с парой inputs.keys.A или inputs.keys.R в этом порядке. В каждом массиве expected.slot_value_pairs пары с 0 по 4 описывают A, с 5 по 9 — R. Нумерация с нуля. Ожидаемые значения служат только для сверки. Они не могут быть источником доверия.</p>
+<div class="scroll" tabindex="0"><table id="outcomes"><caption>Таблица 4. Обратное правило меняет решение</caption><thead>
+<tr><th data-label="Пример">Пример</th><th data-label="От A к R">От A к R</th><th data-label="От R к A">От R к A</th><th data-label="Решение на A">Решение на A</th></tr>
+</thead><tbody>
+<tr><td data-label="Пример">allow</td><td data-label="От A к R">v1, маска 3</td><td data-label="От R к A">v1, маска 3</td><td data-label="Решение на A">ELIGIBLE</td></tr>
+<tr><td data-label="Пример">deny</td><td data-label="От A к R">v1, маска 3</td><td data-label="От R к A">v2, маска 0</td><td data-label="Решение на A">DENIED</td></tr>
+</tbody></table></div>
+<p>Эпохи обоих узлов равны 1. В слове обратного соглашения с индексом 16 младшие 64 бита содержат версию, следующие два поля по 64 бита — эпохи, следующий байт — согласия. Маска 3 означает наличие обоих согласий, маска 0 — отсутствие обоих. Для независимого теста задайте маску трафика 1, размер 128 байт и стоимость 1.</p>
+<p>Сравните все 18 ожидаемых пар «ячейка и значение». Между массивами различается только пара с индексом 16. Это сравнение относится именно к массивам. Начальные корни, доказательства и кадры тоже различны. Если реализация смотрит только на записи двух узлов, она примет одинаковое решение в обоих случаях и не пройдёт проверку.</p>
+<h3 id="trials">8.2. Дополнительные проверки и критерии успеха</h3>
+<p>Используйте две независимо написанные программы чтения. Запишите версию и контрольную сумму входных данных, настройки, выбранную точку, прочитанные поля, версии действующих правил, решение и первый отправленный кадр. Сравните все поля. Для каждого испытания восстановите исходные условия. Изменения состояния проверяйте в отдельном управляемом реестре. Исправление байтов готового доказательства проверяет лишь отказ при недостоверных данных.</p>
+<div class="scroll" tabindex="0"><table id="checks"><caption>Таблица 5. Что должны одинаково установить обе реализации</caption><thead>
+<tr><th data-label="Действие или условие">Действие или условие</th><th data-label="Ожидаемое наблюдение">Ожидаемое наблюдение</th></tr>
+</thead><tbody>
+<tr><td data-label="Действие или условие">Тот же номер и та же цепочка, другой реестр</td><td data-label="Ожидаемое наблюдение">Получен другой NodeRef</td></tr>
+<tr><td data-label="Действие или условие">Тот же NodeRef, другой режим доверия</td><td data-label="Ожидаемое наблюдение">Прежний допуск не перенесён</td></tr>
+<tr><td data-label="Действие или условие">Нет доказательства одного ключа</td><td data-label="Ожидаемое наблюдение">BLOCKED, без HELLO</td></tr>
+<tr><td data-label="Действие или условие">Доказана неактивная запись R</td><td data-label="Ожидаемое наблюдение">DENIED, без HELLO</td></tr>
+<tr><td data-label="Действие или условие">У A только роль маршрутизатора</td><td data-label="Ожидаемое наблюдение">DENIED, без HELLO</td></tr>
+<tr><td data-label="Действие или условие">В эпохе 1 передать R самому себе</td><td data-label="Ожидаемое наблюдение">В эпохе 2 запись неактивна, ключи сброшены</td></tr>
+<tr><td data-label="Действие или условие">Задать ключи после этой передачи</td><td data-label="Ожидаемое наблюдение">В эпохе 3 запись активна, старые разрешения не действуют</td></tr>
+<tr><td data-label="Действие или условие">Повторить setKeys с теми же данными</td><td data-label="Ожидаемое наблюдение">Эпоха снова увеличена</td></tr>
+<tr><td data-label="Действие или условие">Отозвать только обратное правило</td><td data-label="Ожидаемое наблюдение">Эпохи узлов прежние, DENIED</td></tr>
+<tr><td data-label="Действие или условие">Перезапустить без новой проверки</td><td data-label="Ожидаемое наблюдение">Сохранённое решение не разрешает HELLO</td></tr>
+</tbody></table></div>
+<p>Для проверки очереди задержите пакет после выбора пути. Установите проверенный снимок, где его разрешение уже не действует. Разблокируйте очередь. Ни один пакет не должен уйти по старому решению. Для положительного контроля повторите опыт с исходным снимком и действующим разрешением. Лишняя передача, ошибка в поле или расхождение решений означают провал соответствующей проверки.</p>
+<p>Раздельно измеряйте время получения пригодного состояния и интервал от локальной проверки до отмены допуска. Отметьте нерешённые случаи и использование IP вышестоящими узлами. Эксперимент не устанавливает общего срока финализации или распространения отзыва.</p>
+<h2 id="status">9. Состояние реализаций</h2>
+<p>Проект опубликовал контракт реестра <a href="#REG">[REG]</a>, код двусторонних правил <a href="#POLICY">[POLICY]</a>, интерфейс чтения <a href="#VIEWS">[VIEWS]</a> и искусственные примеры <a href="#VECTORS">[VECTORS]</a>. Сопоставление ожидаемых значений показывает, от чего зависит решение. Само по себе оно не проверяет доказательства. Сравнение независимых реализаций, передача прав и проверка очереди из раздела 8 пока предложены для испытаний. Результатов испытаний нескольких производителей или в действующей сети здесь нет.</p>
+<h2 id="security">10. Соображения безопасности</h2>
+<p>Запись показывает, какой аккаунт управляет ею. Она не устанавливает личность человека, его уникальность или надёжность маршрутизатора. Можно создать много записей или записать чужой открытый ключ. Проверяющий узел обязан (MUST) связать доказательство владения закрытым ключом с профилем, NodeRef, эпохой и данными нового сеанса. Определять узел только по открытому ключу запрещено (MUST NOT).</p>
+<p>При компрометации рабочего ключа замените его и заново согласуйте разрешения. Повторное назначение раскрытого ключа в новой эпохе не восстанавливает секретность. Потеря доступа к аккаунту владельца имеет другие последствия. В контракте нет особого механизма восстановления. Может потребоваться новый NodeRef и новые согласия. Совпадение имени, MAC-адреса или производителя не позволяет (MUST NOT) признать новый узел преемником старого.</p>
+<p>Задержка обновлений может помешать подключению. Даже пригодный по возрасту снимок может ещё не отражать отправленное изменение. Локальная отмена допуска не возвращает отправленные пакеты. Ограничивайте работу с непроверенными источниками и размер кешей. Соблюдайте пределы объёма доказательств и времени для выбранного профиля. Закрытые ключи нельзя помещать в реестр, журналы и публикуемые примеры.</p>
+<h2 id="privacy">11. Конфиденциальность</h2>
+<p>Постоянные номера позволяют сопоставлять сеансы. По общему владельцу можно связать несколько узлов, а по правилам увидеть отношения между ними. Смена ключей не стирает историю. Для испытаний используйте отдельные аккаунты. Собирайте только нужные наблюдения и удаляйте личные данные перед публикацией.</p>
+<h2 id="iana">12. Вопросы IANA</h2>
+<p>Документ не требует действий IANA. Описанный реестр узлов действует в пределах выбранного развёртывания IPvX.</p>
+<section class="references"><h2 id="references">13. Ссылки</h2><p>Испытания опираются на редакцию c26a4b573b78 проекта IPvX Research. Два связанных черновика опубликованы на сайте проекта.</p>
+<h3>13.1. Нормативные ссылки</h3>
+<p id="RFC2119"><b>[RFC2119]</b> <a href="https://www.rfc-editor.org/rfc/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a></p>
+<p id="RFC8174"><b>[RFC8174]</b> <a href="https://www.rfc-editor.org/rfc/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a></p>
+<p id="RFC8032"><b>[RFC8032]</b> <a href="https://www.rfc-editor.org/rfc/rfc8032">Edwards-Curve Digital Signature Algorithm (EdDSA)</a></p>
+<p id="RFC9180"><b>[RFC9180]</b> <a href="https://www.rfc-editor.org/rfc/rfc9180">Hybrid Public Key Encryption</a></p>
+<p id="BOOT"><b>[BOOT]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-bootstrap-00.html">IPvX Network Bootstrap and Trust Establishment</a></p>
+<p id="WIRE"><b>[WIRE]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/wire-format.json">BCP 0.2 Wire Format and Deployment Context</a></p>
+<p id="VIEWS"><b>[VIEWS]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/contract-views.json">BCP 0.2 Contract Read Interfaces</a></p>
+<p id="LAYOUT"><b>[LAYOUT]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json">NodeRegistry Storage Layout and Compilation Evidence</a></p>
+<p id="REG"><b>[REG]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/NodeRegistry.sol">NodeRegistry Contract</a></p>
+<p id="POLICY"><b>[POLICY]</b> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol">BilateralPolicy Contract</a></p>
+<h3>13.2. Справочные ссылки</h3>
+<p id="ARCH"><b>[ARCH]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-architecture-00.html">IPvX Network Architecture</a></p>
+<p id="VECTORS"><b>[VECTORS]</b> <a href="https://ipvx.org/rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json">IPvX Bootstrap over Ethernet, IXBS Version 2. Synthetic Test Data</a></p>
+</section><p>Проверка технических решений и примеров остаётся за авторами.</p></main><footer><a href="#toc">↑ Содержание</a></footer></body></html>

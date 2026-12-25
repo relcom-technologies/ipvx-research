@@ -14,6 +14,10 @@ The [first architecture working copy](ipvx-architecture-draft.md) sets out
 the proposed independent implementation exercise. Its intended category is
 Experimental. This is a pre-submission document with no IETF status.
 
+The [map of remaining work](ipvx-1.0-remaining-work.md) lists every exit
+condition below with its evidence and gaps. Outside implementers start
+[here](external-implementers.md).
+
 ## Baseline
 
 [REG-001](../experiments/bcp02-reg-001/README.md) measured Sepolia registry
@@ -839,6 +843,169 @@ expired. The outage occurred at a controlled boundary on one shared
 host. Both routes were already open. Replacing the lost participant,
 changing its rights during transfer, and testing physical outages with
 independent operators remain open.
+
+## Research criteria from the twelve individual Internet-Drafts
+
+This review adds acceptance criteria to the IPvX 1.0 work plan. The document numbers
+below follow the [catalog](../rfcs.html#internet-draft). They identify the three
+revision 02 drafts (architecture, bootstrap, identity), seven revision 01 drafts
+(packet, neighbor, routing, transit, naming, transport, Ethernet) and two revision
+00 drafts (security, interoperability). The item numbers identify the 21 review
+comments. The comparison uses the project tree at `4b147226ba53`. Historical
+experiment records keep their original profile and outcome.
+
+**Evidence boundary.** The [Sepolia preflight](../experiments/bcp02-net-001-l/preflight/diagnostic-20261220.json)
+verified the run 6 contract code and links in four finalized windows. Its gaps
+exceeded the original 300-second refresh target. It carried no application traffic.
+[STREAM-022](../experiments/stream-022/README.md) transferred real files on one
+Linux host with shared administration. The [bootstrap vectors](../rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json)
+are synthetic. This review records no new measurements. The external operator,
+independent implementation and live NET-001-L acceptance criteria remain open.
+
+### From initial trust to an authorized path
+
+- **1. Fork boundary (1, 2).** The [RPC adapter](../adapters/bcp02/reader.py)
+  lists the beacon response formats it accepts. The [adapter tests](../adapters/bcp02/tests/test_reader.py)
+  include rejection of an unsupported fork. This is separate from the IXBE
+  proof encoding, whose documented example is Electra. For the next verifier
+  comparison require the Electra fixture result and `BLOCKED` for an unsupported
+  binding. A Gloas result needs its own versioned format and fixture linking
+  the authenticated block hash to the execution header containing time and state
+  root. The earlier Helios reads do not demonstrate that binding.
+- **2. First neighbor versus full path (1, 2, 7, 8).** The 18 storage words
+  cover the A–R neighbor decision. [BOOTSTRAP-002](../experiments/bootstrap-002/README.md)
+  exercised startup on virtual Ethernet using a test witness and supervisor.
+  [ConnectionPolicy](../contracts/bcp02/src/ConnectionPolicy.sol) and the
+  [offline composition](../integration/bcp02/README.md) supply the reference
+  for directed grants and edge-version pins. For the proposed fixed-topology
+  experiment, record what each router installs locally, then verify B, both
+  directions of each link, AB and BA connection permissions and their edge
+  pins at the same chosen state. For optional name lookup, independently pin
+  the naming root and verify the proof (up to 8,310 bytes in nine parts).
+  Score neighbor admission, the first delivered DATA, and the returning RECEIPT
+  separately. Automated naming-root distribution needs separate evidence.
+- **4. Profile and first HELLO (1, 2, 10, 12).** In the authors' offline
+  [Bootstrap §7.2](https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02#section-7.2)
+  example the 72 allow frames lead to the expected signed HELLO as frame 73
+  (282 bytes without FCS). Deny permits no HELLO. The [profile constructor](../lightclient/bcp02/light.py)
+  distinguishes BCP-T light-client mode 2 from mode 1. In a two-endpoint
+  comparison require both peers to derive the same mode 2 profile independently,
+  record their local decisions and complete HELLO, CHALLENGE and CONFIRM only
+  after admission. Traffic over an IP-free Ethernet link does not establish
+  BCP-N trust acquisition.
+- **6, 16, 17. Admission, masks and length (2, 3, 4, 5, 7, 9).** The [state
+  model](../bcp/state.py) checks identities, bilateral rules and path policy.
+  The base neighbor decision checks the two directions without the requested
+  class, size or configured cost ceiling. Path processing checks class and size
+  subsequently. Coverage of the revised pre-session decision remains open. Compare the decisions of both peers using
+  the expected rules and order of tokens, owners, roles, epochs, both consents,
+  nonzero versions, requested class, actual size and configured cost ceiling.
+  Match each supplied version independently, allowing different versions in the
+  two directions. For classes 0, 1, 2 the masks are 1, 2, 4. Record the allow
+  or deny decision before any send. The bootstrap test requests 128 ciphertext
+  octets under a 1,500-octet grant. A full stream record contains 128 application
+  octets plus 72 header and 16 tag octets, so its permission must cover 216.
+
+### Trust over time
+
+- **7, 20. Owner and operator (1–3, 11).** The [node registry](../contracts/bcp02/src/NodeRegistry.sol)
+  records the two public operational keys. [REG-001](../experiments/bcp02-reg-001/README.md)
+  observed registry changes, and [BOOTSTRAP-016](../experiments/bootstrap-016/README.md)
+  exercised one relay key change with locally provisioned material. In the
+  independent setup the operator installs the agreed profile, clock and trust
+  input and generates the signing and encryption pairs on the node. Record
+  separately the owner's public registration, epoch change and fresh session
+  under renewed authorization. Record only public evidence.
+  [Bootstrap revision 03](https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-03)
+  clarifies the two roles. Section 6.3 reads the record owner's address at
+  `m(k,2)`. The operator independently verifies the history and installs
+  the recovery checkpoint, as described in Figure 7. Record these roles
+  separately when comparing implementations.
+- **8, 13, 15. Continuity, recovery and initial trust age (1–3, 11).** The
+  [light-client adapter](../lightclient/bcp02/light.py) returns execution state
+  together with the beacon slot and root. The [candidate screen](../experiments/bcp02-net-001-l/preflight/beacon.py)
+  bounds checkpoint age and the [LC profile](proposals/bcp-0.2-light-client/profile.json)
+  requires an independently supplied checkpoint. In the IXBE trial persist
+  both the finalized beacon slot/root and execution number/hash/state root/time.
+  Reopen after restart and require evidence of ancestry. Two independently
+  verified incompatible finalized roots at one slot give persistent `CONFLICT`.
+  Expired trust, loss of rollback protection or a history gap that cannot be
+  bridged require `RECOVERY`. Verification resumes only on independently
+  established trust. Apply the shorter of 14 days and the configured local
+  trust period, observing the exclusive expiry even after a neighbor update.
+- **5, 14. Refresh and trusted time (1–4, 8, 12).** The [publication tests](../experiments/bcp02-net-001-l/test_state_pipe.py)
+  and [window replay](../experiments/bcp02-net-001-l/window_delivery.json) cover
+  local refusal and queue behavior. [NAME-001](../experiments/name-001/README.md)
+  has a separate time rule. For integrated mode 2 verify both C and L using
+  execution time `t <= lo` and `hi - t <= M <= 1800` seconds. The five-second
+  packet issuance tolerance does not extend this bound. From refresh start
+  suspend dependent handshakes, forwarding, delivery, sends and receipts,
+  continue independent grants, and revalidate queued work at release. Record
+  start, completion and first allowed/refused use at each node. Count the
+  entire hold in both failover and transfer times.
+
+### Choosing a route and measuring delivery
+
+- **3, 10. Ordering and alternate on retry (1, 6, 9, 12).** The
+  [selection exercise](../experiments/route-001/select_path.py) orders eligible
+  paths by total cost, hop count, token sequence, rule-ID/version sequence
+  and first session ID. The underlying [core candidate list](../bcp/core.py)
+  sorts on the first three criteria only. The selector implements the full
+  ordering and its tests use pre-established sessions and synthetic state.
+  In the distributed trial compare the chosen path for opposite advertisement
+  arrival orders. On the first unanswered attempt select another eligible
+  first router for that request at the next permitted retry. Keep the existing
+  five-second route expiry independent of the request timer. Record one
+  application delivery and a valid receipt; also record the control with no
+  eligible alternate. Apply the ten-second target only with a ready alternate,
+  detection within five seconds and enough time left for retry and delivery.
+- **9. Transfer profiles and the billion-byte claim (1, 9, 12).** The
+  strict BCP profile allows one outstanding DATA per session (send at 0, 5
+  and 10 seconds, stop at 15). [STREAM-001](../experiments/stream-001/README.md)
+  has an application window up to eight and successive waits of 1, 2 and
+  4 seconds. STREAM-022 has a distinct 32-reply grouping experiment. Its
+  four interrupted billion-byte trials completed in both directions with
+  matching file digests. The first replacement reply arrived 0.993–1.003
+  seconds after the signal request. Carry those observations forward under
+  that experiment's profile only. For the external trial predeclare one
+  retry schedule, distinguish route expiry from first delivery via the alternate,
+  and record independent endpoint file digests for exactly 1,000,000,000
+  application octets in both directions. Include holds, retries and final
+  receipt in elapsed time.
+
+### What two independent readers must agree on
+
+- **11, 12. Framing and artifact provenance (1–12).** [WIRE-001](../experiments/wire-001/README.md)
+  reads BCP frames in C and explicitly stops at parsing. Compare Ethernet
+  dispatch for EtherType `0x88B5` by the IXBS/BCP0 magic and derive the
+  262-octet deployment context independently using the declared trust mode.
+  Freeze the normative source identifiers and digests before comparison:
+  the companion [bootstrap data](../rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json),
+  [packet vectors](proposals/bcp-0.2/vectors.json) and
+  [name vectors](../experiments/name-001/vectors.json) serve different
+  questions. The cited project revision is `c26a4b573b78`. Keep the
+  bootstrap companion's original `-00` identifier. Record which external
+  JSON layouts the implementer needed and where prose or examples were
+  insufficient, separately from any byte-for-byte matches.
+- **18, 19. Outcomes and N29 (4, 8, 12).** [NAME-001](../experiments/name-001/README.md)
+  distinguishes proven absence from unavailable evidence. The [published
+  packet erratum](proposals/bcp-0.2-implementation-notes.md) and
+  [offline core results](../bcp/evidence/offline-checks.json) distinguish the
+  original N29 result `AUTH_FAILED` from the separately recorded rebound
+  fixture result `INVALID_PAYLOAD`. The RFC review participant separately
+  reported eight standard BCP tests with the 50 vectors at `4b147226ba53`,
+  plus local execution of both review inputs with fresh context. The observed
+  codes were 6 and 19 and both digests matched the archived core results.
+  This is a report from the same project. An independent implementation must
+  report each first applicable error, retain the original fixture, and record
+  admission, local packet errors, name outcomes and actual wire responses
+  separately. A failed lookup before sending emits no response packet.
+- **21. Evidence wording (2).** Use the [Bootstrap implementation
+  status](https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-bootstrap-02#section-8)
+  to distinguish completed checks on fixtures and Sepolia reads from the
+  proposed integrated exercise. Require the raw observations, exact profile
+  and source revision for each new claim. The review wording and publication
+  of twelve individual drafts do not close a test gate.
 
 ## Architecture to test
 

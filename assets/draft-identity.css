@@ -1,0 +1,20 @@
+:root{color-scheme:light;--green:#105650;--ink:#17292e;--line:#c0d2cf}
+*{box-sizing:border-box}html{scroll-padding-top:1.6rem}body{margin:0 auto;max-width:53rem;padding:1.5rem 1.4rem 5rem;font:17px/1.58 system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:.2em}a:focus-visible{outline:2px solid #985010}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.88rem;gap:.45rem 1.3rem;padding-bottom:1rem;border-bottom:2px solid var(--green)}
+h1,h2,h3{line-height:1.18;color:#103c3b;text-wrap:balance}h1{font-size:clamp(2rem,4.7vw,3rem);margin:.6em 0 .4em}h2{font-size:1.62rem;margin-top:1.75em;padding-top:1.05em;border-top:1px solid var(--line)}h3{margin-top:1.7em;font-size:1.22rem}
+small,header>p:first-of-type{color:#495f63} .status{font-size:.94rem;padding:.75em 1em;background:#eef5f2;border-left:3px solid var(--green)}
+details{padding:.75em 1em;border:1px solid var(--line);border-radius:4px}summary{cursor:pointer;color:var(--green);font-weight:600}details ol{padding-left:1.45em}li{margin:.35em 0}
+figure{margin:1.6em 0;padding:.6em 0;break-inside:avoid}
+.scroll{overflow:auto;max-width:100%}svg{display:block;width:100%;height:auto;min-width:34rem}svg text{font-family:Arial,sans-serif}
+figcaption,caption{font-size:.94rem;line-height:1.4;text-align:left;color:#105650;font-weight:650;padding:.75rem 0}table{border-collapse:collapse;font-size:.93em;width:100%;min-width:30rem}td,th{padding:.55em .75em;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#e8f1ef}tbody tr:nth-child(even){background:#f6f9f8}
+.references p{margin:.85em 0} .references{font-size:.94rem} .references b{display:inline-block;min-width:7rem}
+@media(max-width:550px){body{padding:1rem;font-size:16px} h2{font-size:1.37rem}h3{font-size:1.16rem}}
+@media screen and (max-width:620px){
+ table,caption,tbody,tr,td{display:block;width:100%;min-width:0}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tbody tr{margin-bottom:.75rem;border-top:2px solid #97b5af}
+ td{display:grid;grid-template-columns:37% 1fr;gap:.55rem;padding:.45rem .25rem;font-size:.925rem}
+ td:before{content:attr(data-label);font-size:.87rem;font-weight:600;color:#105650}
+ tbody tr:nth-child(even){background:none}.scroll:has(svg){border-inline:1px solid var(--line)}
+}
+@media print{body{padding:0;font:11pt/1.4 sans-serif}nav,details{display:none}figure,table,tr{break-inside:avoid} h1,h2,h3{break-after:avoid}.scroll{overflow:visible}svg{min-width:0}}
