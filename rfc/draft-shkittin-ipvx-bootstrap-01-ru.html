@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Первичное подключение к сети IPvX и установление доверия</title><link rel="alternate" hreflang="en" href="draft-shkittin-ipvx-bootstrap-01.html"><link rel="stylesheet" href="../assets/process.css?v=b6ef899e4606c2e2"><meta name="DC.identifier" content="draft-shkittin-ipvx-bootstrap-01"><meta name="DC.date" content="2026-12-21"></head><body class="ipvx-public-draft"><header><nav class="pubnav" aria-label="Документы"><a href="../rfcs.html#internet-draft">← Проекты RFC</a><a href="draft-shkittin-ipvx-bootstrap-01.html" hreflang="en" lang="en">English</a><a href="draft-shkittin-ipvx-bootstrap-01-ru.pdf">Скачать PDF</a><a href="draft-shkittin-ipvx-architecture-01-ru.html">Архитектура сети →</a><a href="draft-shkittin-ipvx-bootstrap-00-ru.html">Архив · редакция 00</a></nav><h1 id="top">Первичное подключение к сети IPvX и установление доверия</h1>
+
+<p lang="en">IPvX Network Bootstrap and Trust Establishment</p><p>Русский перевод для открытого обсуждения · 21 декабря 2026 года</p><p>draft-shkittin-ipvx-bootstrap-01 · Experimental · Алексей Шкиттин и Николай Лабазников · Reliable Communications s.r.o.</p>
+
+<p><a href="#messages">Обмен по Ethernet</a> · <a href="#history">Проверка Ethereum</a> · <a href="#decision">Допуск к HELLO</a> · <a href="#example">Пример</a> · <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Тестовые данные (JSON)</a></p></header>
+
+<input type="checkbox" id="parallel"><label for="parallel">Показать английский под каждым абзацем</label><main>
+
+<h2 id="abstract"><span class="ru">Аннотация</span><span class="en" lang="en">Abstract</span></h2>
+
+<p><span class="ru">Узел IPvX может проверить первого соседа ещё до получения IP-адреса, маршрута и сеанса. Он запрашивает доказательства Ethereum в кадрах Ethernet. Владелец заранее устанавливает корень недавнего финализированного блока. Опираясь на него, узел проверяет финальность, корень состояния уровня исполнения, ключи в реестре и разрешения на транзит в обоих направлениях. Экспериментальный профиль задаёт порядок обмена, проверки до отправки HELLO и действия при неполных или устаревших данных.</span><span class="en" lang="en">An IPvX node can check its first neighbor before it has an IP address, a route, or a session. The node requests Ethereum proofs in Ethernet frames. Starting from a recent finalized block root installed by its owner, it verifies Ethereum finality, the execution state root, the registry keys, and both directions of transit. This experimental profile specifies the exchange, the checks required before sending HELLO, and recovery when the evidence is incomplete or too old.</span></p>
+
+<h2 id="note"><span class="ru">Статус документа</span><span class="en" lang="en">Document status</span></h2>
+
+<p><span class="ru">Предлагаемая категория — Experimental. Это перевод редакции 01. Авторы опубликовали документ как индивидуальный Internet-Draft. Номер RFC не присвоен. Публикация черновика не означает одобрения IETF или принятия стандарта. Актуальная редакция в IETF Datatracker:<br><a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/">https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/</a></span><span class="en" lang="en">The proposed category is Experimental. This is the reading edition of revision 01. The authors have published the document as an individual Internet-Draft. No RFC number has been assigned. Publication as a draft does not imply IETF approval or standards status. Current revision in the IETF Datatracker:<br><a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/">https://datatracker.ietf.org/doc/draft-shkittin-ipvx-bootstrap/</a></span></p>
+
+<nav aria-label="Содержание"><h2>Содержание</h2><ul><li><a href="#introduction">1. Введение</a></li><li><a href="#terminology">2. Обозначения и роли</a></li><li><a href="#provision">3. Что устанавливает владелец</a></li><li><a href="#wire">4. Обмен по Ethernet</a></li><li><a href="#proof">5. Состав комплекта доказательств</a></li><li><a href="#validation">6. Самостоятельная проверка на узле A</a></li><li><a href="#experiment">7. Испытание совместимости</a></li><li><a href="#status">8. Состояние реализации</a></li><li><a href="#security">9. Вопросы безопасности</a></li><li><a href="#privacy">10. Конфиденциальность</a></li><li><a href="#iana">11. Вопросы IANA</a></li><li><a href="#references">12. Ссылки</a></li></ul></nav>
+
+<h2 id="introduction"><span class="ru">1. Введение</span><span class="en" lang="en">1. Introduction</span></h2>
+
+<p><span class="ru">Конечный узел A соединён с маршрутизатором R кабелем Ethernet. A уже может передать кадр. Чтобы начать сеанс IPvX, ему нужны зарегистрированные открытые ключи R и действующие разрешения на транзит. Если запрашивать их через уже установленный сеанс, получится замкнутый круг. Этот документ описывает один из способов первичного подключения в рамках <a href="#ARCH">[ARCH]</a>.</span><span class="en" lang="en">An endpoint A is connected by one Ethernet cable to router R. A can transmit a frame immediately. To start an IPvX session it first needs the registered public keys of R and current transit permissions. Fetching these through an established session would create a circular dependency. This document supplies one bootstrap procedure for <a href="#ARCH">[ARCH]</a>.</span></p>
+
+<p><span class="ru">A рассылает запрос с указанием выбранного на самом узле реестра и начальной точки проверки. R предлагает набор данных. A забирает его по частям, самостоятельно проверяет и решает, можно ли отправить HELLO. Подготовить или передать те же доказательства может любая реализация. Личность поставщика данных не влияет на достоверность записи.</span><span class="en" lang="en">A broadcasts a request identifying a locally chosen registry and starting point. R offers a set of bytes. A retrieves the bytes in pieces, verifies them locally and decides whether to send HELLO. Any implementation can prepare or relay the same proofs. The identity of the supplier has no bearing on whether a record is true.</span></p>
+
+<figure class="scheme" id="fig-introduction"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="216" viewBox="0 0 540 216">
+  <title>Как A начинает работу без IPv4 и IPv6</title>
+  <desc>Владелец независимо от R устанавливает доверенную точку. Узел A получает доказательства по Ethernet и проверяет их до HELLO. У R может быть сохранённая копия.</desc>
+  <rect x="6" y="6" width="243" height="62" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="127.5" y="24" font-family="sans-serif" font-size="12.3" text-anchor="middle" fill="#10574f" font-weight="bold">Владелец A</text>
+  <text x="127.5" y="41" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="#162b32">Параметры сети, время и ключи</text>
+  <text x="127.5" y="56" font-family="sans-serif" font-size="10.54" text-anchor="middle" fill="#38525a">Точка доверия из независимого источника</text>
+  <rect x="291" y="6" width="243" height="62" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="412.5" y="24" font-family="sans-serif" font-size="12.3" text-anchor="middle" fill="#10574f" font-weight="bold">Источник данных для R</text>
+  <text x="412.5" y="41" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="#162b32">Сохранённые данные или обновления</text>
+  <text x="412.5" y="56" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="#38525a">Способ доставки к R может различаться</text>
+  <line x1="82" y1="68" x2="82" y2="96.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="82,101 85.2,94.6 78.8,94.6" fill="#10574f"/>
+  <rect x="7" y="102" width="150" height="62" fill="#ffffff" stroke="#162b32" rx="6" stroke-width="1.15"/>
+  <text x="82" y="128" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#10574f" font-weight="bold">A</text>
+  <text x="82" y="149" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="#162b32" font-weight="bold">Новый узел</text>
+  <line x1="458" y1="68" x2="458" y2="96.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="458,101 461.2,94.6 454.8,94.6" fill="#10574f"/>
+  <rect x="383" y="102" width="150" height="62" fill="#ffffff" stroke="#162b32" rx="6" stroke-width="1.15"/>
+  <text x="458" y="128" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#10574f" font-weight="bold">R</text>
+  <text x="458" y="149" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="#162b32" font-weight="bold">Маршрутизатор</text>
+  <text x="270" y="94" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#10574f" font-weight="bold">Локальный канал Ethernet</text>
+  <line x1="157" y1="124" x2="377.52" y2="124" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="382,124 375.6,120.8 375.6,127.2" fill="#162b32"/>
+  <text x="270" y="118" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">Запрос</text>
+  <line x1="383" y1="151" x2="162.48" y2="151" stroke-width="1.6" stroke="#10574f"/>
+  <polygon points="158,151 164.4,154.2 164.4,147.8" fill="#10574f"/>
+  <text x="270" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">Доказательства Ethereum</text>
+  <line x1="82" y1="164" x2="82" y2="177.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="82,182 85.2,175.6 78.8,175.6" fill="#10574f"/>
+  <rect x="6" y="182" width="528" height="28" fill="#10574f" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="270" y="200" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#ffffff" font-weight="bold">До HELLO узел A проверяет доказательства от заданной владельцем точки.</text>
+</svg><figcaption>Рисунок 1. Как A начинает работу без IPv4 и IPv6</figcaption></figure>
+
+<p><span class="ru">Узлу A не нужны IPv4, IPv6, DNS, подключение к Ethereum по RPC или работающая пересылка IPvX. R может отдать заранее сохранённые данные, получить обновления через IPvX или по другому интерфейсу. Когда данные устареют, кто-то должен доставить новые сведения из Ethereum. По успешному обмену на местном кабеле нельзя судить о том, как они попали к R.</span><span class="en" lang="en">A needs no IPv4, IPv6, DNS, Ethereum RPC connection, or prior IPvX forwarding. R can serve a cache filled earlier, accept updates over IPvX, or obtain them through another interface. Once the cached state expires, someone must deliver newer Ethereum data. A successful local exchange says nothing about the transport used upstream.</span></p>
+
+<h2 id="terminology"><span class="ru">2. Обозначения и роли</span><span class="en" lang="en">2. Conventions and Roles</span></h2>
+
+<p><span class="ru">Ключевые слова MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY и OPTIONAL имеют значение по BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> только при написании прописными буквами. Для сопоставления требований служит английская редакция.</span><span class="en" lang="en">The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</span></p>
+
+<p><span class="ru">Требования относятся к экспериментальному профилю IXBS версии 2. На A работает лёгкий клиент Ethereum. Владелец настраивает A и задаёт правила допуска. В опыте с двумя устройствами R выступает и предполагаемым соседом, и поставщиком данных. R может поручить подготовку комплекта доказательств другому устройству. Для выдачи комплекта поставщику не нужен ключ подписи IPvX.</span><span class="en" lang="en">Requirements apply to the experimental IXBS version 2 profile. A runs an Ethereum light client. The owner provisions A and chooses its policy. In this two-device experiment, R is both the candidate neighbor and the supplier. R can delegate preparation of the proof bundle. The supplier needs no IPvX signing key to serve it.</span></p>
+
+<p><span class="ru">Слот Ethereum — отрезок времени, в котором может появиться блок. Блок цепочки консенсуса Beacon Chain фиксирует состояние консенсуса и содержимое блока. Через это содержимое он связан с данными уровня исполнения, корень состояния которого охватывает учётные записи и хранилища контрактов. Комитет синхронизации формирует сам протокол Ethereum. Его открытые ключи проверяются по состоянию консенсуса. Комитет подписывает заголовок блока Beacon Chain общей подписью.</span><span class="en" lang="en">An Ethereum slot is a scheduled block opportunity. A beacon block commits to consensus state and to a block body. The body commits to an execution payload whose state root covers accounts and contract storage. A sync committee is selected by Ethereum. Its public keys are authenticated through consensus state. Its aggregate signature covers a beacon header.</span></p>
+
+<h2 id="provision"><span class="ru">3. Что устанавливает владелец</span><span class="en" lang="en">3. What the Owner Installs</span></h2>
+
+<h3 id="inputs"><span class="ru">3.1. Параметры сети и исходные данные для проверки</span><span class="en" lang="en">3.1. Network and Trust Inputs</span></h3>
+
+<p><span class="ru">До подключения A владелец должен установить проверенную конфигурацию сети, корень недавнего финализированного блока Beacon Chain, его слот и срок действия этой доверенной точки. Например, владелец может взять их у своего независимо синхронизированного клиента Ethereum и перенести при локальной настройке. Сеть и давность точки нужно проверить независимо от канала первичного подключения по правилам слабой субъективности Ethereum <a href="#WS">[WS]</a>.</span><span class="en" lang="en">Before connecting A, the owner MUST install an authenticated network configuration and a recent finalized beacon block root with its slot and an expiry. One way to do this is to export them from an independently synchronized Ethereum client under the owner's control and transfer them during local installation. The owner MUST check the network and recency independently of the bootstrap link under the Ethereum weak subjectivity policy <a href="#WS">[WS]</a>.</span></p>
+
+<p><span class="ru">Конфигурация связывает идентификатор сети исполнения и хеш её первого блока со временем запуска консенсуса, genesis_validators_root, параметрами времени и комитета, набором констант, версиями обновлений Ethereum, эпохами их активации и поддерживаемыми форматами. Профиль требует Capella или более позднюю версию, массив block_roots на 8192 элемента и состояние исполнения в деревьях Merkle Patricia. При незнакомой версии или структуре состояния A прекращает проверку. Одного идентификатора сети недостаточно, чтобы определить подлинную историю.</span><span class="en" lang="en">The configuration binds the execution chain ID and genesis hash to the consensus genesis time, genesis_validators_root, timing and committee parameters, preset, fork versions, activation epochs and supported schemas. This profile requires Capella or later, a block_roots vector of 8192 entries and an execution state using Merkle Patricia tries. A MUST reject an unknown fork or state layout. A chain ID alone cannot establish the canonical history.</span></p>
+
+<p><span class="ru">Владелец также устанавливает адреса и хеши исполняемого кода NodeRegistry, TransitPolicy и ConnectionPolicy в указанном порядке. При настройке нужно проверить структуру хранилищ, неизменяемые ссылки на нужный реестр и отсутствие посредников, позволяющих подменять код. Владелец задаёт разные номера токенов узлов A и R, идентификаторы правил транзита AR и RA, пары ключей A, допустимый трафик, размер и стоимость. Закрытые ключи остаются на своём устройстве. В этом опыте владелец выбирает предполагаемого соседа R заранее.</span><span class="en" lang="en">The owner also installs the addresses and runtime code hashes of NodeRegistry, TransitPolicy and ConnectionPolicy, in that order. Verify their layout, immutable links to the intended registry, and the absence of upgradeable indirection during provisioning. Install distinct node token IDs A and R, two directed transit rule IDs AR and RA, A's local key pairs and the intended traffic, size and cost limits. Private keys MUST stay local. The owner selects the candidate R in advance for this experiment.</span></p>
+
+<p><span class="ru">Сначала A начинает проверку с установленной контрольной точки. При следующих подключениях исходной точкой служат наибольший сохранённый проверенный финализированный слот этой сети и его корень. Предложение OFFER, MAC-адрес, приложенная конфигурация и показания часов R не могут задавать или заменять исходные данные доверия. Устройство без достоверной начальной точки нужно настроить локально.</span><span class="en" lang="en">The local starting point (base) is initially the installed checkpoint. On later runs it is the highest verified finalized slot and root saved for this network. An OFFER, a MAC address, a bundled configuration, and a clock value supplied by R MUST NOT create or replace a trust input. A device with no authentic starting point needs local provisioning.</span></p>
+
+<h3 id="scope"><span class="ru">3.2. Как указать нужные записи</span><span class="en" lang="en">3.2. Identifying the Requested Records</span></h3>
+
+<p><span class="ru">Используется контекст длиной 262 октета из <a href="#WIRE">[WIRE]</a> со значением trust_mode, равным 2 по предложению для лёгкого клиента <a href="#LCMODE">[LCMODE]</a>. Его хеш SHA-256 образует profile_id. Это отличает контекст лёгкого клиента от режима 1. Поле Scope равно SHA-256 от последовательно соединённых полей ниже <a href="#RFC6234">[RFC6234]</a>. Строка записана в ASCII без завершающего нуля. Длина каждого следующего поля — 32 октета. Беззнаковые целые записываются старшим байтом вперёд (BE32).</span><span class="en" lang="en">Use the 262-octet context in <a href="#WIRE">[WIRE]</a> with trust_mode set to 2 as specified by the proposed light-client extension <a href="#LCMODE">[LCMODE]</a>. Its SHA-256 digest is profile_id. This separates the light-client context from mode 1. Compute Scope as SHA-256 of the concatenation below <a href="#RFC6234">[RFC6234]</a>. The string is ASCII without a terminator. All other terms are 32 octets. Integers use unsigned big-endian encoding (BE32).</span></p>
+
+<pre>"IXBS-ETH2", profile_id, genesis_validators_root,
+BE32(A), BE32(R), AR, RA</pre>
+
+<p><span class="ru">Оба устройства должны иметь это соответствие локально. R ищет Scope среди настроенных опытов. Автоматический поиск произвольных соседей и идентификаторов правил выходит за рамки профиля. При известном значении salt идентификатор каждого правила вычисляется функцией ruleIdFor(source, destination, salt) из <a href="#TRANSIT">[TRANSIT]</a> с привязкой к сети и адресу TransitPolicy.</span><span class="en" lang="en">Both devices MUST obtain this mapping locally. R looks up Scope in its configured set of experiments. Discovery of arbitrary neighbors or rule IDs is outside this profile. For a known salt, each rule ID is ruleIdFor(source, destination, salt) in <a href="#TRANSIT">[TRANSIT]</a>, bound to the chain ID and the TransitPolicy address.</span></p>
+
+<h3 id="assumptions"><span class="ru">3.3. Время и пределы</span><span class="en" lang="en">3.3. Time and Limits</span></h3>
+
+<p><span class="ru">Владелец должен обеспечить достоверный интервал времени UTC [lo, hi] в секундах Unix и установить срок действия точки в пределах применимого периода слабой субъективности. До опыта участники объявляют предельный возраст финализированного состояния M, интервал обновления F, ожидание ответа T, минимальную паузу G между попытками подключения и предельную длительность подключения. M и F задаются в положительных секундах, F меньше M. M также должен укладываться в предел возраста состояния выбранного профиля. T, G и длительность подключения задаются в положительных миллисекундах по монотонным часам.</span><span class="en" lang="en">The owner MUST supply a trustworthy UTC interval [lo, hi] in Unix seconds and an expiry no later than the end of the applicable weak subjectivity period. Before the run, declare the maximum permitted finalized age M, refresh interval F, request timeout T, minimum gap G between runs and a total run deadline. M and F are positive seconds with F less than M. M MUST also respect the selected profile's state age bound. T, G and the deadline are positive milliseconds on a monotonic clock.</span></p>
+
+<h2 id="wire"><span class="ru">4. Обмен по Ethernet</span><span class="en" lang="en">4. Ethernet Exchange</span></h2>
+
+<h3 id="frame"><span class="ru">4.1. Формат кадра</span><span class="en" lang="en">4.1. Frame Format</span></h3>
+
+<p><span class="ru">Используется один изолированный сегмент Ethernet без тегов, с двумя индивидуальными MAC-адресами источников и локальным экспериментальным EtherType 0x88B5 <a href="#RFC9542">[RFC9542]</a>. Оба конца настраиваются согласованно, без пересечения с другими опытами. До выделения памяти получатель проверяет интерфейс, адреса, EtherType, заголовок и фактическую длину данных. Смещения отсчитываются сразу после EtherType. Целые в заголовке IXBS и обрамлении комплекта беззнаковые, старший байт идёт первым.</span><span class="en" lang="en">Use one isolated, untagged Ethernet link with two individual source MAC addresses and local experimental EtherType 0x88B5 <a href="#RFC9542">[RFC9542]</a>. Configure this use at both ends and avoid conflicting experiments. A receiver MUST check the interface, addresses, EtherType, header and actual payload size before allocating space. Offsets start immediately after EtherType. Integers in the IXBS header and bundle framing are unsigned and big-endian.</span></p>
+
+<div class="table"><table><caption><span class="ru">Поля заголовка</span><span class="en" lang="en">Header fields</span></caption>
+
+<thead>
+
+<tr>
+
+<th><span class="ru">Смещение</span><span class="en" lang="en">Offset</span></th>
+
+<th><span class="ru">Октеты</span><span class="en" lang="en">Octets</span></th>
+
+<th><span class="ru">Поле</span><span class="en" lang="en">Field</span></th>
+
+</tr>
+
+</thead><tbody>
+
+<tr>
+
+<td>0</td>
+
+<td>4</td>
+
+<td>ASCII IXBS</td>
+
+</tr>
+
+<tr>
+
+<td>4</td>
+
+<td>1</td>
+
+<td><span class="ru">Версия 2</span><span class="en" lang="en">Version 2</span></td>
+
+</tr>
+
+<tr>
+
+<td>5</td>
+
+<td>1</td>
+
+<td><span class="ru">Вид сообщения</span><span class="en" lang="en">Message type</span></td>
+
+</tr>
+
+<tr>
+
+<td>6</td>
+
+<td>2</td>
+
+<td><span class="ru">Длина данных после заголовка</span><span class="en" lang="en">Payload length after header</span></td>
+
+</tr>
+
+<tr>
+
+<td>8</td>
+
+<td>16</td>
+
+<td><span class="ru">Случайное значение Nonce для этой попытки</span><span class="en" lang="en">Nonce for this run</span></td>
+
+</tr>
+
+<tr>
+
+<td>24</td>
+
+<td>32</td>
+
+<td>Scope</td>
+
+</tr>
+
+<tr>
+
+<td>56</td>
+
+<td>32</td>
+
+<td><span class="ru">Исходный корень или идентификатор комплекта</span><span class="en" lang="en">Base root or bundle ID</span></td>
+
+</tr>
+
+<tr>
+
+<td>88</td>
+
+<td>4</td>
+
+<td><span class="ru">Размер комплекта L в октетах</span><span class="en" lang="en">Bundle size L in octets</span></td>
+
+</tr>
+
+<tr>
+
+<td>92</td>
+
+<td>4</td>
+
+<td><span class="ru">Номер части i начиная с нуля</span><span class="en" lang="en">Chunk index i from zero</span></td>
+
+</tr>
+
+</tbody></table></div>
+
+<p><span class="ru">Заголовок занимает 96 октетов. Длина данных должна точно совпадать с указанной. Неизвестные версии и виды сообщений, посторонние ответы и повреждённые кадры игнорируются. До контрольной суммы Ethernet после данных нет дополнительных заголовков, заполнения или расширений.</span><span class="en" lang="en">The header is 96 octets. A frame carries exactly the indicated payload. Ignore unknown versions, types, unmatched responses and malformed frames. No other encapsulation, padding or extension follows the payload before the Ethernet frame check sequence.</span></p>
+
+<h3 id="messages"><span class="ru">4.2. От DISCOVER до STATE</span><span class="en" lang="en">4.2. From DISCOVER to STATE</span></h3>
+
+<p><span class="ru">DISCOVER (1). A посылает на ff:ff:ff:ff:ff:ff новый непредсказуемый ненулевой 16-октетный Nonce, Scope и корень исходной точки. L, i и длина данных равны нулю. R отвечает только при наличии полного подходящего комплекта. Все последующие кадры адресуются одному устройству и повторяют Nonce и Scope.</span><span class="en" lang="en">DISCOVER (1). A broadcasts to ff:ff:ff:ff:ff:ff with a fresh unpredictable nonzero 16-octet Nonce, Scope and the local base root. L, i and payload length are zero. R remains silent unless it can serve a complete matching bundle. All later messages are unicast and echo Nonce and Scope.</span></p>
+
+<p><span class="ru">OFFER (2). R указывает в качестве идентификатора хеш SHA-256 всего комплекта, задаёт L от 1 до 4194304 и i, равное нулю. Данных нет. A выбирает первое подходящее предложение в пределах своих ограничений и фиксирует MAC-адрес источника, идентификатор и L на время обмена. Из предложения нельзя установить высоту проверенного блока или получить разрешение.</span><span class="en" lang="en">OFFER (2). R returns the SHA-256 digest of the complete bundle as its ID, L from 1 through 4194304, i zero and no payload. A selects the first matching offer within its limits and fixes the source MAC, ID and L for this run. An offer conveys no verified block height or permission.</span></p>
+
+<p><span class="ru">FETCH (3). A повторяет идентификатор и L в кадре на выбранный MAC-адрес. Он запрашивает части последовательно, по одной, начиная с i = 0, пока 1024*i меньше L. Данные должны содержать 1024 нулевых октета. Тогда размер ответа не превысит размер запроса.</span><span class="en" lang="en">FETCH (3). A echoes ID and L to the selected MAC. It asks for one chunk at a time in order, from i = 0 while 1024*i is less than L. The payload MUST be 1024 zero octets. This keeps a reply no larger than the request.</span></p>
+
+<p><span class="ru">STATE (4). R сверяет запрос с предложением и повторяет идентификатор, L и i. Со смещения 1024*i он передаёт min(1024, L - 1024*i) октетов. Для каждого номера A принимает ровно один подходящий ответ с выбранного MAC-адреса. До разбора комплекта A обязан проверить общую длину и хеш собранных по порядку данных. Переносить части из одной попытки подключения в другую нельзя.</span><span class="en" lang="en">STATE (4). R checks the request against the offer and echoes ID, L and i. Its payload is the next min(1024, L - 1024*i) octets starting at offset 1024*i. A accepts exactly one matching reply per index from the selected MAC. It MUST check the length and digest of the ordered result before parsing the bundle. Discard partial bundles at the end of a run.</span></p>
+
+<figure class="scheme" id="fig-messages"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="271" viewBox="0 0 540 271">
+  <title>От широковещательного запроса до последней части</title>
+  <desc>A рассылает DISCOVER, R отвечает OFFER. Затем A поочерёдно запрашивает части с помощью FETCH и получает их в STATE. Nonce и Scope общие для всей попытки.</desc>
+  <rect x="6" y="4" width="136" height="28" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="74" y="22" font-family="sans-serif" font-size="11.9" text-anchor="middle" fill="#10574f" font-weight="bold">Узел A</text>
+  <line x1="74" y1="32" x2="74" y2="222" stroke-width="1" stroke="#38525a" stroke-dasharray="4 3"/>
+  <rect x="398" y="4" width="136" height="28" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="466" y="22" font-family="sans-serif" font-size="11.9" text-anchor="middle" fill="#10574f" font-weight="bold">Маршрутизатор R</text>
+  <line x1="466" y1="32" x2="466" y2="222" stroke-width="1" stroke="#38525a" stroke-dasharray="4 3"/>
+  <circle cx="74" cy="66" r="2.2" fill="#162b32" stroke="#162b32" stroke-width="0.8"/>
+  <line x1="74" y1="66" x2="460.1" y2="66" stroke-width="1.4" stroke="#10574f"/>
+  <polygon points="465,66 458,62.5 458,69.5" fill="#10574f"/>
+  <text x="270" y="45" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#10574f" font-weight="bold">DISCOVER</text>
+  <text x="270" y="60" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32">Рассылка с исходным корнем</text>
+  <circle cx="466" cy="106" r="2.2" fill="#162b32" stroke="#162b32" stroke-width="0.8"/>
+  <line x1="466" y1="106" x2="79.9" y2="106" stroke-width="1.4" stroke="#162b32"/>
+  <polygon points="75,106 82,109.5 82,102.5" fill="#162b32"/>
+  <text x="270" y="85" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#10574f" font-weight="bold">OFFER</text>
+  <text x="270" y="100" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32">Идентификатор комплекта и длина L</text>
+  <circle cx="74" cy="165" r="2.2" fill="#162b32" stroke="#162b32" stroke-width="0.8"/>
+  <line x1="74" y1="165" x2="460.1" y2="165" stroke-width="1.4" stroke="#10574f"/>
+  <polygon points="465,165 458,161.5 458,168.5" fill="#10574f"/>
+  <text x="270" y="144" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#10574f" font-weight="bold">FETCH</text>
+  <text x="270" y="159" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32">Номер i и 1024 нулевых октета</text>
+  <circle cx="466" cy="204" r="2.2" fill="#162b32" stroke="#162b32" stroke-width="0.8"/>
+  <line x1="466" y1="204" x2="79.9" y2="204" stroke-width="1.4" stroke="#162b32"/>
+  <polygon points="75,204 82,207.5 82,200.5" fill="#162b32"/>
+  <text x="270" y="183" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#10574f" font-weight="bold">STATE</text>
+  <text x="270" y="198" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32">Часть i длиной до 1024 октетов</text>
+  <line x1="6" y1="123" x2="107" y2="123" stroke-width="0.8" stroke="#819994"/>
+  <line x1="433" y1="123" x2="534" y2="123" stroke-width="0.8" stroke="#819994"/>
+  <text x="270" y="127" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#10574f" font-weight="bold">Без повторов по два кадра на часть, начиная с i = 0</text>
+  <rect x="6" y="221" width="528" height="44" fill="#f0f6f4" stroke="#38525a" rx="4" stroke-width="0.85"/>
+  <text x="270" y="238" font-family="sans-serif" font-size="10.95" text-anchor="middle" fill="#10574f" font-weight="bold">Во всех кадрах одной попытки совпадают Nonce и Scope.</text>
+  <text x="270" y="254" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="#162b32">Перед разбором узел A сверяет общую длину и хеш комплекта.</text>
+</svg><figcaption>Рисунок 2. От широковещательного запроса до последней части</figcaption></figure>
+
+<h3 id="limits"><span class="ru">4.3. Ограничение ресурсов</span><span class="en" lang="en">4.3. Resource Bounds</span></h3>
+
+<p><span class="ru">Для каждого DISCOVER и FETCH допустимы всего три отправки с ожиданием T, 2T и 4T соответственно. При повторе запрос не меняется. Посторонние кадры не перезапускают таймер. Когда попытки исчерпаны или истёк общий срок, неполный результат удаляется. До нового подключения с новым Nonce нужно выждать не менее G. R выдаёт не более одного кадра на принятый запрос и ограничивает частоту ответов на линии. Обе стороны объявляют пределы памяти, вычислений и частоты сообщений до испытания.</span><span class="en" lang="en">For each DISCOVER or FETCH, send at most three copies in total, waiting T, 2T and 4T after successive transmissions. Retries repeat the original request. Unrelated frames never reset a timer. On exhaustion or the overall deadline, discard the partial result. Wait at least G before a new run with a new Nonce. R MUST limit responses to one frame per accepted request and enforce a per-link rate limit. Both parties declare memory, work and rate limits before testing.</span></p>
+
+<h2 id="proof"><span class="ru">5. Состав комплекта доказательств</span><span class="en" lang="en">5. Contents of the Proof Bundle</span></h2>
+
+<h3 id="envelope"><span class="ru">5.1. Кодирование и порядок полей</span><span class="en" lang="en">5.1. Encoding and Order</span></h3>
+
+<p><span class="ru">Поля комплекта следуют в указанном порядке. u8, u16 и u32 занимают один, два и четыре октета. Каждый корень и хеш занимает 32 октета. Усечённые данные, арифметическое переполнение, лишние байты или доказательства, неизвестные метки и неканонические кодировки недопустимы. В предел 4 МиБ входят все поля.</span><span class="en" lang="en">A bundle contains the following fields in order. u8, u16 and u32 occupy one, two and four octets. Root and hash fields are 32 octets. Reject truncation, arithmetic overflow, trailing data, extra proofs, unknown tags and noncanonical encodings. The 4 MiB limit covers every field.</span></p>
+
+<figure class="scheme" id="fig-envelope"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="235" viewBox="0 0 540 235">
+  <title>Сборка комплекта в автономном примере allow</title>
+  <desc>В искусственном примере allow 34 полных части и ещё 197 октетов дают 35013 октетов. Два начальных кадра и 35 пар запроса и ответа составляют 72 кадра без повторов.</desc>
+  <text x="270" y="16" font-family="sans-serif" font-size="12.15" text-anchor="middle" fill="#10574f" font-weight="bold">Данные из 35 кадров STATE в порядке номеров частей</text>
+  <rect x="10" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="24.9" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="39.8" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="54.7" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="69.6" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="84.5" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="99.4" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="114.3" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="129.2" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="144.1" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="159" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="173.9" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="188.8" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="203.7" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="218.6" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="233.5" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="248.4" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="263.3" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="278.2" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="293.1" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="308" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="322.9" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="337.8" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="352.7" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="367.6" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="382.5" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="397.4" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="412.3" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="427.2" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="442.1" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="457" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="471.9" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="486.8" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="501.7" y="32" width="12.5" height="18" fill="#10574f" stroke="#10574f" rx="1" stroke-width="0.5"/>
+  <rect x="516.6" y="32" width="2.4" height="18" fill="#162b32" stroke="#162b32" rx="1" stroke-width="0.5"/>
+  <line x1="10" y1="58" x2="514" y2="58" stroke-width="0.9" stroke="#162b32"/>
+  <line x1="10" y1="54" x2="10" y2="62" stroke-width="0.9" stroke="#162b32"/>
+  <line x1="514" y1="54" x2="514" y2="62" stroke-width="0.9" stroke="#162b32"/>
+  <text x="261" y="74" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32" font-weight="bold">i = 0 ... 33</text>
+  <line x1="518" y1="51" x2="518" y2="58" stroke-width="0.85" stroke="#162b32"/>
+  <line x1="518" y1="58" x2="531" y2="58" stroke-width="0.85" stroke="#162b32"/>
+  <line x1="531" y1="58" x2="531" y2="81" stroke-width="0.85" stroke="#162b32"/>
+  <line x1="531" y1="81" x2="501" y2="81" stroke-width="0.85" stroke="#162b32"/>
+  <text x="474" y="84" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#162b32" font-weight="bold">i = 34</text>
+  <rect x="6" y="94" width="186" height="48" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="99" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#10574f" font-weight="bold">34 × 1024</text>
+  <text x="99" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="#162b32">Полные части, октеты</text>
+  <rect x="218" y="94" width="128" height="48" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="282" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#10574f" font-weight="bold">197</text>
+  <text x="282" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="#162b32">Остаток, октеты</text>
+  <rect x="374" y="94" width="160" height="48" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="454" y="114" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#10574f" font-weight="bold">35 013</text>
+  <text x="454" y="131" font-family="sans-serif" font-size="10.45" text-anchor="middle" fill="#162b32">Комплект, октеты</text>
+  <text x="205" y="123" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#162b32" font-weight="bold">+</text>
+  <text x="360" y="123" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#162b32" font-weight="bold">=</text>
+  <rect x="6" y="164" width="248" height="30" fill="#ffffff" stroke="#162b32" rx="4" stroke-width="1.15"/>
+  <text x="130" y="183" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#162b32" font-weight="bold">Сверить L и SHA-256</text>
+  <rect x="286" y="164" width="248" height="30" fill="#ffffff" stroke="#162b32" rx="4" stroke-width="1.15"/>
+  <text x="410" y="183" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#162b32" font-weight="bold">Разобрать комплект</text>
+  <line x1="254" y1="179" x2="280.52" y2="179" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="285,179 278.6,175.8 278.6,182.2" fill="#10574f"/>
+  <text x="270" y="220" font-family="sans-serif" font-size="10.95" text-anchor="middle" fill="#38525a">Без повторов получаем 2 начальных кадра и 35 пар FETCH и STATE. Всего 72 кадра.</text>
+</svg><figcaption>Рисунок 3. Сборка комплекта в автономном примере allow</figcaption></figure>
+
+<div class="table"><table><caption><span class="ru">Структура комплекта</span><span class="en" lang="en">Bundle layout</span></caption>
+
+<thead>
+
+<tr>
+
+<th><span class="ru">Поле</span><span class="en" lang="en">Field</span></th>
+
+<th><span class="ru">Кодирование</span><span class="en" lang="en">Encoding</span></th>
+
+</tr>
+
+</thead><tbody>
+
+<tr>
+
+<td><span class="ru">Начало</span><span class="en" lang="en">Prefix</span></td>
+
+<td><span class="ru">ASCII IXBE, Scope, корень исходной точки</span><span class="en" lang="en">ASCII IXBE, Scope, base root</span></td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Инициализация</span><span class="en" lang="en">Bootstrap</span></td>
+
+<td><span class="ru">Один объект LightClientBootstrap в обрамлении</span><span class="en" lang="en">One wrapped LightClientBootstrap</span></td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Обновления</span><span class="en" lang="en">Updates</span></td>
+
+<td><span class="ru">Количество u16 от 0 до 16, затем объекты с меткой в обрамлении</span><span class="en" lang="en">u16 count (0 to 16), then tagged wrapped objects</span></td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Преемственность</span><span class="en" lang="en">Continuity</span></td>
+
+<td><span class="ru">Количество u8, затем столько же хешей соседних ветвей</span><span class="en" lang="en">u8 count, then that many sibling roots</span></td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Учётные записи</span><span class="en" lang="en">Accounts</span></td>
+
+<td><span class="ru">Три доказательства в порядке контрактов</span><span class="en" lang="en">Three trie proofs in contract order</span></td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Хранилище</span><span class="en" lang="en">Storage</span></td>
+
+<td><span class="ru">Восемнадцать доказательств в порядке из <a href="#storage">§ 6.3</a></span><span class="en" lang="en">Eighteen trie proofs in the order in <a href="#storage">Section 6.3</a></span></td>
+
+</tr>
+
+</tbody></table></div>
+
+<p><span class="ru">Scope и корень исходной точки сверяются с запросом. Каждое обрамление содержит четыре октета версии Ethereum, длину u32 и ровно столько несжатых октетов Simple Serialize (SSZ) <a href="#SSZ">[SSZ]</a>. Внутри SSZ действует собственный порядок байтов. Перед обрамлением обновления стоит метка u8 со значением 1 для LightClientUpdate или 2 для LightClientFinalityUpdate. Метка 2 допускается только один раз в конце списка. Если обновлений нет, используется уже финализированная исходная точка.</span><span class="en" lang="en">Check Scope and the base root against the request. Each wrapped object consists of four fork-version octets, a u32 byte count and exactly that many uncompressed Simple Serialize (SSZ) octets <a href="#SSZ">[SSZ]</a>. SSZ retains its native encoding. An update tag precedes the wrapper and is u8 value 1 for LightClientUpdate or 2 for LightClientFinalityUpdate. Tag 2 can occur only once, last. Zero updates selects the already finalized base.</span></p>
+
+<p><span class="ru">Формат выбирают по поддерживаемой версии Ethereum. Версию сверяют с установленным расписанием по слоту начального заголовка или по слоту подписанного заголовка обновления. Преобразования заголовков и индексы доказательств берут из правил соответствующей версии Ethereum, в том числе для более ранних финализированных заголовков. Версия для подписи проверяется отдельно в <a href="#history">§ 6.1</a>.</span><span class="en" lang="en">Select the schema from the supported fork version and cross-check the version using the installed schedule at the bootstrap header slot or the attested header slot of the update. Apply Ethereum's fork-specific header upgrades and proof indices, including for older finalized headers. The version used for a signature is checked separately in <a href="#history">Section 6.1</a>.</span></p>
+
+<h3 id="trie"><span class="ru">5.2. Кодирование доказательств для контрактов и ячеек</span><span class="en" lang="en">5.2. Account and Storage Proof Encoding</span></h3>
+
+<p><span class="ru">Для подготовки ответа R находит исходный блок Beacon Chain, получает начальные данные лёгкого клиента и обновления до выбранного финализированного заголовка. По состоянию Beacon Chain для этого заголовка R строит ветвь преемственности. Соответствующий блок исполнения выбирается по его доказанному хешу. Если источник принимает только номер блока, R перед сохранением сверяет хеш и проверяет полученные доказательства. Весь комплект можно собрать заранее на другом устройстве и доставить на R без изменений.</span><span class="en" lang="en">To assemble a response, R locates the base beacon block, obtains its light-client bootstrap and any updates leading to the selected finalized header, and builds the continuity path from the beacon state at that header. R selects the corresponding execution block by its proven block hash. If a data source accepts only a block number, R checks the hash and resulting proofs before caching. An upstream service can assemble these bytes in advance and deliver them intact to R.</span></p>
+
+<p><span class="ru">Поставщик может получить узлы доказательств через eth_getProof для конкретного финализированного блока исполнения <a href="#PROOF">[PROOF]</a>. Для каждого пути в дереве передаётся количество узлов u16, затем для каждого узла длина u16 и полный узел в кодировке Recursive Length Prefix (RLP). Начинают с корня и идут по хеш-ссылкам вдоль пути. Встроенный дочерний узел уже есть в родительском и повторно не передаётся. Нулевое количество допустимо только для пустого дерева с известным корнем пустого дерева.</span><span class="en" lang="en">A supplier can obtain the proof nodes through eth_getProof for the exact finalized execution block <a href="#PROOF">[PROOF]</a>. For each trie path encode a u16 node count followed by that many pairs of a u16 length and one complete Recursive Length Prefix (RLP) node. Include the root and follow hashed child references in path order. Inline children are already present in their parents. Omit a repeated inline child. A zero count is permitted only for an empty trie with its known empty root.</span></p>
+
+<p><span class="ru">A обязан сам проверить путь, включая каноническую кодировку RLP, сжатое представление пути, ссылки на дочерние узлы и окончание пути <a href="#MPT">[MPT]</a>. Лишние, пропущенные и переставленные узлы недопустимы. Отдельно заявленные балансы, ключи и значения не используются. Каждое доказательство самодостаточно, даже когда у путей есть общие узлы.</span><span class="en" lang="en">A MUST verify the path itself, including canonical RLP, compact path encoding, child references and termination <a href="#MPT">[MPT]</a>. Reject unused, missing or out-of-order nodes. Ignore separately reported balances, keys and values. Every proof stands on its own even when several paths share nodes.</span></p>
+
+<h2 id="validation"><span class="ru">6. Самостоятельная проверка на узле A</span><span class="en" lang="en">6. Local Verification at A</span></h2>
+
+<h3 id="history"><span class="ru">6.1. Проверка финальности Ethereum</span><span class="en" lang="en">6.1. Verify Ethereum Finality</span></h3>
+
+<p><span class="ru">В начале A запрещает отправку HELLO. До принятия доказательств он проверяет время, исходную точку и поддержку заданной сети. Текущий слот вычисляется по нижней границе lo, времени запуска и длительности слота. Требуется, чтобы lo не превышало hi и не предшествовало запуску сети, а hi было строго меньше срока окончания доверия. Каждый объект консенсуса проверяется по применимым правилам лёгкого клиента Ethereum <a href="#SYNC">[SYNC]</a> <a href="#CAPELLA">[CAPELLA]</a> <a href="#ELECTRA">[ELECTRA]</a>.</span><span class="en" lang="en">A starts with HELLO disabled. It MUST check trusted time, the base and the supported network configuration before accepting a proof. Compute the current slot using lo and the configured genesis time and slot duration. Require lo no later than hi, lo at or after genesis, and hi strictly before expiry. Validate each consensus object with the applicable Ethereum light-client rules <a href="#SYNC">[SYNC]</a> <a href="#CAPELLA">[CAPELLA]</a> <a href="#ELECTRA">[ELECTRA]</a>.</span></p>
+
+<p><span class="ru">Для LightClientBootstrap должны совпасть исходный слот и сохранённый локально корень блока, вычисленный как hash_tree_root(header.beacon). A проверяет заголовок и ветвь действующего комитета синхронизации относительно header.beacon.state_root. Только после этого он записывает состав комитета в лёгкий клиент. Благодаря этой проверке открытые ключи для следующего шага можно получить даже от недоверенного источника.</span><span class="en" lang="en">For LightClientBootstrap require the base slot and equality between hash_tree_root(header.beacon) and the locally saved block root. Validate the header and the current sync committee branch against header.beacon.state_root. Only then initialize the light-client store with this committee. This step is what allows an untrusted source to supply the public keys used in the next step.</span></p>
+
+<p><span class="ru">A обрабатывает обновления по возрастанию signature_slot процедурой process_light_client_update. Обновление финальности он приводит к полному формату по правилам Ethereum. Текущий слот не меньше слота подписи, слот подписи строго больше слота подписанного заголовка, а тот не меньше финализированного слота. Для периода подписи нужен проверенный комитет. A проверяет ветвь каждого следующего комитета по состоянию подписанного заголовка и последовательно обрабатывает смену комитетов. Пропуск периода и принятие состава со слов поставщика запрещены.</span><span class="en" lang="en">Process updates in increasing signature_slot order using process_light_client_update, expanding a finality update as prescribed by Ethereum. Enforce current slot &gt;= signature slot &gt; attested slot &gt;= finalized slot. Require the committee for the signature period. Verify each needed next committee branch under the attested state, follow committee transitions in order and reject a gap. Never install a committee on the supplier's assertion.</span></p>
+
+<p><span class="ru">A проверяет общую подпись BLS под attested_header.beacon по открытым ключам участников с учётом DOMAIN_SYNC_COMMITTEE, genesis_validators_root и версии сети для слота max(signature_slot - 1, 0). Для каждого обновления профиль требует действительную finality_branch и участие не менее двух третей комитета. Утроенное число установленных битов должно быть не меньше удвоенного размера комитета. Принудительное обновление по тайм-ауту и предварительный заголовок не дают права на допуск.</span><span class="en" lang="en">Verify the aggregate BLS signature on attested_header.beacon using the participating public keys, DOMAIN_SYNC_COMMITTEE, genesis_validators_root and the fork version at max(signature_slot - 1, 0). For every update in this profile, require a valid finality_branch and at least two thirds participation (3 times the set-bit count &gt;= 2 times the committee size). No forced update or optimistic header can authorize a decision.</span></p>
+
+<p><span class="ru">Ветвь финальности доказывает, что в финализированной контрольной точке состояния подписанного блока указан корень финализированного заголовка Beacon Chain. Используется только заголовок, который лёгкий клиент принял как финализированный. Затем A проверяет execution_branch от заголовка данных исполнения до body_root финализированного блока. Корень state_root заголовка исполнения служит для проверки контрактов. Корень state_root цепочки Beacon Chain нужен для доказательств консенсуса.</span><span class="en" lang="en">The finality branch proves the finalized beacon header root at the finalized checkpoint in the attested beacon state. Use only a header accepted as finalized by the light-client store. Validate its execution_branch from the execution payload header to the finalized beacon body_root. The execution header's state_root is the root for account proofs. The beacon state_root is used for consensus proofs.</span></p>
+
+<figure class="scheme" id="fig-history"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="300" viewBox="0 0 540 300">
+  <title>От доверенной точки до корня состояния уровня исполнения</title>
+  <desc>A проверяет комитет и обновления. В финализированном заголовке разные корни связывают состояние консенсуса и данные исполнения. Контракты проверяются по корню состояния исполнения.</desc>
+  <rect x="53" y="5" width="434" height="30" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="270" y="24" font-family="sans-serif" font-size="11.7" text-anchor="middle" fill="#10574f" font-weight="bold">Доверенный корень блока Beacon Chain и его слот</text>
+  <line x1="270" y1="35" x2="270" y2="45.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="270,50 273.2,43.6 266.8,43.6" fill="#162b32"/>
+  <rect x="13" y="50" width="514" height="55" fill="#ffffff" stroke="#162b32" rx="5" stroke-width="1.15"/>
+  <text x="270" y="68" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#162b32" font-weight="bold">A проверяет комитет синхронизации и полученные обновления</text>
+  <text x="270" y="84" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="#38525a">Для каждого обновления проверяются подпись, ветвь финальности</text>
+  <text x="270" y="97" font-family="sans-serif" font-size="10.65" text-anchor="middle" fill="#38525a">и участие не менее двух третей комитета.</text>
+  <line x1="270" y1="105" x2="270" y2="115.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="270,120 273.2,113.6 266.8,113.6" fill="#162b32"/>
+  <rect x="53" y="120" width="434" height="31" fill="#10574f" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="270" y="140" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#ffffff" font-weight="bold">Финализированный заголовок Beacon Chain</text>
+  <line x1="270" y1="151" x2="270" y2="163" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="131" y1="163" x2="409" y2="163" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="131" y1="163" x2="131" y2="172.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="131,177 134.2,170.6 127.8,170.6" fill="#162b32"/>
+  <rect x="7" y="177" width="248" height="43" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="131" y="194" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">state_root</text>
+  <text x="131" y="209" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#162b32">Состояние консенсуса</text>
+  <line x1="131" y1="220" x2="131" y2="237.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="131,242 134.2,235.6 127.8,235.6" fill="#162b32"/>
+  <line x1="409" y1="163" x2="409" y2="172.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="409,177 412.2,170.6 405.8,170.6" fill="#162b32"/>
+  <rect x="285" y="177" width="248" height="43" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="409" y="194" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">body_root</text>
+  <text x="409" y="209" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#162b32">Тело блока Beacon Chain</text>
+  <line x1="409" y1="220" x2="409" y2="237.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="409,242 412.2,235.6 405.8,235.6" fill="#162b32"/>
+  <rect x="7" y="242" width="248" height="48" fill="#ffffff" stroke="#162b32" rx="4" stroke-width="1.15"/>
+  <text x="131" y="261" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#162b32" font-weight="bold">block_roots</text>
+  <text x="131" y="279" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#38525a">Проверка преемственности по § 6.2</text>
+  <rect x="285" y="242" width="248" height="48" fill="#ffffff" stroke="#162b32" rx="4" stroke-width="1.15"/>
+  <text x="409" y="261" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#162b32" font-weight="bold">Заголовок уровня исполнения</text>
+  <text x="409" y="279" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#38525a">Его state_root нужен для контрактов</text>
+  <text x="417" y="234" font-family="sans-serif" font-size="10.3" text-anchor="start" fill="#38525a">execution_branch</text>
+</svg><figcaption>Рисунок 4. От доверенной точки до корня состояния уровня исполнения</figcaption></figure>
+
+<h3 id="continuity"><span class="ru">6.2. Проверка преемственности и сохранение результата</span><span class="en" lang="en">6.2. Check Continuity and Save Progress</span></h3>
+
+<p><span class="ru">Пусть s — исходный слот, а n — полученный финализированный слот. При n = s требуется тот же корень блока и пустая ветвь преемственности. Значение n меньше s недопустимо. При 0 &lt; n - s &lt;= 8192 A проверяет одну ветвь SSZ, доказывающую наличие исходного корня по адресу block_roots[s mod 8192] в финализированном состоянии BeaconState слота n <a href="#BEACON">[BEACON]</a>. Обобщённый индекс вычисляется по структуре состояния в n. Число хешей равно глубине пути. Хеши идут от листа к корню. Результат должен совпасть с финализированным корнем состояния Beacon Chain.</span><span class="en" lang="en">Let s be the base slot and n the resulting finalized slot. If n = s, require the same block root and zero continuity roots. Reject n below s. For 0 &lt; n - s &lt;= 8192, verify a single SSZ branch proving the base block root at block_roots[s mod 8192] in the finalized BeaconState at n <a href="#BEACON">[BEACON]</a>. Derive its generalized index from the schema at n. The count equals the path depth. Siblings run from the leaf toward the root. The result MUST equal the finalized beacon state_root.</span></p>
+
+<p><span class="ru">Эта дополнительная проверка использует ограниченную глубину истории Ethereum. При большем разрыве нужны проверенные промежуточные шаги в пределах окна либо независимое восстановление. Подтвердив финальность, связь с уровнем исполнения и преемственность, A обязан сохранить новый слот и корень до оценки разрешений реестра. Запись должна быть атомарной и защищённой от отката. При сбое записи HELLO остаётся запрещённым. Отказ из-за неверного доказательства хранилища не восстанавливает прежнее разрешение.</span><span class="en" lang="en">This additional continuity check uses Ethereum's finite history window. Longer gaps require intermediate verified steps within the window or independent recovery. After verifying finality, execution binding and continuity, A MUST durably advance its saved slot and root before evaluating registry permissions. Commit atomically and protect against rollback. If storage fails, keep HELLO disabled. Discarding a bad storage proof MUST NOT restore an earlier permission.</span></p>
+
+<h3 id="storage"><span class="ru">6.3. Проверка трёх контрактов и восемнадцати ячеек</span><span class="en" lang="en">6.3. Verify Three Accounts and Eighteen Storage Words</span></h3>
+
+<p><span class="ru">Пусть K обозначает Keccak-256 в Ethereum. Для каждого заданного адреса контракта A проверяет путь по ключу K от 20 октетов адреса относительно одного и того же финализированного корня состояния исполнения. Он разбирает список RLP из nonce, balance, storageRoot и codeHash. Хеш codeHash должен совпасть с установленным. Пути к ячейкам проверяются только от доказанного storageRoot соответствующего контракта. На этом шаге устанавливается подлинность ConnectionPolicy. Разрешение на соединение пока не запрашивается.</span><span class="en" lang="en">Let K be Ethereum Keccak-256. For each installed contract address, verify an account path for K(the 20 address octets) under the same finalized execution state root. Decode the RLP list of nonce, balance, storageRoot and codeHash. Require the installed codeHash. Use only that account's proven storageRoot for its storage paths. ConnectionPolicy is identified at this stage. No connection grant is read.</span></p>
+
+<p><span class="ru">Используется раскладка хранилища после компиляции <a href="#LAYOUT">[LAYOUT]</a> из той же версии проекта, что и <a href="#WIRE">[WIRE]</a>. Обозначим через m(k,b) беззнаковое целое, полученное как K от соединения BE32(k) и BE32(b). Смещения прибавляются по модулю 2^256. Ключ ячейки p в дереве равен K(BE32(p)). Найденное целое RLP дополняется слева нулями до 256 бит. Доказанное отсутствие ячейки даёт ноль. Если доказательства нет, значение остаётся неизвестным.</span><span class="en" lang="en">Use the compiled storage layout <a href="#LAYOUT">[LAYOUT]</a> at the same project revision as <a href="#WIRE">[WIRE]</a>. Define m(k,b) as the unsigned integer K(BE32(k) concatenated with BE32(b)). Add offsets modulo 2^256. The trie key for slot p is K(BE32(p)). Decode a present RLP integer as an unsigned 256-bit value, left padded with zeros. A valid proof of an absent slot gives zero. Failure to supply a proof gives no value.</span></p>
+
+<p><span class="ru">Для NodeRegistry берут сначала токен k = A, затем k = R. Для каждого читают владельца в m(k,2) и четыре последовательные ячейки с m(k,6). В них находятся эпоха ключей, открытый ключ подписи, открытый ключ шифрования и общая ячейка состояния и ролей. В TransitPolicy берут сначала правило k = AR, затем k = RA. Для каждого читают три ячейки с m(k,0) и одну в m(k,1). В них находятся отправитель, получатель, согласие и условия. Так задан порядок всех 18 доказательств.</span><span class="en" lang="en">For NodeRegistry take token k = A and then k = R. Read the owner at m(k,2), then four consecutive words starting at m(k,6). They hold the key epoch, signing public key, encryption public key, and packed status and roles. For TransitPolicy take rule k = AR and then k = RA. Read three consecutive words from m(k,0) and one at m(k,1). They hold source, destination, agreement and terms. This fixes the order of all 18 proofs.</span></p>
+
+<figure class="scheme" id="fig-storage"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="237" viewBox="0 0 540 237">
+  <title>Три контракта и восемнадцать ячеек хранилища</title>
+  <desc>Все три контракта проверяются по одному корню состояния исполнения. Из NodeRegistry читают десять ячеек, из TransitPolicy восемь. Разрешение на соединение здесь не запрашивают.</desc>
+  <rect x="18" y="6" width="504" height="49" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="270" y="25" font-family="sans-serif" font-size="12.15" text-anchor="middle" fill="#10574f" font-weight="bold">Единый корень финализированного состояния исполнения</text>
+  <text x="270" y="43" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="#162b32">Для каждого контракта проверяются доказательство и заданный codeHash.</text>
+  <line x1="270" y1="55" x2="270" y2="69" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="90" y1="69" x2="450" y2="69" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="90" y1="69" x2="90" y2="79.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="90,84 93.2,77.6 86.8,77.6" fill="#162b32"/>
+  <rect x="6" y="84" width="168" height="104" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1.05"/>
+  <text x="90" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">NodeRegistry</text>
+  <line x1="18" y1="112" x2="162" y2="112" stroke-width="0.65" stroke="#819994"/>
+  <text x="90" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="#162b32">Узлы A и R</text>
+  <text x="90" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">По 5 ячеек на узел</text>
+  <text x="90" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#10574f" font-weight="bold">10</text>
+  <line x1="270" y1="69" x2="270" y2="79.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="270,84 273.2,77.6 266.8,77.6" fill="#162b32"/>
+  <rect x="186" y="84" width="168" height="104" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1.05"/>
+  <text x="270" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">TransitPolicy</text>
+  <line x1="198" y1="112" x2="342" y2="112" stroke-width="0.65" stroke="#819994"/>
+  <text x="270" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="#162b32">Правила AR и RA</text>
+  <text x="270" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">По 4 ячейки на правило</text>
+  <text x="270" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#10574f" font-weight="bold">8</text>
+  <line x1="450" y1="69" x2="450" y2="79.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="450,84 453.2,77.6 446.8,77.6" fill="#162b32"/>
+  <rect x="366" y="84" width="168" height="104" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1.05"/>
+  <text x="450" y="103" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">ConnectionPolicy</text>
+  <line x1="378" y1="112" x2="522" y2="112" stroke-width="0.65" stroke="#819994"/>
+  <text x="450" y="129" font-family="sans-serif" font-size="10.85" text-anchor="middle" fill="#162b32">Контракт проверен</text>
+  <text x="450" y="145" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">Права не запрашиваются</text>
+  <text x="450" y="175" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#10574f" font-weight="bold">0</text>
+  <text x="270" y="216" font-family="sans-serif" font-size="11.7" text-anchor="middle" fill="#10574f" font-weight="bold">10 + 8 + 0 = 18 доказательств для ячеек хранилища</text>
+  <text x="270" y="231" font-family="sans-serif" font-size="10.6" text-anchor="middle" fill="#38525a">Для каждой ячейки используется проверенный storageRoot её контракта.</text>
+</svg><figcaption>Рисунок 5. Три контракта и восемнадцать ячеек хранилища</figcaption></figure>
+
+<div class="table"><table><caption><span class="ru">Поля внутри ячейки, отсчёт октетов от младшего края</span><span class="en" lang="en">Fields within a word, counting octets from the least significant end</span></caption>
+
+<thead>
+
+<tr>
+
+<th><span class="ru">Ячейка</span><span class="en" lang="en">Word</span></th>
+
+<th><span class="ru">Поля по порядку</span><span class="en" lang="en">Fields in order</span></th>
+
+<th><span class="ru">Смещения</span><span class="en" lang="en">Offsets</span></th>
+
+<th><span class="ru">Длина</span><span class="en" lang="en">Widths</span></th>
+
+</tr>
+
+</thead><tbody>
+
+<tr>
+
+<td><span class="ru">Владелец</span><span class="en" lang="en">Owner</span></td>
+
+<td><span class="ru">Адрес</span><span class="en" lang="en">Address</span></td>
+
+<td>0</td>
+
+<td>20</td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Эпоха</span><span class="en" lang="en">Epoch</span></td>
+
+<td><span class="ru">Эпоха ключей</span><span class="en" lang="en">Key epoch</span></td>
+
+<td>0</td>
+
+<td>8</td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Флаги узла</span><span class="en" lang="en">Node flags</span></td>
+
+<td><span class="ru">Состояние, роли</span><span class="en" lang="en">Status, roles</span></td>
+
+<td>0, 1</td>
+
+<td>1, 1</td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Согласие</span><span class="en" lang="en">Agreement</span></td>
+
+<td><span class="ru">Версия, эпохи отправителя и получателя, согласия</span><span class="en" lang="en">Version, source epoch, destination epoch, consents</span></td>
+
+<td>0, 8, 16, 24</td>
+
+<td>8, 8, 8, 1</td>
+
+</tr>
+
+<tr>
+
+<td><span class="ru">Условия</span><span class="en" lang="en">Terms</span></td>
+
+<td><span class="ru">Стоимость, maxCiphertext, trafficMask</span><span class="en" lang="en">Cost, maxCiphertext, trafficMask</span></td>
+
+<td>0, 4, 6</td>
+
+<td>4, 2, 4</td>
+
+</tr>
+
+</tbody></table></div>
+
+<p><span class="ru">Ключи и идентификаторы токенов занимают полную ячейку. Порядок октетов ключа сохраняется. В этой раскладке неиспользованные старшие биты должны быть нулевыми. Результат eth_call, отметка поставщика о действительности или запись из другого блока не заменяют ни одну из этих проверок.</span><span class="en" lang="en">Keys and token IDs occupy full words. Preserve key octet order. Require zero unused high bits for this layout. A MUST NOT substitute a returned eth_call value, a provider's validity flag or a record at a different block for any of these checks.</span></p>
+
+<h3 id="decision"><span class="ru">6.4. Когда A может отправить HELLO</span><span class="en" lang="en">6.4. When A Can Send HELLO</span></h3>
+
+<p><span class="ru">Метка времени t финализированного блока исполнения сверяется с расчётным временем слота n. При каждом использовании требуется t &lt;= lo и hi - t &lt;= M. При устаревших, неполных или недостоверных данных, отсутствии контракта, несовпадении кода, недоступности достоверного времени или незавершённом обновлении A переходит в BLOCKED. Повторная доставка доказательства не меняет его время.</span><span class="en" lang="en">Check the finalized execution timestamp t against the configured time of slot n. Require t &lt;= lo and hi - t &lt;= M at each use. A MUST be BLOCKED on stale, incomplete or invalid evidence, a missing contract, a code mismatch, unavailable trusted time or an unfinished refresh. A valid proof delivered twice has the same timestamp.</span></p>
+
+<p><span class="ru">У каждого узла должны быть ненулевые адрес владельца и эпоха, состояние 1, роли от 1 до 3 и два разных ненулевых открытых ключа, допустимых для заданных алгоритмов. Для A нужен бит конечного узла (маска 1), для R — бит маршрутизатора (маска 2). Открытые ключи A в реестре должны соответствовать его локальным парам.</span><span class="en" lang="en">For each node require a nonzero owner and epoch, status 1, roles from 1 through 3 and two distinct nonzero public keys valid for the configured suite. Require the endpoint bit (mask 1) for A and the router bit (mask 2) for R. A's registered public keys MUST match its local pairs.</span></p>
+
+<p><span class="ru">Для AR проверяется направление от A к R, для RA — от R к A. В каждом правиле требуются правильный порядок токенов, ненулевая версия, значение consents, равное 3, и текущие эпохи обеих сторон в том же порядке <a href="#POLICY">[POLICY]</a>. Значение 3 означает, что установлены оба бита согласия. Допустимый диапазон maxCiphertext составляет от 16 до 1500, trafficMask — от 1 до 7. В каждом направлении проверяются нужный бит трафика, допустимый размер и соблюдение местного ограничения стоимости.</span><span class="en" lang="en">Check AR for A to R and RA for R to A. Each MUST name the correct ordered pair, have nonzero version and consents equal to 3, and carry the current epochs of both parties in that order <a href="#POLICY">[POLICY]</a>. The two low bits of consents indicate approval by the two parties. Check maxCiphertext from 16 through 1500 and trafficMask from 1 through 7. Both directions MUST allow the requested traffic bit, size and maximum acceptable cost under local policy.</span></p>
+
+<p><span class="ru">Если полные свежие доказательства показывают, что хотя бы одно условие для узлов или правил не выполнено, результат — DENIED. При действующем прямом правиле доказанного отзыва обратного достаточно для отказа. Запрет по местным правилам также даёт DENIED. Только успешное прохождение всех проверок даёт A состояние ELIGIBLE и право отправить HELLO для R.</span><span class="en" lang="en">Complete fresh evidence that fails a node or rule condition gives DENIED. A proven revocation in the reverse direction blocks admission even when the forward rule is active. A local policy refusal also gives DENIED. Only if every check succeeds is A ELIGIBLE to send HELLO for R.</span></p>
+
+<figure class="scheme" id="fig-decision"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="261" viewBox="0 0 540 261">
+  <title>Когда A может отправить HELLO узлу R</title>
+  <desc>При недостаточных данных A блокирует отправку. Доказанное отсутствие разрешения приводит к отказу. Только успешная проверка разрешает HELLO. CONFLICT и RECOVERY имеют приоритет.</desc>
+  <text x="270" y="16" font-family="sans-serif" font-size="11.3" text-anchor="middle" fill="#10574f" font-weight="bold">При CONFLICT или RECOVERY отправка HELLO всегда запрещена.</text>
+  <rect x="6" y="32" width="313" height="53" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="162.5" y="53" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#10574f" font-weight="bold">Данные достоверны, полны и свежи?</text>
+  <text x="162.5" y="71" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">Время проверено, контрольная точка сохранена?</text>
+  <line x1="319" y1="58" x2="375.52" y2="58" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="380,58 373.6,54.8 373.6,61.2" fill="#162b32"/>
+  <text x="349" y="51" font-family="sans-serif" font-size="10.55" text-anchor="middle" fill="#162b32" font-weight="bold">Нет</text>
+  <rect x="380" y="32" width="154" height="53" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1.15"/>
+  <text x="457" y="53" font-family="sans-serif" font-size="11.85" text-anchor="middle" fill="#162b32" font-weight="bold">BLOCKED</text>
+  <text x="457" y="71" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#38525a">Проверка не пройдена</text>
+  <line x1="162.5" y1="85" x2="162.5" y2="106.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="162.5,111 165.7,104.6 159.3,104.6" fill="#10574f"/>
+  <text x="172" y="102" font-family="sans-serif" font-size="10.55" text-anchor="start" fill="#10574f" font-weight="bold">Да</text>
+  <rect x="6" y="111" width="313" height="53" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="162.5" y="132" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#10574f" font-weight="bold">Узлы A, R и правила AR, RA прошли проверку?</text>
+  <text x="162.5" y="150" font-family="sans-serif" font-size="10.7" text-anchor="middle" fill="#162b32">Местные правила разрешают трафик?</text>
+  <line x1="319" y1="137" x2="375.52" y2="137" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="380,137 373.6,133.8 373.6,140.2" fill="#162b32"/>
+  <text x="349" y="130" font-family="sans-serif" font-size="10.55" text-anchor="middle" fill="#162b32" font-weight="bold">Нет</text>
+  <rect x="380" y="111" width="154" height="53" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1.15"/>
+  <text x="457" y="132" font-family="sans-serif" font-size="11.85" text-anchor="middle" fill="#162b32" font-weight="bold">DENIED</text>
+  <text x="457" y="150" font-family="sans-serif" font-size="10.8" text-anchor="middle" fill="#38525a">Доступ запрещён</text>
+  <line x1="162.5" y1="164" x2="162.5" y2="185.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="162.5,190 165.7,183.6 159.3,183.6" fill="#10574f"/>
+  <text x="172" y="181" font-family="sans-serif" font-size="10.55" text-anchor="start" fill="#10574f" font-weight="bold">Да</text>
+  <rect x="6" y="190" width="313" height="38" fill="#10574f" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="162.5" y="214" font-family="sans-serif" font-size="12.7" text-anchor="middle" fill="#ffffff" font-weight="bold">ELIGIBLE</text>
+  <line x1="319" y1="209" x2="375.52" y2="209" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="380,209 373.6,205.8 373.6,212.2" fill="#10574f"/>
+  <rect x="380" y="190" width="154" height="38" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="457" y="214" font-family="sans-serif" font-size="11.6" text-anchor="middle" fill="#10574f" font-weight="bold">HELLO узлу R</text>
+  <text x="270" y="252" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#38525a">R выполняет свою проверку. Для сеанса ещё нужен обмен HELLO, CHALLENGE и CONFIRM.</text>
+</svg><figcaption>Рисунок 6. Когда A может отправить HELLO узлу R</figcaption></figure>
+
+<p><span class="ru">R независимо проверяет состояние со своей стороны. При последующем обмене HELLO, CHALLENGE и CONFIRM участники должны доказать владение зарегистрированными ключами и связать сеанс с выбранным соседом. Даже при широковещательном приветствии в профиле сеанса допуск здесь относится только к R. Маршруты, данные, квитанции и сквозные разрешения требуют собственных проверок <a href="#ARCH">[ARCH]</a>.</span><span class="en" lang="en">R independently checks its own state. The subsequent HELLO, CHALLENGE and CONFIRM exchange must establish possession of the registered keys and bind the session to the selected neighbor. Even if the session profile uses a broadcast greeting, only R is eligible here. Routing, data, receipts and end-to-end permissions require their own checks <a href="#ARCH">[ARCH]</a>.</span></p>
+
+<h3 id="recovery"><span class="ru">6.5. Обновление, перезапуск и восстановление</span><span class="en" lang="en">6.5. Refresh, Restart and Recovery</span></h3>
+
+<p><span class="ru">На время каждого обновления отправка HELLO запрещается. Проверку нужно завершить в течение F после предыдущей успешной проверки и до истечения срока свежести данных или доверия к исходной точке. На время проверки и при её неудаче действие зависимых разрешений приостанавливается. Повторная проверка блока не продлевает его свежесть или заданный срок доверия. После перезапуска A читает сохранённую точку и повторяет проверку. Восстанавливать ELIGIBLE по сохранённому флагу нельзя.</span><span class="en" lang="en">Start each refresh with HELLO disabled. Complete it within F of the previous successful check and before either freshness or trust expires. Suspend use of dependent permissions during checking and on failure. Rechecking the same block cannot extend its freshness or the installed trust expiry. After a restart read the saved base and repeat verification. Never restore ELIGIBLE from a saved flag.</span></p>
+
+<p><span class="ru">Повреждённый кадр или недействительная ветвь не меняют ранее проверенную исходную точку. Два независимо проверенных несовместимых финализированных корня одного слота требуют сохранения состояния CONFLICT. Непроверенное заявление не вызывает CONFLICT. При истечении доверия, потере защиты от отката или невозможности восстановить связь в пределах окна истории требуется RECOVERY. Эти состояния имеют приоритет над решениями о допуске.</span><span class="en" lang="en">A bad frame or invalid branch leaves the previous base intact. Two independently verified incompatible finalized roots for one slot require persistent CONFLICT. An unverified claim cannot cause CONFLICT. Expired trust, loss of rollback protection or inability to bridge the history window requires RECOVERY. These states take precedence over all admission decisions.</span></p>
+
+<p><span class="ru">Для восстановления владелец должен независимо разрешить конфликт, сверить последнюю сохранённую историю с проверенным источником и установить согласованную актуальную финализированную точку со сроком действия. Пока это невозможно, пересылка IPvX остаётся отключённой. После восстановления можно начать новый обмен с обновлённой исходной точкой. Ответ по кабелю не может снять конфликт или продлить доверие.</span><span class="en" lang="en">To recover, the owner MUST independently resolve any conflict, check the last saved history against an authenticated source, and provision a consistent current finalized checkpoint and expiry. If that cannot be done, keep the device offline for IPvX forwarding. A new run can then start from the replacement base. No response on this link can clear a conflict or extend trust.</span></p>
+
+<figure class="scheme" id="fig-recovery"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="260" viewBox="0 0 540 260">
+  <title>Повторная проверка и восстановление доверия</title>
+  <desc>После обновления или перезапуска A проверяет данные заново. При подтверждённом конфликте или потере доверия владелец сверяет историю независимо от R.</desc>
+  <rect x="6" y="4" width="528" height="33" fill="#f0f6f4" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="270" y="25" font-family="sans-serif" font-size="11.8" text-anchor="middle" fill="#10574f" font-weight="bold">При обновлении или перезапуске отправка HELLO запрещена.</text>
+  <line x1="270" y1="37" x2="270" y2="49" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="90" y1="49" x2="450" y2="49" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="90" y1="49" x2="90" y2="57.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="90,62 93.2,55.6 86.8,55.6" fill="#162b32"/>
+  <rect x="6" y="62" width="168" height="82" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1"/>
+  <text x="90" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="#10574f" font-weight="bold">Перезапуск</text>
+  <text x="90" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">Проверенная точка</text>
+  <text x="90" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">сохранена, срок</text>
+  <text x="90" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">доверия не истёк.</text>
+  <line x1="270" y1="49" x2="270" y2="57.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="270,62 273.2,55.6 266.8,55.6" fill="#162b32"/>
+  <rect x="186" y="62" width="168" height="82" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1"/>
+  <text x="270" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="#10574f" font-weight="bold">CONFLICT</text>
+  <text x="270" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">Два проверенных корня</text>
+  <text x="270" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">одного финализированного</text>
+  <text x="270" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">слота различаются.</text>
+  <line x1="450" y1="49" x2="450" y2="57.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="450,62 453.2,55.6 446.8,55.6" fill="#162b32"/>
+  <rect x="366" y="62" width="168" height="82" fill="#ffffff" stroke="#38525a" rx="5" stroke-width="1"/>
+  <text x="450" y="82" font-family="sans-serif" font-size="11.5" text-anchor="middle" fill="#10574f" font-weight="bold">RECOVERY</text>
+  <text x="450" y="102" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">Истёк срок доверия, нет</text>
+  <text x="450" y="117" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">защиты от отката или</text>
+  <text x="450" y="132" font-family="sans-serif" font-size="10.5" text-anchor="middle" fill="#162b32">утрачена связь с историей.</text>
+  <line x1="270" y1="144" x2="270" y2="155" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="450" y1="144" x2="450" y2="155" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="270" y1="155" x2="450" y2="155" stroke-width="1.15" stroke="#162b32"/>
+  <line x1="360" y1="155" x2="360" y2="161.52" stroke-width="1.3" stroke="#162b32"/>
+  <polygon points="360,166 363.2,159.6 356.8,159.6" fill="#162b32"/>
+  <rect x="186" y="166" width="348" height="46" fill="#f0f6f4" stroke="#10574f" rx="4" stroke-width="1.15"/>
+  <text x="360" y="184" font-family="sans-serif" font-size="11.1" text-anchor="middle" fill="#10574f" font-weight="bold">Владелец независимо сверяет историю</text>
+  <text x="360" y="201" font-family="sans-serif" font-size="10.9" text-anchor="middle" fill="#162b32">и устанавливает согласованную актуальную точку.</text>
+  <line x1="90" y1="144" x2="90" y2="221.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="90,226 93.2,219.6 86.8,219.6" fill="#10574f"/>
+  <line x1="360" y1="212" x2="360" y2="221.52" stroke-width="1.3" stroke="#10574f"/>
+  <polygon points="360,226 363.2,219.6 356.8,219.6" fill="#10574f"/>
+  <rect x="6" y="226" width="528" height="29" fill="#10574f" stroke="#10574f" rx="5" stroke-width="1.15"/>
+  <text x="270" y="245" font-family="sans-serif" font-size="11.4" text-anchor="middle" fill="#ffffff" font-weight="bold">Повторить проверку. Сохранённый флаг ELIGIBLE не даёт допуска.</text>
+</svg><figcaption>Рисунок 7. Повторная проверка и восстановление доверия</figcaption></figure>
+
+<h2 id="experiment"><span class="ru">7. Испытание совместимости</span><span class="en" lang="en">7. Interoperability Experiment</span></h2>
+<p><span class="ru">Предложенные решения протокола и параметры испытаний подлежат проверке авторами.</span><span class="en" lang="en">The protocol choices and test parameters remain subject to author review.</span></p>
+
+<h3 id="exercise"><span class="ru">7.1. Порядок испытания и критерии успеха</span><span class="en" lang="en">7.1. Procedure and Success Criteria</span></h3>
+
+<p><span class="ru">Соедините независимые реализации A и R в изолированном сегменте Ethernet. Отключите на A IPv4 и IPv6, удалите сохранённые ответы реестра и сеансы, оставьте только исходные настройки. Зафиксируйте параметры, версии программ, обмен в обе стороны и способ доставки данных к R. По возможности поменяйте реализации ролями. Сопоставьте финализированный корень, прочитанные значения, решение и момент первого HELLO.</span><span class="en" lang="en">Connect independent implementations of A and R on an isolated Ethernet link. Disable IPv4 and IPv6 on A, remove cached registry answers and sessions, and retain only the provisioned inputs. Record parameters, software versions, both directions of the link and how R was supplied. Exchange roles where supported. Compare the selected finalized root, decoded values, decision and first HELLO across implementations.</span></p>
+
+<p><span class="ru">Для успеха нужны совпадение результатов, отсутствие IP-трафика от A и HELLO до ELIGIBLE, соблюдение лимитов ресурсов. Проверьте потерю частей, неверную версию Ethereum, пропуск смены комитета, изменение доказательств, устаревшие данные, отзыв разрешения и перезапуск после ошибки проверки хранилища. Запишите объём данных, время, число повторов, пиковую память и использование IP выше по цепочке. Допустимые пределы объявляются заранее. Превышение предела фиксируется отдельно от ошибки проверки.</span><span class="en" lang="en">Require agreement on all results, no IP traffic from A, no HELLO before ELIGIBLE and bounded resource use. Exercise lost chunks, wrong forks, missing committee transitions, altered proofs, stale time, revoked permissions and restart after a failed storage check. Report bytes, elapsed time, retries, peak memory and whether any upstream component used IP. Predeclare acceptable ceilings. Report a missed ceiling separately from a verification error.</span></p>
+
+<h3 id="example"><span class="ru">7.2. Два воспроизводимых автономных примера</span><span class="en" lang="en">7.2. Two Reproducible Offline Examples</span></h3>
+
+<p><span class="ru">Сопроводительный файл <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">draft-shkittin-ipvx-bootstrap-00-vectors.json</a> [<a href="#VECTORS">VECTORS</a>] содержит исходные данные, кадры без преамбулы и контрольной суммы Ethernet, смещения доказательств, ожидаемые корни и значения всех ячеек. Два случая используют независимые искусственные истории с разными начальными корнями. Каждый загружается отдельно. Открытые ключи узлов и способ задания salt взяты из опыта проекта <a href="#KEYS">[KEYS]</a>. Идентификаторы правил рассчитаны заново для искусственной сети и адреса контракта.</span><span class="en" lang="en">The companion file <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">draft-shkittin-ipvx-bootstrap-00-vectors.json</a> [<a href="#VECTORS">VECTORS</a>] contains inputs, complete frames without preamble or frame check sequence, proof offsets, expected roots and all slot values. The two cases use independent synthetic histories with different starting roots. Load each case separately. The public node keys and salt convention come from the project experiment <a href="#KEYS">[KEYS]</a>. Rule IDs are recomputed for the synthetic chain and contract address.</span></p>
+
+<p><span class="ru">Используется формат Electra со слотами по 12 секунд и временем запуска 1900000000. Исходный слот равен 64, финализированный — 96, слот подписанного заголовка — 160, слот подписи — 161. Участвуют все 512 членов тестового комитета. Ветвь преемственности содержит 19 хешей. Интервал UTC равен [1900001944, 1900001945]. При t = 1900001152 верхняя оценка возраста равна 793 секундам. В примере M выбрано равным 900 секундам, чтобы принять это состояние и проверить пограничный случай. Это число не задаёт срок для рабочих сетей.</span><span class="en" lang="en">Use the Electra schema with 12-second slots, genesis time 1900000000, base slot 64, finalized slot 96, attested slot 160 and signature slot 161. All 512 test committee members participate. The continuity branch contains 19 hashes. The UTC interval is [1900001944, 1900001945]. The execution timestamp t is 1900001152, so the upper bound on the age is 793 seconds. The example uses M = 900 seconds to include this case and to test a boundary. This choice sets no deployment deadline.</span></p>
+
+<p><span class="ru">В случае allow токен 4 соответствует A, токен 5 — R. У обоих правил версия 1 и оба согласия. Каждое допускает бит трафика 1, размер 128 октетов и стоимость 1. Комплект из 35013 октетов занимает 35 частей и 72 кадра с учётом поиска. Результат — ELIGIBLE. В случае deny у RA версия 2 и нет согласий. Комплект из 35004 октетов также занимает 72 кадра. Результат — DENIED.</span><span class="en" lang="en">For allow, token 4 is A and token 5 is R. Both rules have version 1 and both consents. Each permits traffic bit 1, 128 octets and cost 1. The 35013-octet bundle takes 35 chunks and 72 frames including discovery. The result is ELIGIBLE. For deny, RA has version 2 and no consents. The 35004-octet bundle also takes 72 frames. The result is DENIED.</span></p>
+
+<p><span class="ru">Для каждой записи reject_cases начните заново с allow. Примените указанную операцию XOR по смещению от нуля в собранном комплекте и используйте указанный идентификатор в OFFER, FETCH и STATE. Во всех семи случаях результат — BLOCKED. Только при проверке хеша всего комплекта сохраняется прежний идентификатор. В примерах с часами lo остаётся неизменным. При hi = 1900002052 возраст в точности равен M. Через секунду использовать то же разрешение уже нельзя.</span><span class="en" lang="en">For each reject_cases entry, start again with allow. Apply the specified XOR at the zero-based offset in the assembled bundle and use the listed ID for OFFER, FETCH and STATE. All seven cases give BLOCKED. Only the digest case keeps the old ID. In the clock tests hold lo fixed. At hi = 1900002052 the age is exactly M. One second later the same permission is unusable.</span></p>
+
+<h2 id="status"><span class="ru">8. Состояние реализации</span><span class="en" lang="en">8. Implementation Status</span></h2>
+
+<p><span class="ru">Раздел составлен по <a href="#RFC7942">[RFC7942]</a>. В проекте ранее проверяли запуск по Ethernet <a href="#BOOT2">[BOOT2]</a> и отдельно чтение Sepolia лёгким клиентом <a href="#ROADMAP">[ROADMAP]</a>. Эти результаты не подтверждают сквозную работу IXBS версии 2. В опубликованных материалах нет исходных байтов доказательств для повтора чтения Sepolia.</span><span class="en" lang="en">This section follows <a href="#RFC7942">[RFC7942]</a>. Earlier project work tested Ethernet startup <a href="#BOOT2">[BOOT2]</a> and, separately, light-client reads against Sepolia <a href="#ROADMAP">[ROADMAP]</a>. Those results do not establish an end-to-end IXBS version 2 run. The published record lacks the original proof bytes for a replay of the Sepolia reads.</span></p>
+
+<p><span class="ru">Кадры примеров собраны и разобраны локально. Lodestar проверил исходную точку и обновление финальности. EthereumJS проверил пути к контрактам и ячейкам, построенные библиотекой trie для Python. В примерах использованы специально созданные ключи комитета, ветви SSZ и тестовые хеши кода. Проверялась обработка доказательств с заданными открытыми ключами. Контракты не исполнялись, достижимость этих состояний в действующей сети не устанавливалась. Испытания профиля на кабеле, при смене комитета и между разными производителями ещё предстоят.</span><span class="en" lang="en">The example frames were reassembled offline. Lodestar checked the bootstrap and finality update. EthereumJS checked the account and storage paths generated with Python trie. The fixtures use generated committee keys, constructed SSZ branches and placeholder code hashes. They test proof processing with supplied public keys, without executing the contracts or proving that a live chain reached these states. No live cable trial, committee rotation or multi-vendor test of this profile is claimed.</span></p>
+
+<h2 id="security"><span class="ru">9. Вопросы безопасности</span><span class="en" lang="en">9. Security Considerations</span></h2>
+
+<p><span class="ru">A зависит от достоверности начальной точки, часов, защищённого хранилища, привязки контрактов и допущений лёгкого клиента Ethereum. Лёгкий клиент проверяет подписанные данные консенсуса и пути к записям. Он не исполняет заново все транзакции. Ошибочно выбранная сеть, подмена местного времени или неверное расписание обновлений могут исказить результат. Изменения настроек нужно получать независимо и проверять до применения.</span><span class="en" lang="en">A relies on the integrity of its initial checkpoint, clock, protected storage, contract bindings and Ethereum light-client assumptions. The light client checks Ethereum's signed consensus data and authenticated paths. It does not execute all transactions. A wrong initial network, compromised local clock or untrusted fork configuration can invalidate the result. Provision changes independently and review them before use.</span></p>
+
+<p><span class="ru">Поставщик может скрыть данные, первым отвечать на все запросы или повторить ещё допустимый блок в пределах M. Ни Nonce, ни хеш комплекта не доказывают, что более нового блока нет. Поэтому недавний отзыв может остаться незамеченным. При выборе M учитывайте этот риск и обычную задержку финализации. Независимые пути доставки повышают доступность. Истечение тайм-аута не позволяет ослаблять проверку.</span><span class="en" lang="en">A supplier can withhold data, monopolize offers or replay a valid block within M. Neither Nonce nor a bundle digest proves that a newer block is unavailable. A recent revocation can therefore remain unseen. Select M with this exposure and normal finalization delay in mind. Independent delivery paths can improve availability. Never lower the verification requirements after a timeout.</span></p>
+
+<p><span class="ru">Ограничьте объём работы перед разбором SSZ, проверкой подписей и обходом деревьев. Проверяйте длины до копирования, ограничивайте глубину рекурсии и отбрасывайте несовместимые фрагменты. Изолируйте опыт от общих сетей. Не применяйте открытые тестовые ключи и искусственные контрольные точки в рабочей сети.</span><span class="en" lang="en">Limit work before decoding SSZ, checking signatures and opening trie paths. Validate all lengths before copying, avoid unbounded recursion and discard inconsistent fragments. Isolate this experiment from shared networks. Never use public test keys or constructed checkpoints in a deployment.</span></p>
+
+<h2 id="privacy"><span class="ru">10. Конфиденциальность</span><span class="en" lang="en">10. Privacy Considerations</span></h2>
+
+<p><span class="ru">В кадрах видны MAC-адреса, постоянное значение Scope, исходный блок, содержимое доказательств и время обмена. Зная возможные идентификаторы, наблюдатель может вычислить Scope и установить связь между узлами. Используйте отдельные линии и тестовые идентификаторы. Ограничивайте доступ к записям обмена и сроки их хранения. Закрытые ключи и данные доступа не должны попадать в доказательства и записи обмена.</span><span class="en" lang="en">Frames expose MAC addresses, a stable Scope, the starting block, proof contents and timing. A party that knows candidate IDs can recompute Scope and infer a relationship. Use dedicated links and test identities. Restrict capture access and retention. Keep private keys and account credentials out of evidence and traces.</span></p>
+
+<h2 id="iana"><span class="ru">11. Вопросы IANA</span><span class="en" lang="en">11. IANA Considerations</span></h2>
+
+<p><span class="ru">Действий IANA не требуется. Локальный экспериментальный EtherType используется только на настроенном канале. Документ не закрепляет постоянный EtherType.</span><span class="en" lang="en">This document requests no IANA action. The local experimental EtherType is used only on the configured link. This document makes no permanent EtherType assignment.</span></p>
+
+<h2 id="references"><span class="ru">12. Ссылки</span><span class="en" lang="en">12. References</span></h2>
+
+<h3 id="ref1"><span class="ru">12.1. Нормативные ссылки</span><span class="en" lang="en">12.1. Normative References</span></h3>
+
+<dl>
+
+<dt id="BEACON">[BEACON]</dt><dd><a href="https://ethereum.github.io/consensus-specs/specs/phase0/beacon-chain/#get_block_root_at_slot">Beacon Chain, Block Roots</a></dd>
+
+<dt id="CAPELLA">[CAPELLA]</dt><dd><a href="https://ethereum.github.io/consensus-specs/specs/capella/light-client/sync-protocol/">Capella Light Client Sync Protocol</a></dd>
+
+<dt id="ELECTRA">[ELECTRA]</dt><dd><a href="https://ethereum.github.io/consensus-specs/specs/electra/light-client/sync-protocol/">Electra Light Client Sync Protocol</a></dd>
+
+<dt id="LAYOUT">[LAYOUT]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/evidence/compilation.json">BCP 0.2 Compiled Contract Storage Layout</a></dd>
+
+<dt id="LCMODE">[LCMODE]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2-light-client/profile.json">BCP 0.2 Light Client Profile</a></dd>
+
+<dt id="MPT">[MPT]</dt><dd><a href="https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/">Merkle Patricia Trie</a></dd>
+
+<dt id="POLICY">[POLICY]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/BilateralPolicy.sol">BilateralPolicy, Effectiveness of an Agreement</a></dd>
+
+<dt id="RFC2119">[RFC2119]</dt><dd><a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a></dd>
+
+<dt id="RFC6234">[RFC6234]</dt><dd><a href="https://www.rfc-editor.org/info/rfc6234">US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)</a></dd>
+
+<dt id="RFC8174">[RFC8174]</dt><dd><a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a></dd>
+
+<dt id="RFC9542">[RFC9542]</dt><dd><a href="https://www.rfc-editor.org/info/rfc9542">IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters</a></dd>
+
+<dt id="SSZ">[SSZ]</dt><dd><a href="https://github.com/ethereum/ssz-specs">Simple Serialize</a></dd>
+
+<dt id="SYNC">[SYNC]</dt><dd><a href="https://ethereum.github.io/consensus-specs/specs/altair/light-client/sync-protocol/">Altair Light Client Sync Protocol</a></dd>
+
+<dt id="TRANSIT">[TRANSIT]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/contracts/bcp02/src/TransitPolicy.sol">TransitPolicy, Rule Identifier and Terms</a></dd>
+
+<dt id="WIRE">[WIRE]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2/wire-format.json">IPvX BCP 0.2 wire format</a></dd>
+
+<dt id="WS">[WS]</dt><dd><a href="https://ethereum.github.io/consensus-specs/specs/phase0/weak-subjectivity/">Weak Subjectivity</a></dd>
+
+</dl>
+
+<h3 id="ref2"><span class="ru">12.2. Информационные ссылки</span><span class="en" lang="en">12.2. Informative References</span></h3>
+
+<dl>
+
+<dt id="ARCH">[ARCH]</dt><dd><a href="draft-shkittin-ipvx-architecture-00.html">IPvX Network Architecture · draft-shkittin-ipvx-architecture-00</a>. Рабочий черновик проекта, 20 декабря 2026 года.</dd>
+
+<dt id="BOOT2">[BOOT2]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bootstrap-002/README.md">BOOTSTRAP-002, Local cold start over Ethernet</a></dd>
+
+<dt id="KEYS">[KEYS]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-l/selection-vectors.json">BCP02-NET-001-L, Public Selection Vectors</a></dd>
+
+<dt id="VECTORS">[VECTORS]</dt><dd>IPvX Research, <a href="draft-shkittin-ipvx-bootstrap-00-vectors.json">IPvX Bootstrap over Ethernet, IXBS Version 2. Synthetic Test Data</a>, декабрь 2026.</dd>
+<dt id="PROOF">[PROOF]</dt><dd><a href="https://eips.ethereum.org/EIPS/eip-1186">EIP-1186, RPC Method to get Merkle Proofs</a></dd>
+
+<dt id="RFC7942">[RFC7942]</dt><dd><a href="https://www.rfc-editor.org/info/rfc7942">Improving Awareness of Running Code: The Implementation Status Section</a></dd>
+
+<dt id="ROADMAP">[ROADMAP]</dt><dd><a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/ipvx-roadmap.md">IPvX Roadmap, Registry Evidence and Limits</a></dd>
+
+</dl>
+
+<h2 id="authors"><span class="ru">Авторы</span><span class="en" lang="en">Authors</span></h2>
+
+<p><span class="ru">Алексей Шкиттин · Reliable Communications s.r.o.</span><span class="en" lang="en">Alexey Shkittin · Reliable Communications s.r.o.</span></p>
+<p><span class="ru">Николай Лабазников · Reliable Communications s.r.o.</span><span class="en" lang="en">Nikolay Labaznikov · Reliable Communications s.r.o.</span></p>
+
+</main></body></html>
