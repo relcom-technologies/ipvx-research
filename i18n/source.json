@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "505a98a1ea689a1c",
-      "source": "373 события по HX-0373; авторы, основания, проверки и ограничения.",
+      "id": "dd18fe37ce76ccf4",
+      "source": "374 события по HX-0374; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "23ed50292c4044ff",
-      "source": "638.0 КиБ · 12 файлов",
+      "id": "025343fa2d6cb07d",
+      "source": "639.1 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -5667,6 +5667,61 @@
       "context": "history.html:text:main/section/p"
     },
     {
+      "id": "86d42209f3e80023",
+      "source": "HX-0374 · Владелец принял правку PR 118 вместо перевыпуска хешей",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "199d6db958cdb817",
+      "source": "Решение",
+      "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "76578c55e7bbdd88",
+      "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-25",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "efc7bc01821688ff",
+      "source": "Владелец принял возврат закреплённого browser.yml вместо перевыпуска хешей исходников BCP. PR 118 слит в main.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "f32d8333c9fa34fa",
+      "source": "Сначала владелец выбрал перевыпуск. При подготовке выяснилось, что preserve.py входит в закреплённый набор раннера, поэтому его правка потребовала бы нового подтверждения владельца. Возврат файла этого не требует: хеш области раннера и подтверждение от 8 ноября остаются прежними.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "80a37ef8ab0c7ceb",
+      "source": "8f9adbcd",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "cfc951697d0cd7f3",
+      "source": "Решение записано по описанию PR 118 и сообщению сессии, где владелец ответил на вопрос о слиянии. Выкладку и запуск раннера оно не разрешает.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "13a9acbec3108cd6",
+      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Восстановлено по доступным источникам.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
       "id": "3856ebe0f4e44f0f",
       "source": "HX-0373 · Узел NET-001-L работает отдельными процессами и сверяется с захватами",
       "context": "history.html:text:section/details/summary"
@@ -5687,19 +5742,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "57e90f4c795cfb1a",
       "source": "Канал состояния допускает одного читателя, поэтому подписанные записи издателя дословно копируются в файл каждой роли. Новый процесс проверяет их с первой записи и не получает старое состояние при пропуске. Правила захвата взяты из верификатора F, но соответствие кадров требуется внутри одного варианта. Сырые записи прогона F этому отвечают.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "47091437b9f4ef2c",
@@ -5745,11 +5790,6 @@
       "id": "d2ea48bd792cb82f",
       "source": "experiments/bcp02-net-001-l/README.md",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "74d9bd1a6f10a326",
@@ -5922,11 +5962,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "199d6db958cdb817",
-      "source": "Решение",
-      "context": "history.html:text:details/summary/span"
-    },
-    {
       "id": "4d6467d4f178c373",
       "source": "Инициатор IPvX / пользователь этой беседы · 2026-12-24",
       "context": "history.html:text:section/details/p"
@@ -5960,11 +5995,6 @@
       "id": "73d23162cc595b7f",
       "source": "Решение основано на одной серии из четырёх окон. Оно не разрешает живой запуск и транзакции.",
       "context": "history.html:text:details/ul/li"
-    },
-    {
-      "id": "13a9acbec3108cd6",
-      "source": "Зафиксировал: Claude Code — ассистент владельца (ipvx-agent-lab, публичный стенд). Восстановлено по доступным источникам.",
-      "context": "history.html:text:section/details/p"
     },
     {
       "id": "9819eff36e7212c4",
