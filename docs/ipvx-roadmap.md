@@ -109,6 +109,14 @@ spanned 185 links before adding any trailing blocks. Three readers accepted
 A [single synthetic receipt](../experiments/bcp02-net-001-l/proof.test.mjs)
 also passed with ordinary sender recovery. Live latency remains unmeasured.
 
+The [combined offline run](../experiments/bcp02-net-001-l/delivery_evidence.py)
+records each permission change after the actual relay decision. The first
+read at R starts the local deadline. A later read cannot restart it.
+The key change now exercises DATA on the first hop, with HELLO checked
+separately. The timing model rejected a 20,001 ms delay and a schedule
+that exceeded 1,200 seconds of active time. The passing schedule used
+different synthetic submission times. Neither schedule measures live L1.
+
 In a [separate local test](../experiments/bcp02-net-001-l/test_l1_cycle.py),
 the relay's actual refusal after each cumulative change was passed to the
 L1 timeline. A correct policy refusal at 20,000 ms qualified. At 20,001 ms

@@ -8,6 +8,19 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'data/downloads'
 
 
+def event_count(number):
+    last = number % 10
+    if 11 <= number % 100 <= 14:
+        noun = 'событий'
+    elif last == 1:
+        noun = 'событие'
+    elif 2 <= last <= 4:
+        noun = 'события'
+    else:
+        noun = 'событий'
+    return f'{number} {noun}'
+
+
 def pack(name, entries, label, scope):
     DEST.mkdir(exist_ok=True)
     path = DEST / name
@@ -86,7 +99,7 @@ readiness/summary.json — более поздняя проверка готов
                        'Ограничения: '+'; '.join(event['limitations']), '']
     history['history-ru.txt'] = '\n'.join(paragraphs).encode()
     history['README.txt'] = (f'''Полная доступная выгрузка журнала IPvX через {events[-1]['id']}.
-{len(events)} событий. Начните с history-ru.txt или history.json.
+{event_count(len(events))}. Начните с history-ru.txt или history.json.
 Канонические исходники: history/events.jsonl, participants.json и README.md.
 Ретроспективы, неизвестные даты и исходные ошибочные позиции сохранены.
 Манифесты Git отражают подписанные в них исторические снимки, а не текущий HEAD.
@@ -96,7 +109,7 @@ readiness/summary.json — более поздняя проверка готов
     bundles = [pack('ipvx-native-device-prototype.zip', prototype, 'Код, инструкции и захваты трафика',
                     'Проверенный строгий прототип: три гостя на одном CI-хосте, задачи SHA-256, без LLM.'),
                pack('ipvx-research-history.zip', history, 'Полная доступная выгрузка истории',
-                    f"{len(events)} событий по {events[-1]['id']}; авторы, основания, проверки и ограничения.")]
+                    f"{event_count(len(events))} по {events[-1]['id']}; авторы, основания, проверки и ограничения.")]
     manifest = dict(schema_version=1, snapshot_through=events[-1]['id'], bundles=bundles)
     (DEST / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
     (DEST / 'SHA256SUMS.txt').write_text(''.join(f"{b['sha256']}  {b['name']}\n" for b in bundles))

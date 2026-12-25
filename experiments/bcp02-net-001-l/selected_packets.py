@@ -12,12 +12,13 @@ from integration.bcp02.tests.cycle_fixture import encryption, h, mac, signing
 from publication_budget import SECOND
 
 
-def exercise(case, *, complete=False):
+def exercise(case, *, complete=False, delays_ms=(20_000, 750, 1250)):
     lab = case.start()
     if complete:
         # Keep the oldest point within the 1800 s budget across 1200 s gaps.
         lab.epoch = case.chain.points[1].timestamp + 400
     setup = case.accepted(1)
+    delivery = getattr(case, "delivery", None)
     a, r, b = lab.scope.nfts
     ar, ra, rb, br = lab.scope.edges
     ab, ba = lab.scope.connections
@@ -35,9 +36,13 @@ def exercise(case, *, complete=False):
     def clock():
         return dict(now=lab.wall(), monotonic=lab.monotonic(), clock_trusted=True)
 
+    decisions = []
+
     def receive(src, dst, frame):
         target = b"\xff"*6 if frame.kind == 1 else links[dst]
-        return cores[dst].receive(ethernet(target, links[src], frame.encode()), **clock())
+        result = cores[dst].receive(ethernet(target, links[src], frame.encode()), **clock())
+        decisions.append(result.action)
+        return result
 
     def handshake(src, dst, label):
         first, second = setup.nodes[src], setup.nodes[dst]
@@ -85,28 +90,48 @@ def exercise(case, *, complete=False):
             issued=lab.wall(), expires=lab.wall()+60, request_hash=digest)
         return receipt, left
 
-    def wait(index):
-        # Consume every publication before the next busy probe. Prepare
-        # the pending frame one second before the next ready response.
-        at = (case.chain.points[index].timestamp-case.chain.points[1].timestamp)*SECOND
+    def advance(until, point):
+        # Keep the five-second polling grid across fractional packet delays.
+        period = 5 * SECOND
+        case.assertGreaterEqual(until, lab.tick)
         lab.chain.syncing = {"busy": True}
-        for tick in range(lab.tick+5*SECOND, at, 5*SECOND):
+        for tick in range((lab.tick // period + 1) * period, until+1, period):
             lab.tick = tick
-            case.assertEqual(lab.sender.poll(clock_trusted=True), cp)
+            case.assertEqual(lab.sender.poll(clock_trusted=True), point)
             case.assertEqual([lab.read(p) for p in lab.ports.values()], ["ACCEPT"]*3)
         lab.chain.syncing = False
-        lab.tick = at-SECOND
+        lab.tick = until
 
+    def wait(index):
+        # Prepare the pending frame one second before the next ready response.
+        at = (case.chain.points[index].timestamp-case.chain.points[1].timestamp)*SECOND
+        advance(at-SECOND, cp)
+
+    def refusal(index, src, packet, reason):
+        before = len(decisions)
+        case.assertEqual(cores[r].journal.saved_checkpoint(), cp)
+        changed = case.accepted(index)
+        raw = ethernet(links[r], links[src], packet.encode())
+        if delivery is not None:
+            delay = delays_ms[index-2] * (SECOND // 1000)
+            advance(lab.tick + delay, changed.checkpoint)
+            code = delivery.refuse(cores[r], raw, clock=clock, emitted=lambda: len(decisions)-before)
+        else:
+            with case.assertRaises(Reject) as rejected:
+                receive(src, r, packet)
+            code = rejected.exception.code
+        case.assertEqual(code, reason)
+        case.assertLess(lab.wall(), packet.fields["expires"])
+        case.assertEqual(cores[r].journal.saved_checkpoint(), changed.checkpoint)
+        return changed
+
+    if delivery is not None:
+        advance(delivery.timeline.start * (SECOND // 1000), cp)
     first, left = request("control")
     case.assertEqual(forward(first, left).disposition, "RECEIPT")
     wait(2)
     held, _ = request("before withdrawal")
-    changed = case.accepted(2)
-    case.assertLess(lab.wall(), held.fields["expires"])
-    case.assertEqual(cores[r].state(**clock()).view.latest, changed)
-    with case.assertRaisesRegex(Reject, "POLICY_DENIED"):
-        receive(b, r, held)
-    case.assertEqual(cores[r].journal.saved_checkpoint(), changed.checkpoint)
+    changed = refusal(2, b, held, "POLICY_DENIED")
     if not complete:
         return
 
@@ -119,22 +144,31 @@ def exercise(case, *, complete=False):
     case.assertEqual((control.disposition, control.plaintext), ("NEW", b"forward control"))
     pending = outbound("before edge change", left, 2)
     case.assertEqual(pending.fields["checkpoint"], cp)
-    changed = case.accepted(3)
-    case.assertLess(lab.wall(), pending.fields["expires"])
-    case.assertEqual(cores[r].state(**clock()).view.latest, changed)
-    with case.assertRaisesRegex(Reject, "POLICY_DENIED"):
-        receive(a, r, pending)
+    changed = refusal(3, a, pending, "POLICY_DENIED")
 
-    # A-R is still a valid neighbor pair. Check rotation using only HELLO,
-    # independent of the previously disabled R-B hop and B-A connection.
+    # R-B is already closed. Test only the first hop with an intentionally
+    # unauthorized DATA in the local harness. Do not send it to B.
     cp = changed.checkpoint
     wait(4)
-    handshake(a, r, "before rotation")
+    left = handshake(a, r, "before rotation")
     node = changed.nodes[a]
+    probe = build.packet(profile, 5, cp, node, changed.nodes[b], changed.connections[ab],
+        h("N06 message"), h("N06 packet"), b"negative only", (a, r, b),
+        tuple((e, changed.edges[e].version) for e in (ar, rb)), left, 1, 0,
+        keys[a], keys[a], X25519PublicKey.from_public_bytes(changed.nodes[b].encryption_key),
+        issued=lab.wall(), expires=lab.wall()+60)
+    # Authentication consumes sequence 1 even when policy denies forwarding.
+    held = build.rewrap(probe, left, 2, 0, keys[a])
+    case.assertEqual(held.fields["immutable"], probe.fields["immutable"])
+    with case.assertRaises(Reject) as control:
+        receive(a, r, probe)
+    case.assertEqual(control.exception.code, "POLICY_DENIED")
     pending = build.hello(profile, a, node.epoch, h("old hello"), cp, node.roles, links[a], keys[a])
     cores[a].sent_hello(pending, **clock())
-    rotated = case.accepted(4)
-    case.assertEqual(cores[r].state(**clock()).view.latest, rotated)
+    rotated = refusal(4, a, held, "KEY_REVOKED")
+    case.assertEqual((node.epoch, rotated.nodes[a].epoch), (1, 2))
+    case.assertEqual((changed.nodes[r], changed.nodes[b]), (rotated.nodes[r], rotated.nodes[b]))
+    # HELLO is an additional check and cannot satisfy the DATA requirement.
     with case.assertRaisesRegex(Reject, "KEY_REVOKED"):
         receive(a, r, pending)
     case.assertEqual(cores[r].journal.saved_checkpoint(), rotated.checkpoint)

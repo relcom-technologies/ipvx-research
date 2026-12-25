@@ -182,19 +182,25 @@ exp+='''<section class="prose" id="refresh-windows" aria-labelledby="rw-title">
 </section>'''
 exp+='''<section class="prose" id="registry-stages" aria-labelledby="rs-title">
 <div class="gate-head"><h2 id="rs-title">Как отзыв разрешения меняет доставку</h2><span class="badge">Локальная проверка · EVM</span></div>
-<p>Три узла получили номера при регистрации. Мы сверили четыре состояния реестра. На каждом шаге прежние ограничения сохранялись.</p>
+<p>В модели каждый узел сверяет новую версию реестра. Затем R проверяет пакет, подготовленный до изменения. После отказа в отчёт записывается решение R, а в журнал — хеш отчёта.</p>
 <ol class="rs-path" role="list">
 <li><code>A · 4</code><span>Отправитель</span></li>
 <li><code>R · 5</code><span>Маршрутизатор</span></li>
 <li><code>B · 6</code><span>Получатель</span></li>
 </ol>
 <ol class="rs-steps" role="list">
-<li><code>setup</code><strong>Доставка подтверждена</strong><span>B расшифровал подписанный пакет от A. Обратная квитанция дошла до A через R.</span></li>
-<li><code>N07b</code><strong>Квитанция отклонена</strong><span>После отзыва разрешения на передачу от B к A маршрутизатор R отклонил свежую квитанцию.</span></li>
-<li><code>N07a</code><strong>Переход закрыт</strong><span>Данные от A ещё доходили до B. После отзыва разрешения на участке R → B маршрутизатор остановил следующий пакет.</span></li>
-<li><code>N06</code><strong>Ключи заменены</strong><span>R отклонил приветствие со старым ключом A. С новым ключом R разрешил начать проверку соседа.</span></li>
+<li><code>setup</code><strong>Оба направления открыты</strong><span>B расшифровал подписанный пакет от A. Обратная квитанция дошла до A через R.</span></li>
+<li><code>N07b</code><strong>Отозвано разрешение B → A</strong><span>R отклонил свежую квитанцию от B. Данные в прямом направлении ещё доходили до B.</span></li>
+<li><code>N07a</code><strong>Закрыт переход R → B</strong><span>R отклонил следующий пакет данных в том же сеансе. Срок действия пакета ещё не истёк.</span></li>
+<li><code>N06</code><strong>У A новые ключи</strong><span>До смены ключей R отклонял DATA из-за закрытого пути. После смены тот же подписанный пакет в новом кадре отклонён из-за старого ключа. R отклонил и старое HELLO. Новое HELLO лишь начинает проверку соседа.</span></li>
 </ol>
-<p class="rs-note">Все четыре шага проверены в памяти. Новое приветствие не восстанавливает прежний маршрут.</p>
+<div class="rs-clock">
+<div><strong>Первое чтение R</strong><span>Начинается отсчёт</span></div>
+<div><strong>Отказ через 20 000 мс</strong><span>В срок</span></div>
+<div><strong>Отказ через 20 001 мс</strong><span>Опыт остановлен</span></div>
+</div>
+<p class="rs-note">В обоих вариантах N07b отсчёт начинается, когда R впервые прочитал обновлённый снимок. Задержки заданы в модели. Время от отправки транзакции измеряется отдельно.</p>
+<p><a href="history.html#HX-0356">Как проверили срок отказа <span aria-hidden="true">→</span></a></p>
 <a href="history.html#HX-0336">Как проверяли состояния реестра <span aria-hidden="true">→</span></a>
 <p><a href="history.html#HX-0337">Как проверяли передачу пакетов <span aria-hidden="true">→</span></a></p>
 <p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Четыре образца для разработчиков</a></p>

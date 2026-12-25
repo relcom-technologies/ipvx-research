@@ -1142,13 +1142,13 @@
       "context": "downloads.html:text:div/h3/a"
     },
     {
-      "id": "6f048eae87834584",
-      "source": "354 событий по HX-0354; авторы, основания, проверки и ограничения.",
+      "id": "0dcb65da9a72b3d3",
+      "source": "357 событий по HX-0357; авторы, основания, проверки и ограничения.",
       "context": "downloads.html:text:div/div/p"
     },
     {
-      "id": "67472c85d656d4d0",
-      "source": "616.4 КиБ · 12 файлов",
+      "id": "819c7f09c3fae302",
+      "source": "619.2 КиБ · 12 файлов",
       "context": "downloads.html:text:div/div/p"
     },
     {
@@ -1302,8 +1302,8 @@
       "context": "experiments.html:text:section/div/span"
     },
     {
-      "id": "83d709fd60164ed2",
-      "source": "Три узла получили номера при регистрации. Мы сверили четыре состояния реестра. На каждом шаге прежние ограничения сохранялись.",
+      "id": "d883805867d2e099",
+      "source": "В модели каждый узел сверяет новую версию реестра. Затем R проверяет пакет, подготовленный до изменения. После отказа в отчёт записывается решение R, а в журнал — хеш отчёта.",
       "context": "experiments.html:text:main/section/p"
     },
     {
@@ -1322,8 +1322,8 @@
       "context": "experiments.html:text:ol/li/span"
     },
     {
-      "id": "80225d22d84ce585",
-      "source": "Доставка подтверждена",
+      "id": "25860c53ea441121",
+      "source": "Оба направления открыты",
       "context": "experiments.html:text:ol/li/strong"
     },
     {
@@ -1332,39 +1332,74 @@
       "context": "experiments.html:text:ol/li/span"
     },
     {
-      "id": "2555512732524728",
-      "source": "Квитанция отклонена",
+      "id": "120cd4692dc16fa0",
+      "source": "Отозвано разрешение B → A",
       "context": "experiments.html:text:ol/li/strong"
     },
     {
-      "id": "1b3fa54130170b46",
-      "source": "После отзыва разрешения на передачу от B к A маршрутизатор R отклонил свежую квитанцию.",
+      "id": "f93ee4366fb0288a",
+      "source": "R отклонил свежую квитанцию от B. Данные в прямом направлении ещё доходили до B.",
       "context": "experiments.html:text:ol/li/span"
     },
     {
-      "id": "81ebe78fec9c07a0",
-      "source": "Переход закрыт",
+      "id": "6ddb96ae6d19e274",
+      "source": "Закрыт переход R → B",
       "context": "experiments.html:text:ol/li/strong"
     },
     {
-      "id": "877d7676ceed2f28",
-      "source": "Данные от A ещё доходили до B. После отзыва разрешения на участке R → B маршрутизатор остановил следующий пакет.",
+      "id": "717c866e8ef6524b",
+      "source": "R отклонил следующий пакет данных в том же сеансе. Срок действия пакета ещё не истёк.",
       "context": "experiments.html:text:ol/li/span"
     },
     {
-      "id": "5db4eb131c46d459",
-      "source": "Ключи заменены",
+      "id": "412eb5d00fd98463",
+      "source": "У A новые ключи",
       "context": "experiments.html:text:ol/li/strong"
     },
     {
-      "id": "3e9a125990aa74b0",
-      "source": "R отклонил приветствие со старым ключом A. С новым ключом R разрешил начать проверку соседа.",
+      "id": "92c4a8665e44afbe",
+      "source": "До смены ключей R отклонял DATA из-за закрытого пути. После смены тот же подписанный пакет в новом кадре отклонён из-за старого ключа. R отклонил и старое HELLO. Новое HELLO лишь начинает проверку соседа.",
       "context": "experiments.html:text:ol/li/span"
     },
     {
-      "id": "e966f48d7d83c82f",
-      "source": "Все четыре шага проверены в памяти. Новое приветствие не восстанавливает прежний маршрут.",
+      "id": "f91963d2c77d40b9",
+      "source": "Первое чтение R",
+      "context": "experiments.html:text:div/div/strong"
+    },
+    {
+      "id": "049f45b7669c0fa2",
+      "source": "Начинается отсчёт",
+      "context": "experiments.html:text:div/div/span"
+    },
+    {
+      "id": "8714398904b7b628",
+      "source": "Отказ через 20 000 мс",
+      "context": "experiments.html:text:div/div/strong"
+    },
+    {
+      "id": "50fee46b4b0317a5",
+      "source": "В срок",
+      "context": "experiments.html:text:div/div/span"
+    },
+    {
+      "id": "77d8f3890a02ad73",
+      "source": "Отказ через 20 001 мс",
+      "context": "experiments.html:text:div/div/strong"
+    },
+    {
+      "id": "64b9c306d8a64f1f",
+      "source": "Опыт остановлен",
+      "context": "experiments.html:text:div/div/span"
+    },
+    {
+      "id": "57252345c6d933d2",
+      "source": "В обоих вариантах N07b отсчёт начинается, когда R впервые прочитал обновлённый снимок. Задержки заданы в модели. Время от отправки транзакции измеряется отдельно.",
       "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "3d26ad68e0c0f796",
+      "source": "Как проверили срок отказа",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "4d9dd838d2a54229",
@@ -5522,14 +5557,154 @@
       "context": "history.html:text:main/section/p"
     },
     {
-      "id": "f7ec3146a084e50f",
-      "source": "HX-0354 · Сверка закреплённых исходников BCP снова проходит",
+      "id": "3842b5db98dd605e",
+      "source": "HX-0357 · Повторная выдача той же точки",
       "context": "history.html:text:section/details/summary"
     },
     {
       "id": "2ccdb3e3ca5897bf",
       "source": "Уточнение",
       "context": "history.html:text:details/summary/span"
+    },
+    {
+      "id": "89c42d78c6bdf308",
+      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "07e4ddfbf9e7bd72",
+      "source": "В модели повторная выдача через 1 мс позволяла начать отсчёт заново. Добавили проверку уже прочитанной точки. Опыт останавливается до записи отказа и следующей операции.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "0369683b41e6de45",
+      "source": "Основание",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "e29a3fc6112e267b",
+      "source": "Номер выдачи меняется и при неизменном состоянии. Первый запуск нового теста пропустил запоздалый отказ. После исправления тест прошёл. В выгрузке журнала также исправили склонение слова «событие».",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "27b5d1b30d35ff04",
+      "source": "Источники и проверки",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "382a119b2401fc6c",
+      "source": "experiments/bcp02-net-001-l/delivery_evidence.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "8f30daa42bb2a2b2",
+      "source": "experiments/bcp02-net-001-l/state_pipe.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "e75ac9abebdecb9d",
+      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d2ea48bd792cb82f",
+      "source": "experiments/bcp02-net-001-l/README.md",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "9512b43312c3eb75",
+      "source": "scripts/build_downloads.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "aecfbbe7d1967662",
+      "source": "scripts/test_downloads.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "02b7a03ed5618d42",
+      "source": "Ограничения",
+      "context": "history.html:text:section/details/h3"
+    },
+    {
+      "id": "d426b101ca6c8669",
+      "source": "Проверены локальные каналы с заданными часами. Независимого наблюдения на стенде пока нет.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "63bcd56de7bd488a",
+      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "b95dbfd103c8df69",
+      "source": "HX-0356 · От чтения реестра до первого отказа",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "bfbe658140c55b33",
+      "source": "В локальном опыте на узлах 4, 5 и 6 отчёт о каждом изменении записан после отказа маршрутизатора по конкретному кадру. На границе 20 000 мс проверка прошла. Задержка ещё на 1 мс остановила опыт.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "4ed1c55e413cb517",
+      "source": "Получение снимка и решение по пакету происходят в разное время. Повторное чтение не должно сдвигать начало отсчёта. При смене ключей проверили пакет DATA отдельно от приветствия HELLO.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "3a5cbc37af0828e1",
+      "source": "experiments/bcp02-net-001-l/selected_packets.py",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "c215930b361c2b45",
+      "source": "experiments/bcp02-net-001-l/window_delivery.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "91d60090fe1db5ca",
+      "source": "experiments.html",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "7a69ab51670c96dc",
+      "source": "assets/registry-stages.css",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "d57f3cd68707fc40",
+      "source": "Время, финальность и отправители операций заданы моделью. Время отзыва в действующей сети остаётся неизвестным.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "79531cff71f152db",
+      "source": "HX-0355 · Три новые схемы и расшифровка на ipvx.org",
+      "context": "history.html:text:section/details/summary"
+    },
+    {
+      "id": "787861e757509315",
+      "source": "После проверок и слияния изменений №94–97 на ipvx.org опубликованы схемы четырёх окон чтения, отзыва прав и проверки блоков. В Chrome открылись все 27 глав русской расшифровки.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "640b4fb89f8ef7b4",
+      "source": "При проверке 46 ответов по HTTPS содержимое совпало с принятой версией. Отдельно проверили кодировку и отображение трёх схем на четырёх языках при четырёх размерах экрана.",
+      "context": "history.html:text:section/details/p"
+    },
+    {
+      "id": "552ca686266a9383",
+      "source": "docs/ipvx-org-2026-12-20-02.json",
+      "context": "history.html:text:ul/li/a"
+    },
+    {
+      "id": "46a9b9b82f3259be",
+      "source": "В действующей сети проверяли только чтение реестра. Доставку пакетов при отзыве разрешений и предел длины доказательства проверяли в модели.",
+      "context": "history.html:text:details/ul/li"
+    },
+    {
+      "id": "f7ec3146a084e50f",
+      "source": "HX-0354 · Сверка закреплённых исходников BCP снова проходит",
+      "context": "history.html:text:section/details/summary"
     },
     {
       "id": "f542885e965f4667",
@@ -5542,19 +5717,9 @@
       "context": "history.html:text:section/details/p"
     },
     {
-      "id": "0369683b41e6de45",
-      "source": "Основание",
-      "context": "history.html:text:section/details/h3"
-    },
-    {
       "id": "7a12c4ab140beeeb",
       "source": "Владелец выбрал перевыпуск хешей. При подготовке выяснилось, что перевыпуск меняет закреплённый набор раннера и снимает подтверждение владельца из HX-0206. Всё расхождение состояло в одной строке, поэтому сделана правка меньше. Закреплённые файлы раннера и подтверждённый хеш остались прежними.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "27b5d1b30d35ff04",
-      "source": "Источники и проверки",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "c76511afeed26896",
@@ -5580,11 +5745,6 @@
       "id": "0e393fbc4b380fea",
       "source": "runners/bcp02/launch-config.json",
       "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "02b7a03ed5618d42",
-      "source": "Ограничения",
-      "context": "history.html:text:section/details/h3"
     },
     {
       "id": "2672ed9d9b0ec3cb",
@@ -5837,11 +5997,6 @@
       "context": "history.html:text:details/ul/li"
     },
     {
-      "id": "63bcd56de7bd488a",
-      "source": "Зафиксировал: Codex — основной ассистент этой беседы. Авторская запись.",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "3f99032970436c17",
       "source": "HX-0349 · Владелец записи и оператор в Bootstrap 03",
       "context": "history.html:text:section/details/summary"
@@ -6042,11 +6197,6 @@
       "context": "history.html:text:section/details/summary"
     },
     {
-      "id": "89c42d78c6bdf308",
-      "source": "Codex — основной ассистент этой беседы · 2026-12-20",
-      "context": "history.html:text:section/details/p"
-    },
-    {
       "id": "d6679eb5e62ea5d1",
       "source": "Для каждой темы подготовлены HTML и PDF на русском и английском языках. В каталоге сохранена ссылка на тестовые данные первичного подключения.",
       "context": "history.html:text:section/details/p"
@@ -6147,23 +6297,8 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "e75ac9abebdecb9d",
-      "source": "experiments/bcp02-net-001-l/test_inclusion_prefix.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "7a3f785e7a954f8c",
       "source": "experiments/bcp02-net-001-l/proof.mjs",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "d2ea48bd792cb82f",
-      "source": "experiments/bcp02-net-001-l/README.md",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "91d60090fe1db5ca",
-      "source": "experiments.html",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6217,11 +6352,6 @@
       "context": "history.html:text:ul/li/a"
     },
     {
-      "id": "8f30daa42bb2a2b2",
-      "source": "experiments/bcp02-net-001-l/state_pipe.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
       "id": "116dd7416893dccd",
       "source": "assets/inclusion-path.css",
       "context": "history.html:text:ul/li/a"
@@ -6249,16 +6379,6 @@
     {
       "id": "9ca1ee9e1e94420e",
       "source": "experiments/bcp02-net-001-l/test_registry_scope.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "3a5cbc37af0828e1",
-      "source": "experiments/bcp02-net-001-l/selected_packets.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "7a69ab51670c96dc",
-      "source": "assets/registry-stages.css",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -6599,11 +6719,6 @@
     {
       "id": "9aaec1372a38575d",
       "source": "experiments/bcp02-net-001-l/window_delivery.py",
-      "context": "history.html:text:ul/li/a"
-    },
-    {
-      "id": "c215930b361c2b45",
-      "source": "experiments/bcp02-net-001-l/window_delivery.json",
       "context": "history.html:text:ul/li/a"
     },
     {
@@ -20475,11 +20590,6 @@
       "id": "33dedf76b733ce1b",
       "source": "Публичное исследование должно позволять скачать и проверить исходные свидетельства без входа. Анимация должна объяснять настоящие кадры и явно отличаться от нового запуска или прямого эфира. При проверке обнаружено: сортировка двух PCAP по их числовым временам нарушает причинный порядок. Экспорт сохраняет порядок каждого файла и сопоставляет неизменяемые подписанные TASK/RESULT до и после R; прочее взаимное расположение явно условно, задержки между разными часами не вычисляются.",
       "context": "history.html:text:section/details/p"
-    },
-    {
-      "id": "9512b43312c3eb75",
-      "source": "scripts/build_downloads.py",
-      "context": "history.html:text:ul/li/a"
     },
     {
       "id": "3b6aa4da6518558b",

@@ -22,9 +22,16 @@ class RegistryStages(unittest.TestCase):
                 self.assertEqual(page.count('id="registry-stages"'), 1)
                 section = page.split('id="registry-stages"', 1)[1].split('</section>', 1)[0]
                 self.assertEqual(re.findall(r"<code>([^<]+)</code>", section), labels)
+                clock = section.split('<div class="rs-clock">', 1)[1].split('<p class="rs-note">', 1)[0]
+                self.assertEqual(clock.count("<strong>"), 3)
+                self.assertEqual(re.sub(r"[^0-9]", "", clock), "2000020001")
+                note = section.split('<p class="rs-note">', 1)[1].split('</p>', 1)[0]
+                self.assertIn("N07b", note)
+                self.assertIn("DATA", section)
+                self.assertIn("HELLO", section)
                 self.assertEqual(page.count(f'href="assets/registry-stages.css?v={css}"'), 1)
                 self.assertEqual(re.findall(r'href="([^"]+)"', section), [
-                    f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
+                    f"history{lang}.html#HX-0356", f"history{lang}.html#HX-0336", f"history{lang}.html#HX-0337",
                     f"https://github.com/relcom-technologies/ipvx-research/blob/main/{VECTORS}"])
 
     def test_inclusion_diagram_in_all_languages(self):
