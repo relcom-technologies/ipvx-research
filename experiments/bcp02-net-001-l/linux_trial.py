@@ -9,7 +9,6 @@ The run stops before N07b, because the trial has no call to send.
 As a program with one path this file is a child: stand_node.main() with a shifted clock.
 """
 import base64
-import ctypes
 from hashlib import sha256
 import json
 import os
@@ -34,6 +33,15 @@ def child(path):
     time.time = lambda: time.monotonic() + shift["epoch"]
     import stand_node
     stand_node.main(path)
+
+
+class PermitKey:
+    """A public test key. A new one per process would change every recorded input."""
+
+    @staticmethod
+    def generate():
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        return Ed25519PrivateKey.from_private_bytes(sha256(b"NET-001-L offline trial").digest())
 
 
 class Answers:
@@ -64,6 +72,8 @@ def trial(answers, *, linux):
     from base_cases import BASE
     from publication_budget import Fixture, SECOND
     from runners.bcp02.stand import NS
+
+    simulated = whole.Model.sleep  # whole.Model is replaced below
 
     class Clock(Fixture):
         """Simulated until the first case, then the real clock with a fixed shift."""
@@ -126,7 +136,7 @@ def trial(answers, *, linux):
 
         def sleep(self, seconds):
             if self.lab is None or self.lab.started is None:
-                return whole.Model.sleep(self, seconds)
+                return simulated(self, seconds)
             end = time.monotonic() + seconds
             while time.monotonic() < end:
                 if self.playing:
@@ -170,7 +180,7 @@ def trial(answers, *, linux):
                                for node, row in self.stand.cases.inventory.items()})
 
     import unittest
-    with local.patch("subprocess.run", answers):
+    with local.patch("subprocess.run", answers), local.patch("test_decision.Ed25519PrivateKey", PermitKey):
         case = Run()
         tests = [case, ForeignFrame()] if linux else [case]
         result = unittest.TextTestRunner(stream=sys.stderr, verbosity=2).run(unittest.TestSuite(tests))

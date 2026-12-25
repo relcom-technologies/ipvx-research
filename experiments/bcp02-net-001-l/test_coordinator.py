@@ -290,6 +290,8 @@ class CoordinatorRun(unittest.TestCase):
         run, answers = subprocess.run, {}
 
         def once(command, **options):
+            if command[0] != "node":  # linux_trial.py also runs system commands
+                return run(command, **options)
             key = tuple(command), options["input"]
             if key not in answers:
                 result = run(command, **options)
