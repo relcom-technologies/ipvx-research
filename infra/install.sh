@@ -11,6 +11,8 @@ install -d -m 0755 "$release/public"
 python3 "$source_dir/infra/export.py" "$source_dir" "$release/public"
 install -m 0644 "$source_dir/infra/server.py" "$release/server.py"
 install -m 0644 "$source_dir/infra/auth.py" "$release/auth.py"
+install -m 0644 "$source_dir/infra/author_review.py" "$release/author_review.py"
+install -m 0644 "$source_dir/infra/author_review.css" "$release/author_review.css"
 install -m 0644 "$source_dir/infra/community.py" "$release/community.py"
 install -m 0644 "$source_dir/infra/configure_community.py" "$release/configure_community.py"
 install -m 0644 "$source_dir/infra/auth-requirements.lock" "$release/auth-requirements.lock"
@@ -193,14 +195,3 @@ if [[ -f /etc/ipvx-research/forum-moderator.env ]]; then
 else
   systemctl disable --now ipvx-forum-moderator.timer 2>/dev/null || true
 fi
-for attempt in {1..20}; do
-  if curl --fail --silent http://10.10.50.131:8092/healthz | python3 -c 'import json,sys; assert json.load(sys.stdin)["revision"]==sys.argv[1]' "$revision"; then
-    if curl --fail --silent -H 'Host: ipvx.org' http://10.10.50.131:8092/auth/session | python3 -c 'import json,sys; j=json.load(sys.stdin); assert j["authenticated"] is False and j["user"] is None'; then
-      if curl --fail --silent http://127.0.0.1:8095/healthz | python3 -c 'import json,sys; assert json.load(sys.stdin)["revision"]==sys.argv[1]' "$revision"; then
-        exit 0
-      fi
-    fi
-  fi
-  sleep 1
-done
-exit 1

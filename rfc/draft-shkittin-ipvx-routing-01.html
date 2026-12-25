@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IPvX Routing Protocol</title>
+<meta name="DC.identifier" content="draft-shkittin-ipvx-routing-01"><meta name="DC.date" content="2026-12-21"><meta name="author" content="Alexey Shkittin and Nikolay Labaznikov">
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-routing-01-ru.html"><link rel="stylesheet" href="../assets/draft-series.css?v=68a272f0077c40d9"><link rel="stylesheet" href="../assets/draft-reading.css?v=8af4a5edfbd67249"></head>
+<body><nav><a href="../rfcs.en.html#internet-draft">← Draft catalog</a><a href="draft-shkittin-ipvx-routing-01-ru.html" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-routing-01.pdf">Download PDF</a><a href="draft-shkittin-ipvx-routing-00.html">Archive · 00</a></nav><main><article><header><div class="tag">IPvX · Internet-Draft · 01</div><h1>IPvX Routing Protocol</h1><code>draft-shkittin-ipvx-routing-01</code>
+<p class="meta">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.<br><time datetime="2026-12-21">21 December 2026</time></p>
+<p class="note">Individual Internet-Draft. Intended status: Experimental. No RFC number or IETF standards status.<br><a class="source" href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-routing-01">https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-routing-01</a></p></header>
+<section id="abstract"><h2>Abstract</h2><p>IPvX endpoints choose among signed path advertisements. Each router signs the part of the path it offers. This experiment specifies which candidates can be ranked, how to resolve equal costs and when to stop using a learned path.</p></section>
+<details id="toc"><summary>Contents</summary><ul><li><a href="#sec-1">1. A path learned in reverse</a></li><li><a href="#sec-2">2. Advertisement encoding and validation</a></li><li><a href="#sec-3">3. Filtering and deterministic selection</a></li><li><a href="#sec-4">4. Route changes and test procedure</a></li><li><a href="#sec-5">5. Security Considerations</a></li><li><a href="#sec-6">6. Privacy Considerations</a></li><li><a href="#sec-7">7. Implementation Status</a></li><li><a href="#sec-8">8. IANA Considerations</a></li><li><a href="#references">References</a></li></ul></details>
+<section><h2 id="sec-1"><span id="s1"></span>1. A path learned in reverse</h2>
+<p>B advertises itself to R. R verifies the advertisement, prepends its edge to B and sends the resulting path to A. A supplies its own first edge to R. The permitted direction of DATA is A to R to B. The direction in which a node hears the announcement does not grant transit <a href="#ROUTES">[ROUTES]</a>.</p>
+<figure id="fig-1"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="178" viewBox="0 0 540 178">
+              <title>Advertisement and forwarding directions</title>
+              <rect x="9.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="43.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">A</text>
+              <line x1="43.0" y1="29" x2="43.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="236.0" y="4" width="68" height="25" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="black" font-weight="bold">R</text>
+              <line x1="270.0" y1="29" x2="270.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <rect x="463.0" y="4" width="68" height="25" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="497.0" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="white" font-weight="bold">B</text>
+              <line x1="497.0" y1="29" x2="497.0" y2="173" stroke="black" stroke-width="1.35"/>
+              <line x1="497.0" y1="56" x2="275.0" y2="56.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="270.00,56.00 277.00,59.40 277.00,52.60" fill="black"/>
+              <text x="383.5" y="50" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">ROUTE [B]</text>
+              <line x1="270.0" y1="88" x2="48.0" y2="88.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="43.00,88.00 50.00,91.40 50.00,84.60" fill="black"/>
+              <text x="156.5" y="82" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">ROUTE [R,B]</text>
+              <line x1="43.0" y1="120" x2="265.0" y2="120.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="270.00,120.00 263.00,116.60 263.00,123.40" fill="black"/>
+              <text x="156.5" y="114" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">DATA [A,R,B]</text>
+              <line x1="270.0" y1="152" x2="492.0" y2="152.0" stroke="black" stroke-width="1.35"/>
+              <polygon points="497.00,152.00 490.00,148.60 490.00,155.40" fill="black"/>
+              <text x="383.5" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.4" fill="black" font-weight="bold">DATA [A,R,B]</text>
+            </svg></div><figcaption>Figure 1. Advertisement and forwarding directions</figcaption></figure>
+<p>An advertisement is a candidate with a finite lifetime. Selection is local to the source for each attempt. A relay MUST NOT silently substitute its own alternate for the signed path <a href="#ARCH">[ARCH]</a>.</p>
+<p>BCP 0.2 is a project profile, distinct from the IETF Best Current Practice series.</p>
+<p>The key words &quot;MUST&quot;, &quot;MUST NOT&quot;, &quot;REQUIRED&quot;, &quot;SHALL&quot;, &quot;SHALL NOT&quot;, &quot;SHOULD&quot;, &quot;SHOULD NOT&quot;, &quot;RECOMMENDED&quot;, &quot;NOT RECOMMENDED&quot;, &quot;MAY&quot;, and &quot;OPTIONAL&quot; in this document are to be interpreted as described in BCP 14 <a href="#RFC2119">[RFC2119]</a> <a href="#RFC8174">[RFC8174]</a> when, and only when, they appear in all capitals, as shown here.</p>
+</section>
+<section><h2 id="sec-2"><span id="s2"></span>2. Advertisement encoding and validation</h2>
+<p>ROUTE is kind 4 in <a href="#WIRE">[WIRE]</a>. After the 44-octet header comes a 172-octet fixed prefix. It holds the session ID (32), strictly increasing link sequence (8), checkpoint (80), fresh advertisement nonce (32), issue and expiry times (8 each), node count p (1) and three zero octets.</p>
+<table id="tab-1"><caption>Table 1. Fields after the fixed prefix</caption><thead><tr><th scope="col">Count</th><th scope="col">Contents</th></tr></thead><tbody><tr><td data-label="Count">p</td><td data-label="Contents">Token (32), key epoch (8)</td></tr><tr><td data-label="Count">p-1</td><td data-label="Contents">Directed rule ID (32), version (8)</td></tr><tr><td data-label="Count">p</td><td data-label="Contents">Ed25519 signatures (64), one per listed node</td></tr><tr><td data-label="Count">1</td><td data-label="Contents">Link signature (64)</td></tr></tbody></table>
+<figure id="fig-2"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="119" viewBox="0 0 540 119">
+              <title>Signed parts of an advertised path</title>
+              <rect x="4.0" y="6" width="175.33" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="91.67" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Sender</text>
+              <rect x="181.33" y="6" width="175.33" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Next node</text>
+              <rect x="358.67" y="6" width="175.33" height="29" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="446.33" y="25" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="white" font-weight="bold">Origin</text>
+              <rect x="4.0" y="37" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="91.67" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">R</text>
+              <rect x="181.33" y="37" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">S</text>
+              <rect x="358.67" y="37" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="446.33" y="56" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black">B</text>
+              <rect x="4.0" y="68" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="91.67" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">R signs R,S,B</text>
+              <rect x="181.33" y="68" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="269.0" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">S signs S,B</text>
+              <rect x="358.67" y="68" width="175.33" height="29" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="446.33" y="87" text-anchor="middle" font-family="sans-serif" font-size="11.9" fill="black" font-weight="bold">B signs B</text>
+            </svg></div><figcaption>Figure 2. Signed parts of an advertised path</figcaption></figure>
+<p>Require 1 &lt;= p &lt;= 8 and exactly 240 + 144p octets. The first entry MUST match the authenticated sender. The last is the origin. Reject loops, the receiver anywhere on the list, nonrouters at transit positions and stale key or edge versions. An eight-node announcement fits the wire but a receiver cannot prepend a ninth node.</p>
+<p>For each index verify the route-node input of <a href="#WIRE">[WIRE]</a> over profile, checkpoint, nonce, times, suffix count and the node and edge lists starting there. The last suffix has no edges. The link signature covers the header and body before that signature under route-link. A relay keeps prior suffix signatures intact.</p>
+</section>
+<section><h2 id="sec-3"><span id="s3"></span>3. Filtering and deterministic selection</h2>
+<p>Enumerate live local first edges for each verified suffix. Build a full candidate of two to eight distinct nodes. Before ranking, verify the endpoint connection, every directed edge, its pinned version, both consents, roles, class, ciphertext size and hop limit. Check the packet checkpoint C and the newest usable state L. Failure of any check removes that candidate.</p>
+<p>For the light-client run use proved node and rule versions from <a href="#IDENTITY">[IDENTITY]</a> and <a href="#GRANTS">[GRANTS]</a>. Suspend dependent advertisements and forwarding during local refresh. Continue the route timers while suspended.</p>
+<figure id="fig-3"><div class="figure-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="540" height="148" viewBox="0 0 540 148">
+              <title>Two preauthorized alternatives, directional costs</title>
+              <rect x="9" y="54" width="78" height="40" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="48" y="79" text-anchor="middle" font-family="sans-serif" font-size="16" fill="white" font-weight="bold">A</text>
+              <rect x="231" y="6" width="78" height="40" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270" y="31" text-anchor="middle" font-family="sans-serif" font-size="16" fill="black" font-weight="bold">R</text>
+              <rect x="231" y="102" width="78" height="40" rx="4" fill="white" stroke="black" stroke-width="1.1"/>
+              <text x="270" y="127" text-anchor="middle" font-family="sans-serif" font-size="16" fill="black" font-weight="bold">S</text>
+              <rect x="453" y="54" width="78" height="40" rx="4" fill="black" stroke="black" stroke-width="1.1"/>
+              <text x="492" y="79" text-anchor="middle" font-family="sans-serif" font-size="16" fill="white" font-weight="bold">B</text>
+              <line x1="87" y1="70" x2="225.22" y2="27.47" stroke="black" stroke-width="1.35"/>
+              <polygon points="230.00,26.00 222.31,24.81 224.31,31.31" fill="black"/>
+              <text x="158.5" y="36" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">2</text>
+              <line x1="309" y1="26" x2="447.22" y2="68.53" stroke="black" stroke-width="1.35"/>
+              <polygon points="452.00,70.00 446.31,64.69 444.31,71.19" fill="black"/>
+              <text x="380.5" y="36" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">3</text>
+              <line x1="87" y1="78" x2="225.22" y2="120.53" stroke="black" stroke-width="1.35"/>
+              <polygon points="230.00,122.00 224.31,116.69 222.31,123.19" fill="black"/>
+              <text x="158.5" y="119" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">3</text>
+              <line x1="309" y1="122" x2="447.22" y2="79.47" stroke="black" stroke-width="1.35"/>
+              <polygon points="452.00,78.00 444.31,76.81 446.31,83.31" fill="black"/>
+              <text x="380.5" y="119" text-anchor="middle" font-family="sans-serif" font-size="14" fill="black" font-weight="bold">4</text>
+            </svg></div><figcaption>Figure 3. Two preauthorized alternatives, directional costs</figcaption></figure>
+<p>For the comparison profile <a href="#ROUTES">[ROUTES]</a>, minimize the tuple in this order. Use total cost, number of edges, token sequence, sequence of rule IDs and versions, then first-hop session ID. Sum the unsigned 32-bit costs in at least 64 bits. Compare fixed-width byte strings lexicographically as unsigned octets. This final tie-break extends the first three criteria in <a href="#BCP">[BCP]</a>.</p>
+<p>If both paths in the figure pass, R wins with cost 5. If the connection excludes R to B, S wins at 7. A lower routing cost cannot override a refusal. If no path passes, return NO_AUTHORIZED_ROUTE and send nothing.</p>
+<p>The origin signature lasts at most 30 seconds. Independently remove the local route after five seconds without a suitable update on the monotonic clock <a href="#PROFILE">[PROFILE]</a>. Enforce earlier expiry of any prerequisite. Recheck before use and after a link returns.</p>
+<p>In the two-path retry experiment <a href="#TRANSPORT">[TRANSPORT]</a>, on the first unanswered attempt remember its first-hop router token for this request. At the next permitted dispatch recheck all candidates. Prefer the subset with a different first-hop router if nonempty, then apply the same five-part ordering within that subset. Repeat relative to the most recent unanswered attempt. If there is no distinct eligible router, use the normal eligible set, excluding expired and withdrawn routes. An empty set permits no transmission. Never infer withdrawal or delete a route solely from this timeout.</p>
+<p>The hint is local to one request and ends on completion, failure or abandonment. A fresh advertisement from R does not cancel it. A timeout neither resets the five-second local timer nor creates a second retry schedule. No attempt is sent while its permissions are suspended.</p>
+</section>
+<section><h2 id="sec-4"><span id="s4"></span>4. Route changes and test procedure</h2>
+<p>Set up A, R, S and B with two preauthorized paths. Capture accepted advertisements and the candidate list at A. Start a request through R. Stop R after transmission and before confirmed delivery. Force no chain update or management switch. Compare the next signed attempt from A with the first.</p>
+<table id="tab-2"><caption>Table 2. Decision tests on independent initial states</caption><thead><tr><th scope="col">Change</th><th scope="col">Expected result</th></tr></thead><tbody><tr><td data-label="Change">V04 and V05 <a href="#PACKET-VEC">[PACKET-VEC]</a></td><td data-label="Expected result">384 and 528 octets for p=1 and p=2</td></tr><tr><td data-label="Change">N33 contains receiver</td><td data-label="Expected result">ROUTE_INVALID</td></tr><tr><td data-label="Change">Equal cost, different lengths</td><td data-label="Expected result">Fewer edges win</td></tr><tr><td data-label="Change">Equal cost and length, R=3 and S=4</td><td data-label="Expected result">Path via R wins</td></tr><tr><td data-label="Change">R fails, S usable</td><td data-label="Expected result">Fresh attempt via S</td></tr><tr><td data-label="Change">Both permissions withdrawn</td><td data-label="Expected result">No forwarding</td></tr></tbody></table>
+<p>A retry MUST preserve the message ID and request hash, and use a new packet ID, encryption context, signature and hop sequence. Record whether the earlier outcome is still unknown. A duplicate request must not execute a second application operation solely because the path changed.</p>
+<p>Measure failure detection, first alternate transmission and first delivery of previously missing data separately. The conditional recovery target in <a href="#ARCH">[ARCH]</a> is an experiment parameter. A route timer alone does not guarantee delivery.</p>
+<p>If a route expires before the retry, exclude it as usual. The test for timeout preference must refresh both advertisements while suppressing the reply to isolate the choice of path from the five-second expiry. Record the first-hop router, its session and the grant version at each attempt.</p>
+<p>Test the two timers independently. Let A accept a route with 30 seconds remaining. After five seconds with no valid refresh, remove it even though the signature is current. In a separate run accept an update with only two seconds remaining. Do not extend its signed expiry to five seconds.</p>
+<p>For the application timer test, suppress replies through R after the first send at time zero. With fresh eligible paths via R and S, the next attempt at one second selects S even if R is cheaper and its advertisement is still current. Repeat with S excluded by policy and require zero attempts via S.</p>
+</section>
+<section><h2 id="sec-5"><span id="s5"></span>5. Security Considerations</h2>
+<p>A signed advertisement can outlive a physical failure. Limit cached candidates per peer and destination, rate-limit verification, and require fresh evidence before restoring a failed path. A received signature is not evidence that the remote application accepted data.</p>
+</section>
+<section><h2 id="sec-6"><span id="s6"></span>6. Privacy Considerations</h2>
+<p>Complete paths reveal neighboring operators and alternatives. Publish test labels and relevant rule versions without publishing unrelated peer inventories.</p>
+</section>
+<section><h2 id="sec-7"><span id="s7"></span>7. Implementation Status</h2>
+<p><a href="#ROUTES">[ROUTES]</a> describes offline failover. <a href="#LOSS">[LOSS]</a> reports a later controlled transfer with a stopped logical router and an already open alternate. Those conditions leave independent multi-site convergence and behavior under sustained churn open.</p>
+</section>
+<section><h2 id="sec-8"><span id="s8"></span>8. IANA Considerations</h2>
+<p>This document requests no IANA actions.</p>
+</section>
+<section id="references"><h2>References</h2><h3>Normative References</h3><ul class="refs"><li id="BCP"><strong>[BCP]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/README.md">IPvX BCP 0.2, Binary Protocol Profile</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="PROFILE"><strong>[PROFILE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/profile.json">BCP 0.2, Constants and Algorithm Suite</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="RFC2119"><strong>[RFC2119]</strong> <a href="https://www.rfc-editor.org/info/rfc2119">Key words for use in RFCs to Indicate Requirement Levels</a>. S. Bradner, BCP 14, RFC 2119, DOI 10.17487/RFC2119, March 1997.</li>
+<li id="RFC8174"><strong>[RFC8174]</strong> <a href="https://www.rfc-editor.org/info/rfc8174">Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</a>. B. Leiba, BCP 14, RFC 8174, DOI 10.17487/RFC8174, May 2017.</li>
+<li id="PACKET-VEC"><strong>[PACKET-VEC]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/vectors.json">BCP 0.2, Frozen Packet Test Cases</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="WIRE"><strong>[WIRE]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/docs/proposals/bcp-0.2/wire-format.json">BCP 0.2, Field Layouts and Validation Rules</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="GRANTS"><strong>[GRANTS]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transit-authorization-01">IPvX Transit Authorization</a> · <a href="draft-shkittin-ipvx-transit-authorization-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-transit-authorization-01, December 2026, Work in Progress.</li></ul><h3>Informative References</h3><ul class="refs"><li id="LOSS"><strong>[LOSS]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/stream-022/README.md">STREAM-022, Loss of a Logical Router</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="ROUTES"><strong>[ROUTES]</strong> <a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b78/experiments/route-001/README.md">ROUTE-001, Local Failover and Path Selection</a>. IPvX Research, December 2026, Project revision c26a4b573b78.</li>
+<li id="ARCH"><strong>[ARCH]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-architecture-02">IPvX Network Architecture</a> · <a href="draft-shkittin-ipvx-architecture-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-architecture-02, December 2026, Work in Progress.</li>
+<li id="IDENTITY"><strong>[IDENTITY]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-identity-registry-02">IPvX Identity and Registry</a> · <a href="draft-shkittin-ipvx-identity-registry-02.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-identity-registry-02, December 2026, Work in Progress.</li>
+<li id="TRANSPORT"><strong>[TRANSPORT]</strong> <a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-transport-01">IPvX Transport Protocol</a> · <a href="draft-shkittin-ipvx-transport-01.html">Reading copy</a>. Alexey Shkittin, Nikolay Labaznikov, Internet-Draft draft-shkittin-ipvx-transport-01, December 2026, Work in Progress.</li></ul></section></article></main>
+<footer><a href="draft-shkittin-ipvx-neighbor-discovery-01.html">IPvX Neighbor Discovery</a> <a href="draft-shkittin-ipvx-transit-authorization-01.html">IPvX Transit Authorization</a> <a href="../rfcs.en.html#internet-draft">Draft catalog</a></footer></body></html>

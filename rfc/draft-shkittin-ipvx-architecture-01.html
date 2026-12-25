@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>IPvX Network Architecture</title>
+<meta content="Alexey Shkittin" name="author">
+<meta content="Nikolay Labaznikov" name="author">
+<meta content="
+       IPvX is an experimental network architecture in which operators
+      register nodes and agree on the traffic their links will carry.
+      Endpoints select paths from neighbor advertisements. Routers check
+      those paths against verified registry records. This document describes
+      how a new node can obtain and verify its first records over a local
+      link without IPv4 or IPv6, establish a neighbor session, and exchange
+      data and a receipt. It distinguishes this proposed native bootstrap
+      from the transitional Ethernet profile used in current experiments. The
+      proposed interoperability experiment covers startup without vendor
+      services, relay failure, and withdrawal of consent.
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="IPvX" name="keyword">
+<meta content="network architecture" name="keyword">
+<meta content="node bootstrap" name="keyword">
+<meta content="path selection" name="keyword">
+<meta content="transit authorization" name="keyword">
+<meta content="revocation" name="keyword">
+
+
+
+
+<link rel="alternate" hreflang="ru" href="draft-shkittin-ipvx-architecture-01-ru.html"><link rel="stylesheet" href="../assets/process.css?v=b6ef899e4606c2e2"><meta name="DC.identifier" content="draft-shkittin-ipvx-architecture-01"><meta name="DC.date" content="2026-12-21"></head>
+<body class="xml2rfc ipvx-public-draft">
+<div id="review-label"><nav class="pubnav" aria-label="Documents"><a href="../rfcs.html#internet-draft">← RFC projects</a><a href="draft-shkittin-ipvx-architecture-01-ru.html" lang="ru" hreflang="ru">Русский</a><a href="draft-shkittin-ipvx-architecture-01.pdf" hreflang="en">PDF (EN)</a><a href="draft-shkittin-ipvx-architecture-01-ru.pdf" hreflang="ru">PDF (RU)</a><a href="draft-shkittin-ipvx-bootstrap-01.html">Network bootstrap and trust →</a><a href="draft-shkittin-ipvx-architecture-00.html">Archive · revision 00</a></nav><p><strong>IPvX project draft for public review</strong> · 21 December 2026<br><code>draft-shkittin-ipvx-architecture-01</code> · Proposed category: Experimental<br>This is the reading edition of revision 01. The authors have published the document as an individual Internet-Draft. No RFC number has been assigned. Publication as a draft does not imply IETF approval or standards status. Current revision in the IETF Datatracker:<br><a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-architecture/">https://datatracker.ietf.org/doc/draft-shkittin-ipvx-architecture/</a></p></div>
+<h1 id="title">IPvX Network Architecture</h1>
+<p class="byline">Alexey Shkittin and Nikolay Labaznikov · Reliable Communications s.r.o.</p><section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">IPvX is an experimental network architecture in which operators
+      register nodes and agree on the traffic their links will carry.
+      Endpoints select paths from neighbor advertisements. Routers check
+      those paths against verified registry records. This document describes
+      how a new node can obtain and verify its first records over a local
+      link without IPv4 or IPv6, establish a neighbor session, and exchange
+      data and a receipt. It distinguishes this proposed native bootstrap
+      from the transitional Ethernet profile used in current experiments. The
+      proposed interoperability experiment covers startup without vendor
+      services, relay failure, and withdrawal of consent.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#review-label" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-components-and-information-" class="internal xref">Components and Information Flows</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-from-a-new-node-to-its-firs" class="internal xref">From a New Node to Its First Exchange</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.3">
+                <p id="section-toc.1-1.1.2.3.1" class="keepWithNext"><a href="#section-1.3" class="auto internal xref">1.3</a>.  <a href="#name-relationship-to-existing-wo" class="internal xref">Relationship to Existing Work</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.4">
+                <p id="section-toc.1-1.1.2.4.1"><a href="#section-1.4" class="auto internal xref">1.4</a>.  <a href="#name-scope" class="internal xref">Scope</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-terminology" class="internal xref">Conventions and Terminology</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-architecture" class="internal xref">Architecture</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-identity-and-consent" class="internal xref">Identity and Consent</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-trust-and-operator-independ" class="internal xref">Trust and Operator Independence</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-from-advertisement-to-forwa" class="internal xref">From Advertisement to Forwarding</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-which-state-governs-a-packe" class="internal xref">Which State Governs a Packet?</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-obtaining-registry-state-wi" class="internal xref">Obtaining Registry State without IPv4 or IPv6</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-example-ethernet-profile" class="internal xref">Example Ethernet Profile</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-registry-binding-and-depend" class="internal xref">Registry Binding and Dependencies</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-identifiers-and-time-limits" class="internal xref">Identifiers and Time Limits</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-example-exchange-over-two-l" class="internal xref">Example Exchange over Two Links</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-two-paths-with-different-pe" class="internal xref">Two Paths with Different Permissions</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-proposed-interoperability-e" class="internal xref">Proposed Interoperability Experiment</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-setup-and-controls" class="internal xref">Setup and Controls</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-proposed-timing-targets" class="internal xref">Proposed Timing Targets</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-relay-failure" class="internal xref">Relay Failure</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-withdrawal-while-the-path-r" class="internal xref">Withdrawal While the Path Remains Reachable</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.5">
+                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-loss-of-registry-updates" class="internal xref">Loss of Registry Updates</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.6">
+                <p id="section-toc.1-1.5.2.6.1"><a href="#section-5.6" class="auto internal xref">5.6</a>.  <a href="#name-interpreting-results" class="internal xref">Interpreting Results</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">A manufacturer wants its new device A to exchange messages with
+      device B on another operator's link. A needs an identity that B can
+      verify, neighbors willing to carry its traffic, and a way to learn
+      which path reaches B. The design goal is that the two operators can do
+      this with compatible implementations and public specifications,
+      including when Relcom services are offline
+      <span>[<a href="#IPVX-ROADMAP" class="cite xref">IPVX-ROADMAP</a>]</span>. IPvX is the project name and does not
+      designate a version of IP (Internet Protocol). The Ethernet profile
+      and its current dependencies are described in
+      <a href="#profile" class="auto internal xref">Section 4</a>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<div id="network-components">
+<section id="section-1.1">
+        <h3 id="name-components-and-information-">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-components-and-information-" class="section-name selfRef">Components and Information Flows</a>
+        </h3>
+<p id="section-1.1-1">Consider three devices on two links. A and B run applications. R
+        has an interface on each link and acts as a router. The same
+        exchange uses three kinds of information with different
+        lifetimes.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.1-2">
+          <dt id="section-1.1-2.1">Registry state</dt>
+          <dd data-draft-indent="1" id="section-1.1-2.2">Owners publish the public keys and roles of their nodes. The
+          parties to a rule record their consent to a directed connection or
+          transit hop. Each device checks the records it needs against a
+          single registry checkpoint. It refreshes its view as the registry
+          advances. In the example profile these records reside in contracts
+          on a test chain.<a href="#section-1.1-2.2" class="pilcrow">¶</a>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.1-2.3">Neighbor and route state</dt>
+          <dd data-draft-indent="1" id="section-1.1-2.4">On each link, neighbors use their working keys to establish a
+          session. They exchange signed reachability advertisements. A
+          learns that B is reachable via R and checks that the advertised
+          path is permitted for the application's traffic. Losing a link can
+          change this choice while the registry records stay valid.<a href="#section-1.1-2.4" class="pilcrow">¶</a>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.1-2.5">Application data and receipts</dt>
+          <dd data-draft-indent="1" id="section-1.1-2.6">A addresses its request to B. The application can supply B's
+          node reference directly or ask a naming service for a verifiable
+          binding. A sends the packet on the selected links. R checks and
+          forwards it using local state. B decrypts it, records its delivery
+          decision, and can send a receipt on an authorized return path. The
+          registry is consulted when acquiring or refreshing state. The
+          application payload travels between devices.<a href="#section-1.1-2.6" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<span id="name-registry-state-and-the-path"></span><div id="fig-network-components">
+<figure id="figure-1">
+          <div id="section-1.1-3.1">
+            <div class="alignCenter art-svg artwork" id="section-1.1-3.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="188" viewBox="0 0 540 188">
+                <title>Registry state and the path between endpoints</title>
+                <desc>Operators publish records. A, R and B verify local snapshots. Data travels from A through R to B. A receipt requires an authorized return path.</desc>
+                <rect x="6" y="5" width="528" height="49" rx="6" fill="white" stroke="black" stroke-width="1.3"></rect>
+                <text x="270" y="24" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="bold" fill="black">IPvX registry on Ethereum</text>
+                <text x="270" y="42" text-anchor="middle" font-family="sans-serif" font-size="11.35" fill="black">Operators publish public keys, roles and permissions</text>
+                <line x1="61" y1="54" x2="61" y2="98.896" stroke="black" stroke-width="1.1" stroke-dasharray="4 3"></line>
+                <polygon points="61,103 64.021,97.3 57.979,97.3" fill="black"></polygon>
+                <line x1="270" y1="54" x2="270" y2="98.896" stroke="black" stroke-width="1.1" stroke-dasharray="4 3"></line>
+                <polygon points="270,103 273.021,97.3 266.979,97.3" fill="black"></polygon>
+                <line x1="479" y1="54" x2="479" y2="98.896" stroke="black" stroke-width="1.1" stroke-dasharray="4 3"></line>
+                <polygon points="479,103 482.021,97.3 475.979,97.3" fill="black"></polygon>
+                <rect x="103" y="64" width="334" height="18" rx="0" fill="white" stroke-width="1.1"></rect>
+                <text x="270" y="77" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="black">Each node verifies its local snapshot</text>
+                <circle cx="61" cy="125" r="20" fill="white" stroke="black" stroke-width="1.45"></circle>
+                <text x="61" y="130" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="black">A</text>
+                <text x="61" y="164" text-anchor="middle" font-family="sans-serif" font-size="11.3" font-weight="bold" fill="black">Sender</text>
+                <circle cx="270" cy="125" r="20" fill="black" stroke="black" stroke-width="1.45"></circle>
+                <text x="270" y="130" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="white">R</text>
+                <text x="270" y="164" text-anchor="middle" font-family="sans-serif" font-size="11.3" font-weight="bold" fill="black">Router</text>
+                <circle cx="479" cy="125" r="20" fill="white" stroke="black" stroke-width="1.45"></circle>
+                <text x="479" y="130" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="black">B</text>
+                <text x="479" y="164" text-anchor="middle" font-family="sans-serif" font-size="11.3" font-weight="bold" fill="black">Receiver</text>
+                <line x1="84" y1="115" x2="242.536" y2="115" stroke="black" stroke-width="1.7"></line>
+                <polygon points="247,115 240.8,111.714 240.8,118.286" fill="black"></polygon>
+                <text x="165.5" y="109" text-anchor="middle" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">DATA</text>
+                <line x1="247" y1="134" x2="88.464" y2="134" stroke="black" stroke-width="1.1"></line>
+                <polygon points="84,134 90.2,137.286 90.2,130.714" fill="black"></polygon>
+                <text x="165.5" y="147" text-anchor="middle" font-family="sans-serif" font-size="10.15" font-weight="bold" fill="black">RECEIPT</text>
+                <line x1="293" y1="115" x2="451.536" y2="115" stroke="black" stroke-width="1.7"></line>
+                <polygon points="456,115 449.8,111.714 449.8,118.286" fill="black"></polygon>
+                <text x="374.5" y="109" text-anchor="middle" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">DATA</text>
+                <line x1="456" y1="134" x2="297.464" y2="134" stroke="black" stroke-width="1.1"></line>
+                <polygon points="293,134 299.2,137.286 299.2,130.714" fill="black"></polygon>
+                <text x="374.5" y="147" text-anchor="middle" font-family="sans-serif" font-size="10.15" font-weight="bold" fill="black">RECEIPT</text>
+                <text x="270" y="182" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">The return path needs separate permission.</text>
+              </svg><a href="#section-1.1-3.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-registry-state-and-the-path" class="selfRef">Registry state and the path between endpoints</a>
+          </figcaption></figure>
+</div>
+<p id="section-1.1-4">Each operator decides which neighbors to admit and which packets
+        to forward. In the proposed native profile (BCP-N), a new node can
+        obtain registry records and proofs on the very link it will use for
+        data. The node checks the proofs locally before opening a session.
+        The transitional profile (BCP-T) can use IP to synchronize with the
+        registry (see <a href="#binding" class="auto internal xref">Section 4.1</a>). In both cases the endpoints
+        choose paths and interpret receipts.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="first-exchange">
+<section id="section-1.2">
+        <h3 id="name-from-a-new-node-to-its-firs">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-from-a-new-node-to-its-firs" class="section-name selfRef">From a New Node to Its First Exchange</a>
+        </h3>
+<p id="section-1.2-1">Suppose A has one Ethernet cable to R, no IPv4 or IPv6 stack, no
+        routes, and no registry snapshot. R and B already have an authorized
+        session on another link. This example uses the proposed native
+        bootstrap in <a href="#bootstrap" class="auto internal xref">Section 3.5</a>. R also provides a local copy
+        of registry data. The owners can prepare the registrations and
+        permissions before connecting A.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<span id="name-from-initial-configuration-"></span><div id="fig-first-exchange">
+<figure id="figure-2">
+          <div id="section-1.2-2.1">
+            <div class="alignCenter art-svg artwork" id="section-1.2-2.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="238" viewBox="0 0 540 238">
+                <title>From initial configuration to the first packet</title>
+                <desc>Prepare A and register it. Fetch and check records locally before HELLO. Open the session, verify the path to B and send data.</desc>
+                <line x1="123" y1="20" x2="123" y2="218" stroke="black" stroke-width="1.25"></line>
+                <text x="51" y="40.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">Owner</text>
+                <text x="51" y="106.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">Before HELLO</text>
+                <line x1="5" y1="69.5" x2="99" y2="69.5" stroke="black" stroke-width="0.75"></line>
+                <line x1="146" y1="69.5" x2="535" y2="69.5" stroke="black" stroke-width="0.75"></line>
+                <text x="51" y="189" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">Exchange</text>
+                <line x1="5" y1="135.5" x2="99" y2="135.5" stroke="black" stroke-width="0.75"></line>
+                <line x1="146" y1="135.5" x2="535" y2="135.5" stroke="black" stroke-width="0.75"></line>
+                <circle cx="123" cy="20" r="10.6" fill="black" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="23.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="white">1</text>
+                <text x="147" y="24" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Set the profile, keys, clock and trusted checkpoint.</text>
+                <circle cx="123" cy="53" r="10.6" fill="white" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="56.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="black">2</text>
+                <text x="147" y="57" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Register A and obtain the required permissions.</text>
+                <circle cx="123" cy="86" r="10.6" fill="black" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="89.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="white">3</text>
+                <text x="147" y="90" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Request records and proofs over Ethernet.</text>
+                <circle cx="123" cy="119" r="10.6" fill="white" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="122.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="black">4</text>
+                <text x="147" y="123" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Verify the evidence at A before sending HELLO.</text>
+                <circle cx="123" cy="152" r="10.6" fill="black" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="155.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="white">5</text>
+                <text x="147" y="156" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Authenticate A and R and establish a session.</text>
+                <circle cx="123" cy="185" r="10.6" fill="white" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="188.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="black">6</text>
+                <text x="147" y="189" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Verify the path to B and all required permissions.</text>
+                <circle cx="123" cy="218" r="10.6" fill="white" stroke="black" stroke-width="1.2"></circle>
+                <text x="123" y="221.9" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="black">7</text>
+                <text x="147" y="222" text-anchor="start" font-family="sans-serif" font-size="11.65" fill="black">Send DATA and check any returned RECEIPT.</text>
+              </svg><a href="#section-1.2-2.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-from-initial-configuration-" class="selfRef">From initial configuration to the first packet</a>
+          </figcaption></figure>
+</div>
+<ol start="1" type="1" class="normal type-1" id="section-1.2-3">
+          <li id="section-1.2-3.1">
+            <p id="section-1.2-3.1.1">Provision A. In this example the owner selects an Ethereum network and the IPvX registry contracts. The owner installs their identifiers and code hashes, the consensus configuration and a recent finalized beacon block root with its slot and expiry. The starting point comes from a source authenticated independently of R, such as the owner's own synchronized Ethereum node. A has a trustworthy local clock and keeps its private keys locally.<a href="#section-1.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.2">
+            <p id="section-1.2-3.2.1">Register A and arrange consent. The owner registers A in the
+            selected node registry and binds its endpoint role and public
+            working keys to its node reference (NodeRef). The owners of A
+            and R consent to the transit rules in both directions on their
+            shared link before the devices admit each other as neighbors.
+            For this exchange the endpoint owners also authorize the A-to-B
+            connection over the A-to-R and R-to-B transit rules and arrange
+            the permissions for the return traffic. A can be registered
+            while a required consent is still missing.<a href="#section-1.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.3">
+            <p id="section-1.2-3.3.1">Request an update on the local link. The owner configures A with the two node identifiers, the two transit rule identifiers and the limits for this experiment. A broadcasts a request in an Ethernet frame on the selected interface. R offers a proof bundle. A fetches it in chunks on that link. No IPv4 or IPv6 connectivity, established session, or route to Ethereum is needed at A. The supplier of the bytes need not be trusted.<a href="#section-1.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.4">
+            <p id="section-1.2-3.4.1">Verify the reply. A checks the Ethereum sync committee against the installed checkpoint, verifies the signed updates and finality, and follows the proof from the finalized beacon block to the execution state root. At that root A checks contract identities, keys, roles and both transit rules. A preserves its highest verified checkpoint even if a later record check fails. Only fresh, complete evidence satisfying local policy makes A eligible to send HELLO for R. R makes its own checks.<a href="#section-1.2-3.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.5">
+            <p id="section-1.2-3.5.1">Meet R on the link. A sends a signed HELLO. R checks A's
+            announcement and sends a signed CHALLENGE. A checks R's response
+            and returns a signed CONFIRM, which R verifies. After the
+            handshake and consent checks, A and R have a neighbor session in
+            which they can exchange routes. The first HELLO stays on the
+            local link.<a href="#section-1.2-3.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.6">
+            <p id="section-1.2-3.6.1">Identify B and select a path. A obtains B's NodeRef from the
+            application or verifies a name binding
+            <span>[<a href="#IPVX-NAME" class="cite xref">IPVX-NAME</a>]</span>. R advertises a path to B. A obtains
+            any missing records and proofs for B, the R-to-B hop, and the
+            connection. For each decision it verifies a complete snapshot at
+            one checkpoint (see <a href="#state" class="auto internal xref">Section 3.4</a>). A selects the path
+            A, R, B only if all required permissions hold.<a href="#section-1.2-3.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-3.7">
+            <p id="section-1.2-3.7.1">Send data and check the response. A encrypts a DATA payload
+            for B and signs the packet, including the path. R verifies it
+            and forwards it to B. B checks the packet before delivery and
+            returns a RECEIPT if the reverse path is permitted. A matches
+            the receipt to its original request. If the reply cannot get
+            back, B may already have the data while A still has an unknown
+            outcome. <a href="#exchange" class="auto internal xref">Section 4.3</a> follows the individual
+            messages.<a href="#section-1.2-3.7.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+</section>
+</div>
+<div id="related">
+<section id="section-1.3">
+        <h3 id="name-relationship-to-existing-wo">
+<a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-relationship-to-existing-wo" class="section-name selfRef">Relationship to Existing Work</a>
+        </h3>
+<p id="section-1.3-1">Sections 2.2, 2.3, and 2.7 of <span>[<a href="#RFC9217" class="cite xref">RFC9217</a>]</span> ask
+        how endpoints can trust path properties, select a path, and
+        reconcile their choices with operator policy. IPvX treats
+        reachability and consent as two separately verifiable inputs.
+        Even an authentic advertisement can describe a path that
+        an endpoint lacks permission to use.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.3-2">Segment Routing <span>[<a href="#RFC8402" class="cite xref">RFC8402</a>]</span> lets a node steer
+        traffic through an ordered list of instructions. The Ethernet
+        example here carries an explicit sequence of nodes and references
+        to directed transit rules. Each router checks whether the
+        connection permits those rules. The experiment evaluates this
+        authorization procedure. It defines no new segment type, IP
+        header, or interworking procedure.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="scope">
+<section id="section-1.4">
+        <h3 id="name-scope">
+<a href="#section-1.4" class="section-number selfRef">1.4. </a><a href="#name-scope" class="section-name selfRef">Scope</a>
+        </h3>
+<p id="section-1.4-1">This document defines the architectural requirements for obtaining registry state before neighbor admission. The companion proposal "IPvX Network Bootstrap and Trust Establishment" [<a href="#BOOT">BOOT</a>] describes an experimental Ethernet exchange, proof encodings, retry limits and independent recovery after loss of trust. The architecture can be evaluated without adopting that particular encoding. <a href="#experiment" class="auto internal xref">Section 5</a> describes how to test the architecture on controlled links.<a href="#section-1.4-1" class="pilcrow">¶</a></p>
+<p id="section-1.4-2">The project's notes 0001 through 0007 are local proposals
+        <span>[<a href="#IPVX-DRAFTS" class="cite xref">IPVX-DRAFTS</a>]</span>. The earlier mesh used identifiers
+        derived from public keys and an admission list. Those identifiers
+        have no implicit mapping to the registry entries described here.
+        Project membership, voting, and application evaluation grant no
+        authority to forward traffic.<a href="#section-1.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="conventions">
+<section id="section-2">
+      <h2 id="name-conventions-and-terminology">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-terminology" class="section-name selfRef">Conventions and Terminology</a>
+      </h2>
+<p id="section-2-1">The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+      "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY",
+      and "OPTIONAL" in this document are to be interpreted as described
+      in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when,
+      and only when, they appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">These requirements apply to participants in the proposed experiment.
+      Only participants testing native operation are subject to the bootstrap
+      requirements in <a href="#bootstrap" class="auto internal xref">Section 3.5</a>. <a href="#binding" class="auto internal xref">Section 4.1</a>
+      describes the dependencies of the transitional profile. The timing
+      targets and implementation reports are illustrative. "BCP 0.2" is a
+      project label unrelated to the IETF Best Current Practice series.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">Node reference (NodeRef)</dt>
+        <dd data-draft-indent="1" id="section-2-3.2">An identifier for a node within a specific registry and
+        trust context. A link address locates an interface of a node.<a href="#section-2-3.2" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.3">Registry</dt>
+        <dd data-draft-indent="1" id="section-2-3.4">The source of verifiable records about nodes, their keys,
+        and the permissions agreed by the parties to a rule.<a href="#section-2-3.4" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.5">Checkpoint</dt>
+        <dd data-draft-indent="1" id="section-2-3.6">An identifier for a particular state of the registry,
+        together with the information needed to verify its history
+        and age. A profile defines when a checkpoint is final.<a href="#section-2-3.6" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.7">Snapshot</dt>
+        <dd data-draft-indent="1" id="section-2-3.8">The set of verified records needed for a decision, all
+        drawn from the same checkpoint.<a href="#section-2-3.8" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.9">Epoch</dt>
+        <dd data-draft-indent="1" id="section-2-3.10">A generation number for a node's authority. It allows a
+        verifier to distinguish grants made under successive keys or
+        owners of the same NodeRef.<a href="#section-2-3.10" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.11">Eligible path</dt>
+        <dd data-draft-indent="1" id="section-2-3.12">A path for which the participant has current reachability
+        information, all required permissions, and sufficient local
+        resources for the proposed traffic.<a href="#section-2-3.12" class="pilcrow">¶</a>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="architecture">
+<section id="section-3">
+      <h2 id="name-architecture">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-architecture" class="section-name selfRef">Architecture</a>
+      </h2>
+<div id="identity">
+<section id="section-3.1">
+        <h3 id="name-identity-and-consent">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-identity-and-consent" class="section-name selfRef">Identity and Consent</a>
+        </h3>
+<p id="section-3.1-1">Implementations <span class="bcp14">MUST</span> compare NodeRefs in their
+        full registry context. Replacing an interface changes a locator.
+        A change of working key or owner can preserve the NodeRef while
+        invalidating earlier authority. A profile <span class="bcp14">MUST</span>
+        define how it detects those changes and which prior grants cease
+        to apply.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">An application can supply a NodeRef directly. If it uses a
+        name, the resolver <span class="bcp14">MUST</span> verify the binding in the
+        intended registry context and check its freshness. A successful
+        lookup identifies a destination. The source still needs permission
+        to communicate with it. An experimental lookup procedure appears
+        in <span>[<a href="#IPVX-NAME" class="cite xref">IPVX-NAME</a>]</span>.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">The verifier needs three kinds of records.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.1-4.1">A node record identifies the owner, active status, roles,
+          signing and encryption keys, and current epoch.<a href="#section-3.1-4.1" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.1-4.2">A transit rule records consent for one directed edge, its
+          endpoints and their epochs, the rule version, traffic classes,
+          size limits, and cost.<a href="#section-3.1-4.2" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.1-4.3">A connection rule records consent for a directed pair
+          of endpoints and their epochs, the rule version, allowed
+          transit rules, and traffic, hop, and size limits.<a href="#section-3.1-4.3" class="pilcrow">¶</a>
+</li>
+        </ul>
+<span id="name-three-record-types-for-a-di"></span><div id="fig-identity">
+<figure id="figure-3">
+          <div id="section-3.1-5.1">
+            <div class="alignCenter art-svg artwork" id="section-3.1-5.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="207" viewBox="0 0 540 207">
+                <title>Three record types for a directed path</title>
+                <desc>A verifier checks node records, both directed transit rules and the A to B connection at one checkpoint. A separate set of permissions applies in reverse.</desc>
+                <rect x="5" y="6" width="286" height="48" rx="4" fill="white" stroke="black" stroke-width="1"></rect>
+                <text x="16" y="25" text-anchor="start" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">Node records for A, R and B</text>
+                <text x="16" y="42" text-anchor="start" font-family="sans-serif" font-size="10.6" fill="black">Owner, status, roles, keys and epoch</text>
+                <line x1="291" y1="30" x2="313" y2="30" stroke="black" stroke-width="1.15"></line>
+                <rect x="5" y="64" width="286" height="48" rx="4" fill="white" stroke="black" stroke-width="1"></rect>
+                <text x="16" y="83" text-anchor="start" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">Transit on each directed link</text>
+                <text x="16" y="100" text-anchor="start" font-family="sans-serif" font-size="10.6" fill="black">A to R and R to B for this traffic class</text>
+                <line x1="291" y1="88" x2="313" y2="88" stroke="black" stroke-width="1.15"></line>
+                <rect x="5" y="122" width="286" height="48" rx="4" fill="white" stroke="black" stroke-width="1"></rect>
+                <text x="16" y="141" text-anchor="start" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">Connection from A to B</text>
+                <text x="16" y="158" text-anchor="start" font-family="sans-serif" font-size="10.6" fill="black">Allowed transit rules and traffic limits</text>
+                <line x1="291" y1="146" x2="313" y2="146" stroke="black" stroke-width="1.15"></line>
+                <line x1="313" y1="30" x2="313" y2="146" stroke="black" stroke-width="1.1"></line>
+                <line x1="313" y1="88" x2="334.536" y2="88" stroke="black" stroke-width="1.25"></line>
+                <polygon points="339,88 332.8,84.714 332.8,91.286" fill="black"></polygon>
+                <rect x="340" y="43" width="194" height="90" rx="6" fill="white" stroke="black" stroke-width="1.45"></rect>
+                <text x="437" y="64" text-anchor="middle" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">All three are required</text>
+                <text x="437" y="83" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="black">at one checkpoint</text>
+                <circle cx="380" cy="109" r="12" fill="white" stroke="black" stroke-width="1"></circle>
+                <text x="380" y="113" text-anchor="middle" font-family="sans-serif" font-size="11.4" font-weight="bold" fill="black">A</text>
+                <line x1="393" y1="109" x2="418.536" y2="109" stroke="black" stroke-width="1.3"></line>
+                <polygon points="423,109 416.8,105.714 416.8,112.286" fill="black"></polygon>
+                <circle cx="437" cy="109" r="12" fill="white" stroke="black" stroke-width="1"></circle>
+                <text x="437" y="113" text-anchor="middle" font-family="sans-serif" font-size="11.4" font-weight="bold" fill="black">R</text>
+                <line x1="450" y1="109" x2="475.536" y2="109" stroke="black" stroke-width="1.3"></line>
+                <polygon points="480,109 473.8,105.714 473.8,112.286" fill="black"></polygon>
+                <circle cx="494" cy="109" r="12" fill="white" stroke="black" stroke-width="1"></circle>
+                <text x="494" y="113" text-anchor="middle" font-family="sans-serif" font-size="11.4" font-weight="bold" fill="black">B</text>
+                <text x="270" y="195" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">A node identity alone grants no permission. Check the reverse direction separately.</text>
+              </svg><a href="#section-3.1-5.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-three-record-types-for-a-di" class="selfRef">Three record types for a directed path</a>
+          </figcaption></figure>
+</div>
+<p id="section-3.1-6">Ownership alone grants no right to send or carry a packet.
+        Permission from A to B implies no permission from B to A.
+        A transit rule can remain active for other connections after
+        one connection is revoked.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="dependencies">
+<section id="section-3.2">
+        <h3 id="name-trust-and-operator-independ">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-trust-and-operator-independ" class="section-name selfRef">Trust and Operator Independence</a>
+        </h3>
+<p id="section-3.2-1">Each node <span class="bcp14">MUST</span> start with a selected profile,
+        initial trust material, and a means of obtaining trustworthy time.
+        The profile <span class="bcp14">MUST</span> identify the registry, define
+        finality and freshness, specify how to authenticate updates and
+        verify continuity, and set a deadline for each required refresh.
+        An advertisement cannot establish its own trust anchor. Peers
+        <span class="bcp14">MUST</span> reject incompatible profiles.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">An operator <span class="bcp14">MUST</span> be able to admit neighbors,
+        select paths, and forward traffic without a vendor login,
+        proprietary online service, or vendor-issued secret. Operators
+        still need compatible trust anchors and peers willing to grant
+        access. Independent operation does not allow an operator to
+        substitute a different registry under an existing identifier.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">The architecture describes the records and checks that a
+        registry provides. The experiment below uses a blockchain
+        binding as one example. Whether other bindings can supply
+        equivalent guarantees, and how to migrate between them, are
+        open questions. Sharing the same record structure does not
+        establish a common trust context.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="forwarding">
+<section id="section-3.3">
+        <h3 id="name-from-advertisement-to-forwa">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-from-advertisement-to-forwa" class="section-name selfRef">From Advertisement to Forwarding</a>
+        </h3>
+<p id="section-3.3-1">Neighbors exchange signed advertisements. A source
+        <span class="bcp14">MUST</span> check their origin, freshness, and path
+        continuity, discard loops, and filter candidates against the
+        intended traffic and current permissions before ranking them.
+        It <span class="bcp14">MUST</span> sign the selected path together with the
+        immutable packet fields.
+        A relay <span class="bcp14">MUST NOT</span> change that path. If no eligible
+        path remains, the source <span class="bcp14">MUST NOT</span> send the packet.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">Every participant deciding whether to send, forward, or deliver
+        a routed packet <span class="bcp14">MUST</span> verify the applicable keys, roles,
+        epochs, rule versions, and consents. It checks the source and
+        destination against the connection rule, confirms that the
+        rule permits every directed edge, and enforces the traffic,
+        size, and hop limits. A router also verifies its position
+        and adjacent hops. Local policy can further restrict admission.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">A source can select another eligible path without a registry
+        write. A router can use verified local state for each packet.
+        Neither operation requires a registry query for each decision.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">When a source retries the same request over a new path, it
+        <span class="bcp14">MUST</span> use a new packet identifier and signature
+        while preserving the original message identifier and request
+        digest. The destination <span class="bcp14">MUST</span> detect duplicates
+        and reject conflicting content for the same source and message
+        identifier within the profile's retention interval.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="state">
+<section id="section-3.4">
+        <h3 id="name-which-state-governs-a-packe">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-which-state-governs-a-packe" class="section-name selfRef">Which State Governs a Packet?</a>
+        </h3>
+<p id="section-3.4-1">Let C be the checkpoint named in the packet and L the newest
+        verified final checkpoint known to the node. They can coincide.
+        The node <span class="bcp14">MUST</span> establish that L equals or extends C.
+        Within each snapshot all records <span class="bcp14">MUST</span> refer to the
+        same checkpoint. The two snapshots can represent different
+        times.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">A node <span class="bcp14">MUST</span> verify that both snapshots are final,
+        fresh, and sufficient for the decision. It checks that the
+        packet was authorized at C and that the relevant authority
+        still holds at L. A later grant cannot repair a missing grant
+        at C. After verifying a withdrawal at L, the node
+        <span class="bcp14">MUST NOT</span> use the withdrawn grant for any subsequent
+        decision, including one for a queued packet citing C.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">A node <span class="bcp14">MUST</span> preserve a confirmed checkpoint
+        across restarts and reject rollback. It <span class="bcp14">MUST</span>
+        stop using affected state if trusted time is lost, history
+        conflicts, ancestry cannot be established, required records
+        are missing, or a required refresh fails. Refreshes run
+        independently of traffic. Re-reading an old checkpoint does
+        not reset its age.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+<p id="section-3.4-4">Consider a packet citing an active connection at C. If R has
+        already verified its withdrawal and A has not, A may send the
+        packet and R will drop it. There is no global instant at which
+        every router first learns a change. The experiment measures
+        that interval separately for each participant.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="bootstrap">
+<section id="section-3.5">
+        <h3 id="name-obtaining-registry-state-wi">
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-obtaining-registry-state-wi" class="section-name selfRef">Obtaining Registry State without IPv4 or IPv6</a>
+        </h3>
+<p id="section-3.5-1">Before learning any route, a node in native mode
+        <span class="bcp14">MUST</span> be able to obtain the records needed for neighbor
+        admission over a directly attached link and verify them
+        independently. Bootstrap and subsequent updates <span class="bcp14">MUST</span>
+        work without IPv4, IPv6, or a service operated by any particular
+        vendor, including Relcom. The public profile <span class="bcp14">MUST</span>
+        specify the inputs and rules needed for independent verification.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+<p id="section-3.5-2">The operator selects the network and registry before accepting any reply. The profile identifies the registry and defines the finality checks. An Ethereum profile binds execution chain ID, genesis hash, consensus parameters, contract addresses, code hashes and storage layouts. A light client authenticates the committee using its trusted block root. It verifies the link from a finalized beacon header to the execution header before using the execution state root for account and storage proofs.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
+<p id="section-3.5-3">A node <span class="bcp14">MUST</span> authenticate its initial trust material
+        independently of the bootstrap responder. A profile that requires a
+        recent trusted checkpoint <span class="bcp14">MUST</span> specify its maximum age
+        and how the operator authenticates a replacement. For example, an
+        operator can install a checkpoint locally or authenticate one
+        delivered over the link using keys provisioned in advance. The node
+        <span class="bcp14">MUST NOT</span> accept replacement keys solely on the
+        responder's authority.<a href="#section-3.5-3" class="pilcrow">¶</a></p>
+<p id="section-3.5-4">A router or another device on the link can supply cached evidence.
+        The bootstrap exchange <span class="bcp14">MUST</span> remain on the selected
+        link and <span class="bcp14">MUST NOT</span> grant transit rights, carry
+        application traffic, or depend on an established neighbor session. A
+        provider can refresh its cache separately through its own authorized
+        connections.<a href="#section-3.5-4" class="pilcrow">¶</a></p>
+<span id="name-local-verification-of-ether"></span><div id="fig-bootstrap">
+<figure id="figure-4">
+          <div id="section-3.5-5.1">
+            <div class="alignCenter art-svg artwork" id="section-3.5-5.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="268" viewBox="0 0 540 268">
+                <title>Local verification of Ethereum proofs before HELLO</title>
+                <desc>A uses an independently authenticated checkpoint and evidence delivered by R over Ethernet. Only complete, fresh, verified evidence meeting local policy permits HELLO.</desc>
+                <rect x="6" y="5" width="255" height="64" rx="5" fill="white" stroke="black" stroke-width="1.15"></rect>
+                <text x="133.5" y="23" text-anchor="middle" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">Installed independently of R</text>
+                <text x="133.5" y="40" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">Network profile and trusted checkpoint</text>
+                <text x="133.5" y="57" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">Trustworthy local clock</text>
+                <line x1="133.5" y1="69" x2="133.5" y2="82.536" stroke="black" stroke-width="1.3"></line>
+                <polygon points="133.5,87 136.786,80.8 130.214,80.8" fill="black"></polygon>
+                <rect x="279" y="5" width="255" height="64" rx="5" fill="white" stroke="black" stroke-width="1.15"></rect>
+                <text x="406.5" y="23" text-anchor="middle" font-family="sans-serif" font-size="11.8" font-weight="bold" fill="black">From R over Ethernet</text>
+                <text x="406.5" y="40" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">Registry records and Ethereum proofs</text>
+                <text x="406.5" y="57" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">No IPv4 or IPv6 needed at A</text>
+                <line x1="406.5" y1="69" x2="406.5" y2="82.536" stroke="black" stroke-width="1.3"></line>
+                <polygon points="406.5,87 409.786,80.8 403.214,80.8" fill="black"></polygon>
+                <rect x="6" y="87" width="528" height="101" rx="5" fill="white" stroke="black" stroke-width="1.2"></rect>
+                <text x="270" y="106" text-anchor="middle" font-family="sans-serif" font-size="12.15" font-weight="bold" fill="black">What node A verifies locally</text>
+                <text x="25" y="126" text-anchor="start" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">1.</text>
+                <text x="43" y="126" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">Sync committee, signed updates and finality from the trusted checkpoint</text>
+                <text x="25" y="142.2" text-anchor="start" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">2.</text>
+                <text x="43" y="142.2" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">Link from the finalized beacon block to the execution state root</text>
+                <text x="25" y="158.4" text-anchor="start" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">3.</text>
+                <text x="43" y="158.4" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">Contract identities, node keys, roles and both transit permissions</text>
+                <text x="25" y="174.6" text-anchor="start" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">4.</text>
+                <text x="43" y="174.6" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">Completeness, freshness, rollback protection and local policy</text>
+                <line x1="133.5" y1="188" x2="133.5" y2="204.536" stroke="black" stroke-width="1.3"></line>
+                <polygon points="133.5,209 136.786,202.8 130.214,202.8" fill="black"></polygon>
+                <rect x="6" y="209" width="255" height="52" rx="5" fill="black" stroke="black" stroke-width="1.1"></rect>
+                <text x="133.5" y="229" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="white">All checks pass</text>
+                <text x="133.5" y="247" text-anchor="middle" font-family="sans-serif" font-size="11" fill="white">A may send HELLO to R</text>
+                <line x1="406.5" y1="188" x2="406.5" y2="204.536" stroke="black" stroke-width="1.3"></line>
+                <polygon points="406.5,209 409.786,202.8 403.214,202.8" fill="black"></polygon>
+                <rect x="279" y="209" width="255" height="52" rx="5" fill="white" stroke="black" stroke-width="1.1"></rect>
+                <text x="406.5" y="229" text-anchor="middle" font-family="sans-serif" font-size="11.2" font-weight="bold" fill="black">A check fails or evidence is missing</text>
+                <text x="406.5" y="247" text-anchor="middle" font-family="sans-serif" font-size="11" fill="black">The session stays closed</text>
+              </svg><a href="#section-3.5-5.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-local-verification-of-ether" class="selfRef">Local verification of Ethereum proofs before HELLO</a>
+          </figcaption></figure>
+</div>
+<p id="section-3.5-6">Before starting a neighbor session, the node <span class="bcp14">MUST</span>
+        verify the registry identity, continuity from its trust anchor and
+        any saved checkpoint, finality, and freshness against trustworthy
+        time. It <span class="bcp14">MUST</span> verify the required records and their
+        proofs against one such checkpoint and apply the admission rules. The
+        checkpoint identifies a particular state. The proofs show which keys,
+        roles, and permissions belong to it.<a href="#section-3.5-6" class="pilcrow">¶</a></p>
+<p id="section-3.5-7">If verification fails, the node <span class="bcp14">MUST</span> keep the
+        affected session closed. It can request missing evidence on the local
+        link. If the trust anchor has expired, the node <span class="bcp14">MUST</span>
+        obtain an independently authenticated replacement before proceeding.
+        After startup, <a href="#state" class="auto internal xref">Section 3.4</a> governs refreshes and rollback
+        protection.<a href="#section-3.5-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="profile">
+<section id="section-4">
+      <h2 id="name-example-ethernet-profile">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-example-ethernet-profile" class="section-name selfRef">Example Ethernet Profile</a>
+      </h2>
+<div id="binding">
+<section id="section-4.1">
+        <h3 id="name-registry-binding-and-depend">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-registry-binding-and-depend" class="section-name selfRef">Registry Binding and Dependencies</a>
+        </h3>
+<p id="section-4.1-1">The project's transitional profile (BCP-T) carries discovery,
+        routing, and application packets in link frames. In BCP 0.2
+        <span>[<a href="#IPVX-PROFILE" class="cite xref">IPVX-PROFILE</a>]</span>, registry transactions and
+        synchronization can use IP. The example uses the Ethereum
+        Sepolia test network. Its profile identifier binds the chain,
+        contract addresses and code hashes, trust mode, and protocol
+        parameters <span>[<a href="#IPVX-WIRE" class="cite xref">IPVX-WIRE</a>]</span>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">In one mode, an operator validates execution and consensus
+        and supplies verified state to devices over an authenticated
+        channel. A separate light-client proposal <span>[<a href="#IPVX-LC" class="cite xref">IPVX-LC</a>]</span>
+        starts from a trusted checkpoint and checks sync committee
+        signatures and state proofs. The two modes have distinct
+        profile identifiers. Agreement among unverified remote replies
+        cannot establish finality.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">The proposed native profile (BCP-N) applies
+        <a href="#bootstrap" class="auto internal xref">Section 3.5</a> to the initial exchange. It also requires
+        a native path for registry synchronization, proofs, transactions, and
+        any necessary validator traffic <span>[<a href="#IPVX-CONCEPT" class="cite xref">IPVX-CONCEPT</a>]</span>. A
+        router that obtains its own updates over IP can serve an endpoint
+        with no IP stack, but that deployment still has an IP dependency.
+        <a href="#setup" class="auto internal xref">Section 5.1</a> describes the audit for a native trial.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="notation">
+<section id="section-4.2">
+        <h3 id="name-identifiers-and-time-limits">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-identifiers-and-time-limits" class="section-name selfRef">Identifiers and Time Limits</a>
+        </h3>
+<p id="section-4.2-1">In BCP 0.2 a NodeRef combines a chain identifier, genesis
+        hash, node registry contract address, and non-fungible token
+        (NFT) number. The project notation <code>IPX:NFT:SC</code>
+          <span>[<a href="#IPVX-CONCEPT" class="cite xref">IPVX-CONCEPT</a>]</span> describes three logical components.
+        IPX identifies the owner's 20-octet account. NFT means the
+        NodeRef, with a 32-octet token number. SC identifies the
+        connection policy contract and a 32-octet rule identifier.
+        The profile supplies the shared chain and contract context.
+        This notation defines no text encoding for use in a URI.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">In the BCP 0.2 example, a checkpoint records an execution block
+        number, block hash, state root, and timestamp. Each snapshot uses one
+        block hash. Both C and L are checked against trusted time. A
+        checkpoint more than 1800 seconds old or more than 5 seconds in the
+        future is unusable. These limits apply to packet decisions. The
+        lifetime of the initial trust anchor and the time allowed to enforce
+        a withdrawal are separate parameters.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="exchange">
+<section id="section-4.3">
+        <h3 id="name-example-exchange-over-two-l">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-example-exchange-over-two-l" class="section-name selfRef">Example Exchange over Two Links</a>
+        </h3>
+<p id="section-4.3-1">Endpoints A and B share no link. Router R has one interface
+        facing A and another facing B. All three have compatible profiles,
+        working keys, and verified state. The following steps summarize
+        the example wire format <span>[<a href="#IPVX-WIRE" class="cite xref">IPVX-WIRE</a>]</span>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<span id="name-neighbor-handshake-route-ad"></span><div id="fig-exchange">
+<figure id="figure-5">
+          <div id="section-4.3-2.1">
+            <div class="alignCenter art-svg artwork" id="section-4.3-2.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="304" viewBox="0 0 540 304">
+                <title>Neighbor handshake, route advertisement, data and receipt</title>
+                <desc>A and R establish a session. The session from R to B already exists. ROUTE propagates toward A. DATA travels to B. The optional receipt follows an independently authorized path.</desc>
+                <rect x="6" y="4" width="120" height="28" rx="4" fill="white" stroke="black" stroke-width="1.1"></rect>
+                <text x="66" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.7" font-weight="bold" fill="black">Node A</text>
+                <line x1="66" y1="32" x2="66" y2="273" stroke="black" stroke-width="1.05" stroke-dasharray="4 3"></line>
+                <rect x="210" y="4" width="120" height="28" rx="4" fill="white" stroke="black" stroke-width="1.1"></rect>
+                <text x="270" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.7" font-weight="bold" fill="black">Router R</text>
+                <line x1="270" y1="32" x2="270" y2="273" stroke="black" stroke-width="1.05" stroke-dasharray="4 3"></line>
+                <rect x="414" y="4" width="120" height="28" rx="4" fill="white" stroke="black" stroke-width="1.1"></rect>
+                <text x="474" y="22" text-anchor="middle" font-family="sans-serif" font-size="11.7" font-weight="bold" fill="black">Node B</text>
+                <line x1="474" y1="32" x2="474" y2="273" stroke="black" stroke-width="1.05" stroke-dasharray="4 3"></line>
+                <text x="372" y="71" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="black">Existing session</text>
+                <text x="372" y="87" text-anchor="middle" font-family="sans-serif" font-size="10.8" fill="black">between R and B</text>
+                <circle cx="66" cy="55" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="66" y1="55" x2="263.36" y2="55" stroke="black" stroke-width="1.15"></line>
+                <polygon points="268.4,55 261.4,51.29 261.4,58.71" fill="black"></polygon>
+                <text x="168" y="49.7" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">HELLO</text>
+                <circle cx="270" cy="81.2" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="270" y1="81.2" x2="72.64" y2="81.2" stroke="black" stroke-width="1.15"></line>
+                <polygon points="67.6,81.2 74.6,84.91 74.6,77.49" fill="black"></polygon>
+                <text x="168" y="75.9" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">CHALLENGE</text>
+                <circle cx="66" cy="107.4" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="66" y1="107.4" x2="263.36" y2="107.4" stroke="black" stroke-width="1.15"></line>
+                <polygon points="268.4,107.4 261.4,103.69 261.4,111.11" fill="black"></polygon>
+                <text x="168" y="102.1" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">CONFIRM</text>
+                <circle cx="474" cy="133.6" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="474" y1="133.6" x2="276.64" y2="133.6" stroke="black" stroke-width="1.15"></line>
+                <polygon points="271.6,133.6 278.6,137.31 278.6,129.89" fill="black"></polygon>
+                <text x="372" y="128.3" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">ROUTE</text>
+                <circle cx="270" cy="159.8" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="270" y1="159.8" x2="72.64" y2="159.8" stroke="black" stroke-width="1.15"></line>
+                <polygon points="67.6,159.8 74.6,163.51 74.6,156.09" fill="black"></polygon>
+                <text x="168" y="154.5" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">ROUTE</text>
+                <circle cx="66" cy="186" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="66" y1="186" x2="263.36" y2="186" stroke="black" stroke-width="1.75"></line>
+                <polygon points="268.4,186 261.4,182.29 261.4,189.71" fill="black"></polygon>
+                <text x="168" y="180.7" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">DATA</text>
+                <circle cx="270" cy="212.2" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="270" y1="212.2" x2="467.36" y2="212.2" stroke="black" stroke-width="1.75"></line>
+                <polygon points="472.4,212.2 465.4,208.49 465.4,215.91" fill="black"></polygon>
+                <text x="372" y="206.9" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">DATA</text>
+                <circle cx="474" cy="238.4" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="474" y1="238.4" x2="276.64" y2="238.4" stroke="black" stroke-width="1.15" stroke-dasharray="4 2.7"></line>
+                <polygon points="271.6,238.4 278.6,242.11 278.6,234.69" fill="black"></polygon>
+                <text x="372" y="233.1" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">RECEIPT</text>
+                <circle cx="270" cy="264.6" r="2.25" fill="black" stroke="black" stroke-width="0.45"></circle>
+                <line x1="270" y1="264.6" x2="72.64" y2="264.6" stroke="black" stroke-width="1.15" stroke-dasharray="4 2.7"></line>
+                <polygon points="67.6,264.6 74.6,268.31 74.6,260.89" fill="black"></polygon>
+                <text x="168" y="259.3" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">RECEIPT</text>
+                <line x1="6" y1="278" x2="534" y2="278" stroke="black" stroke-width="0.75"></line>
+                <text x="270" y="295" text-anchor="middle" font-family="sans-serif" font-size="10.7" fill="black">Dashed arrows show a receipt on a separately authorized return path via R.</text>
+              </svg><a href="#section-4.3-2.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-neighbor-handshake-route-ad" class="selfRef">Neighbor handshake, route advertisement, data and receipt</a>
+          </figcaption></figure>
+</div>
+<ol start="1" type="1" class="normal type-1" id="section-4.3-3">
+          <li id="section-4.3-3.1">
+            <p id="section-4.3-3.1.1">In this BCP 0.2 example A broadcasts a signed HELLO. Prior verification for R only allows A to initiate the exchange with R. R keeps HELLO local and answers with a signed CHALLENGE. A returns a signed CONFIRM. The transcript binds the profile, both node identifiers and epochs, roles, two fresh nonces, link addresses, checkpoint and expiry. Neighbor admission requires active transit rules in both directions. R and B establish a separate session.<a href="#section-4.3-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.2">
+            <p id="section-4.3-3.2.1">B originates a ROUTE for itself. R verifies it,
+          prepends R and the R-to-B transit rule, signs the resulting
+          path suffix, and advertises it to A. B's signature remains
+          verifiable. A checks the session, signatures, freshness,
+          absence of loops, and applicable rules including A to R.<a href="#section-4.3-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.3">
+            <p id="section-4.3-3.3.1">A filters candidates for the intended traffic, then
+          ranks eligible paths by increasing sum of registered edge
+          costs, hop count, and lexicographic order of the encoded token
+          sequence, in that order. Costs are configured weights. They
+          do not measure delay. A selects the path A, R, B.<a href="#section-4.3-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.4">
+            <p id="section-4.3-3.4.1">A encrypts the DATA payload for B, signs the immutable
+          packet including the path, and adds a signed envelope for
+          the A-to-R session. R verifies the framing, session, sequence
+          number, signatures, time, state, and permissions. R replaces
+          only the hop envelope and link header. B repeats the checks,
+          decrypts, verifies the request digest, and records the
+          delivery decision.<a href="#section-4.3-3.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.5">
+            <p id="section-4.3-3.5.1">B needs a separately authorized return path for
+          a RECEIPT. A checks the original source, message identifier,
+          and request digest against its saved request. ACCEPTED and
+          COMPLETED describe different events. If the return rule is
+          withdrawn, B can receive DATA while A remains uncertain about
+          the outcome.<a href="#section-4.3-3.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-4.3-4">An advertisement has a signed lifetime of at most 30 seconds.
+        A node drops the route locally after 5 seconds without a suitable
+        refresh. A packet lives for at most 60 seconds. DATA uses one
+        to seven hops. For p nodes and P plaintext octets, the Ethernet
+        payload occupies <code>716 + 72*p + P</code> octets. On A, R, B,
+        the 1500-octet limit leaves 568 plaintext octets. This profile
+        provides neither fragmentation nor automatic IP fallback.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="two-paths">
+<section id="section-4.4">
+        <h3 id="name-two-paths-with-different-pe">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-two-paths-with-different-pe" class="section-name selfRef">Two Paths with Different Permissions</a>
+        </h3>
+<p id="section-4.4-1">Suppose A can reach B through either R or S. Both routers
+      advertise a path to B. R permits the traffic, but S has agreed
+      to carry only a different class of traffic. When R fails, A still
+      knows a path to B. Sending the same traffic through S would violate
+      S's policy.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">Now suppose both paths were authorized before R failed. A can
+      switch to S as soon as it detects the failure and verifies that the
+      alternate remains usable. No change to a registry is necessary.
+      Withdrawing S's permission is a different operation. S may learn
+      of the withdrawal before A does. If that happens, S has to refuse
+      the packet even while A still considers the path eligible.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<span id="name-relay-failure-and-the-autho"></span><div id="fig-two-paths">
+<figure id="figure-6">
+          <div id="section-4.4-3.1">
+            <div class="alignCenter art-svg artwork" id="section-4.4-3.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="194" viewBox="0 0 540 194">
+                <title>Relay failure and the authorization of an alternate path</title>
+                <desc>If R fails, the route through S is usable only if the traffic is permitted. Once S verifies revocation, it rejects the packet even if A still believes the path is usable.</desc>
+                <line x1="238" y1="6" x2="238" y2="187" stroke="black" stroke-width="0.8"></line>
+                <line x1="30" y1="95" x2="118" y2="36" stroke="black" stroke-width="1.2" stroke-dasharray="4 4"></line>
+                <line x1="118" y1="36" x2="206" y2="95" stroke="black" stroke-width="1.2" stroke-dasharray="4 4"></line>
+                <line x1="43.29" y1="103.91" x2="99.342" y2="141.49" stroke="black" stroke-width="1.65"></line>
+                <polygon points="103.049,143.976 99.729,137.794 96.07,143.253" fill="black"></polygon>
+                <line x1="131.29" y1="145.09" x2="187.342" y2="107.51" stroke="black" stroke-width="1.65"></line>
+                <polygon points="191.049,105.024 184.07,105.747 187.729,111.206" fill="black"></polygon>
+                <circle cx="30" cy="95" r="16" fill="white" stroke="black" stroke-width="1.45"></circle>
+                <text x="30" y="100" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="black">A</text>
+                <circle cx="118" cy="36" r="16" fill="white" stroke="black" stroke-width="1.45"></circle>
+                <text x="118" y="41" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="black">R</text>
+                <circle cx="206" cy="95" r="16" fill="white" stroke="black" stroke-width="1.45"></circle>
+                <text x="206" y="100" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="black">B</text>
+                <circle cx="118" cy="154" r="16" fill="black" stroke="black" stroke-width="1.45"></circle>
+                <text x="118" y="159" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="white">S</text>
+                <line x1="68" y1="59" x2="80" y2="71" stroke="black" stroke-width="2"></line>
+                <line x1="68" y1="71" x2="80" y2="59" stroke="black" stroke-width="2"></line>
+                <text x="118" y="11" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">R fails</text>
+                <text x="118" y="189" text-anchor="middle" font-family="sans-serif" font-size="10.7" font-weight="bold" fill="black">Check the path via S</text>
+                <text x="253" y="18" text-anchor="start" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">Path via S is authorized</text>
+                <text x="253" y="35" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">A can switch once it verifies the path</text>
+                <text x="253" y="49" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">is usable, without a registry update.</text>
+                <line x1="253" y1="60" x2="532" y2="60" stroke="black" stroke-width="0.6"></line>
+                <text x="253" y="80" text-anchor="start" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">S only permits another traffic class</text>
+                <text x="253" y="97" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">A can still see the route to B but cannot</text>
+                <text x="253" y="111" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">use it for this traffic.</text>
+                <line x1="253" y1="122" x2="532" y2="122" stroke="black" stroke-width="0.6"></line>
+                <text x="253" y="142" text-anchor="start" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="black">S has verified the withdrawal</text>
+                <text x="253" y="159" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">S rejects the packet even if A still</text>
+                <text x="253" y="173" text-anchor="start" font-family="sans-serif" font-size="10.8" fill="black">considers the path eligible.</text>
+              </svg><a href="#section-4.4-3.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-relay-failure-and-the-autho" class="selfRef">Relay failure and the authorization of an alternate path</a>
+          </figcaption></figure>
+</div>
+<p id="section-4.4-4">Suppose B processed the request just before R failed.
+        If a path through S is eligible, A retries using the rule in
+        <a href="#forwarding" class="auto internal xref">Section 3.3</a>.
+        B can then recognize the same request even though the path,
+        packet identifier, and signature have changed. A timeout alone
+        cannot establish whether the application acted.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="experiment">
+<section id="section-5">
+      <h2 id="name-proposed-interoperability-e">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-proposed-interoperability-e" class="section-name selfRef">Proposed Interoperability Experiment</a>
+      </h2>
+<p id="section-5-1">The experiment tests two predictions. Traffic can resume over
+      an already authorized path without a registry write. Once a node
+      has verified a withdrawal, it will refuse every further use of
+      the withdrawn grant, even when the packet cites an older checkpoint.
+      These predictions can fail independently.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<div id="setup">
+<section id="section-5.1">
+        <h3 id="name-setup-and-controls">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-setup-and-controls" class="section-name selfRef">Setup and Controls</a>
+        </h3>
+<p id="section-5.1-1">Use at least two independently authored implementations and
+        three independently administered sites with several dozen nodes
+        in total <span>[<a href="#IPVX-ROADMAP" class="cite xref">IPVX-ROADMAP</a>]</span>. An external team builds
+        from the published specification and test inputs without copying
+        the reference implementation. Exchange endpoint and router roles
+        and repeat with the other implementation sending.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">Before each series, publish the profile revisions, topology,
+        trust inputs, resource limits, workloads, trial counts, fault
+        schedule, timing targets, clock uncertainty, expected decisions,
+        and verification procedure. Include the bulk transport and its
+        retry and congestion control rules. The bounded packet service
+        in <a href="#exchange" class="auto internal xref">Section 4.3</a> alone cannot perform a file transfer.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">Make all Relcom services unreachable before startup. Register
+        a new node, resolve a peer name, and establish an authorized
+        connection. Verify two paths with disjoint transit nodes. Check
+        each path separately with test traffic before injecting a fault.
+        Maintain an unaffected connection as a control.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">Report transitional and native trials separately. For a native
+        trial, disable IPv4 and IPv6 on participating stacks including
+        the registry and naming path. The report <span class="bcp14">MUST</span>
+        identify dependencies for initial provisioning, links, tunnels,
+        registry validation, names, time, and management. Capturing
+        Ethernet frames inside a guest cannot rule out an IP tunnel
+        underneath it. An unverified dependency precludes a native claim.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">For the native startup test, give A its public profile, keys,
+        initial trust material, and trustworthy time. Start with one Ethernet
+        link, empty snapshot storage, and no routes or sessions. Record the
+        bootstrap exchange, the checkpoint A accepts, the first HELLO, DATA,
+        and matching RECEIPT. Verify that A accepts the snapshot before
+        sending HELLO. Repeat with a proof for another registry, a stale
+        snapshot, and, for profiles with time-limited anchors, an expired
+        anchor without a valid replacement. Inject one fault per run. In each
+        case require A to withhold HELLO and application data until
+        verification succeeds.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="targets">
+<section id="section-5.2">
+        <h3 id="name-proposed-timing-targets">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-proposed-timing-targets" class="section-name selfRef">Proposed Timing Targets</a>
+        </h3>
+<p>The timing targets are proposed parameters for an experiment. They have not been established by a network trial.</p>
+<p id="section-5.2-1">Before the trial, the participants publish two numeric withdrawal limits
+        in seconds. The overall limit starts at submission of the
+        withdrawal. The post-finality limit starts when the independent
+        monitor first observes a final checkpoint containing the
+        withdrawal. Both intervals end when all affected nodes enforce
+        the withdrawal. Assess each interval against its own declared
+        limit.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<span id="name-illustrative-limits-for-one"></span><div id="bounds">
+<table class="center" id="table-1">
+          <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-illustrative-limits-for-one" class="selfRef">Illustrative Limits for One Test Series</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Measurement</th>
+              <th class="text-left" rowspan="1" colspan="1">Start</th>
+              <th class="text-left" rowspan="1" colspan="1">End</th>
+              <th class="text-right" rowspan="1" colspan="1">Limit (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Path recovery</td>
+              <td class="text-left" rowspan="1" colspan="1">Relay stops</td>
+              <td class="text-left" rowspan="1" colspan="1">First new data delivered via alternate</td>
+              <td class="text-right" rowspan="1" colspan="1">10 (see below)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Withdrawal overall</td>
+              <td class="text-left" rowspan="1" colspan="1">Withdrawal submitted</td>
+              <td class="text-left" rowspan="1" colspan="1">Enforcement at all affected nodes</td>
+              <td class="text-right" rowspan="1" colspan="1">Declared overall limit</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">After finality</td>
+              <td class="text-left" rowspan="1" colspan="1">Final withdrawal observed by monitor</td>
+              <td class="text-left" rowspan="1" colspan="1">Enforcement at all affected nodes</td>
+              <td class="text-right" rowspan="1" colspan="1">Declared post-finality limit</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">State channel loss</td>
+              <td class="text-left" rowspan="1" colspan="1">Channel cut</td>
+              <td class="text-left" rowspan="1" colspan="1">Affected state no longer used</td>
+              <td class="text-right" rowspan="1" colspan="1">30 (see below)</td>
+            </tr>
+          </tbody>
+        </table>
+</div>
+<p id="section-5.2-3">Use the 10-second recovery target for a trial in which the sender
+        already knows a usable, authorized alternate. The trial assumes
+        the sender can detect the relay failure within 5 seconds of the
+        stop and its transport can retry and deliver previously
+        undelivered data within the remaining time. Record the failure
+        detector and retry schedule. If discovery, authorization, or
+        session setup is still needed, or the timers differ, declare a
+        recovery target for that configuration before the trial.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">The 30-second state-channel limit applies when the next required refresh
+        starts within 20 seconds of the cut and has a 10-second response
+        timeout. A cut just after a successful refresh therefore allows
+        at most 20 + 10 seconds before the node stops using the affected
+        state. The node stops earlier if a required refresh fails
+        earlier or the state expires. For another refresh interval or
+        timeout, declare the applicable loss limit before the trial. A
+        node that verifies a withdrawal stops using the grant
+        immediately.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+<span id="name-trial-intervals-and-their-s"></span><div id="fig-targets">
+<figure id="figure-7">
+          <div id="section-5.2-5.1">
+            <div class="alignCenter art-svg artwork" id="section-5.2-5.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="302" viewBox="0 0 540 302">
+                <title>Trial intervals and their starting events</title>
+                <desc>With an authorized alternate ready, detect a failure within five seconds and deliver within ten seconds of the failure. Two withdrawal intervals start separately and share an end. For the stated refresh schedule, stop using affected state within thirty seconds.</desc>
+                <text x="6" y="16" text-anchor="start" font-family="sans-serif" font-size="12.1" font-weight="bold" fill="black">Recovery with an authorized alternate ready</text>
+                <line x1="12" y1="48" x2="523.536" y2="48" stroke="black" stroke-width="1.5"></line>
+                <polygon points="528,48 521.8,44.714 521.8,51.286" fill="black"></polygon>
+                <line x1="12" y1="43" x2="12" y2="53" stroke="black" stroke-width="1.2"></line>
+                <line x1="270" y1="43" x2="270" y2="53" stroke="black" stroke-width="1.2"></line>
+                <line x1="528" y1="43" x2="528" y2="53" stroke="black" stroke-width="1.2"></line>
+                <text x="12" y="38" text-anchor="start" font-family="sans-serif" font-size="10.45" fill="black">R stops</text>
+                <text x="270" y="38" text-anchor="middle" font-family="sans-serif" font-size="10.45" fill="black">Detect within 5 s</text>
+                <text x="528" y="38" text-anchor="end" font-family="sans-serif" font-size="10.45" fill="black">Deliver by 10 s</text>
+                <text x="270" y="68" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">The 10 s include detection, retry and delivery over the alternate path.</text>
+                <line x1="6" y1="82" x2="534" y2="82" stroke="black" stroke-width="0.7"></line>
+                <text x="6" y="102" text-anchor="start" font-family="sans-serif" font-size="12.1" font-weight="bold" fill="black">Withdrawal with two predeclared limits</text>
+                <line x1="398" y1="115" x2="398" y2="183" stroke="black" stroke-width="1" stroke-dasharray="3 3"></line>
+                <text x="12" y="131" text-anchor="start" font-family="sans-serif" font-size="10.75" fill="black">Withdrawal submitted</text>
+                <line x1="12" y1="139" x2="393.536" y2="139" stroke="black" stroke-width="1.65"></line>
+                <polygon points="398,139 391.8,135.714 391.8,142.286" fill="black"></polygon>
+                <line x1="12" y1="134" x2="12" y2="144" stroke="black" stroke-width="1.2"></line>
+                <text x="117" y="171" text-anchor="start" font-family="sans-serif" font-size="10.75" fill="black">Monitor first sees the finalized withdrawal</text>
+                <line x1="117" y1="179" x2="393.536" y2="179" stroke="black" stroke-width="1.65"></line>
+                <polygon points="398,179 391.8,175.714 391.8,182.286" fill="black"></polygon>
+                <line x1="117" y1="174" x2="117" y2="184" stroke="black" stroke-width="1.2"></line>
+                <rect x="406" y="119" width="128" height="64" rx="5" fill="white" stroke="black" stroke-width="1"></rect>
+                <text x="470" y="138" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">All affected</text>
+                <text x="470" y="153" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">nodes enforce</text>
+                <text x="470" y="168" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="bold" fill="black">the withdrawal</text>
+                <text x="270" y="202" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">The intervals end together. Evaluate each against its own limit.</text>
+                <line x1="6" y1="216" x2="534" y2="216" stroke="black" stroke-width="0.7"></line>
+                <text x="6" y="236" text-anchor="start" font-family="sans-serif" font-size="12.1" font-weight="bold" fill="black">State channel loss with a 10 s response timeout</text>
+                <line x1="12" y1="268" x2="523.536" y2="268" stroke="black" stroke-width="1.5"></line>
+                <polygon points="528,268 521.8,264.714 521.8,271.286" fill="black"></polygon>
+                <line x1="12" y1="263" x2="12" y2="273" stroke="black" stroke-width="1.2"></line>
+                <line x1="356" y1="263" x2="356" y2="273" stroke="black" stroke-width="1.2"></line>
+                <line x1="528" y1="263" x2="528" y2="273" stroke="black" stroke-width="1.2"></line>
+                <text x="12" y="258" text-anchor="start" font-family="sans-serif" font-size="10.5" fill="black">Link cut</text>
+                <text x="356" y="258" text-anchor="end" font-family="sans-serif" font-size="10.6" fill="black">Start refresh by 20 s</text>
+                <text x="528" y="258" text-anchor="end" font-family="sans-serif" font-size="10.5" fill="black">Stop use by 30 s</text>
+                <text x="270" y="289" text-anchor="middle" font-family="sans-serif" font-size="10.6" fill="black">Stop using the state earlier if a refresh fails sooner or the state expires.</text>
+              </svg><a href="#section-5.2-5.1.1" class="pilcrow">¶</a>
+</div>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-trial-intervals-and-their-s" class="selfRef">Trial intervals and their starting events</a>
+          </figcaption></figure>
+</div>
+<p id="section-5.2-6">Use monotonic times for local intervals. Correlate clocks
+        across sites using a recorded offset and uncertainty bound.
+        A timing result passes only if its upper bound meets the target.
+        If the interval straddles the target, report it as inconclusive.
+        Report missing observations, failed trials, and worst cases
+        alongside successful trials.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="loss">
+<section id="section-5.3">
+        <h3 id="name-relay-failure">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-relay-failure" class="section-name selfRef">Relay Failure</a>
+        </h3>
+<p id="section-5.3-1">Transfer 1,000,000,000 octets. Stop the active relay during
+        the transfer. Record the stop, the sender's detection, and the
+        first previously undelivered data accepted by B over the
+        alternate. Check the recovery time, the authorization of the
+        alternate before failure, the absence of registry writes for
+        failover, completion, and equality of the file digests.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">In a separate negative control, keep the alternate reachable
+        but omit its transit rule from the connection's permitted set.
+        Stop the active relay again. The sender stops using that connection
+        while no eligible path exists. Delivery via
+        the excluded path fails the trial.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="withdrawal">
+<section id="section-5.4">
+        <h3 id="name-withdrawal-while-the-path-r">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-withdrawal-while-the-path-r" class="section-name selfRef">Withdrawal While the Path Remains Reachable</a>
+        </h3>
+<p id="section-5.4-1">Restore both paths and keep the links up. Revoke the forward
+        connection without revoking the control connection. Record
+        submission, the first independent observation of a final
+        checkpoint containing the withdrawal, and each node's first
+        verified view of it. Record every subsequent decision and its
+        reason. Neither a submission acknowledgement nor a missing
+        reply establishes enforcement.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-2">Exercise each affected decision point separately. A correct
+        refusal upstream can otherwise hide a downstream error. Use a
+        controlled peer or local test interface and identify which one
+        supplied each input. A check at a local interface provides
+        evidence only for that decision point.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">Start one probe per second before withdrawal. Add the declared overall
+        limit in <a href="#bounds" class="auto internal xref">Table 1</a> to the submission time to obtain the overall
+        deadline. Once the monitor observes finality, add the declared
+        post-finality limit to that observation time to obtain the
+        second deadline. Continue probing for at least 60 seconds beyond
+        the later deadline. If the monitor has yet to observe finality
+        at the overall deadline, record the missing observation and
+        probe for at least 60 more seconds. Score the overall deadline
+        using the affected nodes' enforcement times. If finality is
+        observed during that window, also complete the post-finality
+        observation window. Use fresh authenticated packets, sequence
+        numbers, and request identifiers. Include probes citing the last
+        authorized checkpoint while fresh, probes citing the later
+        checkpoint, and a queued packet awaiting its authorization
+        check. Keep an authorized control flowing.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">For each node, take the first confirmed policy refusal after
+        local verification as the observed enforcement time only if
+        every subsequent relevant probe is refused. Use the latest
+        such time across nodes to score both withdrawal limits.
+        If a node enforces the change before the monitor observes it,
+        record the event order and count zero additional delay at that
+        node after the monitor observation. Any acceptance using the withdrawn grant after local verification
+        or after either deadline fails the trial. A later refusal cannot
+        erase a failure. No grace period applies after local verification.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">Distinguish policy refusals from replay, packet expiry, stale state, and
+        loss of connectivity. If the old checkpoint expires before it
+        can be tested after withdrawal, that case is inconclusive.
+        Repeat with a fresh baseline. Missing probes or a failed control
+        cannot support a pass. If the monitor never observes finality
+        during the trial, report the post-finality interval as
+        unmeasured.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">Repeat with only the reverse connection revoked. Verify that
+        forward DATA can still arrive and that no RECEIPT uses the
+        withdrawn rule. Check that the sender reports uncertainty when
+        it has no other confirmation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="outage">
+<section id="section-5.5">
+        <h3 id="name-loss-of-registry-updates">
+<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-loss-of-registry-updates" class="section-name selfRef">Loss of Registry Updates</a>
+        </h3>
+<p id="section-5.5-1">In a separate run, keep all permissions unchanged. Interrupt
+        the state channel immediately after a successful refresh while
+        maintaining trusted time and live links. Record the last usable
+        checkpoint, each refresh attempt, the first required failure,
+        and the last use of the affected state. Continue fresh probes
+        for at least 60 seconds beyond the loss limit. Any use after a
+        required failure, expiry, or the loss deadline fails the trial.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-2">Restore the channel. Verify that traffic resumes only after
+        validation of current state and continuity with saved history.
+        Repeat with an older checkpoint, a conflicting history, and
+        loss of trusted time in separate runs. Require refusal in each
+        case. Report recovery time separately from the interruption.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="reporting">
+<section id="section-5.6">
+        <h3 id="name-interpreting-results">
+<a href="#section-5.6" class="section-number selfRef">5.6. </a><a href="#name-interpreting-results" class="section-name selfRef">Interpreting Results</a>
+        </h3>
+<p id="section-5.6-1">Publish a matrix by implementation, role, profile, and trial,
+        including the input revisions, sanitized evidence, deviations,
+        and results of independent reproduction. A positive result
+        covers only the tested combinations and observation windows.
+        A packet accepted under a withdrawn grant after local verification refutes the
+        safety prediction even if the transfer completed within its time limit.<a href="#section-5.6-1" class="pilcrow">¶</a></p>
+<p id="section-5.6-2">Open questions include how to renew trust after a long partition,
+        trust anchor and registry migration, clock recovery, route
+        scaling across domains, key recovery, and congestion control
+        during path changes. Independent implementers will need complete
+        byte layouts, signed inputs, state transitions, error precedence,
+        upgrade rules, resource bounds, and positive and negative test
+        vectors for each mandatory profile.<a href="#section-5.6-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="implementation">
+<section id="section-6">
+      <h2 id="name-implementation-status">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<p id="section-6-1">This section is to be removed before publishing as an RFC.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">This section follows <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>. It summarizes
+      IPvX research prototypes as of 20 December 2026. All reports
+      below come from the same project. They cover individual mechanisms
+      used in this draft. No implementation is known to have completed
+      the independent experiment in <a href="#experiment" class="auto internal xref">Section 5</a>.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-6-3">
+        <dt id="section-6-3.1">Local bootstrap over Ethernet (BOOTSTRAP-002)</dt>
+        <dd data-draft-indent="1" id="section-6-3.2">Four devices obtained signed test state over dedicated virtual
+        Ethernet links before opening data sessions
+        <span>[<a href="#BOOT-002" class="cite xref">BOOT-002</a>]</span>. One supervisor controlled the issuer, test
+        keys, and time. The trial used separate links for data. The
+        single-link exchange in <a href="#first-exchange" class="auto internal xref">Section 1.2</a> still needs
+        testing against a live registry.<a href="#section-6-3.2" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-3.3">Ethernet packet processing (NET-001-F)</dt>
+        <dd data-draft-indent="1" id="section-6-3.4">The project reports 14 passing cases on one Linux virtual
+        machine with three isolated network namespaces and synthetic
+        registry state <span>[<a href="#NET-F" class="cite xref">NET-F</a>]</span>. Tests included packet
+        size limits, replay, loss of a relay, revoked permissions,
+        and restart. These results cover the BCP 0.2 packet path.<a href="#section-6-3.4" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-3.5">Registry validation (REG-001-LC and NET-001-L)</dt>
+        <dd data-draft-indent="1" id="section-6-3.6">A light client verified a live Sepolia registry snapshot using IP
+        <span>[<a href="#REG-LC" class="cite xref">REG-LC</a>]</span>. Separate read-only checks exercised
+        consecutive observation windows. An earlier check stopped at
+        the fourth window. A later series completed four windows.
+        Neither series carried user traffic. The combined live-registry
+        Ethernet trial remained pending at the cited revision
+        <span>[<a href="#NET-L" class="cite xref">NET-L</a>]</span>.<a href="#section-6-3.6" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-3.7">Transfer during a relay outage (STREAM-022)</dt>
+        <dd data-draft-indent="1" id="section-6-3.8">The project reports 12 file transfers with matching digests.
+        Eight trials stopped both processes of a logical router. Four
+        interrupted transfers carried 1,000,000,000 octets each. Both
+        paths were already open. All 42 participants shared one Linux
+        kernel, one administrator, and synthetic registry state
+        <span>[<a href="#STREAM-022" class="cite xref">STREAM-022</a>]</span>. The outage was confined to processes on one host.
+        Physical faults and independent operation remain untested.<a href="#section-6-3.8" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-6-3.9">External implementation inputs (INTEROP-001)</dt>
+        <dd data-draft-indent="1" id="section-6-3.10">The project provides nine offline comparisons covering
+        675 cases <span>[<a href="#INTEROP-001" class="cite xref">INTEROP-001</a>]</span>. Running the project's
+        own code on another host tests portability. Independent
+        implementation calls for a separate code base built from
+        the specifications and test inputs.<a href="#section-6-3.10" class="pilcrow">¶</a>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-6-4">The project records a specific test-vector correction
+      <span>[<a href="#IPVX-ERRATA" class="cite xref">IPVX-ERRATA</a>]</span>. The original N29 case fails
+      session authentication before payload validation. A separate
+      corrected case reaches the intended payload check. Implementers
+      comparing results need to distinguish these inputs.<a href="#section-6-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security">
+<section id="section-7">
+      <h2 id="name-security-considerations">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-7-1">A neighbor can discard packets, advertise an unusable path,
+      or send malformed or replayed frames. A signature authenticates
+      a statement under a key binding. It cannot demonstrate link
+      availability, physical traversal of the named path, honest
+      forwarding, or independent control of two nodes. Measurements
+      require observations at more than one point.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">A compromised registry or initial trust anchor can authorize
+      a false binding. Operators need a trusted provisioning path,
+      separate authority for key recovery, and a procedure for stopping
+      the experiment when final histories conflict. A profile relying
+      on an operator's validating node also relies on that node and
+      its state channel. A light client relies on its initial checkpoint
+      and the validation assumptions of its selected chain.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<p id="section-7-3">Blocking updates can delay a withdrawal or cause a service
+      outage. A node with no trustworthy time cannot safely interpret
+      a freshness limit. The refusal rules in <a href="#state" class="auto internal xref">Section 3.4</a>
+      deliberately trade availability for bounded use of cached state.
+      A protected record of the last confirmed checkpoint helps detect
+      rollback. A local record alone cannot detect an attacker restoring
+      all local storage to a consistent earlier image.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">A bootstrap responder can withhold an update or replay older evidence that still verifies. A node checks freshness even when every proof is valid. Before admission, implementations <span class="bcp14">MUST</span> bound request and response sizes, response rates, temporary storage, and verification work on each link. They <span class="bcp14">MUST</span> discard malformed frames and reject evidence that fails the profile's checks without installing it.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">Implementations <span class="bcp14">MUST</span> bound pending handshakes,
+      advertisement state, queues, and verification work. They
+      <span class="bcp14">MUST</span> silently discard malformed or unauthenticated
+      handshake and session messages. They <span class="bcp14">MUST</span> enforce
+      increasing sequence numbers
+      in each session and direction. An unauthenticated frame
+      <span class="bcp14">MUST NOT</span> advance the replay limit. The Ethernet
+      profile ends sessions on restart.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">BCP 0.2 uses Ed25519 signatures <span>[<a href="#RFC8032" class="cite xref">RFC8032</a>]</span> and
+      Hybrid Public Key Encryption (HPKE) in Base mode
+      <span>[<a href="#RFC9180" class="cite xref">RFC9180</a>]</span>. Base mode provides no sender
+      authentication. The source signature and registry binding supply
+      that check. Signing, encryption, and registry management keys
+      serve separate functions. A router does not need an endpoint's
+      private keys.<a href="#section-7-6" class="pilcrow">¶</a></p>
+<p id="section-7-7">A receipt authenticates a claim by its issuer. A crash between
+      application execution and recording the outcome can leave a
+      retry ambiguous. Exactly-once execution across crashes requires
+      coordination between the delivery journal and the application.
+      A bulk sender also needs congestion control to avoid overloading
+      the alternate path when several sources switch at once.<a href="#section-7-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy">
+<section id="section-8">
+      <h2 id="name-privacy-considerations">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-8-1">Link observers can correlate stable node and owner identifiers,
+      path and policy references, sizes, and timing across sessions.
+      Repeated request digests link retries and can reveal predictable
+      requests by comparison with known inputs. Registry records can
+      disclose relationships even when the parties send no traffic.
+      Key rotation alone does not unlink a persistent NodeRef.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">A request made before neighbor admission can reveal which registry a
+      device uses and which records it needs. A profile can reduce this
+      exposure by limiting the identifiers in requests visible to every
+      device on the link.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3">Experiments <span class="bcp14">SHOULD</span> use dedicated test identities
+      and synthetic data. Reports <span class="bcp14">SHOULD</span> minimize retained
+      metadata, specify retention periods, and exclude private keys,
+      credentials, and unrelated traffic. Limit access to raw traces
+      and publish only the evidence needed to reproduce the result.
+      The architecture offers no anonymity or traffic analysis
+      protection.<a href="#section-8-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana">
+<section id="section-9">
+      <h2 id="name-iana-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-9-1">This document requests no IANA actions. The Ethernet example
+      uses EtherType 0x88B5 on controlled links. Section 3 of
+      <span>[<a href="#RFC9542" class="cite xref">RFC9542</a>]</span> identifies this value for local
+      experimental use. It conveys no exclusive assignment to IPvX.
+      Operators need to coordinate its use on each link to avoid
+      collisions with other experiments.<a href="#section-9-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<section id="section-10">
+      <h2 id="name-references">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<section id="section-10.1">
+        <h3 id="name-normative-references">
+<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc2119">https://www.rfc-editor.org/info/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+      <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8174">https://www.rfc-editor.org/info/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+<section id="section-10.2">
+        <h3 id="name-informative-references">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="BOOT">[BOOT]</dt><dd>A. Shkittin and N. Labaznikov, <a href="draft-shkittin-ipvx-bootstrap-00.html">IPvX Network Bootstrap and Trust Establishment</a>. Project draft, work in progress, 20 December 2026.</dd>
+<dt id="BOOT-002">[BOOT-002]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BOOTSTRAP-002, Local cold start over Ethernet"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bootstrap-002/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bootstrap-002/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="INTEROP-001">[INTEROP-001]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"INTEROP-001, offline comparison kit"</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/interop-001/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/interop-001/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-CONCEPT">[IPVX-CONCEPT]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX minimal protocol concept"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-minimal-0.1.md">https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-minimal-0.1.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-DRAFTS">[IPVX-DRAFTS]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX project proposals 0001 through 0007"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/tree/f90e9e13f722353a199e3905725fca26c8fb6a91/rfc">https://github.com/relcom-technologies/ipvx-research/tree/f90e9e13f722353a199e3905725fca26c8fb6a91/rfc</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-ERRATA">[IPVX-ERRATA]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"BCP 0.2, implementation boundary and fixture erratum"</span>, <time datetime="2026-10" class="refDate">October 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2-implementation-notes.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/proposals/bcp-0.2-implementation-notes.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-LC">[IPVX-LC]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX BCP 0.2 light client proposal"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2-light-client/README.md">https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2-light-client/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-NAME">[IPVX-NAME]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"NAME-001 experimental name resolution"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/experiments/name-001/README.md">https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/experiments/name-001/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-PROFILE">[IPVX-PROFILE]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX experimental profile BCP 0.2"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2/README.md">https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-ROADMAP">[IPVX-ROADMAP]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"Road to IPvX 1.0"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/ipvx-roadmap.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/docs/ipvx-roadmap.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="IPVX-WIRE">[IPVX-WIRE]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"IPvX BCP 0.2 wire format"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2/wire-format.json">https://github.com/relcom-technologies/ipvx-research/blob/f90e9e13f722353a199e3905725fca26c8fb6a91/docs/proposals/bcp-0.2/wire-format.json</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="NET-F">[NET-F]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"NET-001-F, Ethernet delivery with synthetic registry state"</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-f/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-f/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="NET-L">[NET-L]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"NET-001-L, proposed Ethernet experiment with live registry state"</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-l/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-net-001-l/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="REG-LC">[REG-LC]</dt>
+        <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"REG-001-LC, light-client registry read"</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-reg-001-lc/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/bcp02-reg-001-lc/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7942">[RFC7942]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span> and <span class="refAuthor">A. Farrel</span>, <span class="refTitle">"Improving Awareness of Running Code: The Implementation Status Section"</span>, <span class="seriesInfo">BCP 205</span>, <span class="seriesInfo">RFC 7942</span>, <span class="seriesInfo">DOI 10.17487/RFC7942</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7942">https://www.rfc-editor.org/info/rfc7942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8032">[RFC8032]</dt>
+        <dd>
+<span class="refAuthor">Josefsson, S.</span> and <span class="refAuthor">I. Liusvaara</span>, <span class="refTitle">"Edwards-Curve Digital Signature Algorithm (EdDSA)"</span>, <span class="seriesInfo">RFC 8032</span>, <span class="seriesInfo">DOI 10.17487/RFC8032</span>, <time datetime="2017-01" class="refDate">January 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8032">https://www.rfc-editor.org/info/rfc8032</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8402">[RFC8402]</dt>
+        <dd>
+<span class="refAuthor">Filsfils, C., Ed.</span>, <span class="refAuthor">Previdi, S., Ed.</span>, <span class="refAuthor">Ginsberg, L.</span>, <span class="refAuthor">Decraene, B.</span>, <span class="refAuthor">Litkowski, S.</span>, and <span class="refAuthor">R. Shakir</span>, <span class="refTitle">"Segment Routing Architecture"</span>, <span class="seriesInfo">RFC 8402</span>, <span class="seriesInfo">DOI 10.17487/RFC8402</span>, <time datetime="2018-07" class="refDate">July 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8402">https://www.rfc-editor.org/info/rfc8402</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9180">[RFC9180]</dt>
+        <dd>
+<span class="refAuthor">Barnes, R.</span>, <span class="refAuthor">Bhargavan, K.</span>, <span class="refAuthor">Lipp, B.</span>, and <span class="refAuthor">C. Wood</span>, <span class="refTitle">"Hybrid Public Key Encryption"</span>, <span class="seriesInfo">RFC 9180</span>, <span class="seriesInfo">DOI 10.17487/RFC9180</span>, <time datetime="2022-02" class="refDate">February 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9180">https://www.rfc-editor.org/info/rfc9180</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9217">[RFC9217]</dt>
+        <dd>
+<span class="refAuthor">Trammell, B.</span>, <span class="refTitle">"Current Open Questions in Path-Aware Networking"</span>, <span class="seriesInfo">RFC 9217</span>, <span class="seriesInfo">DOI 10.17487/RFC9217</span>, <time datetime="2022-03" class="refDate">March 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9217">https://www.rfc-editor.org/info/rfc9217</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9542">[RFC9542]</dt>
+        <dd>
+<span class="refAuthor">Eastlake 3rd, D.</span>, <span class="refAuthor">Abley, J.</span>, and <span class="refAuthor">Y. Li</span>, <span class="refTitle">"IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters"</span>, <span class="seriesInfo">BCP 141</span>, <span class="seriesInfo">RFC 9542</span>, <span class="seriesInfo">DOI 10.17487/RFC9542</span>, <time datetime="2024-04" class="refDate">April 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9542">https://www.rfc-editor.org/info/rfc9542</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="STREAM-022">[STREAM-022]</dt>
+      <dd>
+<span class="refAuthor">IPvX Research</span>, <span class="refTitle">"STREAM-022, Losing an entire logical router"</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/stream-022/README.md">https://github.com/relcom-technologies/ipvx-research/blob/c26a4b573b7884fdddc8294563f1a44ce3f0723e/experiments/stream-022/README.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</section>
+<div id="authors-addresses">
+<section id="appendix-B">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Alexey Shkittin</span></div>
+<div dir="auto" class="left"><span class="org">Reliable Communications s.r.o.</span></div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Nikolay Labaznikov</span></div>
+<div dir="auto" class="left"><span class="org">Reliable Communications s.r.o.</span></div>
+</address>
+</section>
+</div>
+</body>
+</html>

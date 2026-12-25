@@ -1,4 +1,5 @@
 """Buildless static export: no private service, credential or management address."""
+from hashlib import sha256
 from pathlib import Path
 import html,json,re,sys
 from research_links import render as render_research_links, jump as research_jump
@@ -11,9 +12,10 @@ from bcp_project import render as render_bcp, TEXT as BCP_TEXT, header as bcp_he
 ROOT=Path(__file__).resolve().parents[1]
 NAV=[('bcp.html','BCP 0.2'),('architecture.html','Устройство сети'),('experiments.html','Эксперименты'),('rfcs.html','RFC'),('publications.html','Публикации'),None,('forum.html','Форум'),('participate.html','Участвовать')]
 REPO='https://github.com/relcom-technologies/ipvx-research'
-def layout(file,title,body):
+def layout(file,title,body,*,stylesheet=None,agent_label="Для ИИ-агентов"):
  nav=''.join('<span class="nav-sep" aria-hidden="true"></span>' if item is None else f'<a href="{item[0]}"'+(' aria-current="page"' if item[0]==file else '')+'>'+item[1]+'</a>' for item in NAV)
- return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IPvX — адреса, имена и маршруты из блокчейн-реестра вместо IP и DNS: открытые протоколы, воспроизводимые опыты и совместная разработка RFC."><meta name="theme-color" content="#f7f6f2"><title>{html.escape(title)} · IPvX Research</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="agent-card" type="application/json" href="https://ipvx.org/.well-known/agent-card.json"><link rel="alternate" type="application/json" href="data/agent-discovery.json" title="IPvX agent research directory"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/relcom.css"><link rel="stylesheet" href="assets/community.css"><link rel="stylesheet" href="assets/collaboration.css"><link rel="stylesheet" href="assets/research-links.css"><link rel="stylesheet" href="assets/architecture.css"><link rel="stylesheet" href="assets/bcp-project.css"><link rel="stylesheet" href="assets/forum.css"><script src="assets/architecture.js" defer></script><script src="assets/portal.js" defer></script><script src="assets/relcom.js" defer></script><script src="assets/community.js" defer></script><script src="assets/discussions.js" defer></script><script src="assets/research-links.js" defer></script><script src="assets/forum.js" defer></script></head><body><a class="skip" href="#main">К содержимому</a><header><a class="wordmark" href="index.html"{' aria-current="page"' if file=='index.html' else ''}>IPvX<span>Research</span></a><nav aria-label="Разделы">{nav}</nav><div class="header-actions"><a class="source-link" href="https://ipvx.org/account.html">Войти</a><a class="source-link repo-link" href="{REPO}">GitHub ↗</a><a class="source-link lab-link" href="https://lab.ipvx.org/?lang=ru">Лаборатория ↗</a></div></header><main id="main">{body}</main><footer><a class="wordmark" href="index.html">IPvX<span>Research</span></a><p>Исследуем. Измеряем. Обсуждаем RFC.</p><div><a href="blog.html">Блог исследований</a><a href="history.html">История проекта</a><a href="governance.html">Правила участия</a><a href="reproduce.html">Воспроизвести</a><a href="downloads.html">Скачать материалы</a><a href="agents.html">Для ИИ-агентов</a><a href="community.html">Обсуждения и площадки</a><a href="admin.html">Администрирование</a><a href="data/provenance.json">Происхождение данных</a><a href="{REPO}">GitHub ↗</a></div><p class="small">Экспериментальный проект · один оператор инфраструктуры. Даты измерений и снимков указаны рядом с данными. Этот публичный веб-портал работает через обычные IP, DNS и HTTPS.</p></footer></body></html>'''
+ page_css=f'<link rel="stylesheet" href="{stylesheet}">' if stylesheet else ''
+ return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IPvX — адреса, имена и маршруты из блокчейн-реестра вместо IP и DNS: открытые протоколы, воспроизводимые опыты и совместная разработка RFC."><meta name="theme-color" content="#f7f6f2"><title>{html.escape(title)} · IPvX Research</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="agent-card" type="application/json" href="https://ipvx.org/.well-known/agent-card.json"><link rel="alternate" type="application/json" href="data/agent-discovery.json" title="IPvX agent research directory"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/relcom.css"><link rel="stylesheet" href="assets/community.css"><link rel="stylesheet" href="assets/collaboration.css"><link rel="stylesheet" href="assets/research-links.css"><link rel="stylesheet" href="assets/architecture.css"><link rel="stylesheet" href="assets/bcp-project.css"><link rel="stylesheet" href="assets/forum.css"><script src="assets/architecture.js" defer></script><script src="assets/portal.js" defer></script><script src="assets/relcom.js" defer></script><script src="assets/community.js" defer></script><script src="assets/discussions.js" defer></script><script src="assets/research-links.js" defer></script><script src="assets/forum.js" defer></script>{page_css}</head><body><a class="skip" href="#main">К содержимому</a><header><a class="wordmark" href="index.html"{' aria-current="page"' if file=='index.html' else ''}>IPvX<span>Research</span></a><nav aria-label="Разделы">{nav}</nav><div class="header-actions"><a class="source-link" href="https://ipvx.org/account.html">Войти</a><a class="source-link repo-link" href="{REPO}">GitHub ↗</a><a class="source-link lab-link" href="https://lab.ipvx.org/?lang=ru">Лаборатория ↗</a></div></header><main id="main">{body}</main><footer><a class="wordmark" href="index.html">IPvX<span>Research</span></a><p>Исследуем. Измеряем. Обсуждаем RFC.</p><div><a href="blog.html">Блог исследований</a><a href="history.html">История проекта</a><a href="governance.html">Правила участия</a><a href="reproduce.html">Воспроизвести</a><a href="downloads.html">Скачать материалы</a><a href="agents.html">{agent_label}</a><a href="community.html">Обсуждения и площадки</a><a href="admin.html">Администрирование</a><a href="data/provenance.json">Происхождение данных</a><a href="{REPO}">GitHub ↗</a></div><p class="small">Экспериментальный проект · один оператор инфраструктуры. Даты измерений и снимков указаны рядом с данными. Этот публичный веб-портал работает через обычные IP, DNS и HTTPS.</p></footer></body></html>'''
 def heading(title,lead):return f'<div class="page-title"><h1>{title}</h1><p class="lead">{lead}</p></div>'
 def discuss(ref,text='Обсудить на форуме'):return f'<p class="discuss-link"><a href="forum.html?s={ref}">{text}</a></p>'
 def article(title,text):return f'<section class="prose"><h2>{title}</h2>{text}</section>'
@@ -26,9 +28,51 @@ def rfc_rows():
   rows.append(f'<a class="record" href="rfc-{num}.html"><span class="mono">RFC-{num}</span><strong>{html.escape(title)}</strong><span class="badge">Черновик</span><span aria-hidden="true">↗</span></a>')
  return ''.join(rows)
 
-DRAFT_TITLE='IPvX Architecture and Interoperability Experiment'
-DRAFT_LINK='Первый черновик Internet-Draft →'
-DRAFT_STATUS='Предварительная версия на английском языке. В IETF не подавалась. Номер RFC не присвоен. Предлагаемый статус — Experimental.'
+RFC_TOPICS = (
+    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '02'),
+    ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '03'),
+    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '02'),
+    ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format', '01'),
+    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery', '01'),
+    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', 'routing', '01'),
+    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', 'transit-authorization', '01'),
+    ('IPvX Name Resolution System', 'IRS, имена и разрешение идентификаторов', 'name-resolution', '01'),
+    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport', '01'),
+    ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', 'ethernet', '01'),
+    ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', 'security', '00'),
+    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '00'),
+)
+
+
+
+def render_program():
+    available = []
+    for title, description, slug, revision in RFC_TOPICS:
+        heading = f'<h4 lang="en">{html.escape(title)}</h4><p>{html.escape(description)}</p>'
+        name = f'rfc/draft-shkittin-ipvx-{slug}-{revision}'
+        pdf_en, pdf_ru = name + '.pdf', name + '-ru.pdf'
+        if slug in ('security', 'interoperability'):
+            # These two published drafts replaced provisional PDFs at the same URLs.
+            pdf_en += '?v=' + sha256((ROOT/pdf_en).read_bytes()).hexdigest()[:16]
+            pdf_ru += '?v=' + sha256((ROOT/pdf_ru).read_bytes()).hexdigest()[:16]
+        links = (f'<a href="{name}.html" hreflang="en">English · HTML</a>'
+                 f'<a href="{pdf_en}" hreflang="en" type="application/pdf">English · PDF</a>'
+                 f'<a href="{name}-ru.html" hreflang="ru">Русский · HTML</a>'
+                 f'<a href="{pdf_ru}" hreflang="ru" type="application/pdf">Русский · PDF</a>')
+        links += f'<a href="https://datatracker.ietf.org/doc/html/draft-shkittin-ipvx-{slug}-{revision}">IETF Datatracker · {revision}</a>'
+        if slug == 'bootstrap':
+            links += f'<a href="rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Тестовые данные · JSON</a>'
+        available.append(f'<li>{heading}<div class="draft-formats">{links}</div></li>')
+    return f'''<section class="prose" id="internet-draft">
+<h2>Программа Internet-Draft</h2>
+<p>Все 12 документов опубликованы как индивидуальные Internet-Draft. Здесь доступны английские оригиналы и русские переводы со схемами и PDF. Ссылка IETF Datatracker у каждого документа ведёт к указанной редакции. Предлагаемая категория — Experimental. Номера RFC этим документам не присвоены.</p>
+<h3>Черновики для обсуждения</h3><ol class="draft-topics">{''.join(available)}</ol>
+</section>'''
+
+
+DRAFT_TITLE='Программа Internet-Draft'
+DRAFT_LINK='Черновики Internet-Draft →'
+DRAFT_STATUS='Двенадцать черновиков со схемами на русском и английском языках. Каждый доступен в HTML и PDF.'
 PROGRESS_LINK='<a href="experiments.html#ipvx-1">На пути к IPvX 1.0 <span aria-hidden="true">→</span></a>'
 RELEASE_GOAL='Цель IPvX 1.0 — открытый стандарт, который любой производитель сможет реализовать независимо от Relcom.'
 LAB_STATUS='Имена и выбор маршрута проверили на тестовых данных. Передачу пакетов с действующим реестром ещё не запускали.'
@@ -156,7 +200,7 @@ exp+='''<section class="prose" id="registry-stages" aria-labelledby="rs-title">
 <div><strong>Отказ через 20 001 мс</strong><span>Опыт остановлен</span></div>
 </div>
 <p class="rs-note">В обоих вариантах N07b отсчёт начинается, когда R впервые прочитал обновлённый снимок. Задержки заданы в модели. Время от отправки транзакции измеряется отдельно.</p>
-<p><a href="history.html#HX-0341">Как проверили срок отказа <span aria-hidden="true">→</span></a></p>
+<p><a href="history.html#HX-0356">Как проверили срок отказа <span aria-hidden="true">→</span></a></p>
 <a href="history.html#HX-0336">Как проверяли состояния реестра <span aria-hidden="true">→</span></a>
 <p><a href="history.html#HX-0337">Как проверяли передачу пакетов <span aria-hidden="true">→</span></a></p>
 <p><a href="https://github.com/relcom-technologies/ipvx-research/blob/main/experiments/bcp02-net-001-l/selection-vectors.json">Четыре образца для разработчиков</a></p>
@@ -220,11 +264,11 @@ for ref in ('llm','native','documents','scale'):
 exp+=render_research_links(ROOT)
 experiments=layout('experiments.html','Эксперименты',exp)
 (ROOT/'experiments.html').write_text(experiments.replace('</head>','<link rel="stylesheet" href="assets/refresh.css"><link rel="stylesheet" href="assets/registry-stages.css"><link rel="stylesheet" href="assets/inclusion-path.css"></head>'))
-draft=f'''<section class="prose" id="internet-draft">
-<h2 lang="en">{DRAFT_TITLE}</h2><p><code>draft-ipvx-architecture-00</code></p><p>{DRAFT_STATUS}</p>
+draft=render_program()+'''<section class="prose" id="early-draft">
+<h2>Ранняя версия архитектурного черновика</h2><p lang="en">IPvX Architecture and Interoperability Experiment</p><p><code>draft-ipvx-architecture-00</code></p>
 <p class="gate-foot"><a class="button" hreflang="en" href="rfc/draft-ipvx-architecture-00.txt">Читать Internet-Draft (TXT)</a>
 <a hreflang="en" href="rfc/draft-ipvx-architecture-00.xml" download>Скачать XML</a></p></section>'''
-(ROOT/'rfcs.html').write_text(layout('rfcs.html','Проекты RFC',heading('Совместная разработка RFC','Обсуждаем устройство протокола через конкретные предложения, проверяемые критерии и открытые решения.')+draft+rfc_rows()+article('Как меняется документ',f'<p>Черновик → предложение изменения → обсуждение → голосование → проверка реализации → принятая версия. Все опубликованные документы — черновики. Нет ни одного принятого стандарта.</p><a class="button" href="{REPO}/issues/new?template=proposal.yml">Предложить RFC или изменение</a>')+article('RFC проекта и RFC IETF','<p>Локальная нумерация помогает обсуждать тексты и их версии. Она не означает присвоения номера RFC Editor, одобрения IETF или совместимости с промышленными протоколами.</p>')))
+(ROOT/'rfcs.html').write_text(layout('rfcs.html','Проекты RFC',heading('Совместная разработка RFC','Обсуждаем устройство протокола через конкретные предложения, проверяемые критерии и открытые решения.')+draft+'<section class="section"><h2>Локальные предложения проекта</h2>'+rfc_rows()+'</section>'+article('Как меняется документ',f'<p>Черновик → предложение изменения → обсуждение → голосование → проверка реализации → принятая версия. Все опубликованные документы — черновики. Нет ни одного принятого стандарта.</p><a class="button" href="{REPO}/issues/new?template=proposal.yml">Предложить RFC или изменение</a>')+article('RFC проекта и RFC IETF','<p>Локальная нумерация помогает обсуждать тексты и их версии. Она не означает присвоения номера RFC Editor, одобрения IETF или совместимости с промышленными протоколами.</p>'),stylesheet='assets/process.css',agent_label='Каталог агентов'))
 pub=heading('Публикации и материалы','Исходные идеи, текущие протоколы и воспроизводимые результаты — с прямыми ссылками на источники.')
 pub+=f'''<a class="publication" href="https://archive.org/details/ipv-x-ecosystem_202405/IPvX_Ecosystem.pdf"><h2>IPvX Ecosystem</h2><p>Исходная концепция экосистемы IPvX. Публикация на Internet Archive.</p><span>Открыть документ ↗</span></a><a class="publication" href="https://archive.org/details/rapid-distributed-ipv-x-resolver/Rapid+distributed+IPvX+resolver"><h2>Rapid distributed IPvX resolver</h2><p>Распределённое разрешение идентификаторов. Исходный исследовательский материал.</p><span>Открыть материал ↗</span></a><a class="publication" href="https://github.com/relcom-technologies/IPvX_resolver"><h2>IPvX resolver</h2><p>Существующая реализация резолвера. Это отдельная работа; она не равна новой нативной сети или готовому глобальному протоколу.</p><span>Репозиторий ↗</span></a><a class="publication" href="{REPO}/tree/main/rfc"><h2>Рабочие документы исследований</h2><p>Проекты RFC, история изменений и обсуждения.</p><span>Исходные тексты ↗</span></a>'''
 (ROOT/'publications.html').write_text(layout('publications.html','Публикации',pub))
@@ -338,7 +382,7 @@ if history_path.exists():
  h+='</section>'
  (ROOT/'history.html').write_text(layout('history.html','История проекта',h))
 
-pub_links=f'''<a class="publication" href="rfcs.html#internet-draft"><h2 lang="en">{DRAFT_TITLE}</h2><p>{DRAFT_STATUS}</p><span>{DRAFT_LINK}</span></a>'''
+pub_links=f'''<a class="publication" href="rfcs.html#internet-draft"><h2>{DRAFT_TITLE}</h2><p>{DRAFT_STATUS}</p><span>{DRAFT_LINK}</span></a>'''
 pub_links+='<a class="publication" href="blog.html"><h2>Блог исследований</h2><p>Статьи и заметки IPvX в Relcom Press.</p><span>Последние публикации →</span></a><a class="publication" href="history.html"><h2>История решений и участников</h2><p>Как менялись идеи, какие проверки проведены и что остаётся открытым.</p><span>Читать историю →</span></a>'
 (ROOT/'publications.html').write_text(layout('publications.html','Публикации',pub.replace('</div>','</div>'+pub_links,1)))
 
