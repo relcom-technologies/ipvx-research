@@ -30,7 +30,7 @@ def rfc_rows():
  return ''.join(rows)
 
 RFC_TOPICS = (
-    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '02'),
+    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '03'),
     ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '03'),
     ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '02'),
     ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format', '01'),
@@ -41,7 +41,7 @@ RFC_TOPICS = (
     ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport', '01'),
     ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', 'ethernet', '01'),
     ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', 'security', '00'),
-    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '00'),
+    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '01'),
 )
 
 
@@ -52,8 +52,8 @@ def render_program():
         heading = f'<h4 lang="en">{html.escape(title)}</h4><p>{html.escape(description)}</p>'
         name = f'rfc/draft-shkittin-ipvx-{slug}-{revision}'
         pdf_en, pdf_ru = name + '.pdf', name + '-ru.pdf'
-        if slug in ('security', 'interoperability'):
-            # These two published drafts replaced provisional PDFs at the same URLs.
+        if slug == 'security':
+            # This draft replaced provisional PDFs at the same URLs.
             pdf_en += '?v=' + sha256((ROOT/pdf_en).read_bytes()).hexdigest()[:16]
             pdf_ru += '?v=' + sha256((ROOT/pdf_ru).read_bytes()).hexdigest()[:16]
         links = (f'<a href="{name}.html" hreflang="en">English · HTML</a>'
