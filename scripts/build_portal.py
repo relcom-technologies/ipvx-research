@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import html,json,re,sys
+import public_trials as trials
 from research_links import render as render_research_links, jump as research_jump
 from research_architecture import render as render_research_architecture
 from research_contributions import render as render_research_contributions
@@ -64,7 +65,7 @@ def render_program():
             links += f'<a href="rfc/draft-shkittin-ipvx-bootstrap-00-vectors.json" type="application/json">Тестовые данные · JSON</a>'
         available.append(f'<li>{heading}<div class="draft-formats">{links}</div></li>')
     return f'''<section class="prose" id="internet-draft">
-<h2>Программа Internet-Draft</h2>
+<h2>Программа Internet-Draft</h2>{trials.DRAFT}
 <p>Все 12 документов опубликованы как индивидуальные Internet-Draft. Здесь доступны английские оригиналы и русские переводы со схемами и PDF. Ссылка IETF Datatracker у каждого документа ведёт к указанной редакции. Предлагаемая категория — Experimental. Номера RFC этим документам не присвоены.</p>
 <h3>Черновики для обсуждения</h3><ol class="draft-topics">{''.join(available)}</ol>
 </section>'''
@@ -89,6 +90,7 @@ body+='''<section class="mechanism-cell"><h2>Четыре части IPvX</h2><o
 body+=f'''<li><h3>Имена без иерархии DNS</h3><p>{NAME_RESULT}</p><span class="badge">Тестовый реестр</span><p class="pillar-links"><a href="architecture.html#names">Как это задумано →</a></p></li>'''
 body+=f'''<li><h3>Выбор маршрута</h3><p>{ROUTE_RULE}</p><span class="badge">Тестовый реестр</span><p class="pillar-links"><a href="architecture.html#route-choice">Как это задумано →</a></p></li></ol><p class="small">Части описаны в исходных статьях IPvX. <a href="publications.html">Открыть публикации →</a></p></section>'''
 body+='''<aside class="rfc-cell"><h2>Разработка открыта для обсуждения</h2><p>Предложите исследование, изменение протокола или свою модель.</p><p>Допуск и принятие вклада — после одобрения большинством действующего состава. Сейчас проект находится в начальной фазе: один участник с правом голоса.</p><a class="button secondary" href="participate.html">Предложить участие</a><a href="governance.html">Как считаются голоса →</a></aside></div>'''
+body+=trials.HOME
 body+=f'''<section class="section" id="status"><div class="section-intro"><h2>Где мы сейчас</h2><p>{RELEASE_GOAL} {PROGRESS_LINK}</p></div><div class="experiment-rows"><a href="history.html#HX-0195"><strong>Реестр на живой цепочке</strong><span>REG-001 · Sepolia: 30 шагов, 47 транзакций; изменение действует через 14–19 минут</span><span class="badge pass">Выполнено</span></a><a href="history.html#HX-0208"><strong>Пакеты по реестру</strong><span>NET-001-F · на тестовом состоянии реестра: 14 из 14 проверок, 8 ноября 2026; на живом состоянии (NET-001-L) — впереди</span><span class="badge warn">Тестовое состояние: PASS</span></a><a href="architecture.html#names"><strong>Имена из реестра</strong><span>NAME-001 · резолвер IRS отвечает на запросы имён по записям реестра</span><span class="badge">Тестовый реестр</span></a><a href="architecture.html#route-choice"><strong>Выбор маршрута</strong><span>{ROUTE_RESULT}</span><span class="badge">Тестовый реестр</span></a></div></section>'''
 body+='''<section class="section"><div class="section-intro"><h2>Агенты и модели — одно из применений</h2><p>Прежние опыты проверяли, как языковые модели обмениваются задачами через собственный формат пакетов. Это сценарий применения сети, а не определение IPvX; журналы и выводы этих опытов сохранены.</p></div><div class="experiment-rows"><a href="experiments.html#native"><strong>Пять машин, два маршрута</strong><span>Нативный обмен и перестроение пути</span><span class="badge pass">Измерено</span></a><a href="experiments.html#documents"><strong>384 задачи с документами</strong><span>16 процессов на одной машине; без LLM</span><span class="badge pass">Измерено</span></a><a href="experiments.html#llm"><strong>Две модели, общая задача</strong><span>IPvX, прямой IP и IP через посредника</span><span class="badge pass" id="llm-home-status">Измерено</span></a><a href="experiments.html#scale"><strong>До 256 маршрутизаторов</strong><span>Расчёт с ещё не реализованными допущениями</span><span class="badge">Моделирование</span></a></div></section>'''
 body+=f'''<section class="section"><div class="section-intro"><h2>Протокол пишется вместе</h2><p>RFC — рабочие документы проекта. Их номера не означают публикацию в IETF или принятие стандарта.</p></div>{rfc_rows()}</section>'''
@@ -151,6 +153,7 @@ architecture=layout('architecture.html','Устройство сети',arch)
 (ROOT/'architecture.html').write_text(architecture.replace('</head>','<link rel="stylesheet" href="assets/process.css"></head>'))
 exp=heading('Эксперименты и результаты','Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.')
 exp=exp.removesuffix('</div>')+research_jump()+'</div>'
+exp+=trials.TRIALS
 exp+=f'''<section class="prose" id="ipvx-1"><div class="gate-head"><h2>На пути к IPvX 1.0</h2><span class="badge warn"><code>NET-001-L · NOT_RUN</code></span></div>
 <p>{LAB_STATUS}</p><p>{ROUTE_RESULT}</p><a class="button" href="history.html#entries">Читать историю →</a></section>'''
 exp+='''<section class="prose" id="refresh-windows" aria-labelledby="rw-title">
@@ -264,6 +267,7 @@ gov+=article('Голосование',f'<p>Участник с правом го
 gov+=article('Границы первой версии','<p>Апелляции, конфликт интересов, неактивные участники, финансирование и независимые площадки требуют дальнейшего решения. Правила нельзя считать утверждёнными сообществом, которого ещё нет. Все RFC пока имеют статус черновика.</p><a href="rfc-0003.html">Полный проект порядка участия →</a>')
 (ROOT/'governance.html').write_text(layout('governance.html','Правила участия',gov))
 rep=heading('Проверить и повторить','Фиксируем версии, условия и ограничения до вывода. Сохраняем неудачные попытки вместе с успешными.')
+rep+=trials.REPRODUCE
 rep+=render_bcp(ROOT,compact=True)
 rep+=article('Пакет эксперимента','<p><a href="data/llm-protocol.txt">Протокол сравнения LLM</a>, <a href="data/native-summary.json">сводка нативного опыта</a>, <a href="data/scale-summary.json">параметры расчёта</a> и <a href="data/provenance.json">происхождение данных</a> доступны без входа.</p><p>Публичный архив раннего нативного прототипа содержит исходники и четыре PCAP: три гостя на одном CI-хосте, SHA-256 без LLM. Полная платформа Lab и исходные захваты физического strict-LLM-опыта остаются в закрытом репозитории. Его очищенная публичная проекция не позволяет заново проверить исходные байты. Доступ можно предложить обсудить через публичную заявку; он не предоставляется автоматически.</p>')
 rep+=article('Требования к собственному прогону','<ol><li>Закрепить версию кода, веса модели и зависимости по хешам.</li><li>Использовать отдельные Linux-машины или явно указать, что узлы являются пространствами имён на одном хосте.</li><li>Разделить управление по IP и выбранный канал задания; не скрывать IP-подложку между площадками.</li><li>Публиковать свежие вызовы моделей, ошибки, повторы, путь и проверку результата.</li><li>Повторить через обычный IP при тех же параметрах, показав число переходов и порядок испытаний.</li></ol>')
@@ -344,6 +348,7 @@ if history_path.exists():
  events=[json.loads(line) for line in history_path.read_text().splitlines() if line.strip()]
  status_names={'request':'Запрос','proposed':'Предложение','adopted':'Решение','implemented':'Реализовано','measured':'Измерено','failure':'Неудачная попытка','not_established':'Не доказано','in_progress':'В работе','explanatory':'Пояснение','review':'Рецензия','model_output':'Ответ модели','corrected':'Уточнение','superseded':'Пересмотрено'}
  h=heading('История проекта','Сохраняем предложения участников, изменения решений, неудачные попытки и результаты. Новые выводы дополняют предыдущие записи.')
+ h+=trials.HISTORY
  h+=article('Как читать эту историю','<p>У каждой записи есть автор высказывания или действия и тот, кто её зафиксировал. Начальная история восстановлена по доступной беседе и файлам; неизвестные даты не придуманы. Это журнал атрибуции, а не криптографическая проверка личности или голосование.</p><p><a href="history/events.jsonl">Скачать журнал JSONL</a> · <a href="history/participants.json">Участники и основания атрибуции</a> · <a href="history/history-ru.txt">Читать исходную хронологию</a> · <a href="data/downloads/ipvx-research-history.zip" download>Вся доступная история ZIP</a></p>')
  h+='<section class="prose history-list" id="entries"><h2>Записи участников</h2><p>Сначала новые записи. Разверните событие, чтобы увидеть основание, источники и ограничения.</p>'
  for event in reversed(events):
