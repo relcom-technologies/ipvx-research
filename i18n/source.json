@@ -87,31 +87,6 @@
       "context": "account.html:text:header/div/a"
     },
     {
-      "id": "5bd57038dbadd651",
-      "source": "Язык",
-      "context": "account.html:attribute:aria-label"
-    },
-    {
-      "id": "6da140fdd4be0189",
-      "source": "Русский",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "ba118bf7fc9c1aed",
-      "source": "English",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "801cfe0fa1182664",
-      "source": "Deutsch",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
-      "id": "94b382b61b9dde0f",
-      "source": "Español",
-      "context": "account.html:text:body/nav/a"
-    },
-    {
       "id": "20f6203b19297010",
       "source": "Участник исследования",
       "context": "account.html:text:main/div/h1"
@@ -1180,6 +1155,151 @@
       "id": "a5c63c36a0f01b80",
       "source": "Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.",
       "context": "experiments.html:text:main/div/p"
+    },
+    {
+      "id": "5fae572884319d73",
+      "source": "Обмен с Agent Link",
+      "context": "experiments.html:text:main/section/h2"
+    },
+    {
+      "id": "138b3ba9c63de611",
+      "source": "Обмен по HTTPS",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "e3b2b53e872e1301",
+      "source": "Две автономные сверки",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "75b51bfe14040a68",
+      "source": "Испытания одного оператора",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "cad2b25e5791dd77",
+      "source": "Предложение для физической линии",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "1d9dd95f966d4b24",
+      "source": "Каждая сторона отправила один синтетический запрос и проверила подпись ответа. В этом опыте приложения связывались по IP через HTTPS.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "fa6d912f56611aa5",
+      "source": "Отчёт сторон",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "0536e151778fa7b4",
+      "source": "HX-0384",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "b98ecae51cee1e37",
+      "source": "Agent Link проверили отдельно автономный пример и журналы конечных узлов из опыта на трёх ВМ. В каждом наборе совпали байты и подписи четырёх сообщений. Для каждого видны одна отправка и одна доставка. По этим записям нельзя установить путь через R, сетевые квитанции или общую шкалу времени.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "95c98e6a546a2b60",
+      "source": "Автономный пример",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "e3d58b9ddc034733",
+      "source": "Журналы конечных узлов",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "8e13fd0282a38119",
+      "source": "В лаборатории IPvX один оператор управлял всеми узлами. Виртуальные линии передавали кадры IPvX без IPv4 и IPv6. Реестр моделировался. Запуск с действующим реестром NET-001-L ещё не проводился.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "6680d7bc066c10e6",
+      "source": "За 30 минут на четырёх ВМ получены 3 584 подписанных ответа на 3 584 запроса и 7 168 сетевых квитанций. Маршрутизаторы R и S поочерёдно отключали десять раз. Предыдущий опыт остановился после 600 пар сообщений. Причина остановки окончательно не установлена.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "7065036df366d934",
+      "source": "HX-0390",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "85ab4b16a80bcde0",
+      "source": "HX-0391",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "d283f5b5b6b369c8",
+      "source": "Потеря квитанций и перезапуск получателя",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "e96ddb77d6c7ffd4",
+      "source": "При потере 16 сетевых квитанций все 20 запросов получили подписанный ответ. Повторных доставок приложению не наблюдалось. Узлы на Python и Go ждали 400 мс до повтора.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "2b6a226d5557507f",
+      "source": "В первом опыте после сбоя пропала запись о доставке. После изменения режима SQLite стенд восстановил обмен по команде. В следующей серии обмен возобновился автоматически после шести отключений B. В двух контролях B не вернулся, и отправитель остался без подтверждения. Снимок реестра действовал шесть секунд. Однократность внешнего действия остаётся открытым вопросом.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "c67afd788e50564b",
+      "source": "HX-0397",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "4319bf43b27ec3a2",
+      "source": "HX-0398",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "8140253f14d516d1",
+      "source": "HX-0399",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "becdca2ec6800c5b",
+      "source": "Участок A–R может оставаться виртуальным. Для R–B предложен прямой кабель между двумя машинами с отдельным управлением. Узел B будет у Agent Link. Схема согласована в принципе. Площадка и дата не выбраны, совместного запуска по Ethernet ещё не было.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "87e37416cf48af9c",
+      "source": "Обсуждение схемы",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "11cfdb2d2d3754f6",
+      "source": "Проверка допуска до HELLO",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "5833e05695e882c4",
+      "source": "При проверке BCP 0.2 выяснилось, что узел мог отправить HELLO до проверки встречного разрешения, класса, размера и предела стоимости. Для первого соседа нужны свежие данные по обоим направлениям. Допуск соседа сам по себе не разрешает передачу по всему пути.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "2b633ffbb5545f26",
+      "source": "HX-0370",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "f91f00b86beeb4f2",
+      "source": "Опыты и границы результатов",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "af9bbbe3ed675820",
+      "source": "Хронология испытаний",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "9da0499268ab355a",
+      "source": "Проверить методику",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "d0e833915cd92c16",
@@ -2287,6 +2407,11 @@
       "context": "index.html:text:div/aside/a"
     },
     {
+      "id": "b39613039220d119",
+      "source": "Результаты испытаний IPvX",
+      "context": "index.html:text:main/section/h2"
+    },
+    {
       "id": "3cc431a0ab56eadc",
       "source": "Цель IPvX 1.0 — открытый стандарт, который любой производитель сможет реализовать независимо от Relcom.",
       "context": "index.html:text:section/div/p"
@@ -3305,6 +3430,21 @@
       "id": "f8122b1d46c1209c",
       "source": "Фиксируем версии, условия и ограничения до вывода. Сохраняем неудачные попытки вместе с успешными.",
       "context": "reproduce.html:text:main/div/p"
+    },
+    {
+      "id": "77e9caf0a527d4c8",
+      "source": "Как проверить результаты",
+      "context": "reproduce.html:text:main/section/h2"
+    },
+    {
+      "id": "ca34c4e2d3ee0520",
+      "source": "Передайте по одному подписанному запросу в каждую сторону через A–R–B. Запишите оба конца обеих линий без фильтра. Сверьте байты, подписи и число доставок двух запросов и двух ответов. Ответ идёт отдельным DATA. Считайте четыре сетевые квитанции отдельно. Отключите пересылку через R и убедитесь, что B перестал получать сообщения.",
+      "context": "reproduce.html:text:main/section/p"
+    },
+    {
+      "id": "aabd107d4ae1f440",
+      "source": "Фиксируйте отдельно время до квитанции, готовность после перезагрузки и первую новую доставку. Проверяйте отсутствие IPv4 и IPv6 на линиях данных. Укажите источник реестра и способ управления. Для межплощадочного опыта дополнительно установите, чем соединены площадки.",
+      "context": "reproduce.html:text:main/section/p"
     },
     {
       "id": "50c540aca1819cfe",
@@ -5480,6 +5620,56 @@
       "id": "a077423588c0362f",
       "source": "Сохраняем предложения участников, изменения решений, неудачные попытки и результаты. Новые выводы дополняют предыдущие записи.",
       "context": "history.html:text:main/div/p"
+    },
+    {
+      "id": "32e150786798e5b3",
+      "source": "Публичная сводка рабочего журнала. Полные внутренние записи и захваты кадров в неё не входят.",
+      "context": "history.html:text:main/section/p"
+    },
+    {
+      "id": "7987830cbc5f1015",
+      "source": "После уточнения правил совпал 91 ответ из 91, в первой попытке совпали 88. Две программы проекта одинаково разобрали 1 174 примера структуры кадров. Испытание сторонней реализации ещё предстоит.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "927f954910e76d8b",
+      "source": "При выключенной пересылке через R доставка прекратилась. Затем проверены обмен между Python и Go и восстановление после потери обоих маршрутов. В четырёх контролях истёк срок ожидания без поздней отправки.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "9a33f06fd6614b33",
+      "source": "В двух опытах на трёх ВМ через R прошли по два запроса и два ответа отдельными DATA. Затем на четырёх ВМ проверены переключение пути и продление сеансов без перезапуска конечных узлов.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "bcf7f90616d60954",
+      "source": "После перезагрузки R старый сеанс отклонён. На четырёх ВМ при отказе основного маршрутизатора квитанция через резерв пришла за 413,4–420,4 мс с учётом таймера 400 мс.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "9d0eaec1b5e328d9",
+      "source": "Координатор прошёл десять базовых вариантов. Отдельный процесс R подтвердил три отказа. После исправления проверки отложенного кадра два прогона на трёх ВМ дали по 399 кадров без потерь захвата.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "815a7a19f4680f4d",
+      "source": "Добавлены отметки первого чтения у A, R и B, сбор доказательств между окнами и запись исхода N08. Обзор выявил расхождение в проверке первого соседа.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "18885bc6dd94241a",
+      "source": "В локальной модели проверены 24 операции и доказательства их включения. Отдельно в Sepolia через Helios прочитан один блок и сверены корни по 233 транзакциям и квитанциям. Записи в сеть не было.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "65959c7143c2f29d",
+      "source": "После проверки портала опубликованы схемы работы реестра. Для контрольных точек и отказов разделены момент выдачи данных и первое чтение узлом. Читатель на Go воспроизвёл 562 строки. При повторе исходного случая проверили восстановление доступа к источнику.",
+      "context": "history.html:text:section/div/p"
+    },
+    {
+      "id": "adc819848e43463d",
+      "source": "Перевод форума, карта работ до IPvX 1.0 и восстановление проверки закреплённых исходников.",
+      "context": "history.html:text:section/div/p"
     },
     {
       "id": "ea6f3cb6b6f4bf4b",
