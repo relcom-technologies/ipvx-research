@@ -1,0 +1,658 @@
+{
+  "experiment": "NET-002",
+  "scope": "One operator, three VPS, TLS 1.3 over TCP/IPv4, synthetic state",
+  "results": [
+    {
+      "case": "K",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:14:16+00:00",
+      "sessions": 5,
+      "crossings": 1014,
+      "frame_counts": {
+        "1": 5,
+        "2": 5,
+        "3": 5,
+        "4": 162,
+        "5": 419,
+        "6": 418
+      },
+      "reboots": 1,
+      "booted": "A",
+      "retained": 173,
+      "appended": 339,
+      "gap_us": 26872796,
+      "bytes": 131109,
+      "sha256": "95f9105c53bb5e74ff32e3417fd13c7bf7b4d9b2529a808b12af797c026dc1a9",
+      "byte_equal": true,
+      "confirmations": 257,
+      "through_R": 161,
+      "direct": 96,
+      "largest_receipt_gap_us": 26872796,
+      "clock": "A real time across boots",
+      "evidence_sha256": "ff603e290f2d66a7cf6bd512ff10a8b2d2848f08b9ae4698d2eb9fdb688a7251"
+    },
+    {
+      "case": "L",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:15:43+00:00",
+      "sessions": 5,
+      "crossings": 1072,
+      "frame_counts": {
+        "1": 5,
+        "2": 5,
+        "3": 5,
+        "4": 124,
+        "5": 467,
+        "6": 466
+      },
+      "reboots": 1,
+      "booted": "R",
+      "gap_us": 3356420,
+      "bytes": 131109,
+      "sha256": "dc24e52751a0e89f0da0c96caa87df7c43b436c4ccd1966315dee957f2efbda3",
+      "byte_equal": true,
+      "confirmations": 257,
+      "through_R": 209,
+      "direct": 48,
+      "largest_receipt_gap_us": 28696568,
+      "evidence_sha256": "e922a18ff6307393b55f272a3dee2fcca3fafca9bad1d46684f03500c4efad0c"
+    },
+    {
+      "case": "M",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:17:57+00:00",
+      "sessions": 13,
+      "crossings": 919,
+      "frame_counts": {
+        "1": 13,
+        "2": 13,
+        "3": 13,
+        "4": 174,
+        "5": 353,
+        "6": 353
+      },
+      "reboots": 0,
+      "changes": 4,
+      "replacement_workers": 12,
+      "bytes": 131109,
+      "sha256": "3a26bc80f635b4dc59256e57e6c011103d82b4c9ab525b24bb1aca8bf2012f5d",
+      "byte_equal": true,
+      "confirmations": 257,
+      "through_R": 96,
+      "direct": 161,
+      "evidence_sha256": "fefb26f2b1808bf15d6c7f6a7e99be5c76cba6610857535d272498e3147ab0e0"
+    },
+    {
+      "case": "N",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:19:40+00:00",
+      "sessions": 3,
+      "crossings": 447,
+      "frame_counts": {
+        "1": 3,
+        "2": 3,
+        "3": 3,
+        "4": 52,
+        "5": 194,
+        "6": 192
+      },
+      "reboots": 0,
+      "denials": {
+        "A": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ],
+          [
+            "existing-session",
+            "POLICY_DENIED"
+          ]
+        ],
+        "R": [
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ]
+        ],
+        "B": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "in-flight",
+            "POLICY_DENIED"
+          ]
+        ]
+      },
+      "confirmed_bytes": 49152,
+      "after_withdrawal_deliveries": 0,
+      "prefix_sha256": "5fff8661d084ff8c60615a16d2e14445f5d617437b800d599fde1eed3021debf",
+      "receiver_install_to_reject_us": 77637,
+      "evidence_sha256": "165b46de4d139920129ee3ac572077ddd61efc2c4f5ca0ad2e07b3c5b556d35e"
+    },
+    {
+      "case": "O",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:19:59+00:00",
+      "sessions": 3,
+      "crossings": 441,
+      "frame_counts": {
+        "1": 3,
+        "2": 3,
+        "3": 3,
+        "4": 48,
+        "5": 192,
+        "6": 192
+      },
+      "reboots": 0,
+      "denials": {
+        "A": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ]
+        ],
+        "R": [
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ]
+        ],
+        "B": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "obsolete-grant",
+            "STATE_CONFLICT"
+          ]
+        ]
+      },
+      "confirmed_bytes": 49152,
+      "after_withdrawal_deliveries": 0,
+      "prefix_sha256": "b8c03f865f5d0081080175bdbdaaa42d6459febf88fbfc9dfaee21e6c235736d",
+      "evidence_sha256": "f909ce8dc58b2a691ac15d8f7ac971d99d89cbc4833877388fa9a706229c5459"
+    },
+    {
+      "case": "P",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:20:23+00:00",
+      "sessions": 6,
+      "crossings": 1178,
+      "frame_counts": {
+        "1": 6,
+        "2": 6,
+        "3": 6,
+        "4": 132,
+        "5": 514,
+        "6": 514
+      },
+      "reboots": 0,
+      "denials": {
+        "A": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ],
+          [
+            "old-key",
+            "KEY_REVOKED"
+          ]
+        ],
+        "R": [
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateB",
+            "POLICY_DENIED"
+          ],
+          [
+            "old-key",
+            "KEY_REVOKED"
+          ]
+        ],
+        "B": [
+          [
+            "gateR",
+            "POLICY_DENIED"
+          ],
+          [
+            "gateA",
+            "POLICY_DENIED"
+          ],
+          [
+            "old-key",
+            "KEY_REVOKED"
+          ]
+        ]
+      },
+      "bytes": 131109,
+      "sha256": "279c65dc9d9a7d436d681ad18ca5bf69d1be351726eda537cab0b8500d2c33c0",
+      "byte_equal": true,
+      "confirmations": 257,
+      "through_R": 257,
+      "direct": 0,
+      "evidence_sha256": "df04b89686c40c6e1601a693fa0d1831aab811018a174eb52c45a6a2df357571"
+    },
+    {
+      "mode": "three-vps",
+      "case": "Q",
+      "utc": "2026-12-28T11:23:21+00:00",
+      "binary_sha256": "f331d7cb019bd716d8ad99b26279c6fa553c40244c3c9f106ac7267430bb27de",
+      "tests": [
+        {
+          "src": "A",
+          "size": 1000000,
+          "plain": true,
+          "sha256": "a1b188098bbd25c9c3e270ef055341be2e8e19f2e3f4192e72f2c7548550ba18",
+          "elapsed_us": 210871,
+          "Mbps": 37.9379,
+          "per_link_bytes": 1001792,
+          "frames": 880
+        },
+        {
+          "src": "A",
+          "size": 1000000,
+          "plain": false,
+          "sha256": "a1b188098bbd25c9c3e270ef055341be2e8e19f2e3f4192e72f2c7548550ba18",
+          "elapsed_us": 237961,
+          "Mbps": 33.619,
+          "per_link_bytes": 1123232,
+          "frames": 880
+        },
+        {
+          "src": "A",
+          "size": 10000000,
+          "plain": true,
+          "sha256": "e289758dff14d0bf156ac63c2e6308e48d7b5ecab5152dbe54b117f4188705f8",
+          "elapsed_us": 820676,
+          "Mbps": 97.4806,
+          "per_link_bytes": 10017612,
+          "frames": 8790
+        },
+        {
+          "src": "A",
+          "size": 10000000,
+          "plain": false,
+          "sha256": "e289758dff14d0bf156ac63c2e6308e48d7b5ecab5152dbe54b117f4188705f8",
+          "elapsed_us": 911221,
+          "Mbps": 87.7943,
+          "per_link_bytes": 11230632,
+          "frames": 8790
+        },
+        {
+          "src": "A",
+          "size": 100000000,
+          "plain": true,
+          "sha256": "def1445b6910e1d2867dde9e0d09d0b68df87812c117bf52401f5c0e849fefeb",
+          "elapsed_us": 8744030,
+          "Mbps": 91.491,
+          "per_link_bytes": 100175814,
+          "frames": 87891
+        },
+        {
+          "src": "A",
+          "size": 100000000,
+          "plain": false,
+          "sha256": "def1445b6910e1d2867dde9e0d09d0b68df87812c117bf52401f5c0e849fefeb",
+          "elapsed_us": 7254904,
+          "Mbps": 110.2702,
+          "per_link_bytes": 112304772,
+          "frames": 87891
+        },
+        {
+          "src": "A",
+          "size": 1000000000,
+          "plain": true,
+          "sha256": "3d41cf9ce5a2898ec44a6cf6734bad97a95b1261168b1cdb3e7a4cd74312087a",
+          "elapsed_us": 67823201,
+          "Mbps": 117.9537,
+          "per_link_bytes": 1001757846,
+          "frames": 878907
+        },
+        {
+          "src": "A",
+          "size": 1000000000,
+          "plain": false,
+          "sha256": "3d41cf9ce5a2898ec44a6cf6734bad97a95b1261168b1cdb3e7a4cd74312087a",
+          "elapsed_us": 72838380,
+          "Mbps": 109.8322,
+          "per_link_bytes": 1123047012,
+          "frames": 878907
+        }
+      ],
+      "resources": [
+        {
+          "plain": true,
+          "size": 1000000,
+          "roles": {
+            "A": {
+              "cpu_us": 22455,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 52323,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 59436,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": false,
+          "size": 1000000,
+          "roles": {
+            "A": {
+              "cpu_us": 28176,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 58383,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 65207,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": true,
+          "size": 10000000,
+          "roles": {
+            "A": {
+              "cpu_us": 77854,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 170464,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 278262,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": false,
+          "size": 10000000,
+          "roles": {
+            "A": {
+              "cpu_us": 114268,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 318457,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 392137,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": true,
+          "size": 100000000,
+          "roles": {
+            "A": {
+              "cpu_us": 643882,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 1299908,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 2674406,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": false,
+          "size": 100000000,
+          "roles": {
+            "A": {
+              "cpu_us": 1114246,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 2818302,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 3463842,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": true,
+          "size": 1000000000,
+          "roles": {
+            "A": {
+              "cpu_us": 7172151,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 13041308,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 24789962,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": false,
+          "size": 1000000000,
+          "roles": {
+            "A": {
+              "cpu_us": 10706739,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 28612793,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 35985400,
+              "peak_rss_KiB": 16144
+            }
+          }
+        }
+      ],
+      "evidence_sha256": [
+        "d3fecc7eb4fd88ebebdfec10b5e673bf64ffae420eeac18c99f1de8df3f6446d",
+        "6c2b613d67231226e68396ce6f2a016332c821735871344fbaed9fea9670330b",
+        "904ea543497bb4b3676a6f4f7776891996b749e1bd4cb9746d669814cd820be4",
+        "857e2cf80f6cbef416b594226193aeecfcd04f82cee52e80255a57ad90b4e91a",
+        "78e520602c081eee7e90b67d86b85f3819a15f784b08154825373bc46ed61f16",
+        "5727bf74b0b3c34b7d15ae167c4bfa6a4b8f77fc1f7e2cb4c949245bdc4feb9f",
+        "7081efb87db47e82ca4f2524c62c11eaaa43617c3f2cc576e0f230815408d8b8",
+        "857b1eea1d4871c86839a9e2c289a5fdd682714d4710a7787cd93e1ea8eedbad"
+      ]
+    },
+    {
+      "mode": "three-vps",
+      "case": "R",
+      "utc": "2026-12-28T11:26:14+00:00",
+      "binary_sha256": "f331d7cb019bd716d8ad99b26279c6fa553c40244c3c9f106ac7267430bb27de",
+      "tests": [
+        {
+          "src": "A",
+          "size": 100000000,
+          "plain": true,
+          "sha256": "657121548da47f29741fc384823a8d7181d90959fd05c05c1b1ac6b167de57e9",
+          "elapsed_us": 8285106,
+          "Mbps": 96.5588,
+          "per_link_bytes": 100175814,
+          "frames": 87891
+        },
+        {
+          "src": "B",
+          "size": 100000000,
+          "plain": true,
+          "sha256": "eb0433018680a4795b6f57b42da09bfab9054297bced96c4e1ab027dbbe90094",
+          "elapsed_us": 9063035,
+          "Mbps": 88.2707,
+          "per_link_bytes": 100175814,
+          "frames": 87891
+        },
+        {
+          "src": "A",
+          "size": 100000000,
+          "plain": false,
+          "sha256": "657121548da47f29741fc384823a8d7181d90959fd05c05c1b1ac6b167de57e9",
+          "elapsed_us": 9462517,
+          "Mbps": 84.5441,
+          "per_link_bytes": 112304772,
+          "frames": 87891
+        },
+        {
+          "src": "B",
+          "size": 100000000,
+          "plain": false,
+          "sha256": "eb0433018680a4795b6f57b42da09bfab9054297bced96c4e1ab027dbbe90094",
+          "elapsed_us": 9499696,
+          "Mbps": 84.2132,
+          "per_link_bytes": 112304772,
+          "frames": 87891
+        }
+      ],
+      "resources": [
+        {
+          "plain": true,
+          "size": 100000000,
+          "roles": {
+            "A": {
+              "cpu_us": 2127819,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 2221318,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 3880235,
+              "peak_rss_KiB": 16144
+            }
+          }
+        },
+        {
+          "plain": false,
+          "size": 100000000,
+          "roles": {
+            "A": {
+              "cpu_us": 2728608,
+              "peak_rss_KiB": 19992
+            },
+            "R": {
+              "cpu_us": 5604185,
+              "peak_rss_KiB": 16604
+            },
+            "B": {
+              "cpu_us": 5866698,
+              "peak_rss_KiB": 16144
+            }
+          }
+        }
+      ],
+      "evidence_sha256": [
+        "7eed4bcc8e742f09bfa25687b797e97258c2b2f5ddfa2556cba99264fd6afc06",
+        "d45cd6454be2cb70a03c8bd86292e8933aa6b5f163a8250a5feab85075e6026b"
+      ]
+    },
+    {
+      "case": "S",
+      "mode": "three-vps",
+      "utc": "2026-12-28T11:26:46+00:00",
+      "sessions": 3,
+      "crossings": 1183,
+      "frame_counts": {
+        "1": 3,
+        "2": 3,
+        "3": 3,
+        "4": 144,
+        "5": 516,
+        "6": 514
+      },
+      "reboots": 0,
+      "delayed_receipt_us": 401606,
+      "omissions": 1,
+      "retries": 1,
+      "duplicate_refusals": 1,
+      "reordered_pairs": 1,
+      "bytes": 131109,
+      "sha256": "b0dd9042c5b3c88671fe6a769741d433d692ef51605fed8bfaf7a7eab9aad9ee",
+      "byte_equal": true,
+      "confirmations": 257,
+      "through_R": 257,
+      "direct": 0,
+      "evidence_sha256": "c9ea514514552fd150758877361425b1bc3c63b8e05debab0b409adcdbaf300d"
+    }
+  ],
+  "short_control": {
+    "case": "T",
+    "short": true,
+    "hours": [
+      0
+    ],
+    "per_direction": 12,
+    "per_peer_renewals": 1,
+    "failures": 2,
+    "via_R": 4,
+    "direct": 8,
+    "peak_rss": {
+      "A": 47188,
+      "R": 53728,
+      "B": 54492
+    },
+    "peak_disk": {
+      "A": 46765,
+      "R": 38507,
+      "B": 46765
+    },
+    "carrier_payload": 116224,
+    "mode": "three-vps",
+    "evidence_sha256": "f3c8c38dabea011a5d2744a29b185f4f9aeb7ae74180e3e6b45e2b6c89ea955a"
+  },
+  "endurance": null
+}

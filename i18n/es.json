@@ -5444,5 +5444,21 @@
   "3761754b3628fa8c": "El 28 de diciembre de 2026 probamos la selección de rutas, la pérdida de confirmaciones y la recuperación tras un reinicio. Los 12 archivos recibidos coincidieron byte por byte con los originales.",
   "4e46a015191a62b0": "Registre el último bloque confirmado, el tamaño del archivo recibido y la escritura parcial. Verifique los nuevos arranques y el inicio de servicios en ambas máquinas. Coteje las tramas de ambos extremos de cada enlace, reintentos y confirmaciones. Compare los archivos byte por byte y mediante SHA-256. Si faltan pruebas, el resultado queda sin determinar.",
   "b0c1fd2454d05a08": "Los resultados de tres máquinas complementan los borradores sobre arquitectura, transporte e interoperabilidad. Son observaciones del proyecto. Los Internet-Drafts individuales en el IETF siguen sin cambios.",
-  "7df4fe20c01edd97": "HX-0421–HX-0429"
+  "7df4fe20c01edd97": "HX-0421–HX-0429",
+  "91e907ceac744872": "Segunda serie en tres ubicaciones",
+  "1940c441ebe8a913": "Recuperación, revocación y archivos grandes",
+  "531358cc15a1f207": "Mediciones K–T (JSON)",
+  "b8f092acb12a347d": "Resultados K–T",
+  "7fb3a0fc2499457c": "El archivo se conservó tras reiniciar el emisor. La revocación detuvo la entrega. Se transfirió y verificó un archivo de 1 GB a través de Francia. Un equipo administra las tres máquinas virtuales. Los sitios se conectan por IP.",
+  "56bc7569d105b37e": "En K se cortó el enlace directo y se reinició el emisor. Tras reiniciar su proceso, el receptor verificó 173 bytes del bloque 97 y añadió 339. Los primeros 96 bloques se confirmaron directamente y los 161 restantes a través de Francia.",
+  "36e70d0a0cef9b4f": "En L se enviaron 48 bloques directamente al reiniciar el enrutador. Después se cortó el enlace directo para probar el enrutador recuperado. El mayor intervalo entre acuses fue de 28,70 s. En M se cambió de ruta cuatro veces y se reiniciaron los procesos tras confirmar los bloques.",
+  "49f0563f6ee514bc": "En N y O la revocación en el registro simulado detuvo la entrega tras 49 152 bytes. El receptor rechazó un bloque en tránsito y el permiso anterior tras reiniciarse. En P todos los nodos rechazaron las claves antiguas, abrieron nuevas sesiones y completaron la transferencia.",
+  "ac45b356a96c2678": "Q verificó archivos de 1, 10, 100 y 1 000 MB. Para 1 GB, IXB2 alcanzó 109,83 Mbit/s y el control TLS con la misma ruta y ventana alcanzó 117,95 Mbit/s. En R se transfirieron simultáneamente dos archivos de 100 MB en sentidos opuestos a 84,54 y 84,21 Mbit/s.",
+  "a7e7218e48fb65f1": "En S se retrasó un bloque, se omitió otro, se duplicó una trama y se invirtió el orden de dos tramas por encima de TCP. Se rechazó el duplicado, se recuperó el bloque y se restableció el orden. El archivo coincidió byte a byte.",
+  "9867f7c4eb41b6af": "Un reinicio del receptor reveló que HELLO había caducado. El enrutador ahora responde a cada vecino de inmediato. En el ensayo K completado se reinició el emisor. El informe conserva los intentos interrumpidos.",
+  "c9e4361cfecd05b9": "En K–P y S se cotejaron tramas en los dos extremos y registros. En Q y R se verificaron contadores, SHA-256 y archivos en disco. Las velocidades incluyen la verificación. Hay una medición por condición. Los perfiles de transferencia difieren.",
+  "aee41d5c86fef65f": "Notas para los borradores",
+  "e7e38cffd8cfda99": "Cada vecino necesita una respuesta a tiempo al recuperar la conexión. Los reintentos requieren permisos y claves vigentes. La especificación de transporte debe describir los límites de escritura y el vínculo del acuse con los datos. Las mediciones corresponden a distintos perfiles. Se conservan los textos del IETF.",
+  "645429f6561b8d22": "Informe y método en GitHub",
+  "3af678784986f32d": "T comenzó el 28 de diciembre de 2026 a las 11:29 UTC. La prueba breve en tres máquinas virtuales se completó por separado. Las etapas de 1, 6, 24 y 72 horas se ejecutan en orden."
 }
