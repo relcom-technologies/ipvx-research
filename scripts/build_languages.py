@@ -150,6 +150,9 @@ def localized(tree, name, language, catalog, pages):
     def walk(node, skipped=False):
         if isinstance(node, str):
             return node if skipped else translate(node)
+        if node.attr('id') == 'how-ipvx-works':
+            from ipv_guides import render_guides
+            return next(child for child in Tree(render_guides(language)).root.children if isinstance(child, Element))
         if 'bcp-project' in (node.attr('class') or '').split():
             markup=render_bcp(ROOT,language,compact=node.attr('data-bcp-mode')=='compact')
             return next(child for child in Tree(markup).root.children if isinstance(child,Element))
