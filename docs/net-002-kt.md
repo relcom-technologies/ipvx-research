@@ -78,8 +78,30 @@ counters. No guest network settings were changed to produce a pass.
 
 A separate short control on all three guests completed 12 exchanges in
 each direction, two direct-link interruptions and one session renewal per
-peer. It does not count towards the 1, 6, 24 and 72 hour stages. The main
-run began on 28 December 2026 at 11:29:46 UTC. Endurance is pending.
+peer. It does not count towards the 1, 6, 24 and 72 hour stages. Endurance
+is pending.
+
+The first long attempt stopped at the renewal following 1,920 exchanges
+in each direction. R rejected CONFIRM at the HELLO check. A local delay
+could reproduce that outcome. The harness now permits one fresh handshake
+on a verified expiry. Separate test acknowledgements inside TLS are
+excluded from IPvX counters. No acceptance rule or handshake deadline changed.
+
+The second attempt completed the 1 h and 6 h stages. The last common
+checkpoint recorded 3,144 exchanges per direction, 210 via R, 105 interruptions
+and 523 renewals. During the 24 h stage B timed out waiting for an announcement,
+then R timed out and A rejected expired route information. The test loop was
+waiting for neighbours in sequence before path selection. Pausing A locally
+after reading an announcement reproduced the order of errors. The initiating
+delay on the three sites remains unassigned.
+
+For the third attempt the restored carrier uses the same 18-second read
+timeout as the initial connection. SQLite uses a write-ahead log with full
+synchronization. The harness times storage, message processing and channel
+operations separately. Locally a pause of 8.6 s passed on the updated harness.
+A pause of 39 s still caused rejection of expired state. The new attempt
+started on 29 December 2026 at 11:19:30 UTC. No time from earlier attempts
+counts towards it.
 
 ## Internet-Draft review
 
