@@ -1,5 +1,7 @@
 # Road to IPvX 1.0
 
+[Work plan and acceptance criteria](ipvx-1.0-milestones.md) · [План на русском](ipvx-1.0-milestones-ru.md)
+
 **Any manufacturer must be able to implement IPvX in an operating system,
 router or device, independently of Relcom.** A conforming network must be able
 to start, admit peers, resolve names, forward traffic and recover after failure
