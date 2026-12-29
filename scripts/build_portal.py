@@ -4,6 +4,7 @@ from pathlib import Path
 import html,json,re,sys
 import public_trials as trials
 from ipv_guides import render_guides
+from ipv_milestones import render_plan
 from research_links import render as render_research_links, jump as research_jump
 from research_architecture import render as render_research_architecture
 from research_contributions import render as render_research_contributions
@@ -82,7 +83,7 @@ NAME_RESULT='В NAME-001 по записи реестра проверяют, с
 ROUTE_RULE='Узел выбирает разрешённый путь с наименьшей суммарной стоимостью. Стоимость каждого перехода задана в реестре.'
 ROUTE_RESULT='В STREAM-022 на одной машине остановили виртуальный маршрутизатор. Передача файла объёмом 1 ГБ продолжилась по заранее разрешённому запасному пути.'
 
-body=f'''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><div class="gate-foot"><a class="button" href="#status">Где мы сейчас</a><a href="architecture.html#process">Как идёт пакет · видео →</a><a href="rfcs.html#internet-draft">{DRAFT_LINK}</a></div></section>'''
+body=f'''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><div class="gate-foot"><a class="button" href="#status">Где мы сейчас</a><a href="architecture.html#ipvx-1-0">План IPvX 1.0 · 11 этапов</a><a href="architecture.html#process">Как идёт пакет · видео →</a><a href="rfcs.html#internet-draft">{DRAFT_LINK}</a></div></section>'''
 body+=f'''<aside class="scope-cell"><h2>Что уже проверено</h2><p>Реестр работает на живой тестовой цепочке Sepolia: регистрация узлов, права владельца и двустороннее согласие на путь. Изменение в реестре становится действующим через 14–19 минут, а не мгновенно.</p><p>Отдельно измерена доставка кадров по Ethernet без IP и DNS между пятью машинами — но на заранее допущенных узлах, без блокчейн-реестра.</p><p class="small">{LAB_STATUS}</p><a href="history.html#entries">Читать историю →</a></aside>'''
 body+=render_guides()+'\n'
 body+='''<section class="gate gate-forum" aria-labelledby="gate-forum"><div class="gate-head"><h2 id="gate-forum">Форум участников</h2><span class="gate-host">ipvx.org/forum</span></div><p>Вопросы, идеи и разбор опытов рядом с документами, которые обсуждаются. Читать может любой, писать — после входа через Relcom ID.</p><ul class="gate-topics"><li><a href="forum.html?c=bcp">BCP 0.2</a></li><li><a href="forum.html?c=rfc">Черновики RFC</a></li><li><a href="forum.html?c=experiments">Эксперименты и лаборатория</a></li><li><a href="forum.html?c=questions">Вопросы</a></li></ul><div class="gate-foot"><a class="button" href="forum.html">Открыть форум</a><span class="gate-stat" id="forum-home-stat" aria-live="polite"></span></div></section>'''
@@ -137,6 +138,7 @@ arch+='''<section class="section" id="process" aria-labelledby="process-title">
 </figure>
 </div>
 </section>'''
+arch+=render_plan(REPO)
 arch+='''<section class="prose" id="registry"><h2>Реестр: адрес из блокчейна</h2><p>В исходных статьях адрес IPvX записан тремя частями: сторона подключения, сущность (NFT) и правило соединения (смарт-контракт). Его не выдаёт цепочка ICANN → RIR → провайдер: владение и правила записаны в реестре, который может проверить любой.</p><p>В BCP 0.2 это три контракта. NodeRegistry связывает NFT узла с владельцем и ключами. TransitPolicy и ConnectionPolicy задают, через кого можно пройти и с кем можно соединиться; правило действует, только когда согласны обе стороны. Пакет BCP несёт владельца, NFT и правило соединения получателя.</p><p>Опыт REG-001 проверил эти контракты на тестовой цепочке Sepolia: чужой владелец не может изменить узел, а изменение становится действующим для узлов через 14–19 минут — после финализации блока. <a href="history.html#HX-0195">Итоги REG-001 →</a></p></section>'''
 arch+=render_bcp(ROOT,compact=True)
 arch+=f'''<section class="prose" id="names"><h2>Имена: резолвер IRS</h2><p>Во второй исходной статье имена берутся из реестра, а не из иерархии DNS. Резолвер IRS отвечает на обычные запросы имён, но данные берёт из блокчейна. Имена плоские и не зависят от корневой зоны ICANN; в статье показана рабочая зона <code>iedn.ipvx</code>.</p><p>{NAME_RESULT} {PROGRESS_LINK}</p></section>'''

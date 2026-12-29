@@ -712,6 +712,196 @@
       "context": "architecture.html:text:figcaption/p/a"
     },
     {
+      "id": "7bea510fddb4702d",
+      "source": "План IPvX 1.0",
+      "context": "architecture.html:text:main/section/h2"
+    },
+    {
+      "id": "33b6a442a1e1461a",
+      "source": "29 декабря 2026 года · Состояние на дату проверки",
+      "context": "architecture.html:text:main/section/p"
+    },
+    {
+      "id": "43d1a7be2e93d46b",
+      "source": "Цель — дать любому производителю возможность реализовать IPvX в ОС, маршрутизаторе или устройстве и запустить сеть при отключённом Relcom. Этапы можно готовить параллельно. Откройте этап, чтобы увидеть результат и следующую проверку.",
+      "context": "architecture.html:text:main/section/p"
+    },
+    {
+      "id": "0177fe9d163ec1f1",
+      "source": "Полный план на русском",
+      "context": "architecture.html:text:section/p/a"
+    },
+    {
+      "id": "50163eb93f7f6b4c",
+      "source": "Полный план на английском",
+      "context": "architecture.html:text:section/p/a"
+    },
+    {
+      "id": "7c744496764c6988",
+      "source": "01 · Устойчивость на трёх площадках",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "b93ea0cd47f686e5",
+      "source": "Идёт проверка",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "63da0e1885753b28",
+      "source": "В третьей попытке NET-002-T прошли первые 1 и 6 часов. Для зачёта нужны ещё 24 и 72 часа без перезапуска, по 37 080 обменов в каждую сторону за всю серию и совпадение журналов. Один оператор управляет тремя ВМ с передачей поверх IP и модельным реестром. Две предыдущие попытки остановились.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "79035106d8f648e1",
+      "source": "02 · Повтор запроса цены",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "21cc4feeb4f21a7c",
+      "source": "Локально проверено",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "0e1b37fa2559615f",
+      "source": "Покупатель потерял ответ и повторил запрос другим путём. В локальных опытах поставщик формировал одно подписанное предложение на операцию и при разрешённом повторе возвращал его же. После применения отзыва узел отклонял повтор. Дальше нужно сверить независимые журналы.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "8a080cc75b76d5ae",
+      "source": "03 · Отзыв в действующем реестре",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "8ab5a21caa3bf837",
+      "source": "Только репетиция",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "f76d095a49dce460",
+      "source": "Репетиция NET-001-L прошла на тестовых данных. В настоящем опыте нужно отдельно измерить, когда отправитель, маршрутизатор и получатель проверили отзыв и прекратили передачу.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "cba3813ca37b9e9e",
+      "source": "04 · Разбор спора тремя сторонами",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "d965c7f1453faf2a",
+      "source": "Нужны участники",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "7b7cd66783e09f98",
+      "source": "Две компании и независимый оператор транзита должны установить, кто разрешил обмен, где прошёл пакет и сколько раз выполнено задание. Повторим опыт с взаимной проверкой сторон по TLS и теми же правилами доступа. Преимущество IPvX пока не доказано.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "df025ddd98445ef8",
+      "source": "05 · Смена ключей и полномочий",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "f3253b278225b095",
+      "source": "Проверка модели",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "4e47b13548f56fd3",
+      "source": "Сравнили две модели смены ключей. Дальше проверим плановую замену и аварийный отзыв во время обмена. После перезапуска старые полномочия не должны восстановиться.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "f5dcd3f9577fae62",
+      "source": "06 · Маршруты под нагрузкой",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "c8dba9cd935a210b",
+      "source": "Частично проверено",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "df541ee9f716e537",
+      "source": "На модели из 1 024 узлов проверили до 100 000 направленных пар. Дальше измерим, как быстро маршрутизаторы узнают об изменениях и сколько памяти им нужно при обмене подписанными объявлениями.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "52e5a56f79cf8275",
+      "source": "07 · Передача файлов и сообщений",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "dbaf015ed41da2ed",
+      "source": "Сравним режимы передачи при одинаковой нагрузке. После потерь и смены пути проверим каждый байт файла, отсутствие повторных записей и расход ресурсов.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "30a487384e55901c",
+      "source": "08 · Ethernet и запуск без IP",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "8677319fd4dd4982",
+      "source": "Нужна площадка",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "1cf41547c530aabb",
+      "source": "Для NET-003 нужны три физических устройства и два прямых кабеля. Отдельно проверим запуск всей сети с нуля без IP и сервисов Relcom, включая получение состояния реестра и поиск по имени.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "d6faf90dc7e61a59",
+      "source": "09 · Независимая реализация",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "d05a38b3e6b67f93",
+      "source": "Нужна внешняя команда",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "fc88349534aff52e",
+      "source": "Внешняя команда начнёт с 91 контрольного примера. Затем ей нужно по открытой спецификации создать собственный клиент и маршрутизатор и обменяться ролями с первой реализацией.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "c4d995535ed134f8",
+      "source": "10 · Совместная приёмка",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "4692f1b33927544e",
+      "source": "Предстоит",
+      "context": "architecture.html:text:details/summary/span"
+    },
+    {
+      "id": "012b3df6bbf0f4c4",
+      "source": "Две реализации, три независимых оператора, Relcom отключён. Передать 1 000 000 000 байт, остановить активный маршрутизатор, продолжить по разрешённому пути, сверить файл и измерить время до отказа после отзыва.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "4baff59dc0fca373",
+      "source": "11 · Решение о выпуске",
+      "context": "architecture.html:text:details/summary/strong"
+    },
+    {
+      "id": "3116facb90128575",
+      "source": "Опубликовать проверенную спецификацию, тесты, условия реализации и инструкции для производителей. Зафиксировать решение после совместной приёмки. Стандартизация в IETF проходит отдельно.",
+      "context": "architecture.html:text:section/details/p"
+    },
+    {
+      "id": "344a84dc98342b6a",
+      "source": "Как приложение подключится к IPvX",
+      "context": "architecture.html:text:main/section/h3"
+    },
+    {
+      "id": "7a185de0cb42966e",
+      "source": "Предлагаем проверить локальную службу IPvX. Приложение передаёт ей имя получателя и номер операции. Служба проверяет имя и разрешения, подбирает путь и получает сетевую квитанцию. Поставщик подписывает результат отдельно. При повторе он узнаёт номер операции и возвращает сохранённый ответ, если обмен по-прежнему разрешён.",
+      "context": "architecture.html:text:main/section/p"
+    },
+    {
       "id": "81676d323efdb54e",
       "source": "Реестр: адрес из блокчейна",
       "context": "architecture.html:text:main/section/h2"
@@ -2314,6 +2504,11 @@
     {
       "id": "b137e00e678113a0",
       "source": "Где мы сейчас",
+      "context": "index.html:text:section/div/a"
+    },
+    {
+      "id": "a5bd48e128621500",
+      "source": "План IPvX 1.0 · 11 этапов",
       "context": "index.html:text:section/div/a"
     },
     {
