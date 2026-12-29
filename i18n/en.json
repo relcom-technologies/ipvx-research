@@ -5445,5 +5445,21 @@
   "4e46a015191a62b0": "Record the last confirmed block, receiver file length and incomplete write. Verify new boots and service starts on both VMs. Match frames at both ends of each link, retries and receipts. Check file bytes and SHA-256. Missing evidence leaves the result inconclusive.",
   "b0c1fd2454d05a08": "Three-VM results accompany the architecture, transport and interoperability drafts. These are project observations. The individual Internet-Drafts at the IETF are unchanged.",
   "7df4fe20c01edd97": "HX-0421–HX-0429",
-  "0792f060d7b5d3fc": "IETF Datatracker · 04"
+  "0792f060d7b5d3fc": "IETF Datatracker · 04",
+  "91e907ceac744872": "Follow-up across three sites",
+  "1940c441ebe8a913": "Recovery, withdrawal and large files",
+  "531358cc15a1f207": "K–T measurements (JSON)",
+  "b8f092acb12a347d": "K–T results",
+  "7fb3a0fc2499457c": "The file survived a sender reboot. Withdrawal stopped delivery. A 1 GB file crossed France and passed verification. One team operates all three VMs. The sites use IP between them.",
+  "56bc7569d105b37e": "In K the direct link failed and the sender rebooted. After a worker restart the receiver checked 173 bytes of block 97 and appended 339. The first 96 blocks were confirmed directly and the remaining 161 via France.",
+  "36e70d0a0cef9b4f": "In L, 48 blocks travelled directly during the relay reboot. The direct link was then closed to test the returning relay. The longest receipt gap was 28.70 s. In M the path changed four times with worker restarts at confirmed block boundaries.",
+  "49f0563f6ee514bc": "In N and O a model registry withdrawal stopped delivery after 49,152 bytes. The receiver refused an in-flight block and rejected the old grant after restart. In P all nodes rejected old keys, established new sessions and completed the transfer.",
+  "ac45b356a96c2678": "Q verified files of 1, 10, 100 and 1,000 MB. For 1 GB the IXB2 profile reached 109.83 Mbit/s and the TLS control on the same path and window reached 117.95 Mbit/s. In R two 100 MB files travelled concurrently in opposite directions at 84.54 and 84.21 Mbit/s.",
+  "a7e7218e48fb65f1": "S delayed one block, omitted another, duplicated one frame and swapped a pair above TCP. The duplicate was rejected, the missing block retried and the pair reordered. The file matched byte for byte.",
+  "9867f7c4eb41b6af": "A receiver reboot exposed a HELLO timeout. The relay now answers each neighbour immediately. The successful K run rebooted the sender. The report retains stopped attempts.",
+  "c9e4361cfecd05b9": "For K–P and S the team compared frames at both ends of each link and checked journals. For Q and R it checked counters, SHA-256 and file contents on disk. Rates include file verification. Each condition has one observation. The transfer profiles differ.",
+  "aee41d5c86fef65f": "Draft review notes",
+  "e7e38cffd8cfda99": "Each neighbour needs a timely response during recovery. Retries require current authorization and keys. Transport specifications should describe write boundaries and how a receipt binds to data. Measurements cover different profiles. IETF texts remain unchanged.",
+  "645429f6561b8d22": "Report and method on GitHub",
+  "5b9ab826053f1474": "The first two T runs stopped. The last matching counts were 1,920 and 3,144 exchanges each way. The second run completed the 1 h and 6 h stages. A new run began on 29 December at 11:19 UTC. The full 103 hours remain unverified."
 }
