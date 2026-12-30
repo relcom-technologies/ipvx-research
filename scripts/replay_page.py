@@ -7,11 +7,11 @@ from observatory import render as render_observatory
 
 def render(root, layout, heading):
     manifest = json.loads((root/'data/downloads/manifest.json').read_text())
-    downloads = '<section class="prose" id="downloads"><h2>Скачать и проверить</h2><p>Доступно без регистрации. Архивы — снимки опубликованных материалов; контрольные суммы позволяют проверить загрузку.</p><div class="download-records">'
+    downloads = '<section class="prose" id="downloads"><h2>Скачать и проверить</h2><p>Доступно без регистрации. Архивы — снимки опубликованных материалов; контрольные суммы позволяют проверить загрузку.</p><p><a href="developers.html">Лаборатория разработчика →</a></p><div class="download-records">'
     for bundle in manifest['bundles']:
         downloads += f'''<div><h3><a href="data/downloads/{bundle['name']}?v={bundle['sha256'][:12]}" download>{html.escape(bundle['label'])} ↓</a></h3><p>{html.escape(bundle['scope'])}</p><p class="small">{bundle['bytes']/1024:.1f} КиБ · {bundle['files']} файлов</p><details><summary>SHA-256 архива</summary><code>{bundle['sha256']}</code></details></div>'''
     downloads += '</div><p><a href="data/downloads/SHA256SUMS.txt">Все контрольные суммы</a> · <a href="data/downloads/manifest.json">Состав снимков</a> · <a href="history.html">Читать историю на сайте</a></p></section>'
-    (root/'downloads.html').write_text(layout('experiments.html', 'Материалы для скачивания', heading('Материалы проекта', 'Исходный код, инструкции, измерения и история решений в двух открытых архивах.')+downloads))
+    (root/'downloads.html').write_text(layout('experiments.html', 'Материалы для скачивания', heading('Материалы проекта', 'Исходный код, инструкции, измерения и история решений в открытых архивах.')+downloads))
 
     body = heading('Обмен по кадрам', 'Исследуйте сохранённые задачи агентов и отдельный покадровый опыт SHA-256; условия и ограничения каждого запуска указаны рядом.')
     body += render_observatory(root)

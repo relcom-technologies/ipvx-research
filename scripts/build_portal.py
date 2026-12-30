@@ -4,6 +4,7 @@ from pathlib import Path
 import html,json,re,sys
 import public_trials as trials
 from ipv_guides import render_guides
+from developer_lab import lab_title, render_lab
 from ipv_milestones import render_plan
 from research_links import render as render_research_links, jump as research_jump
 from research_architecture import render as render_research_architecture
@@ -83,7 +84,7 @@ NAME_RESULT='В NAME-001 по записи реестра проверяют, с
 ROUTE_RULE='Узел выбирает разрешённый путь с наименьшей суммарной стоимостью. Стоимость каждого перехода задана в реестре.'
 ROUTE_RESULT='В STREAM-022 на одной машине остановили виртуальный маршрутизатор. Передача файла объёмом 1 ГБ продолжилась по заранее разрешённому запасному пути.'
 
-body=f'''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><div class="gate-foot"><a class="button" href="#status">Где мы сейчас</a><a href="architecture.html#ipvx-1-0">План IPvX 1.0 · 11 этапов</a><a href="architecture.html#process">Как идёт пакет · видео →</a><a href="rfcs.html#internet-draft">{DRAFT_LINK}</a></div></section>'''
+body=f'''<div class="board"><section class="name-cell"><h1>IPvX — адреса, имена и маршруты вместо IP и DNS</h1><p class="lead">Источник истины — блокчейн-реестр. Узел — это NFT, имя — запись реестра, путь — договор между NFT в смарт-контракте. Пакеты IPvX идут прямо по среде передачи; на переходном этапе их можно возить через существующий IP.</p><div class="gate-foot"><a class="button" href="#status">Где мы сейчас</a><a href="developers.html">Лаборатория разработчика →</a><a href="architecture.html#ipvx-1-0">План IPvX 1.0 · 11 этапов</a><a href="architecture.html#process">Как идёт пакет · видео →</a><a href="rfcs.html#internet-draft">{DRAFT_LINK}</a></div></section>'''
 body+=f'''<aside class="scope-cell"><h2>Что уже проверено</h2><p>Реестр работает на живой тестовой цепочке Sepolia: регистрация узлов, права владельца и двустороннее согласие на путь. Изменение в реестре становится действующим через 14–19 минут, а не мгновенно.</p><p>Отдельно измерена доставка кадров по Ethernet без IP и DNS между пятью машинами — но на заранее допущенных узлах, без блокчейн-реестра.</p><p class="small">{LAB_STATUS}</p><a href="history.html#entries">Читать историю →</a></aside>'''
 body+=render_guides()+'\n'
 body+='''<section class="gate gate-forum" aria-labelledby="gate-forum"><div class="gate-head"><h2 id="gate-forum">Форум участников</h2><span class="gate-host">ipvx.org/forum</span></div><p>Вопросы, идеи и разбор опытов рядом с документами, которые обсуждаются. Читать может любой, писать — после входа через Relcom ID.</p><ul class="gate-topics"><li><a href="forum.html?c=bcp">BCP 0.2</a></li><li><a href="forum.html?c=rfc">Черновики RFC</a></li><li><a href="forum.html?c=experiments">Эксперименты и лаборатория</a></li><li><a href="forum.html?c=questions">Вопросы</a></li></ul><div class="gate-foot"><a class="button" href="forum.html">Открыть форум</a><span class="gate-stat" id="forum-home-stat" aria-live="polite"></span></div></section>'''
@@ -156,7 +157,7 @@ forum+='<section class="section forum" data-forum><p class="forum-status" role="
 architecture=layout('architecture.html','Устройство сети',arch)
 (ROOT/'architecture.html').write_text(architecture.replace('</head>','<link rel="stylesheet" href="assets/process.css"></head>'))
 exp=heading('Эксперименты и результаты','Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.')
-exp=exp.removesuffix('</div>')+research_jump()+'</div>'
+exp=exp.removesuffix('</div>')+research_jump()+'<p><a href="developers.html">Лаборатория разработчика →</a></p></div>'
 exp+=trials.TRIALS
 exp+=f'''<section class="prose" id="ipvx-1"><div class="gate-head"><h2>На пути к IPvX 1.0</h2><span class="badge warn"><code>NET-001-L · NOT_RUN</code></span></div>
 <p>{LAB_STATUS}</p><p>{ROUTE_RESULT}</p><a class="button" href="history.html#entries">Читать историю →</a></section>'''
@@ -275,7 +276,7 @@ rep+=trials.REPRODUCE
 rep+=render_bcp(ROOT,compact=True)
 rep+=article('Пакет эксперимента','<p><a href="data/llm-protocol.txt">Протокол сравнения LLM</a>, <a href="data/native-summary.json">сводка нативного опыта</a>, <a href="data/scale-summary.json">параметры расчёта</a> и <a href="data/provenance.json">происхождение данных</a> доступны без входа.</p><p>Публичный архив раннего нативного прототипа содержит исходники и четыре PCAP: три гостя на одном CI-хосте, SHA-256 без LLM. Полная платформа Lab и исходные захваты физического strict-LLM-опыта остаются в закрытом репозитории. Его очищенная публичная проекция не позволяет заново проверить исходные байты. Доступ можно предложить обсудить через публичную заявку; он не предоставляется автоматически.</p>')
 rep+=article('Требования к собственному прогону','<ol><li>Закрепить версию кода, веса модели и зависимости по хешам.</li><li>Использовать отдельные Linux-машины или явно указать, что узлы являются пространствами имён на одном хосте.</li><li>Разделить управление по IP и выбранный канал задания; не скрывать IP-подложку между площадками.</li><li>Публиковать свежие вызовы моделей, ошибки, повторы, путь и проверку результата.</li><li>Повторить через обычный IP при тех же параметрах, показав число переходов и порядок испытаний.</li></ol>')
-rep+=article('Открытые материалы','<p><a href="downloads.html">Скачать код, инструкции, захваты и историю →</a></p><p><a href="packet-replay.html">Пошагово посмотреть все кадры строгого опыта →</a></p>')
+rep+=article('Открытые материалы','<p><a href="developers.html">Лаборатория разработчика →</a></p><p><a href="downloads.html">Скачать код, инструкции, захваты и историю →</a></p><p><a href="packet-replay.html">Пошагово посмотреть все кадры строгого опыта →</a></p>')
 (ROOT/'reproduce.html').write_text(layout('reproduce.html','Воспроизвести',rep))
 # Minimal safe Markdown renderer for owned RFC sources; raw HTML is always escaped.
 def markdown(s,subject=None):
@@ -374,6 +375,10 @@ if history_path.exists():
 pub_links=f'''<a class="publication" href="rfcs.html#internet-draft"><h2>{DRAFT_TITLE}</h2><p>{DRAFT_STATUS}</p><span>{DRAFT_LINK}</span></a>'''
 pub_links+='<a class="publication" href="blog.html"><h2>Блог исследований</h2><p>Статьи и заметки IPvX в Relcom Press.</p><span>Последние публикации →</span></a><a class="publication" href="history.html"><h2>История решений и участников</h2><p>Как менялись идеи, какие проверки проведены и что остаётся открытым.</p><span>Читать историю →</span></a>'
 (ROOT/'publications.html').write_text(layout('publications.html','Публикации',pub.replace('</div>','</div>'+pub_links,1)))
+
+(ROOT/'developers.html').write_text(layout(
+ 'experiments.html', lab_title('ru'), render_lab(ROOT, 'ru'),
+ stylesheet='assets/developer-lab.css'))
 
 # Replay remains a separate, explicitly saved measurement view.
 from replay_page import render as render_replay

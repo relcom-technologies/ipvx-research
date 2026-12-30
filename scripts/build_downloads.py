@@ -1,4 +1,4 @@
-"""Rebuild two deterministic, public-only research bundles from explicit inputs."""
+"""Rebuild deterministic, public-only research bundles from explicit inputs."""
 import hashlib
 import json
 from pathlib import Path
@@ -97,6 +97,8 @@ readiness/summary.json — более поздняя проверка готов
                     'Проверенный строгий прототип: три гостя на одном CI-хосте, задачи SHA-256, без LLM.'),
                pack('ipvx-research-history.zip', history, 'Полная доступная выгрузка истории',
                     f"{len(events)} событий по {events[-1]['id']}; авторы, основания, проверки и ограничения.")]
+    from build_developer_kit import build as build_lab
+    bundles.append(build_lab(DEST))
     manifest = dict(schema_version=1, snapshot_through=events[-1]['id'], bundles=bundles)
     (DEST / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')
     (DEST / 'SHA256SUMS.txt').write_text(''.join(f"{b['sha256']}  {b['name']}\n" for b in bundles))
