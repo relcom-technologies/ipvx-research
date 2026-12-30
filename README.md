@@ -2,6 +2,15 @@
 
 Public research and draft RFC portal for IPvX. Static HTML/CSS/JavaScript, local IBM Plex fonts, public sanitized evidence snapshots. The portal itself uses ordinary IP/DNS/HTTPS; experimental native Ethernet delivery is a separate lab.
 
+## Developer lab
+
+[Try the lab](https://ipvx.org/developers.en.html) · [На русском](https://ipvx.org/developers.html) · [Run locally](experiments/developer-lab/README.md) · [Build and verify](experiments/developer-lab/reproduce.md) · [Plan](docs/ipvx-1.0-developer-lab.md)
+
+The 0.1 Developer Preview demonstrates how a sender retries a file block when a
+receipt is lost. Inspect the counters at both endpoints, then reproduce 11 cases
+on one computer with a fixture registry. The preview requires Python 3.13.
+The desktop installer and tests on physical links are separate milestones.
+
 ## IPvX 1.0
 
 The [implementation roadmap](docs/ipvx-roadmap.md) starts with

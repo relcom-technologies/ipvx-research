@@ -150,6 +150,9 @@ def localized(tree, name, language, catalog, pages):
     def walk(node, skipped=False):
         if isinstance(node, str):
             return node if skipped else translate(node)
+        if node.attr('id') == 'developer-lab':
+            from developer_lab import render_lab
+            return next(child for child in Tree(render_lab(ROOT, language)).root.children if isinstance(child, Element))
         if node.attr('id') == 'how-ipvx-works':
             from ipv_guides import render_guides
             return next(child for child in Tree(render_guides(language)).root.children if isinstance(child, Element))

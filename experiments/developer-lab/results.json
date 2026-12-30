@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "version": "0.1 Developer Preview",
+  "trial": "NODE-003",
+  "scope": "One Mac, four processes, Unix datagrams, synthetic registry. A to B only. The baseline uses NODE-002. Timings are observations, not deadlines for a general network.",
+  "units": {
+    "confirmed": "bytes known at A",
+    "stored": "bytes stored at B",
+    "first_block": "relay per attempt for block 0",
+    "routes": "relay per attempt for all blocks",
+    "delivered": "distinct accepted blocks",
+    "credited": "confirmed blocks"
+  },
+  "started_utc": "2026-12-29T23:43:10Z",
+  "ended_utc": "2026-12-29T23:47:38Z",
+  "data_bytes": 265,
+  "block_bytes": 128,
+  "attempt_limit": 3,
+  "eligibility_ms": [
+    0,
+    5000,
+    10000
+  ],
+  "timeout_ms": 15000,
+  "node_sha256": "33410aea8931bf9835e3ab3e75aef36d677653d09ba14bb6ca6921668fd4ca6d",
+  "kit_sha256": "fa72279e92578b47dce2b47a73a95cd2aed98e61118d717e31f68effec19e5e6",
+  "runs": [
+    {
+      "baseline": {
+        "first_block": "RR",
+        "routes": "RRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5014
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "blocked": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 2,
+        "stopped_after_ms": 15021,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      },
+      "cap": {
+        "first_block": "RR",
+        "routes": "RRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5005
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "clean": {
+        "first_block": "R",
+        "routes": "RRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 3,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 0,
+        "retry_ms": [],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 6,
+        "receipt_hops": 6,
+        "unmatched_routes": 0
+      },
+      "expired": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 2,
+        "stopped_after_ms": 15038,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      },
+      "late": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          7852
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "one": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5039
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "restart": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5014
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "suspend": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          10016
+        ],
+        "skipped": 1,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "three": {
+        "first_block": "RSR",
+        "routes": "RSR",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 3,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 3,
+        "retry_ms": [
+          5011,
+          5052
+        ],
+        "skipped": 0,
+        "stopped_after_ms": 15039,
+        "data_hops": 6,
+        "receipt_hops": 3,
+        "unmatched_routes": 0
+      },
+      "two": {
+        "first_block": "RSR",
+        "routes": "RSRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 5,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 2,
+        "retry_ms": [
+          5044,
+          5036
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 10,
+        "receipt_hops": 8,
+        "unmatched_routes": 0
+      },
+      "withdraw": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "POLICY_DENIED",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 0,
+        "stopped_after_ms": 5034,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      }
+    },
+    {
+      "baseline": {
+        "first_block": "RR",
+        "routes": "RRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5013
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "blocked": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 2,
+        "stopped_after_ms": 15015,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      },
+      "cap": {
+        "first_block": "RR",
+        "routes": "RRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5021
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "clean": {
+        "first_block": "R",
+        "routes": "RRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 3,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 0,
+        "retry_ms": [],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 6,
+        "receipt_hops": 6,
+        "unmatched_routes": 0
+      },
+      "expired": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 2,
+        "stopped_after_ms": 15032,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      },
+      "late": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          7856
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "one": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5024
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "restart": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          5031
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "suspend": {
+        "first_block": "RS",
+        "routes": "RSRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 4,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 1,
+        "retry_ms": [
+          10004
+        ],
+        "skipped": 1,
+        "stopped_after_ms": null,
+        "data_hops": 8,
+        "receipt_hops": 7,
+        "unmatched_routes": 0
+      },
+      "three": {
+        "first_block": "RSR",
+        "routes": "RSR",
+        "result": "INCONCLUSIVE",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 3,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 3,
+        "retry_ms": [
+          5004,
+          5030
+        ],
+        "skipped": 0,
+        "stopped_after_ms": 15001,
+        "data_hops": 6,
+        "receipt_hops": 3,
+        "unmatched_routes": 0
+      },
+      "two": {
+        "first_block": "RSR",
+        "routes": "RSRRR",
+        "result": "COMPLETE",
+        "confirmed": 265,
+        "stored": 265,
+        "data_attempts": 5,
+        "delivered": 3,
+        "credited": 3,
+        "withheld": 2,
+        "retry_ms": [
+          5042,
+          5015
+        ],
+        "skipped": 0,
+        "stopped_after_ms": null,
+        "data_hops": 10,
+        "receipt_hops": 8,
+        "unmatched_routes": 0
+      },
+      "withdraw": {
+        "first_block": "R",
+        "routes": "R",
+        "result": "POLICY_DENIED",
+        "confirmed": 0,
+        "stored": 128,
+        "data_attempts": 1,
+        "delivered": 1,
+        "credited": 0,
+        "withheld": 1,
+        "retry_ms": [],
+        "skipped": 0,
+        "stopped_after_ms": 5002,
+        "data_hops": 2,
+        "receipt_hops": 1,
+        "unmatched_routes": 0
+      }
+    }
+  ],
+  "predecessor_checks": [
+    {
+      "clean_prefix": 384,
+      "crash_prefix": 512,
+      "recovered_bytes": 3987,
+      "completed_replay": 0,
+      "unmatched_data": 1,
+      "receipts": 32,
+      "retry_ms": 5017
+    },
+    {
+      "clean_prefix": 384,
+      "crash_prefix": 512,
+      "recovered_bytes": 3987,
+      "completed_replay": 0,
+      "unmatched_data": 1,
+      "receipts": 32,
+      "retry_ms": 5040
+    }
+  ]
+}
