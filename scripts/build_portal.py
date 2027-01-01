@@ -33,18 +33,18 @@ def rfc_rows():
  return ''.join(rows)
 
 RFC_TOPICS = (
-    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '04'),
+    ('IPvX Network Architecture', 'Общая архитектура сети IPvX', 'architecture', '05'),
     ('IPvX Network Bootstrap and Trust Establishment', 'Первичное подключение к сети IPvX и установление доверия', 'bootstrap', '03'),
-    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '02'),
+    ('IPvX Identity and Registry', 'Идентификаторы, владельцы, ключи и реестр', 'identity-registry', '03'),
     ('IPvX Packet Format', 'Формат пакетов, заголовки и правила обработки', 'packet-format', '01'),
-    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery', '01'),
-    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', 'routing', '02'),
-    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', 'transit-authorization', '01'),
+    ('IPvX Neighbor Discovery', 'Обнаружение соседей и установление соединений', 'neighbor-discovery', '02'),
+    ('IPvX Routing Protocol', 'Распространение маршрутов и выбор пути', 'routing', '03'),
+    ('IPvX Transit Authorization', 'Разрешения на передачу и транзит трафика', 'transit-authorization', '02'),
     ('IPvX Name Resolution System', 'IRS, имена и разрешение идентификаторов', 'name-resolution', '01'),
-    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport', '02'),
+    ('IPvX Transport Protocol', 'Потоки, дейтаграммы и надёжная доставка', 'transport', '03'),
     ('IPvX over Ethernet', 'Работа непосредственно поверх Ethernet', 'ethernet', '01'),
     ('IPvX Security and Key Management', 'Защита, смена ключей и восстановление доверия', 'security', '00'),
-    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '02'),
+    ('IPvX Interoperability and Conformance', 'Проверка совместимости оборудования разных производителей', 'interoperability', '03'),
 )
 
 

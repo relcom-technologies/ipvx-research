@@ -46,7 +46,7 @@ class ArchitectureDraft(unittest.TestCase):
         topics = ("architecture", "bootstrap", "identity-registry", "packet-format",
                   "neighbor-discovery", "routing", "transit-authorization", "name-resolution",
                   "transport", "ethernet", "security", "interoperability")
-        revisions = ("04", "03", "02", "01", "01", "02", "01", "01", "02", "01", "00", "02")
+        revisions = ("05", "03", "03", "01", "02", "03", "02", "01", "03", "01", "00", "03")
         formats = (".html", ".pdf", "-ru.html", "-ru.pdf")
         names = {f"draft-shkittin-ipvx-{topic}-{rev}{ext}"
                  for topic, rev in zip(topics, revisions) for ext in formats}
@@ -54,10 +54,18 @@ class ArchitectureDraft(unittest.TestCase):
                     for topic, rev in zip(topics, revisions)
                     for prev in range(int(rev)) for ext in formats}
         vectors = "draft-shkittin-ipvx-bootstrap-00-vectors.json"
+        sections = {f"rfc/draft-shkittin-ipvx-{slug}{ext}#{anchor}"
+                    for slug, anchor in (("architecture-05", "kt-results"),
+                                         ("interoperability-03", "kt-results"),
+                                         ("interoperability-03", "node-004-auto4"))
+                    for ext in (".html", "-ru.html")}
+        runs = ("https://github.com/relcom-technologies/ipvx-research/blob/"
+                "1036036812c7f713de29a7185c8353429cd23067/docs/net-002-kt.md")
         for suffix in ("", ".en", ".de", ".es"):
             page = Links(ROOT / f"rfcs{suffix}.html")
-            self.assertTrue({"internet-draft", "early-draft"} <= page.ids)
-            self.assertEqual({f"rfc/{name}" for name in names | {vectors}},
+            self.assertTrue({"internet-draft", "early-draft", "usb-rfc", "net-002-rfc"} <= page.ids)
+            self.assertIn(runs, page.links)
+            self.assertEqual({f"rfc/{name}" for name in names | {vectors}} | sections,
                              {link for link in page.links if link.startswith("rfc/draft-shkittin-")})
         for name in names | archived:
             path = ROOT / "rfc" / name
@@ -95,10 +103,10 @@ class ArchitectureDraft(unittest.TestCase):
     def test_datatracker_status(self):
         base = "https://datatracker.ietf.org/doc/html/"
         revisions = {
-            "architecture": "04", "bootstrap": "03", "identity-registry": "02",
-            "packet-format": "01", "neighbor-discovery": "01", "routing": "02",
-            "transit-authorization": "01", "name-resolution": "01", "transport": "02",
-            "ethernet": "01", "security": "00", "interoperability": "02",
+            "architecture": "05", "bootstrap": "03", "identity-registry": "03",
+            "packet-format": "01", "neighbor-discovery": "02", "routing": "03",
+            "transit-authorization": "02", "name-resolution": "01", "transport": "03",
+            "ethernet": "01", "security": "00", "interoperability": "03",
         }
         slugs = {f"draft-shkittin-ipvx-{topic}-{rev}" for topic, rev in revisions.items()}
         for edition in ("", ".en", ".de", ".es"):
@@ -117,16 +125,22 @@ class ArchitectureDraft(unittest.TestCase):
                 text = path.read_text()
                 self.assertEqual(text.count("<svg "), 7 if topic in ("architecture", "bootstrap", "identity-registry") else 4 if topic == "interoperability" else 3)
                 if topic in ("architecture", "interoperability"):
-                    peer = "interoperability-02" if topic == "architecture" else "architecture-04"
+                    peer = "interoperability-03" if topic == "architecture" else "architecture-05"
                     self.assertIn("draft-shkittin-ipvx-" + peer + suffix, doc.links)
-                    for marker in ("HX-0404", "HX-0405", "HELLO", "2026-12-28"):
+                    for marker in ("HX-0404", "HX-0405", "HELLO"):
                         self.assertIn(marker, text)
                     self.assertNotIn(" style=", text)
+                if topic == "interoperability":
+                    self.assertIn("node-004-auto4", doc.ids)
                 if topic in ("architecture", "routing", "transport", "interoperability"):
                     self.assertIn('id="net-002"', text)
-                    self.assertIn('content="2026-12-28"', text)
+                    tables = 3 if topic in ("architecture", "transport") else 2
+                    self.assertEqual(text.count("<table"), tables)
+                if topic in ("architecture", "identity-registry", "neighbor-discovery", "routing",
+                             "transit-authorization", "transport", "interoperability"):
+                    self.assertIn("kt-results", doc.ids)
+                    self.assertIn('name="DC.date" content="2027-01-01"', text)
                     self.assertNotRegex(text, r"(?i)working copy|for review|на согласование|рабочая редакция|mailto:|[\w.+-]+@[\w.-]+\.[a-z]+")
-                    self.assertEqual(text.count("<table"), 2)
                 self.assertIn(f'name="DC.identifier" content="{slug}"', text)
                 self.assertNotRegex(text, r"not been submitted|ещё не подан")
 
