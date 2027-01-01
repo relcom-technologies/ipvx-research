@@ -5490,5 +5490,21 @@
   "903f1ccb80284a05": "Developer lab →",
   "4db19e34013060dc": "IPvX developer lab · 0.1 ↓",
   "e594ced2f6de2bbc": "Local trial with four processes. Source code and 11 scenarios for Python 3.13.",
-  "3e3d1dc00ff59ef9": "230.4 KiB · 9 files"
+  "3e3d1dc00ff59ef9": "230.4 KiB · 9 files",
+  "d278081bc492c192": "Two Macs exchanged IPvX packets over USB-C without IP",
+  "bce867d6981b240c": "On 1 January 2027, for the first time in our two-Mac series, each Mac sent 512 bytes over a direct cable and received a signed receipt. IPv4 and IPv6 were disabled on both cable interfaces during the exchange.",
+  "f5981f69bf95fb56": "Two Macs without IP · trial details",
+  "2ccefc4c67d9b63f": "Trial data (JSON)",
+  "38275e1e198bb388": "How we checked the link",
+  "e40b5f4c7786829b": "We checked the link with IP enabled, then disabled IP on the cable and repeated the test. Each Mac received all 80 probes from its peer. Neither Mac observed any IPv4, IPv6 or ARP frames during the second measurement window.",
+  "b34617d5e54488d2": "What crossed the cable",
+  "cc511854d30f35d8": "The nodes exchanged identity cards automatically. After the operator compared the pairing codes, the nodes opened a session and established a direct path. USB NCM carried Ethernet frames. All eight IPvX frames used EtherType 0x88B5.",
+  "2055b5eac4e99e24": "Each Mac verified the incoming data and the receipt for its own transmission. One setup acknowledgement was repeated. Each DATA packet appeared once. Both interfaces returned to DHCP and automatic IPv6 configuration.",
+  "275ebb730e69f0dc": "One operator ran both neighbouring nodes with the same implementation and simulated registry state. NET-003 still needs to test forwarding through a separate router over two physical links.",
+  "a0400395092d5f34": "How to check the Auto 4 result",
+  "dd4786770562a227": "The two measurement windows were misaligned in an earlier run. In Auto 4 the nodes agreed on the start of each phase over the cable. Both pairs of labels and all 64 characters of the final digest matched.",
+  "246209226dcb0999": "Check the order of the eight frames in the JSON file. Each DATA is followed by a RECEIPT in the opposite direction. Time is relative to HELLO on the first Mac. This single session does not measure throughput.",
+  "1ab57c4b1db05bff": "We verified 17 distinct signatures, including setup, and both receipt bindings in the first Mac’s capture. We compared the second Mac’s application output. A byte-for-byte comparison of both captures still requires the second original. The captures are private.",
+  "6b844e7c909d8c26": "The USB-C trial took place after the current drafts were published. Its report is separate from the Internet-Draft texts.",
+  "f59b8e52cb8ad430": "HX-0762"
 }

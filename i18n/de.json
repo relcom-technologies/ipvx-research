@@ -5490,5 +5490,21 @@
   "903f1ccb80284a05": "Entwicklerlabor →",
   "4db19e34013060dc": "IPvX-Entwicklerlabor · 0.1 ↓",
   "e594ced2f6de2bbc": "Lokaler Versuch mit vier Prozessen. Quellcode und 11 Szenarien für Python 3.13.",
-  "3e3d1dc00ff59ef9": "230,4 KiB · 9 Dateien"
+  "3e3d1dc00ff59ef9": "230,4 KiB · 9 Dateien",
+  "d278081bc492c192": "Zwei Macs tauschten IPvX-Pakete über USB-C ohne IP aus",
+  "bce867d6981b240c": "Am 1. Januar 2027 schickte in unserer Versuchsreihe mit zwei Macs erstmals jeder Mac 512 Byte über das direkte Kabel und erhielt eine signierte Quittung. Während des Austauschs waren IPv4 und IPv6 an beiden Kabelschnittstellen deaktiviert.",
+  "f5981f69bf95fb56": "Zwei Macs ohne IP · Versuchsablauf",
+  "2ccefc4c67d9b63f": "Messdaten (JSON)",
+  "38275e1e198bb388": "Prüfung der Verbindung",
+  "e40b5f4c7786829b": "Wir prüften die Verbindung zunächst mit IP und wiederholten den Test mit deaktiviertem IP auf dem Kabel. Jeder Mac empfing alle 80 Prüfpakete der Gegenstelle. Im zweiten Messfenster erfasste keiner der Macs IPv4-, IPv6- oder ARP-Frames.",
+  "b34617d5e54488d2": "Welche Pakete über das Kabel liefen",
+  "cc511854d30f35d8": "Die Knoten tauschten ihre Identitätsdaten automatisch aus. Nach dem Abgleich der Kopplungscodes eröffneten sie eine Sitzung und vereinbarten einen direkten Pfad. USB NCM transportierte Ethernet-Frames. Alle acht IPvX-Frames verwendeten EtherType 0x88B5.",
+  "2055b5eac4e99e24": "Jeder Mac prüfte die eingehenden Daten und die Quittung für seine eigene Sendung. Eine Bestätigung beim Verbindungsaufbau wurde wiederholt. Jedes DATA-Paket erschien einmal. An beiden Schnittstellen wurden DHCP und die automatische IPv6-Konfiguration wiederhergestellt.",
+  "275ebb730e69f0dc": "Ein Betreiber nutzte für beide benachbarten Knoten dieselbe Implementierung und einen simulierten Registerzustand. Für NET-003 steht die Weiterleitung über einen separaten Router und zwei physische Verbindungen noch aus.",
+  "a0400395092d5f34": "Ergebnis von Auto 4 prüfen",
+  "dd4786770562a227": "Bei einem früheren Versuch waren die Messfenster versetzt. In Auto 4 stimmten die Knoten den Beginn jeder Phase über das Kabel ab. Beide Paare von Messkennungen und alle 64 Zeichen des abschließenden Prüfwerts stimmten überein.",
+  "246209226dcb0999": "Prüfen Sie die Reihenfolge der acht Frames in der JSON-Datei. Auf jedes DATA folgt ein RECEIPT in Gegenrichtung. Die Zeitangaben beziehen sich auf HELLO am ersten Mac. Aus dieser einzelnen Sitzung lässt sich kein Durchsatz ableiten.",
+  "1ab57c4b1db05bff": "In der Aufzeichnung des ersten Mac prüften wir 17 verschiedene Signaturen einschließlich Verbindungsaufbau und die Zuordnung beider Quittungen zu den Daten. Vom zweiten Mac verglichen wir die Programmausgabe. Für den byteweisen Abgleich fehlt noch die zweite Originalaufzeichnung. Beide Aufzeichnungen sind vertraulich.",
+  "6b844e7c909d8c26": "Der USB-C-Versuch fand nach der Veröffentlichung der aktuellen Entwürfe statt. Der Bericht ist von den Internet-Draft-Texten getrennt.",
+  "f59b8e52cb8ad430": "HX-0762"
 }
