@@ -1257,6 +1257,11 @@
       "context": "community.html:text:html/head/title"
     },
     {
+      "id": "0e30978d5c70ebe1",
+      "source": "Лаборатория разработчика · IPvX Research",
+      "context": "developers.html:text:html/head/title"
+    },
+    {
       "id": "451a8d0dc3075f73",
       "source": "Материалы для скачивания · IPvX Research",
       "context": "downloads.html:text:html/head/title"
@@ -1267,8 +1272,8 @@
       "context": "downloads.html:text:main/div/h1"
     },
     {
-      "id": "9b87b0b55c4550db",
-      "source": "Исходный код, инструкции, измерения и история решений в двух открытых архивах.",
+      "id": "19884735f6337b6d",
+      "source": "Исходный код, инструкции, измерения и история решений в открытых архивах.",
       "context": "downloads.html:text:main/div/p"
     },
     {
@@ -1280,6 +1285,11 @@
       "id": "8e9ab86663c9b516",
       "source": "Доступно без регистрации. Архивы — снимки опубликованных материалов; контрольные суммы позволяют проверить загрузку.",
       "context": "downloads.html:text:main/section/p"
+    },
+    {
+      "id": "903f1ccb80284a05",
+      "source": "Лаборатория разработчика →",
+      "context": "downloads.html:text:section/p/a"
     },
     {
       "id": "a6be1b0e70615312",
@@ -1317,6 +1327,21 @@
       "context": "downloads.html:text:div/div/p"
     },
     {
+      "id": "4db19e34013060dc",
+      "source": "Лаборатория разработчика IPvX · 0.1 ↓",
+      "context": "downloads.html:text:div/h3/a"
+    },
+    {
+      "id": "e594ced2f6de2bbc",
+      "source": "Локальный опыт с четырьмя процессами. Исходный код и 11 сценариев для Python 3.13.",
+      "context": "downloads.html:text:div/div/p"
+    },
+    {
+      "id": "3e3d1dc00ff59ef9",
+      "source": "230.4 КиБ · 9 файлов",
+      "context": "downloads.html:text:div/div/p"
+    },
+    {
       "id": "7825871c82aa8f85",
       "source": "Все контрольные суммы",
       "context": "downloads.html:text:section/p/a"
@@ -1345,6 +1370,61 @@
       "id": "a5c63c36a0f01b80",
       "source": "Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.",
       "context": "experiments.html:text:main/div/p"
+    },
+    {
+      "id": "d278081bc492c192",
+      "source": "Два Mac обменялись пакетами IPvX по USB-C без IP",
+      "context": "experiments.html:text:main/section/h2"
+    },
+    {
+      "id": "bce867d6981b240c",
+      "source": "1 января 2027 года два Mac впервые в нашей серии передали по прямому кабелю по 512 байт в каждую сторону и получили по подписанной квитанции. Во время обмена на обоих кабельных портах отключили IPv4 и IPv6.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "38275e1e198bb388",
+      "source": "Как проверили линию",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "e40b5f4c7786829b",
+      "source": "Сначала проверили линию с IP. Затем отключили IP на кабеле и повторили проверку. Каждый Mac принял все 80 проб соседа. Во втором окне ни один Mac не зафиксировал кадров IPv4, IPv6 или ARP.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "b34617d5e54488d2",
+      "source": "Какие пакеты прошли по кабелю",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "cc511854d30f35d8",
+      "source": "Узлы автоматически обменялись карточками. После сверки кода пары они открыли сеанс и согласовали прямой путь. Функцию Ethernet выполнял USB NCM. Все восемь кадров IPvX имели тип 0x88B5.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "2055b5eac4e99e24",
+      "source": "Каждый Mac проверил входящие данные и квитанцию за свою отправку. Повторилось одно служебное подтверждение при подготовке. Оба пакета DATA прошли по одному разу. На обоих портах восстановлены DHCP и автоматическая настройка IPv6.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "275ebb730e69f0dc",
+      "source": "Два соседних узла работали под управлением одного оператора с одной реализацией и тестовым состоянием реестра. Для NET-003 ещё предстоит проверить пересылку через отдельный маршрутизатор по двум физическим линиям.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "a0400395092d5f34",
+      "source": "Как сверить результат Auto 4",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "2ccefc4c67d9b63f",
+      "source": "Данные опыта (JSON)",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "f59b8e52cb8ad430",
+      "source": "HX-0762",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "93b0dcd4ca0abf5f",
@@ -2702,6 +2782,11 @@
       "context": "index.html:text:div/aside/a"
     },
     {
+      "id": "f5981f69bf95fb56",
+      "source": "Два Mac без IP · ход опыта",
+      "context": "index.html:text:section/p/a"
+    },
+    {
       "id": "5ce33e218ab14bdf",
       "source": "Передача между тремя площадками",
       "context": "index.html:text:main/section/h2"
@@ -3735,6 +3820,16 @@
       "id": "f8122b1d46c1209c",
       "source": "Фиксируем версии, условия и ограничения до вывода. Сохраняем неудачные попытки вместе с успешными.",
       "context": "reproduce.html:text:main/div/p"
+    },
+    {
+      "id": "246209226dcb0999",
+      "source": "В JSON проверьте порядок восьми кадров. За каждым DATA идёт RECEIPT в обратном направлении. Время отсчитано от HELLO на первом Mac. Это один сеанс, по нему нельзя оценить пропускную способность.",
+      "context": "reproduce.html:text:main/section/p"
+    },
+    {
+      "id": "1ab57c4b1db05bff",
+      "source": "По записи первого Mac проверены 17 разных подписей, включая подготовку, и привязка обеих квитанций к данным. Со второго Mac сверили вывод программы. Для побайтной сверки двух записей нужен исходный захват второго Mac. Захваты закрыты.",
+      "context": "reproduce.html:text:main/section/p"
     },
     {
       "id": "4e46a015191a62b0",
@@ -5627,6 +5722,11 @@
       "context": "rfcs.html:text:main/div/p"
     },
     {
+      "id": "6b844e7c909d8c26",
+      "source": "Опыт с USB-C проведён после публикации текущих редакций. Он описан отдельно от текстов Internet-Draft.",
+      "context": "rfcs.html:text:main/section/p"
+    },
+    {
       "id": "b0c1fd2454d05a08",
       "source": "К проектам об архитектуре, транспорте и совместимости добавлены результаты испытаний на трёх ВМ. Это наблюдения проекта. Тексты индивидуальных Internet-Draft в IETF остаются без изменений.",
       "context": "rfcs.html:text:main/section/p"
@@ -5945,6 +6045,11 @@
       "id": "32e150786798e5b3",
       "source": "Публичная сводка рабочего журнала. Полные внутренние записи и захваты кадров в неё не входят.",
       "context": "history.html:text:main/section/p"
+    },
+    {
+      "id": "dd4786770562a227",
+      "source": "В предыдущей попытке окна измерений на двух Mac не совпали. В Auto 4 узлы согласовали начало каждого этапа по кабелю. Обе пары меток и все 64 символа итоговой суммы совпали.",
+      "context": "history.html:text:section/div/p"
     },
     {
       "id": "7987830cbc5f1015",
@@ -24975,36 +25080,6 @@
       "id": "2a036974e910bfa2",
       "source": "Внешние исследователи и их модели допущены большинством",
       "context": "data/llm-summary.json.hypotheses[].hypothesis"
-    },
-    {
-      "id": "0e30978d5c70ebe1",
-      "source": "Лаборатория разработчика · IPvX Research",
-      "context": "developers.html:text:html/head/title"
-    },
-    {
-      "id": "19884735f6337b6d",
-      "source": "Исходный код, инструкции, измерения и история решений в открытых архивах.",
-      "context": "downloads.html:text:main/div/p"
-    },
-    {
-      "id": "903f1ccb80284a05",
-      "source": "Лаборатория разработчика →",
-      "context": "downloads.html:text:section/p/a"
-    },
-    {
-      "id": "4db19e34013060dc",
-      "source": "Лаборатория разработчика IPvX · 0.1 ↓",
-      "context": "downloads.html:text:div/h3/a"
-    },
-    {
-      "id": "e594ced2f6de2bbc",
-      "source": "Локальный опыт с четырьмя процессами. Исходный код и 11 сценариев для Python 3.13.",
-      "context": "downloads.html:text:div/div/p"
-    },
-    {
-      "id": "3e3d1dc00ff59ef9",
-      "source": "230.4 КиБ · 9 файлов",
-      "context": "downloads.html:text:div/div/p"
     }
   ]
 }

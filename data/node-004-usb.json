@@ -1,0 +1,169 @@
+{
+  "date_utc": "2027-01-01",
+  "trial": "Auto 4",
+  "project_record": "HX-0762",
+  "field_runs": 1,
+  "topology": {
+    "link": "direct USB-C / USB NCM Ethernet",
+    "physical_macs": 2,
+    "routers": 0,
+    "operators": 1,
+    "implementations": 1,
+    "registry": "simulated",
+    "ip_tunnel": false
+  },
+  "diagnostics": {
+    "window_seconds": 32,
+    "mac_order": [
+      1,
+      2
+    ],
+    "with_ip": {
+      "probes_received": [
+        80,
+        80
+      ],
+      "probes_with_own_label": [
+        80,
+        79
+      ],
+      "ipv4": [
+        9,
+        9
+      ],
+      "ipv6": [
+        0,
+        0
+      ],
+      "arp": [
+        0,
+        0
+      ]
+    },
+    "without_ip": {
+      "probes_sent": [
+        80,
+        80
+      ],
+      "probes_received": [
+        80,
+        80
+      ],
+      "probes_with_own_label": [
+        79,
+        79
+      ],
+      "interface_rx_delta": [
+        80,
+        79
+      ],
+      "interface_tx_delta": [
+        80,
+        80
+      ],
+      "capture_drops": [
+        0,
+        0
+      ],
+      "ipv4": [
+        0,
+        0
+      ],
+      "ipv6": [
+        0,
+        0
+      ],
+      "arp": [
+        0,
+        0
+      ],
+      "other_background": [
+        0,
+        0
+      ]
+    }
+  },
+  "setup": {
+    "ipv4_enabled": false,
+    "ipv6_enabled": false,
+    "ether_type": "0x88B6",
+    "sequence_on_mac_1": "ABCCD"
+  },
+  "exchange": {
+    "ether_type": "0x88B5",
+    "ipv4_enabled": false,
+    "ipv6_enabled": false,
+    "data_bytes_per_direction": 512,
+    "incoming_frames_verified_per_mac": 4,
+    "first_to_last_us_on_mac_1": 869644,
+    "frames_on_mac_1": [
+      {
+        "kind": "HELLO",
+        "octets": 282,
+        "offset_us": 0,
+        "from_mac": 2,
+        "to_mac": 1
+      },
+      {
+        "kind": "CHALLENGE",
+        "octets": 402,
+        "offset_us": 23905,
+        "from_mac": 1,
+        "to_mac": 2
+      },
+      {
+        "kind": "CONFIRM",
+        "octets": 402,
+        "offset_us": 45603,
+        "from_mac": 2,
+        "to_mac": 1
+      },
+      {
+        "kind": "ROUTE",
+        "octets": 398,
+        "offset_us": 768049,
+        "from_mac": 1,
+        "to_mac": 2
+      },
+      {
+        "kind": "DATA",
+        "octets": 1386,
+        "offset_us": 800220,
+        "from_mac": 2,
+        "to_mac": 1
+      },
+      {
+        "kind": "RECEIPT",
+        "octets": 1044,
+        "offset_us": 827673,
+        "from_mac": 1,
+        "to_mac": 2
+      },
+      {
+        "kind": "DATA",
+        "octets": 1386,
+        "offset_us": 846938,
+        "from_mac": 1,
+        "to_mac": 2
+      },
+      {
+        "kind": "RECEIPT",
+        "octets": 1044,
+        "offset_us": 869644,
+        "from_mac": 2,
+        "to_mac": 1
+      }
+    ]
+  },
+  "evidence": {
+    "matching_phase_label_pairs": 2,
+    "matching_digest_characters": 64,
+    "mac_1": "SINGLE_CAPTURE_VERIFIED",
+    "mac_2": "terminal output",
+    "settings_restored_both": true,
+    "distinct_signatures_including_setup": 17,
+    "receipt_bindings": 2,
+    "paired_raw_captures": "not compared",
+    "public_raw_captures": false
+  }
+}

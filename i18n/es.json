@@ -5490,5 +5490,21 @@
   "903f1ccb80284a05": "Laboratorio para desarrolladores →",
   "4db19e34013060dc": "Laboratorio para desarrolladores de IPvX · 0.1 ↓",
   "e594ced2f6de2bbc": "Prueba local con cuatro procesos. Código fuente y 11 escenarios para Python 3.13.",
-  "3e3d1dc00ff59ef9": "230,4 KiB · 9 archivos"
+  "3e3d1dc00ff59ef9": "230,4 KiB · 9 archivos",
+  "d278081bc492c192": "Dos Mac intercambiaron paquetes IPvX por USB-C sin IP",
+  "bce867d6981b240c": "El 1 de enero de 2027, por primera vez en nuestra serie con dos Mac, cada equipo envió 512 bytes por un cable directo y recibió un acuse firmado. Durante el intercambio, IPv4 e IPv6 estaban desactivados en ambas interfaces del cable.",
+  "f5981f69bf95fb56": "Dos Mac sin IP · detalles de la prueba",
+  "2ccefc4c67d9b63f": "Datos de la prueba (JSON)",
+  "38275e1e198bb388": "Cómo comprobamos el enlace",
+  "e40b5f4c7786829b": "Probamos el enlace con IP y repetimos la prueba tras desactivar IP en el cable. Cada Mac recibió las 80 sondas del otro. En la segunda ventana de medición, ninguno registró tramas IPv4, IPv6 ni ARP.",
+  "b34617d5e54488d2": "Qué paquetes pasaron por el cable",
+  "cc511854d30f35d8": "Los nodos intercambiaron sus tarjetas de identidad automáticamente. Tras comparar los códigos de emparejamiento, abrieron una sesión y establecieron una ruta directa. USB NCM transportó tramas Ethernet. Las ocho tramas IPvX usaron el EtherType 0x88B5.",
+  "2055b5eac4e99e24": "Cada Mac verificó los datos recibidos y el acuse de su propio envío. Se repitió una confirmación durante la preparación. Cada paquete DATA apareció una vez. Se restablecieron DHCP y la configuración automática de IPv6 en ambas interfaces.",
+  "275ebb730e69f0dc": "Un operador controló los dos nodos vecinos con la misma implementación y un estado simulado del registro. Para NET-003 queda por probar el reenvío a través de un router independiente y dos enlaces físicos.",
+  "a0400395092d5f34": "Cómo comprobar el resultado de Auto 4",
+  "dd4786770562a227": "En una prueba anterior las ventanas de medición quedaron desfasadas. En Auto 4 los nodos acordaron por cable el inicio de cada fase. Coincidieron los dos pares de etiquetas y los 64 caracteres del resumen final.",
+  "246209226dcb0999": "Compruebe el orden de las ocho tramas en el archivo JSON. A cada DATA le sigue un RECEIPT en sentido contrario. El tiempo se mide desde HELLO en el primer Mac. Esta única sesión no permite estimar la capacidad del enlace.",
+  "1ab57c4b1db05bff": "Verificamos 17 firmas distintas, incluidas las de preparación, y el vínculo de ambos acuses con los datos en la captura del primer Mac. Contrastamos la salida del programa del segundo Mac. La comparación byte a byte requiere la segunda captura original. Las capturas son privadas.",
+  "6b844e7c909d8c26": "La prueba con USB-C se realizó tras la publicación de las versiones actuales. El informe se presenta por separado de los textos de los Internet-Draft.",
+  "f59b8e52cb8ad430": "HX-0762"
 }

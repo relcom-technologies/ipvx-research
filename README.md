@@ -2,6 +2,14 @@
 
 Public research and draft RFC portal for IPvX. Static HTML/CSS/JavaScript, local IBM Plex fonts, public sanitized evidence snapshots. The portal itself uses ordinary IP/DNS/HTTPS; experimental native Ethernet delivery is a separate lab.
 
+## 1 January 2027 · Two Macs over USB-C
+
+Two physical Macs exchanged 512 bytes in each direction and verified signed
+receipts with IPv4 and IPv6 disabled on the direct USB NCM link. One operator,
+one implementation and a simulated registry. A separate router remains to be tested.
+
+[Field report](docs/node-004-usb.md) · [Отчёт](docs/node-004-usb-ru.md) · [Frame summary](data/node-004-usb.json)
+
 ## Developer lab
 
 [Try the lab](https://ipvx.org/developers.en.html) · [На русском](https://ipvx.org/developers.html) · [Run locally](experiments/developer-lab/README.md) · [Build and verify](experiments/developer-lab/reproduce.md) · [Plan](docs/ipvx-1.0-developer-lab.md)
