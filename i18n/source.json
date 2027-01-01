@@ -852,6 +852,11 @@
       "context": "architecture.html:text:section/details/p"
     },
     {
+      "id": "d1a6306daaaa67c2",
+      "source": "Маршрутизатор Linux и локальный реестр",
+      "context": "architecture.html:text:details/p/a"
+    },
+    {
       "id": "d6faf90dc7e61a59",
       "source": "09 · Независимая реализация",
       "context": "architecture.html:text:details/summary/strong"
@@ -1370,6 +1375,96 @@
       "id": "a5c63c36a0f01b80",
       "source": "Показываем, что именно запускали, что измерили и какой вывод эти данные допускают.",
       "context": "experiments.html:text:main/div/p"
+    },
+    {
+      "id": "74b20b8eb9e8236c",
+      "source": "R20 · Два Mac и маршрутизатор Linux",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "cc5ddf175311f39f",
+      "source": "Два Mac передали через Linux четыре пакета данных IPvX и получили четыре сетевые квитанции. Маршрутизатор работал в виртуальной машине на первом Mac. По кабелю USB-C данные шли без IP.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "faece9801687565f",
+      "source": "Первый участок A–R был виртуальным, второй R–B проходил по кабелю. Два валидатора на первом Mac подписали два блока местной цепочки. До HELLO на втором участке лёгкий клиент B проверил доказательство размером 1 783 байта.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "e7a88dad6083f19c",
+      "source": "В каждом направлении доставлено по два пакета DATA по 568 байт. В рабочей записи первого Mac на кабеле видны 40 кадров, среди них нет IPv4, IPv6 и ARP. Полные захваты с двух концов кабеля не сопоставляли.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "590ca78769e8fc46",
+      "source": "R21 · Проверка пересылки и отзыва",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "6720cadfb2e719f4",
+      "source": "В R21 на одном компьютере проверили отдельный процесс Linux без прав администратора. Обе линии были виртуальными. В каждом из трёх режимов провели по два запуска, меняя узел, который начинал обмен.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "6113f9cda51856dd",
+      "source": "При открытом транзите дошли два синтетических запроса Agent Link и два ответа. При закрытом транзите не дошло ни одного запроса.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "6ced38f27cdcc152",
+      "source": "В режиме W третий блок локальной цепочки отозвал оба разрешения. Маршрутизатор остановил два ответа, подготовленных до отзыва. Время распространения отзыва не измеряли.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "99d75809569b7485",
+      "source": "R22 · Три изолированных сетевых пространства",
+      "context": "experiments.html:text:main/section/h3"
+    },
+    {
+      "id": "de6c5669184d643a",
+      "source": "На одном ядре Linux ARM64 провели 12 запусков. Шесть прошли со сборкой ARM64 и шесть со сборкой amd64 в режиме совместимости. На двух виртуальных линиях Ethernet без IP сверили 524 передачи, включая служебные кадры.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "07df8c481de5b9ff",
+      "source": "На четырёх портах совпали байты и порядок кадров в каждом направлении. Две предварительные попытки не засчитаны. Исправили обработку широковещательного HELLO и сверку встречных квитанций.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "d03bc78f566d9140",
+      "source": "Во всех трёх опытах узлами управлял один оператор. Публичный блокчейн не использовали. Для NET-003 по-прежнему нужны три физических компьютера и два прямых кабеля.",
+      "context": "experiments.html:text:main/section/p"
+    },
+    {
+      "id": "905ee28003bf37ce",
+      "source": "Как сверить результаты R20–R22",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "3c22142bda55e17e",
+      "source": "Результаты R20–R22 (JSON)",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "db7f87e2886c21c6",
+      "source": "HX-0794",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "3922b4d13e6223f4",
+      "source": "HX-0795",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "88394d57a66f40d5",
+      "source": "HX-0796",
+      "context": "experiments.html:text:section/p/a"
+    },
+    {
+      "id": "042811b4b823f95b",
+      "source": "HX-0797",
+      "context": "experiments.html:text:section/p/a"
     },
     {
       "id": "d278081bc492c192",
@@ -3822,6 +3917,16 @@
       "context": "reproduce.html:text:main/div/p"
     },
     {
+      "id": "72abe9a80ea69d57",
+      "source": "R20 · Сумма полезных данных равна 4 × 568 = 2 272 байтам. Среди 40 кадров на кабеле четыре DATA и четыре RECEIPT. Квитанции и служебные сообщения в объём полезных данных не входят.",
+      "context": "reproduce.html:text:main/section/p"
+    },
+    {
+      "id": "b9fe6ad74e984842",
+      "source": "R21 и R22 · В каждом запуске число доставок совпало с числом сетевых квитанций. В режиме L их было по четыре, в D по нулю, в W по две. Открытая сводка позволяет сверить числа. Исходные записи остаются закрытыми.",
+      "context": "reproduce.html:text:main/section/p"
+    },
+    {
       "id": "246209226dcb0999",
       "source": "В JSON проверьте порядок восьми кадров. За каждым DATA идёт RECEIPT в обратном направлении. Время отсчитано от HELLO на первом Mac. Это один сеанс, по нему нельзя оценить пропускную способность.",
       "context": "reproduce.html:text:main/section/p"
@@ -5722,6 +5827,11 @@
       "context": "rfcs.html:text:main/div/p"
     },
     {
+      "id": "2b295c9da77faef7",
+      "source": "Результаты R20–R22 доступны отдельно от опубликованных редакций Internet-Draft.",
+      "context": "rfcs.html:text:main/section/p"
+    },
+    {
       "id": "c5157acdc3522d93",
       "source": "1 января 2027 года вышли семь новых редакций. В Interoperability -03 описан обмен IPvX между двумя Mac по USB NCM без IP. Отдельного маршрутизатора не было. Захваты с двух концов линии побайтно не сверяли. Для NET-003 ещё предстоит проверить пересылку через маршрутизатор по двум физическим линиям.",
       "context": "rfcs.html:text:main/section/p"
@@ -6080,6 +6190,11 @@
       "id": "32e150786798e5b3",
       "source": "Публичная сводка рабочего журнала. Полные внутренние записи и захваты кадров в неё не входят.",
       "context": "history.html:text:main/section/p"
+    },
+    {
+      "id": "55715e9c80553779",
+      "source": "Уточнение к R21 · В блоке H3 отозваны разрешения A → B и B → A.",
+      "context": "history.html:text:section/div/p"
     },
     {
       "id": "dd4786770562a227",

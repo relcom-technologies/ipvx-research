@@ -66,11 +66,13 @@ def render_plan(repo):
     rows = []
     for number, (title, state, evidence) in enumerate(STEPS, 1):
         expanded = ' open' if number == 1 else ''
+        related = ('<p><a href="experiments.html#linux-relay">Маршрутизатор Linux и локальный реестр</a></p>'
+                   if number == 8 else '')
         rows.append(
             f'<details class="history-entry" id="ipvx-step-{number:02}"{expanded}>'
             f'<summary><strong>{escape(title)}</strong> '
             f'<span class="badge">{escape(state)}</span></summary>'
-            f'<p>{escape(evidence)}</p></details>'
+            f'<p>{escape(evidence)}</p>{related}</details>'
         )
     docs = f'{repo}/blob/main/docs/ipvx-1.0-milestones'
     return f'''<section class="prose" id="ipvx-1-0" aria-labelledby="plan-title">

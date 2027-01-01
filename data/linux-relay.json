@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "date_utc": "2027-01-01",
+  "scope": {
+    "operators": 1,
+    "external_partners": 0,
+    "public_blockchain": false,
+    "registry": "local test chain with two validator keys",
+    "net_003_complete": false,
+    "public_evidence": "aggregate observations only"
+  },
+  "R20": {
+    "project_record": "HX-0794",
+    "runs": 1,
+    "computers": 2,
+    "physical_links": 1,
+    "A_to_R": "virtual Ethernet on Mac 1",
+    "R_to_B": "USB NCM between Mac 1 and Mac 2",
+    "blocks": 2,
+    "proof_bytes": 1783,
+    "verified_before_hello_on_R_B": true,
+    "data_packets_per_direction": 2,
+    "payload_bytes_per_data": 568,
+    "total_payload_bytes": 2272,
+    "verified_receipts": 4,
+    "mac_1_cable_capture_after_diagnostics": {
+      "total": 40,
+      "bcp": 13,
+      "registry": 3,
+      "stage_coordination": 5,
+      "setup_and_reconciliation": 19,
+      "ipv4": 0,
+      "ipv6": 0,
+      "arp": 0
+    },
+    "raw_captures_paired": false,
+    "port_settings_restored": true
+  },
+  "R21": {
+    "project_record": "HX-0795",
+    "clarification": "HX-0796",
+    "computers": 1,
+    "physical_links": 0,
+    "environment": "Linux ARM64 VM with two virtual Ethernet links",
+    "unprivileged_router": true,
+    "runs": 6,
+    "first_hello_per_mode": [
+      "A",
+      "B"
+    ],
+    "matched_link_transmissions": 262,
+    "deliveries": 12,
+    "verified_receipts": 12,
+    "collection": "endpoint I/O logs and two separate packet observers on R"
+  },
+  "R22": {
+    "project_record": "HX-0797",
+    "computers": 1,
+    "physical_links": 0,
+    "linux_kernel_arch": "arm64",
+    "linux_kernels": 1,
+    "network_namespaces": 3,
+    "veth_pairs": 2,
+    "applications": "A and B on macOS, each using its own Linux adapter over a local pipe",
+    "router_uid": 65534,
+    "same_router_sha256_as_R21_for_each_target": true,
+    "capture_points_per_run": 4,
+    "ip_frames_on_test_links": 0,
+    "capture_drops": 0,
+    "port_errors": 0,
+    "verification": "bytes and frame order per direction, plus withdrawal boundaries",
+    "excluded_preliminary_attempts": [
+      "adapter rejected a broadcast HELLO",
+      "checker imposed a global ordering on two concurrent directions"
+    ],
+    "accepted_runs": 12,
+    "matched_link_transmissions": 524,
+    "deliveries": 24,
+    "verified_receipts": 24,
+    "builds": {
+      "arm64": {
+        "execution": "native",
+        "runs": 6,
+        "first_hello_per_mode": [
+          "A",
+          "B"
+        ],
+        "matched_link_transmissions": 262,
+        "deliveries": 12,
+        "verified_receipts": 12
+      },
+      "amd64": {
+        "execution": "compatibility on ARM64",
+        "runs": 6,
+        "first_hello_per_mode": [
+          "A",
+          "B"
+        ],
+        "matched_link_transmissions": 262,
+        "deliveries": 12,
+        "verified_receipts": 12
+      }
+    }
+  },
+  "R21_and_R22": {
+    "synthetic_agent_link": true,
+    "signed_request_bytes": 446,
+    "signed_reply_bytes": 502,
+    "reply_transport": "separate DATA",
+    "H3_withdrawals_in_mode_W": [
+      "A to B",
+      "B to A"
+    ],
+    "revocation_propagation_time_measured": false,
+    "per_run": {
+      "L": {
+        "blocks": 2,
+        "deliveries": 4,
+        "verified_receipts": 4,
+        "requests_stopped": 0,
+        "replies_stopped_after_H3": 0,
+        "bcp": 26,
+        "registry": 13,
+        "coordination": 9,
+        "matched_link_transmissions": 48
+      },
+      "D": {
+        "blocks": 2,
+        "deliveries": 0,
+        "verified_receipts": 0,
+        "requests_stopped": 2,
+        "replies_stopped_after_H3": 0,
+        "bcp": 12,
+        "registry": 13,
+        "coordination": 7,
+        "matched_link_transmissions": 32
+      },
+      "W": {
+        "blocks": 3,
+        "deliveries": 2,
+        "verified_receipts": 2,
+        "requests_stopped": 0,
+        "replies_stopped_after_H3": 2,
+        "bcp": 20,
+        "registry": 22,
+        "coordination": 9,
+        "matched_link_transmissions": 51
+      }
+    }
+  }
+}
