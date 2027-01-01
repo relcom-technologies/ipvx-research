@@ -150,3 +150,40 @@ REPRODUCE = '''<section class="prose" id="usb-method"><h2>Как сверить 
 <p>В JSON проверьте порядок восьми кадров. За каждым DATA идёт RECEIPT в обратном направлении. Время отсчитано от HELLO на первом Mac. Это один сеанс, по нему нельзя оценить пропускную способность.</p>
 <p>По записи первого Mac проверены 17 разных подписей, включая подготовку, и привязка обеих квитанций к данным. Со второго Mac сверили вывод программы. Для побайтной сверки двух записей нужен исходный захват второго Mac. Захваты закрыты.</p>''' + USB_LINKS + '</section>' + REPRODUCE
 DRAFT = '<p id="usb-rfc">1 января 2027 года вышли семь новых редакций. В Interoperability -03 описан обмен IPvX между двумя Mac по USB NCM без IP. Отдельного маршрутизатора не было. Захваты с двух концов линии побайтно не сверяли. Для NET-003 ещё предстоит проверить пересылку через маршрутизатор по двум физическим линиям.</p><p class="gate-foot"><a href="rfc/draft-shkittin-ipvx-interoperability-03-ru.html#node-004-auto4" hreflang="ru">Interoperability §7.3 · RU</a><a href="rfc/draft-shkittin-ipvx-interoperability-03.html#node-004-auto4" hreflang="en">Interoperability §7.3 · EN</a></p>' + USB_LINKS + DRAFT
+
+# R20, R21 and R22 report different settings. The evidence export contains totals only.
+RELAY_TITLE = 'Маршрутизатор Linux и локальный реестр'
+RELAY_DATA = '<a href="data/linux-relay.json">Результаты R20–R22 (JSON)</a>'
+RELAY_LINKS = f'<p class="gate-foot"><a href="experiments.html#linux-relay">{RELAY_TITLE}</a>{RELAY_DATA}</p>'
+RELAY_SUMMARY = '<p>Два Mac передали через Linux четыре пакета данных IPvX и получили четыре сетевые квитанции. Маршрутизатор работал в виртуальной машине на первом Mac. По кабелю USB-C данные шли без IP.</p>'
+RELAY_TEST = '<p>В R21 на одном компьютере проверили отдельный процесс Linux без прав администратора. Обе линии были виртуальными. В каждом из трёх режимов провели по два запуска, меняя узел, который начинал обмен.</p>'
+RELAY_WITHDRAWAL = '<p>В режиме W третий блок локальной цепочки отозвал оба разрешения. Маршрутизатор остановил два ответа, подготовленных до отзыва. Время распространения отзыва не измеряли.</p>'
+
+RELAY_LINUX = '<p>На одном ядре Linux ARM64 провели 12 запусков. Шесть прошли со сборкой ARM64 и шесть со сборкой amd64 в режиме совместимости. На двух виртуальных линиях Ethernet без IP сверили 524 передачи, включая служебные кадры.</p>'
+
+HOME = f'<section class="prose" id="linux-relay-overview"><h2>R20 · Два Mac и маршрутизатор Linux</h2>{RELAY_SUMMARY}{RELAY_LINKS}</section>' + HOME
+TRIALS = f'''<section class="prose" id="linux-relay"><h2>{RELAY_TITLE}</h2>
+<h3 id="relay-r20">R20 · Два Mac и маршрутизатор Linux</h3>
+{RELAY_SUMMARY}
+<p>Первый участок A–R был виртуальным, второй R–B проходил по кабелю. Два валидатора на первом Mac подписали два блока местной цепочки. До HELLO на втором участке лёгкий клиент B проверил доказательство размером 1 783 байта.</p>
+<p>В каждом направлении доставлено по два пакета DATA по 568 байт. В рабочей записи первого Mac на кабеле видны 40 кадров, среди них нет IPv4, IPv6 и ARP. Полные захваты с двух концов кабеля не сопоставляли.</p>
+<h3 id="relay-r21">R21 · Проверка пересылки и отзыва</h3>
+{RELAY_TEST}
+<p>При открытом транзите дошли два синтетических запроса Agent Link и два ответа. При закрытом транзите не дошло ни одного запроса.</p>
+{RELAY_WITHDRAWAL}
+<h3 id="relay-r22">R22 · Три изолированных сетевых пространства</h3>
+{RELAY_LINUX}
+<p>На четырёх портах совпали байты и порядок кадров в каждом направлении. Две предварительные попытки не засчитаны. Исправили обработку широковещательного HELLO и сверку встречных квитанций.</p>
+<p>Во всех трёх опытах узлами управлял один оператор. Публичный блокчейн не использовали. Для NET-003 по-прежнему нужны три физических компьютера и два прямых кабеля.</p>
+<p class="gate-foot"><a href="reproduce.html#linux-relay-method">Как сверить результаты R20–R22</a>{RELAY_DATA}<a href="history.html#series-794">HX-0794</a><a href="history.html#series-795">HX-0795</a><a href="history.html#series-796">HX-0796</a><a href="history.html#series-797">HX-0797</a></p>
+</section>''' + TRIALS
+HISTORY = HISTORY.replace('<div><span id="series-762">',
+    f'''<div><span id="series-794"></span><h3><code>HX-0794 · R20</code></h3>{RELAY_SUMMARY}{RELAY_LINKS}</div>
+<div><span id="series-795"></span><h3><code>HX-0795 · R21</code></h3>{RELAY_TEST}{RELAY_LINKS}</div>
+<div><span id="series-796"></span><h3><code>HX-0796 · R21</code></h3><p>Уточнение к R21 · В блоке H3 отозваны разрешения A → B и B → A.</p>{RELAY_LINKS}</div>
+<div><span id="series-797"></span><h3><code>HX-0797 · R22</code></h3>{RELAY_LINUX}{RELAY_LINKS}</div>
+<div><span id="series-762">''', 1)
+REPRODUCE = f'''<section class="prose" id="linux-relay-method"><h2>Как сверить результаты R20–R22</h2>
+<p>R20 · Сумма полезных данных равна 4 × 568 = 2 272 байтам. Среди 40 кадров на кабеле четыре DATA и четыре RECEIPT. Квитанции и служебные сообщения в объём полезных данных не входят.</p>
+<p>R21 и R22 · В каждом запуске число доставок совпало с числом сетевых квитанций. В режиме L их было по четыре, в D по нулю, в W по две. Открытая сводка позволяет сверить числа. Исходные записи остаются закрытыми.</p>{RELAY_LINKS}</section>''' + REPRODUCE
+DRAFT = '<p id="linux-relay-rfc">Результаты R20–R22 доступны отдельно от опубликованных редакций Internet-Draft.</p>' + RELAY_LINKS + DRAFT

@@ -2,11 +2,22 @@
 
 Public research and draft RFC portal for IPvX. Static HTML/CSS/JavaScript, local IBM Plex fonts, public sanitized evidence snapshots. The portal itself uses ordinary IP/DNS/HTTPS; experimental native Ethernet delivery is a separate lab.
 
+## 1 January 2027 · Linux relay and local registry
+
+In R20, two Macs exchanged four 568-byte DATA packets and four receipts
+through a Linux VM on the first Mac. One link was virtual and one used USB
+NCM without IP. R21 and R22 tested forwarding and withdrawal over virtual
+Ethernet. R22 completed 12 runs on one ARM64 Linux kernel, including six
+with the amd64 binary in compatibility mode. One operator controlled all
+three experiments. NET-003 is still open.
+
+[Report](docs/linux-relay.md) · [Отчёт](docs/linux-relay-ru.md) · [Results](data/linux-relay.json)
+
 ## 1 January 2027 · Two Macs over USB-C
 
 Two physical Macs exchanged 512 bytes in each direction and verified signed
 receipts with IPv4 and IPv6 disabled on the direct USB NCM link. One operator,
-one implementation and a simulated registry. A separate router remains to be tested.
+one implementation and a simulated registry. The two Macs were direct neighbours in Auto 4.
 
 [Field report](docs/node-004-usb.md) · [Отчёт](docs/node-004-usb-ru.md) · [Frame summary](data/node-004-usb.json)
 

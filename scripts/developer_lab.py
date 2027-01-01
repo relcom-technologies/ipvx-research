@@ -171,7 +171,8 @@ def roadmap(t, language):
 <a href="rfcs{suffix(language)}.html#internet-draft">{t["more"]}</a></div>
 <p class="dl-scope">{t["roadinfo"]}</p>
 <ol class="dl-plan">{rows}</ol>
-<p><a href="experiments{suffix(language)}.html#node-004-usb">{t["usb"]}</a></p></section>'''
+<p><a href="experiments{suffix(language)}.html#node-004-usb">{t["usb"]}</a></p>
+<p><a href="experiments{suffix(language)}.html#linux-relay">{t["relay"]}</a></p></section>'''
 
 
 def render_lab(root, language):
