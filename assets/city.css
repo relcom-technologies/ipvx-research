@@ -1,0 +1,158 @@
+/* Explanatory model. Scope all colour roles and controls to this figure. */
+[data-ipvx-city] {
+  --back: var(--surface, #fff);
+  --ix-ink: var(--ink, #171916);
+  --v1: var(--ix-ink);
+  --v2: var(--active, #9f8700);
+  --deny: var(--negative, #a72828);
+  --dim: var(--muted, #62645b);
+  --edge: var(--dim);
+  --wire: var(--control, #c8c9c0);
+  --face: var(--raised, #f5f5f1);
+  --depth: var(--rule, #e8e8e0);
+  min-width: 0;
+  max-width: 100%;
+  margin: 20px 0;
+  background: var(--back);
+  color: var(--ix-ink);
+  container-type: inline-size;
+}
+[data-ipvx-city] .ix-head, [data-ipvx-city] .ix-tabs,
+[data-ipvx-city] .ix-key, [data-ipvx-city] .ix-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+[data-ipvx-city] .ix-head {
+  justify-content: space-between;
+  padding: 14px 0;
+  border-block: 1px solid var(--depth);
+}
+[data-ipvx-city] .ix-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+[data-ipvx-city] .ix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 14px 18px;
+  border-bottom: 1px solid var(--depth);
+}
+[data-ipvx-city] .ix-scene {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+[data-ipvx-city] .ix-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+}
+[data-ipvx-city] .ix-objects * {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-ipvx-city] .ix-route {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+[data-ipvx-city] .ix-plane {
+  text-anchor: middle;
+  font-family: Plex, Arial, sans-serif;
+}
+[data-ipvx-city] .ix-key {
+  justify-content: center;
+  gap: 6px 16px;
+  color: var(--dim);
+  font-size: 13px;
+}
+[data-ipvx-city] .ix-key span { display: inline-flex; align-items: center; gap: 6px; }
+[data-ipvx-city] .ix-key b { width: 20px; border-top: 3px solid var(--v1); }
+[data-ipvx-city] .ix-key .ix-proof { border-top: 3px dashed var(--v2); }
+[data-ipvx-city] .ix-key .ix-off { border-top: 2px solid var(--wire); }
+[data-ipvx-city] .ix-key .ix-denied { border-top: 2px dotted var(--deny); }
+[data-ipvx-city] .ix-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--face);
+}
+[data-ipvx-city] .ix-note {
+  flex: 1;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  min-height: 8.5em;
+}
+[data-ipvx-city] .ix-flow { margin: 6px 0; font-size: 19px; line-height: 1.25; font-weight: 600; }
+[data-ipvx-city] .ix-stage { font-size: 14px; color: var(--dim); }
+[data-ipvx-city] .ix-note[data-stop="true"] .ix-flow { color: var(--deny); }
+[data-ipvx-city] .ix-track { display: grid; min-width: 0; gap: 4px; }
+[data-ipvx-city] .ix-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-ipvx-city] .ix-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 12px;
+}
+[data-ipvx-city] label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  margin: 0;
+  font-weight: 500;
+}
+[data-ipvx-city] button, [data-ipvx-city] select {
+  min-height: 46px;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 13px;
+  border: 1px solid var(--wire);
+  border-radius: var(--radius, 6px);
+  background: var(--back);
+  color: var(--ix-ink);
+  font: 500 15px/1.35 Plex, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+[data-ipvx-city] select { width: 100%; min-width: 0; font-weight: 400; padding-inline: 8px; }
+[data-ipvx-city] input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ix-ink);
+  cursor: pointer;
+}
+[data-ipvx-city] button:hover:not(:disabled) { background: var(--hover, #ecece5); }
+[data-ipvx-city] button[aria-pressed="true"], [data-ipvx-city] button[data-ix-play] {
+  background: var(--ix-ink);
+  color: var(--back);
+  border-color: var(--ix-ink);
+}
+[data-ipvx-city] button[aria-pressed="true"]:hover, [data-ipvx-city] button[data-ix-play]:hover { background: #3b3d35; }
+[data-ipvx-city] .ix-boundary { color: var(--dim); font-size: 14px; line-height: 1.45; }
+@container (min-width: 880px) {
+  [data-ipvx-city] .ix-layout { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 24px; }
+}
+@container (max-width: 525px) {
+  [data-ipvx-city] .ix-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  [data-ipvx-city] .ix-panel { padding: 12px; }
+  [data-ipvx-city] .ix-key { gap: 4px 10px; }
+  [data-ipvx-city] .ix-key b { width: 15px; }
+  [data-ipvx-city] button { padding-inline: 6px; }
+  [data-ipvx-city] select { font-size: 14px; }
+}
+@media print {
+  [data-ipvx-city] .ix-tabs, [data-ipvx-city] .ix-track, [data-ipvx-city] .ix-options { display: none; }
+  [data-ipvx-city] .ix-layout { break-inside: avoid; }
+}
