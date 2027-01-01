@@ -1,0 +1,76 @@
+{
+  "profile": "CITY-001",
+  "history": "HX-0799",
+  "date_utc": "2027-01-01",
+  "scope": "Main scenario only. The separate window run is excluded.",
+  "network": {
+    "physical_macs": 1,
+    "operators": 1,
+    "linux_vms": 24,
+    "virtual_switches": 3,
+    "virtual_ports": 50,
+    "clients": 14,
+    "html_services": 2,
+    "mail_services": 2,
+    "routers": [
+      "R3",
+      "R4"
+    ],
+    "validators": 2,
+    "directory_node": 11,
+    "static_names": 2,
+    "price_test_services": 1
+  },
+  "registry": {
+    "profile": "IXC1",
+    "storage": "memory",
+    "blocks": 3,
+    "signatures_required_per_block": 2,
+    "withdrawn_at_H2": "1 to 6",
+    "reverse_kept": true,
+    "restored_at_H3": "1 to 6",
+    "name_registration_tested": false
+  },
+  "operations": {
+    "total": 49,
+    "answered": 46,
+    "denied": 2,
+    "unavailable": 1,
+    "letters_stored": 3
+  },
+  "routing": {
+    "client_1_costs": {
+      "R3": [
+        10,
+        30
+      ],
+      "R4": [
+        20
+      ]
+    },
+    "receipt_timeout_ms": 900,
+    "retries": 5,
+    "successful_failovers": 4
+  },
+  "delivery": {
+    "data_sent": 176,
+    "data_delivered": 170,
+    "network_receipts_verified": 170,
+    "data_stopped_at_first_router": 6
+  },
+  "virtual_switch_ingress_frames": {
+    "total": 3924,
+    "registry": 8,
+    "bcp_control": 3230,
+    "data": 346,
+    "receipts": 340,
+    "ipv4_ipv6_arp": 0,
+    "unaccounted": 0
+  },
+  "limits": [
+    "Virtual links only. Host traffic was outside the capture.",
+    "Switch ingress records, VM events and port counters were under common control.",
+    "The local directory used a fixed mapping. No DNS, HTTP or SMTP ran in the guests.",
+    "Revocation occurred between operations. No in-flight revocation, restart or independent operator test."
+  ]
+}

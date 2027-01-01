@@ -185,7 +185,8 @@ def render_lab(root, language):
     return f'''<div id="developer-lab" data-i18n-fixed="">
 <div class="dl-panel dl-intro"><div><h1>{t["title"]}</h1><p>{t["lead"]}</p></div>
 <div class="dl-actions"><a class="button" href="#start">{t["quick"]}</a>
-<a href="#results">{t["proof"]}</a><a href="#roadmap">{t["plan"]}</a></div></div>
+<a href="#results">{t["proof"]}</a><a href="#roadmap">{t["plan"]}</a>
+<a href="experiments{suffix(language)}.html#city-001">{t["city"]}</a></div></div>
 {replay(t)}
 {evidence(t)}
 {setup(t, KIT, sha256(data).hexdigest(), len(data))}
