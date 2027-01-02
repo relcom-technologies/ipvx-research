@@ -1,0 +1,15 @@
+.city-day{min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.city-day>h3{margin:2em 0 .65em;scroll-margin-top:7rem}
+.city-day>p{max-width:84ch}
+.city-day figure{max-width:720px;margin:1.6rem 0 1.8rem}
+.city-day figure img{display:block;width:100%;height:auto;aspect-ratio:10/9;border:1px solid var(--rule,#dadcd5)}
+.city-day figcaption{font-size:.92em;margin-top:.55rem}
+.city-day summary{cursor:pointer;font-weight:600;line-height:1.4;padding:.9em 0}
+.city-day summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.city-day details{border-top:1px solid var(--rule,#dadcd5);max-width:84ch}
+.city-day details p{margin:0 0 1em}
+.city-day .city-steps{max-width:780px;padding:1.3rem 1.6rem;margin:1.6em 0;background:var(--raised,#f4f4ef);color:var(--ink,#181914)}
+.city-steps h4{margin:0;font-size:1.25em}
+.city-steps details[open] p:nth-child(2):not(:last-child){font:600 1.15em/1.5 ui-monospace,monospace;letter-spacing:.02em}
+.city-day .gate-foot{margin:1.25em 0}
+@media(max-width:600px){.city-day .city-steps{padding:1em}.city-day .gate-foot{align-items:flex-start;flex-direction:column;gap:12px}.city-day figure{margin-inline:0}}
