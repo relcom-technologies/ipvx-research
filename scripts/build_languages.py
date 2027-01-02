@@ -12,7 +12,7 @@ import html
 import json
 import re
 import xml.etree.ElementTree as ET
-from i18n_sources import ROOT, SKIP, ATTRS, VOID, key, editorial
+from i18n_sources import CITY_PAGE, catalog_pages, ROOT, SKIP, ATTRS, VOID, key, editorial
 from observatory import render as render_observatory
 from bcp_project import render as render_bcp, TEXT as BCP_TEXT, header as bcp_header
 from research_architecture import render as render_research_architecture
@@ -255,14 +255,75 @@ def fingerprint_assets(root):
         page.write_text(pattern.sub(replace, page.read_text()))
 
 
+CITY_EDITIONS = {
+    'ru': (
+        'Блог исследований',
+        'Почему на 96 запросов пришло 80 квитанций и как после смены владельца сайта '
+        'удалось сохранить проверенные маршруты. Опыты на виртуальной сети одного оператора.',
+        'Читать статью с пятью схемами',
+    ),
+    'en': (
+        'Research blog',
+        'Why 96 requests yielded 80 receipts and how we kept verified routes after a site changed hands. '
+        'Experiments on a virtual network run by one operator.',
+        'Read the article with five diagrams',
+    ),
+}
+
+
+def city_article(blog, language):
+    """Reuse the localised blog shell. The two reviewed editions have their own sources."""
+    def child(node, tag):
+        return next(c for c in node.children if isinstance(c, Element) and c.tag == tag)
+
+    back, summary, read = CITY_EDITIONS[language]
+    article = child(Tree((ROOT/'scripts/city_read'/f'{language}.html').read_text()).root, 'article')
+    title = child(child(article, 'section'), 'h1').children[0]
+    target = page_name(CITY_PAGE, language)
+    page = deepcopy(blog)
+    doc = child(page, 'html')
+    head = child(doc, 'head')
+    child(head, 'title').children = [title+' · IPvX Research']
+    head.children = [c for c in head.children if not (
+        isinstance(c, Element) and (c.attr('hreflang') or c.attr('rel') == 'canonical'))]
+    for node in head.children:
+        if isinstance(node, Element) and node.tag == 'meta' and node.attr('name') == 'description':
+            node.set('content', summary)
+    for code in CITY_EDITIONS:
+        head.children.append(Element('link', [('rel', 'alternate'), ('hreflang', code),
+                                               ('href', 'https://ipvx.org/'+page_name(CITY_PAGE, code))]))
+    head.children.append(Element('link', [('rel', 'canonical'), ('href', 'https://ipvx.org/'+target)]))
+    head.children.append(Element('link', [('rel', 'stylesheet'), ('href', 'assets/city-read/article.css')]))
+    body = child(doc, 'body')
+    nav = child(body, 'nav')
+    nav.children = [link for link in nav.children if link.attr('hreflang') in CITY_EDITIONS]
+    for link in nav.children:
+        link.set('href', page_name(CITY_PAGE, link.attr('hreflang')))
+    main = child(body, 'main')
+    main.set('class', 'city-reading')
+    main.children = [Element('p', [('class', 'back')], [
+        Element('a', [('href', page_name('blog.html', language))], ['← '+back])]), article]
+    (ROOT/target).write_text(render(page)+'\n')
+
+    # Keep the story visible even when the external feed is offline.
+    listing = child(child(child(blog, 'html'), 'body'), 'main')
+    feed = child(listing, 'section')
+    attrs = [('class', 'publication'), ('id', 'city-reading'), ('href', target), ('data-i18n-fixed', '')]
+    teaser = Element('a', attrs, [Element('h2', children=[title]), Element('p', children=[summary]),
+                                  Element('span', children=[read+' →'])])
+    listing.children.insert(listing.children.index(feed), teaser)
+
+
 def build(languages=LANGUAGES):
-    sources = {p.name: p.read_text() for p in ROOT.glob('*.html') if not re.search(r'\.(en|de|es)\.html$', p.name)}
+    sources = {p.name: p.read_text() for p in catalog_pages()}
     spans = json.loads((ROOT/'i18n/js-sources.json').read_text())
     for language in languages:
         catalog = {} if language == 'ru' else json.loads((ROOT/'i18n'/f'{language}.json').read_text())
         translate = translator(catalog) if catalog else lambda v: v
         for name, source in sources.items():
             tree = localized(Tree(source).root, name, language, catalog, sources)
+            if name == 'blog.html' and language in CITY_EDITIONS:
+                city_article(tree, language)
             (ROOT/page_name(name, language)).write_text(render(tree)+'\n')
         if language == 'ru':
             continue
@@ -302,7 +363,7 @@ def build(languages=LANGUAGES):
         summary = data_translate(json.loads((ROOT/'data/llm-summary.json').read_text()))
         (ROOT/'data'/f'llm-summary.{language}.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n')
     fingerprint_assets(ROOT)
-    print(len(sources)*len(languages), 'static language pages; originals and evidence preserved')
+    print(len(sources)*len(languages)+len(CITY_EDITIONS.keys() & languages), 'static language pages; originals and evidence preserved')
 
 
 if __name__ == '__main__':

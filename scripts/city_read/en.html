@@ -1,0 +1,67 @@
+<article lang="en" class="ipvx-city"><section id="city-article-1"><h1>How IPvX recognises a retry and verifies a site’s new owner</h1><div class="info">IPvX Research &nbsp; · &nbsp; Experiments on 2 January 2027 &nbsp; · &nbsp; CITY-005–011</div>
+<p class="lead">If a receipt goes missing, can the sender retry the request over a different path? If a site changes hands, does the network have to rebuild every route? In CITY-005–011 we tested which information a node could reuse and which checks it had to repeat.</p>
+<p>In one experiment, suppliers signed <strong>96 quotes for 96 requests</strong>. The buyer received <strong>80 receipts</strong>. In a separate experiment involving a name transfer, we cut the number of route advertisements by <strong>71.4%</strong>. Here is how we arrived at those figures.</p>
+<p>IPvX is an experimental network protocol we are developing at Relcom. The sender chooses a path and each router checks the permissions recorded in a registry. If a request sent via router R3 goes unacknowledged, the sender can try R4. Permission to send may have been revoked in the meantime, so the sender checks it again before retrying.</p>
+<figure><div class="plate"><a class="enlarge" href="assets/city-read/en/01-retry.svg"><img src="assets/city-read/en/01-retry.svg" width="960" height="414" alt="The request goes through R3 and the supplier signs a quote. When the receipt is lost, the buyer retries via R4. The supplier recognises the duplicate and returns another receipt without calculating the price again."><span>Enlarge figure 1 ↗</span></a></div><figcaption>In CITY-008 the supplier signed the quote and kept it locally. Only the network receipt for the request travelled back to the buyer.</figcaption></figure>
+<p>Suppose the buyer sends two identical requests with message IDs 41 and 42. The supplier calculates a price for each. If request 41 arrives again with the same hash, the supplier recognises the duplicate and sends another receipt without recalculating the price. We use 41 and 42 here as examples.</p>
+<p>A retry keeps the original <code>message_id</code> and request hash. Each attempt has its own <code>packet_id</code>, encryption context and signature.</p>
+</section>
+<section id="city-article-2"><h2>What the buyer knows when a receipt goes missing</h2>
+<p>For each of 24 runs in CITY-008, we started 12 Linux virtual machines on one Mac. The buyer sent four concurrent requests to three suppliers. One supplier received two requests with identical content and different message IDs. In 20 of the runs, we deliberately dropped two receipts at the primary router after the requests had reached their destinations.</p>
+<figure><div class="plate"><a class="enlarge" href="assets/city-read/en/02-receipts.svg"><img src="assets/city-read/en/02-receipts.svg" width="960" height="338" alt="Each square marks one request. The buyer received 56 receipts on the first attempt and 24 after retries. The remaining 16 requests went unconfirmed."><span>Enlarge figure 2 ↗</span></a></div><figcaption>Each square represents one request. Yellow marks the requests the buyer could confirm only after a retry.</figcaption></figure>
+<p>The buyer received 56 receipts on the first attempt and another 24 after retries, bringing the total to <strong>56 + 24 = 80</strong>. To understand why 16 requests still lacked confirmation, we traced all 40 requests whose first receipts we had dropped.</p>
+<table aria-label="What happened after we dropped 40 receipts">
+<thead>
+<tr>
+<th scope="col">What happened after the receipt was lost</th>
+<th scope="col">Requests</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The buyer had already seen the revocation and withheld the retry</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The alternate router learned of the revocation first and stopped the packet</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The router lacked the history needed to verify the earlier state</td>
+<td>8</td>
+</tr>
+<tr>
+<td>The supplier recognised the duplicate and sent another receipt</td>
+<td>24</td>
+</tr>
+</tbody></table>
+<p>The eight cases involving missing history deserve a closer look. The router could not establish whether the sender had permission at the time of the first attempt. Missing history alone tells us nothing about whether anyone revoked that permission.</p>
+<p>In CITY-011 we revisited six signed logs from each run. Together they accounted for all 96 outcomes. <strong>The buyer’s log alone left 16 outcomes unknown.</strong> We chose which receipts to drop, so the fraction of requests confirmed in this test tells us little about network reliability under normal conditions.</p>
+</section>
+<section id="city-article-3"><h2>Transferring a name between two nodes</h2>
+<p>When we retried a request, we kept the message ID and changed the path. What if the paths are still usable but the destination has changed? Yesterday the site’s name pointed to node 6. Today the name belongs to node 7. The client still has working routes to both.</p>
+<p>For the naming experiments we ran <strong>24 Linux virtual machines</strong> on one Mac. Two validators signed changes to a local IXN2 registry. The name service returned a record and a proof to the client. We used a separate testbed and a different registry profile, IXC1, for the price requests.</p>
+<figure><div class="plate"><a class="enlarge" href="assets/city-read/en/03-name.svg"><img src="assets/city-read/en/03-name.svg" width="960" height="419" alt="The testbed had 14 clients, two routers, a name service, four sites, two validators and one helper node. A name moved from node 6 to node 7 and back to node 6 after a restart."><span>Enlarge figure 3 ↗</span></a></div><figcaption>The name moved from node 6 to node 7 with both owners’ consent. After we restarted all 24 machines, the owners transferred the name back.</figcaption></figure>
+<p>In CITY-009 the client verified each update without storing the entire block history. The operator supplied a trusted starting point. Each block contained the root of the name tree, a hash that depends on every record in the directory. The client checked the signatures, the owner’s consent and the link to the previous block. It reconstructed the old root from the previous record and the sibling hashes along the tree path. It then substituted the new record and checked that the resulting root matched the one the validators had signed.</p>
+<p>Between updates the client retained <strong>80 bytes for the checkpoint and 32 bytes for the name tree root</strong>. The 112 bytes cover just that state record. Keys, control fields and incoming proofs are accounted for separately.</p>
+</section>
+<section id="city-article-4"><h2>How much routing traffic did we save?</h2>
+<p>In CITY-005 we compared two ways to handle a name change. In one mode the testbed rebuilt all routes after each change. In the other it kept previously verified paths until their original expiry times.</p>
+<p>We tested each mode twice, reversing the order for the second pair of runs. Each series included 210 checks, five name changes and a full restart. With selective updates, we needed just two full route setups, one at the start and one after the restart. The original procedure required seven.</p>
+<figure><div class="plate"><a class="enlarge" href="assets/city-read/en/04-routes.svg"><img src="assets/city-read/en/04-routes.svg" width="960" height="347" alt="Selective updates reduced ROUTE frames by 71.4% and traffic at the virtual switch inputs by 38.7%."><span>Enlarge figure 4 ↗</span></a></div><figcaption>Each series with selective updates used 71.4% fewer ROUTE advertisements. Total traffic measured at the virtual switch inputs fell by 38.7%.</figcaption></figure>
+<p>All <strong>840 checks</strong> produced the expected outcomes. No page request went to the previous owner. Whenever the checkpoint changed, the client discarded the cached name lookup, verified the new record and checked permissions before sending.</p>
+<p>Why did this work? Only the name record changed. Neighbours had active sessions, no requests were outstanding, and the keys, permissions and network membership stayed the same. We did not test changing a name and its permissions at the same time.</p>
+<p>The median time to the first response after a name change fell from 1,414 to 260 ms. The full rebuild procedure included 22 scheduled pauses of 45 ms between HELLO commands. Those pauses alone accounted for 990 ms of the measured interval. That is why we use advertisement counts and traffic volume to compare the two modes.</p>
+</section>
+<section id="city-article-5"><h2>What the client and the Chrome form checked</h2>
+<p>In CITY-010 we ran two series of 280 requests each. A local form in Chrome passed the name through an adapter to a client on a virtual machine. The form and adapter used interprocess pipes, with no HTTP involved. The client checked the registry state and the name proof before requesting a page.</p>
+<figure><div class="plate"><a class="enlarge" href="assets/city-read/en/05-browser.svg"><img src="assets/city-read/en/05-browser.svg" width="960" height="352" alt="A Chrome form passes a name to an IPvX client via a local adapter. Of 560 requests, 140 stopped before transmission, 420 reached the directory and 336 returned pages."><span>Enlarge figure 5 ↗</span></a></div><figcaption>In 140 cases the client was waiting for an update and sent no frames. In another 56 the directory supplied a proof for an old root. The form cleared the previous content.</figcaption></figure>
+<p>The form displayed 336 pages and 28 verified reports that a name was absent. It checked the proof against the root supplied by the adapter. The client verified the validators’ signatures. We disabled external name resolution in the Chrome test profile. The logs showed no DNS lookups for the three test names. We did not add IPvX support to Chrome’s address bar.</p>
+<h2>What we still need to test</h2>
+<p>One operator controlled the entire testbed. We saw no IPv4 or IPv6 traffic in the captures from the virtual data links in CITY-008. The operator supplied the initial trust anchor, and the registry used a simulated clock. Suppliers kept quotes in memory. We have yet to test whether duplicate detection survives the loss of that state.</p>
+<p>In the next experiment, we would like a second team to operate one node and compare its conclusions with ours. We also need to record the state of both paths at the instant the sender chooses one. The current logs identify the selected path. We cannot tell whether the other path was available at that instant.</p>
+<p>Forwarding across three physical devices and starting a client with proofs from an external registry remain separate experiments. The virtual tests described here cover neither.</p>
+<aside><h3>Results and further reading</h3>
+<p><a href="https://ipvx.org/experiments.en.html#city-005-011">CITY-005–011 methods and results</a> · <a href="https://ipvx.org/data/city-005-011.json">Aggregate data (JSON)</a></p>
+<p><a href="https://ipvx.org/experiments.en.html#city-003">Earlier experiments, CITY-003 and CITY-004</a> · <a href="https://github.com/relcom-technologies/ipvx-research">Project repository</a></p>
+<p>Four individual Internet-Drafts in the IETF Datatracker describe the <a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-architecture/">architecture</a>, <a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-routing/">routing</a>, <a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-name-resolution/">name resolution</a> and <a href="https://datatracker.ietf.org/doc/draft-shkittin-ipvx-interoperability/">interoperability tests</a>.</p>
+</aside></section></article>

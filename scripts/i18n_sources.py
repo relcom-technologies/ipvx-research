@@ -58,6 +58,15 @@ class Sources(HTMLParser):
             self.add(value, 'text:' + '/'.join(self.stack[-3:]))
 
 
+# The bilingual feature has reviewed HTML sources, outside the four-way catalog.
+CITY_PAGE = 'city-005-011.html'
+
+
+def catalog_pages():
+    return (p for p in ROOT.glob('*.html')
+            if p.name != CITY_PAGE and not re.search(r'\.(?:en|de|es)\.html$', p.name))
+
+
 def collect():
     entries = {}
     def add(value, context):
@@ -69,7 +78,7 @@ def collect():
             return
         entries[identity] = dict(id=identity, source=value.strip(), context=context)
     # Order short public pages first; the long attributed history follows.
-    pages = sorted(p for p in ROOT.glob('*.html') if not re.search(r'\.(?:en|de|es)\.html$', p.name))
+    pages = sorted(catalog_pages())
     for page in sorted(pages, key=lambda p: (p.name == 'history.html', p.name)):
         parser = Sources(lambda value, context: add(value, page.name + ':' + context))
         parser.feed(page.read_text())
