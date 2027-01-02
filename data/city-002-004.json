@@ -1,0 +1,65 @@
+{
+  "date_utc": "2027-01-01",
+  "scope": "Each row reports one series. Each experiment was repeated twice with the same decision counts. Values are not pooled.",
+  "setup": {
+    "operators": 1,
+    "physical_hosts": 1,
+    "linux_vms": 24,
+    "virtual_ports": 50,
+    "isolated_ethernet_segments": 3,
+    "observed_ipv4_ipv6_arp_frames": 0,
+    "public_blockchain": false
+  },
+  "CITY-002": {
+    "history": "HX-0801",
+    "runs": 2,
+    "scenarios": 11,
+    "application_retries": 7,
+    "prices_signed": 11,
+    "prices_accepted": 5,
+    "revoked_scenarios_without_acceptance": 6,
+    "network_receipts": 12,
+    "network_message_id_reused": false
+  },
+  "CITY-003": {
+    "history": "HX-0805",
+    "runs": 2,
+    "clients": 14,
+    "decisions": 135,
+    "html_responses": 120,
+    "other_expected_outcomes": 15,
+    "delivered_data": 446,
+    "network_receipts": 446,
+    "frames_per_cold_visit": 16,
+    "frames_per_visit_with_revalidated_proof": 8
+  },
+  "CITY-004": {
+    "history": "HX-0807",
+    "runs": 2,
+    "clients": 14,
+    "registrations": 3,
+    "transfers": 2,
+    "boots": 48,
+    "restored_nodes": 24,
+    "restore_height": 4,
+    "blocks": 6,
+    "rejected_restore_copies": 72,
+    "visits": 210,
+    "html_responses": 168,
+    "absent": 14,
+    "old_proof_rejected": 28,
+    "delivered_data": 756,
+    "network_receipts": 756,
+    "switch_ingress": {
+      "total": 10589,
+      "ledger": 19,
+      "hello": 154,
+      "challenge": 308,
+      "confirm": 308,
+      "route": 6776,
+      "data": 1512,
+      "receipt": 1512
+    },
+    "limits": "Each node replayed the full history. The operator supplied the trusted checkpoint. No mid-vote crash, browser, independent operator or global naming test."
+  }
+}
