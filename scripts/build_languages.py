@@ -190,6 +190,8 @@ def localized(tree, name, language, catalog, pages):
             if language != 'ru' and lower in ('href', 'src', 'action') and value:
                 if value in ('assets/llm-comparison.svg', 'assets/llm-comparison-mobile.svg'):
                     node.set(lower, value.replace('assets/', 'assets/'+language+'/'))
+                elif re.fullmatch(r'assets/city-day/city-(?:routes|retry)-ru[.]svg', value):
+                    node.set(lower, value.replace('-ru.svg', '-'+language+'.svg'))
                 elif re.fullmatch(r'assets/(?:portal|relcom|community|admin|replay|agent-replay|forum)\.js', value):
                     node.set(lower, value.replace('assets/', 'assets/'+language+'/'))
                 else:

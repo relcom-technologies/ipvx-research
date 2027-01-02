@@ -1,0 +1,280 @@
+{
+  "scope": "Single-operator IPvX research on one Mac. The network trials used isolated virtual Ethernet and local registries. No independent operator, external blockchain or physical three-node path was tested.",
+  "date": "2027-01-02",
+  "units": {
+    "counts": "Events or items unless marked otherwise. One boot counts one VM start.",
+    "frames": "Switch ingress before fanout. One forwarded packet contributes two hops.",
+    "receipts": "Network acknowledgments. Repeated deliveries reuse the original message number.",
+    "ms": "Milliseconds",
+    "bytes": "Octets",
+    "px": "CSS pixels"
+  },
+  "experiments": {
+    "CITY-005": {
+      "title": "Reusing routes after a change of site ownership",
+      "kind": "virtual network and separate in-memory trials",
+      "conditions": "24 Linux VMs per series. All restart at block 4 of 6. The full mode rebuilds every route. The selective mode retains verified routes until their original expiry when permissions and keys stay unchanged. Each visit checks ownership again.",
+      "series": 4,
+      "vm_boots": 192,
+      "visits": 840,
+      "previous_owner_requests": 0,
+      "per_series": {"visits": 210, "pages": 168, "absent": 14, "stale_rejections": 28},
+      "modes": {
+        "full": {
+          "series": 2,
+          "per_series": {"route_frames": 6776, "route_bytes": 3628240, "ingress_frames": 10589, "ingress_bytes": 7230478},
+          "change_to_first_page_ms": {"samples": 10, "min": 1322.678, "median": 1413.9905, "max": 2099.406}
+        },
+        "selective": {
+          "series": 2,
+          "per_series": {"route_frames": 1936, "route_bytes": 1036640, "ingress_frames": 5199, "ingress_bytes": 4430978},
+          "change_to_first_page_ms": {"samples": 10, "min": 249.453, "median": 259.786, "max": 281.383}
+        }
+      },
+      "in_memory": {
+        "reverse_permission": {"series": 2, "strict_requests_blocked_before_send": 2, "one_way_deliveries_without_receipt": 2},
+        "lost_receipts": {"cases": 16, "issued_prices": 16, "prices_received_once": 16, "duplicate_deliveries": 16},
+        "changed_state": {"cases": 10, "retries_sent": 8, "duplicate_deliveries": 4, "acknowledged": 4}
+      },
+      "procedure": "An early in-memory trial stopped before data transmission. The next schedule spaced discovery messages 1.01 seconds apart. A preliminary check on an open VM log was repeated after closure.",
+      "limits": "The full discovery procedure includes 990 ms of scheduled pauses. Timing covers the lab procedure. The in-memory trials used separate protocol instances and no VMs."
+    },
+    "CITY-006": {
+      "title": "Retry after a missing network receipt",
+      "kind": "virtual network",
+      "conditions": "12 Linux VMs per run. Each of seven cases used both choices of primary router. A five-second timer triggered a permission check before one possible retry on the alternate path.",
+      "runs": 14,
+      "vm_boots": 168,
+      "cases": {
+        "no_loss": {"requests": 2, "acknowledged": 2, "duplicate_deliveries": 0},
+        "lost_receipt": {"requests": 2, "acknowledged": 2, "duplicate_deliveries": 2},
+        "sender_saw_revocation": {"requests": 2, "acknowledged": 0, "duplicate_deliveries": 0},
+        "relay_saw_revocation": {"requests": 2, "acknowledged": 0, "duplicate_deliveries": 0},
+        "unrelated_revocation": {"requests": 2, "acknowledged": 2, "duplicate_deliveries": 2},
+        "missing_history": {"requests": 2, "acknowledged": 0, "duplicate_deliveries": 0},
+        "pending_update": {"requests": 2, "acknowledged": 0, "duplicate_deliveries": 0}
+      },
+      "totals": {
+        "requests": 14,
+        "signed_prices": 14,
+        "acknowledged": 6,
+        "lost_receipts": 12,
+        "sender_stops": 4,
+        "retries_sent": 8,
+        "relay_revocations": 2,
+        "missing_history": 2,
+        "duplicate_deliveries": 4
+      },
+      "control_exchanges": {"requests": 14, "acknowledged": 14},
+      "capture_including_controls": {"frames": 3678, "data_hops": 68, "receipt_hops": 52, "frame_signature_checks": 9190, "signed_events": 1554},
+      "retry_interval_at_switch_ms": {"samples": 8, "min": 5010.532, "max": 5056.922},
+      "offline_replay": {"checkpoints": 24, "directions_per_checkpoint": 8, "permission_table_bytes": 48, "checkpoint_bytes": 80},
+      "limits": "The supplier signed the test price locally. Only the request and network receipt traversed the data path. These timings do not establish network-wide finality."
+    },
+    "CITY-007": {
+      "title": "What four signed logs can establish",
+      "kind": "reanalysis",
+      "conditions": "Three readers checked the same signed records. The comparison used one buyer, one supplier and two router logs per run, without switch captures or a shared clock.",
+      "source": "CITY-006",
+      "new_network_runs": 0,
+      "runs_reviewed": 14,
+      "files": 56,
+      "signed_events": 606,
+      "archive_bytes": 115960,
+      "by_role": {
+        "buyer": {"events": 168, "bytes": 30394},
+        "supplier": {"events": 158, "bytes": 31092},
+        "both_routers": {"events": 280, "bytes": 54474}
+      },
+      "main_hops": 64,
+      "unattributed_other_forwards": 28,
+      "outcomes": {
+        "relay_policy_denied": 2,
+        "relay_state_unavailable": 2,
+        "buyer_denied": 4,
+        "duplicate_confirmed": 4,
+        "first_confirmed": 2
+      },
+      "controls": {"missing_role_inconclusive": 56, "mixed_run_rejected": 56, "signed_contradictions_rejected": 8},
+      "limits": "The byte count covers the extracted logs only. One operator supplied every role. Agreement does not independently establish the validity of registry blocks or when a revocation reached the entire network."
+    },
+    "CITY-008": {
+      "title": "Distinguishing retries from separate requests",
+      "kind": "virtual network",
+      "conditions": "12 Linux VMs per run. Four requests queued before the first forwarding decision. Two requests had the same content and supplier but different message numbers. Six conditions, two choices of primary router and two request orders.",
+      "runs": 24,
+      "vm_boots": 288,
+      "cases": {
+        "no_loss": {"requests": 16, "acknowledged": 16, "duplicate_deliveries": 0},
+        "lost_receipt": {"requests": 16, "acknowledged": 16, "duplicate_deliveries": 8},
+        "sender_saw_revocation": {"requests": 16, "acknowledged": 12, "duplicate_deliveries": 4},
+        "relay_saw_revocation": {"requests": 16, "acknowledged": 12, "duplicate_deliveries": 4},
+        "unrelated_revocation": {"requests": 16, "acknowledged": 16, "duplicate_deliveries": 8},
+        "missing_history": {"requests": 16, "acknowledged": 8, "duplicate_deliveries": 0}
+      },
+      "totals": {
+        "requests": 96,
+        "signed_prices": 96,
+        "acknowledged": 80,
+        "lost_receipts": 40,
+        "sender_stops": 4,
+        "retries_sent": 36,
+        "relay_revocations": 4,
+        "missing_history": 8,
+        "duplicate_deliveries": 24
+      },
+      "capture": {
+        "frames": 6548,
+        "frame_signature_checks": 16240,
+        "signed_logs": 288,
+        "signed_events": 3432,
+        "packets": 252,
+        "forwarded": 200,
+        "data_and_receipt_hops": 452
+      },
+      "buyer_retry_decision_ms": {"samples": 40, "min": 5005.828, "max": 5059.86},
+      "log_controls": {"reorderings_preserved": 24, "missing_evidence_inconclusive": 168, "contradictions_rejected": 316},
+      "limits": "The overlap was imposed by queueing. It does not measure CPU parallelism. A network receipt does not prove that the buyer received the locally signed price."
+    },
+    "CITY-009": {
+      "title": "Checking a name update without retaining the block archive",
+      "kind": "virtual network",
+      "conditions": "Two series of 24 Linux VMs. Fourteen light clients and ten full nodes per series. Three registrations, two transfers and a restart at block 4. Each light client stopped requests until it had checked the proof and saved the new state.",
+      "series": 2,
+      "per_series": {
+        "before_restart": {
+          "pages": 70,
+          "absent": 14,
+          "stale_rejections": 14,
+          "pending_stops": 42,
+          "frames": 2437,
+          "data": 336,
+          "receipts": 336,
+          "update_frame_bytes": [84, 116, 200]
+        },
+        "after_restart": {
+          "pages": 98,
+          "absent": 0,
+          "stale_rejections": 14,
+          "pending_stops": 28,
+          "frames": 2767,
+          "data": 420,
+          "receipts": 420,
+          "update_frame_bytes": [200, 148]
+        }
+      },
+      "totals": {
+        "vm_boots": 96,
+        "pages": 336,
+        "absent": 28,
+        "stale_rejections": 56,
+        "pending_stops": 140,
+        "previous_owner_requests": 0,
+        "restored_vms": 48,
+        "snapshot_checks": 56,
+        "negative_restore_checks": 144,
+        "frames": 10408,
+        "ingress_bytes": 8863452,
+        "update_frames": 10,
+        "update_frame_bytes": 1496,
+        "data": 1512,
+        "receipts": 1512,
+        "ip_or_arp_frames": 0
+      },
+      "storage_bytes": {
+        "checkpoint": 80,
+        "name_root": 32,
+        "state_payload": 112,
+        "two_disk_pages": 8192,
+        "allocated_image": 1048576,
+        "full_node_signed_block_bodies_at_block_six": 2123
+      },
+      "limits": "The 112-byte payload excludes keys, program memory and disk layout. Clients still receive every update and depend on a separately trusted restart checkpoint. Isolation can hide later changes."
+    },
+    "CITY-010": {
+      "title": "Displaying a page after a change of ownership",
+      "kind": "browser and virtual network",
+      "conditions": "Separate runs at two viewport widths. One local Chrome form served 14 clients in sequence through an adapter. Every series restarted all 24 VMs. The browser rechecked the name proof. External name resolution was disabled in the test profile.",
+      "series": 2,
+      "by_width_px": {
+        "1280": {
+          "visits": 280,
+          "cleared": 280,
+          "pages": 168,
+          "absent": 14,
+          "stale_rejections": 28,
+          "pending_stops": 70,
+          "data": 756,
+          "receipts": 756,
+          "frames": 5204,
+          "ip_or_arp_frames": 0,
+          "target_dns_events": 0,
+          "target_url_events": 0,
+          "target_socket_events": 0,
+          "background_resolver_events": 22,
+          "browser_controls": 8,
+          "copy_rejections": 23,
+          "page_display_ms": {"min": 4.239, "median": 5.147, "max": 66.91}
+        },
+        "390": {
+          "visits": 280,
+          "cleared": 280,
+          "pages": 168,
+          "absent": 14,
+          "stale_rejections": 28,
+          "pending_stops": 70,
+          "data": 756,
+          "receipts": 756,
+          "frames": 5204,
+          "ip_or_arp_frames": 0,
+          "target_dns_events": 0,
+          "target_url_events": 0,
+          "target_socket_events": 0,
+          "background_resolver_events": 22,
+          "browser_controls": 8,
+          "copy_rejections": 23,
+          "page_display_ms": {"min": 4.556, "median": 5.207, "max": 54.33}
+        }
+      },
+      "totals": {
+        "visits": 560,
+        "cleared": 560,
+        "pages": 336,
+        "absent": 28,
+        "stale_rejections": 56,
+        "pending_stops": 140,
+        "data": 1512,
+        "receipts": 1512,
+        "frames": 10408,
+        "ip_or_arp_frames": 0,
+        "target_dns_events": 0,
+        "target_url_events": 0,
+        "target_socket_events": 0
+      },
+      "previous_owner_requests": 0,
+      "limits": "Timing runs from adapter receipt to reading the displayed result and includes one screenshot per series. It cannot establish physical latency. The browser trusts the adapter for checkpoints and receipt observations. The network counters cover Chrome and the test links only."
+    },
+    "CITY-011": {
+      "title": "Reconstructing a disputed retry from six signed logs",
+      "kind": "reanalysis",
+      "conditions": "One buyer, three suppliers and two routers per run. The reader received no capture, scenario label or shared clock. It compared its conclusions with the original analysis only after deciding all cases.",
+      "source": "CITY-008",
+      "new_network_runs": 0,
+      "runs_reviewed": 24,
+      "signed_logs": 144,
+      "outcomes": {"duplicate_confirmed": 24, "first_receipt": 56, "relay_no_history": 8, "relay_revoked": 4, "sender_revoked": 4},
+      "totals": {
+        "requests": 96,
+        "signed_prices": 96,
+        "acknowledged": 80,
+        "unacknowledged": 16,
+        "lost_receipts": 40,
+        "data_and_receipt_hops": 452
+      },
+      "first_choices": [48, 48],
+      "switches_by_direction": [18, 18],
+      "synthetic_examples": 4,
+      "limits": "The same operator produced the original evidence. The logs show compatible claims. They cannot establish simultaneous availability of both paths or a physical route. The four portable examples use synthetic keys and modeled frame counts."
+    }
+  }
+}
